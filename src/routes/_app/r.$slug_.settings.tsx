@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, Bot as BotIcon, ChevronDown, Crown, Flag,
-  Gauge, Hash, Heart, ListOrdered, Lock, LogOut, Megaphone, MessageSquareWarning, MessagesSquare, Plus,
+  ChevronRight, Copy, Gauge, Hash, Heart, ListOrdered, Lock, LogOut, Megaphone, MessageSquareWarning, MessagesSquare, Plus,
   ScrollText, Search, Shield, ShieldCheck, SmilePlus, Sparkles, Trash2, UserCog, UserMinus, UserX,
   Volume2, X,
 } from "lucide-react";
@@ -88,17 +88,25 @@ const MEMBER_SECTIONS: ReadonlyArray<SectionKey> = ["overview", "leave"];
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
+const SETTINGS_CATEGORIES = [
+  { label: "Realm identity", keys: ["overview", "welcome", "emoji"] },
+  { label: "Channels & spaces", keys: ["channels", "permissions"] },
+  { label: "Community & safety", keys: ["members", "roles", "reactions", "automod", "reports", "bans", "invites"] },
+  { label: "Apps & activity", keys: ["bots", "audit"] },
+  { label: "Realm actions", keys: ["leave", "danger"] },
+];
+
 function RealmSettingsPage() {
   const { slug } = Route.useParams();
   const { user } = useAuth();
   const nav = useNavigate();
   const qc = useQueryClient();
   const search = Route.useSearch();
-  const [section, setSection] = useState<SectionKey>(() => {
+  const [section, setSection] = useState<SectionKey | "home">(() => {
     const requested = search.section;
     return SECTIONS.some((entry) => entry.key === requested)
       ? (requested as SectionKey)
-      : "overview";
+      : "home";
   });
 
   const realm = useQuery({ queryKey: ["realm", slug], queryFn: () => fetchRealmBySlug(slug) });
@@ -116,8 +124,13 @@ function RealmSettingsPage() {
   );
   useEffect(() => {
     if (!settings.data) return;
-    if (!visibleSections.some((entry) => entry.key === section)) setSection("overview");
+    if (section !== "home" && !visibleSections.some((entry) => entry.key === section)) setSection("home");
   }, [settings.data, visibleSections, section]);
+
+  useEffect(() => {
+    const requested = search.section;
+    setSection(SECTIONS.some((entry) => entry.key === requested) ? requested as SectionKey : "home");
+  }, [search.section]);
 
   if (realm.isLoading) return <div className="mx-auto mt-6 h-64 w-full max-w-5xl animate-pulse rounded-3xl glass" />;
   if (!realm.data) {
@@ -132,22 +145,41 @@ function RealmSettingsPage() {
   }
 
   const payload = settings.data;
+  const openSection = (next: SectionKey | "home") => {
+    setSection(next);
+    void nav({ to: "/r/$slug/settings", params: { slug }, search: next === "home" ? {} : { section: next } });
+  };
+  const copyInvite = async () => {
+    try {
+      const code = await createRealmInvite({ realmId: realm.data.id, expiresInDays: 7 });
+      await navigator.clipboard.writeText(`${window.location.origin}/join-realm/${code}`);
+      toast.success("7-day invite link copied");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't copy the invite");
+    }
+  };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4 sm:px-6">
-      <div className="mb-4 flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground">
-          <Link to="/r/$slug" params={{ slug }} aria-label="Back to the realm">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-        </Button>
+    <div className="realm-settings-page h-full min-h-0 w-full overflow-y-auto bg-background">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6">
+      <header className="realm-settings-header sticky top-0 z-20 mb-5 flex items-center gap-3 border-b border-border bg-background py-3">
+        {section === "home" ? (
+          <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0">
+            <Link to="/r/$slug" params={{ slug }} aria-label="Back to the realm"><ArrowLeft className="h-5 w-5" /></Link>
+          </Button>
+        ) : (
+          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => openSection("home")} aria-label="Back to Realm settings"><ArrowLeft className="h-5 w-5" /></Button>
+        )}
+        <Avatar className="h-11 w-11 rounded-lg border border-border">
+          <AvatarImage src={realm.data.icon_url ?? undefined} alt="" />
+          <AvatarFallback className="rounded-lg bg-secondary">{realm.data.name.charAt(0)}</AvatarFallback>
+        </Avatar>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-2xl font-bold tracking-tight">{realm.data.name}</h1>
-          <p className="text-xs capitalize text-muted-foreground">
-            Realm settings · you are {myRole ?? "a member"}
-          </p>
+          <h1 className="truncate font-display text-xl font-bold">{section === "home" ? realm.data.name : SECTIONS.find((entry) => entry.key === section)?.label}</h1>
+          <p className="truncate text-xs text-muted-foreground">{section === "home" ? "Realm settings" : realm.data.name}</p>
         </div>
-      </div>
+        <span className="text-xs capitalize text-primary">{myRole ?? "Member"}</span>
+      </header>
 
       {settings.isError && (
         <div role="alert" className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
@@ -158,43 +190,38 @@ function RealmSettingsPage() {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:gap-6">
-        {/* Phone: a scrollable rail. Desktop: a sticky sidebar. */}
-        <nav
-          aria-label="Settings sections"
-          className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:mb-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
-        >
-          <div className="settings-rail flex gap-2 lg:sticky lg:top-4 lg:flex-col">
-            {visibleSections.map((entry) => {
-              const Icon = entry.icon;
-              const active = section === entry.key;
-              const badge =
-                entry.key === "reports" && payload?.counts.open_reports
-                  ? payload.counts.open_reports
-                  : entry.key === "bans" && payload?.counts.bans
-                    ? payload.counts.bans
-                    : null;
-              return (
-                <button
-                  key={entry.key}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setSection(entry.key)}
-                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors lg:w-full ${
-                    active
-                      ? "bg-primary/15 text-foreground ring-1 ring-primary/40"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span className="whitespace-nowrap lg:whitespace-normal">{entry.label}</span>
-                  {badge ? (
-                    <span className="ml-auto rounded-full bg-primary/25 px-1.5 text-[10px] font-bold text-foreground">
-                      {badge}
-                    </span>
-                  ) : null}
-                </button>
-              );
+      <div className={section === "home" ? "" : "lg:grid lg:grid-cols-[15rem_1fr] lg:gap-8"}>
+        <nav aria-label="Settings sections" className={section === "home" ? "" : "hidden lg:block"}>
+          {section === "home" && payload && (
+            <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Button variant="outline" className="realm-settings-tile" onClick={() => void copyInvite()}><Copy className="h-6 w-6 text-primary" /><span>Copy invite</span></Button>
+              {isStaff ? <>
+                <Button variant="outline" className="realm-settings-tile" onClick={() => openSection("channels")}><Hash className="h-6 w-6 text-primary" /><span>Channels</span></Button>
+                <Button variant="outline" className="realm-settings-tile" onClick={() => openSection("members")}><Shield className="h-6 w-6 text-primary" /><span>Members</span></Button>
+                <Button variant="outline" className="realm-settings-tile" onClick={() => openSection("bots")}><BotIcon className="h-6 w-6 text-primary" /><span>Bots</span></Button>
+              </> : <Button variant="outline" className="realm-settings-tile" onClick={() => openSection("overview")}><Sparkles className="h-6 w-6 text-primary" /><span>Realm info</span></Button>}
+            </div>
+          )}
+          <div className={section === "home" ? "grid gap-6 md:grid-cols-2" : "sticky top-24 space-y-5"}>
+            {SETTINGS_CATEGORIES.map((category) => {
+              const entries = visibleSections.filter((entry) => category.keys.includes(entry.key));
+              if (!entries.length) return null;
+              return <section key={category.label} className="min-w-0">
+                <h2 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{category.label}</h2>
+                <div className="divide-y divide-border border-y border-border">
+                  {entries.map((entry) => {
+                    const Icon = entry.icon;
+                    const destructive = entry.key === "danger" || entry.key === "leave";
+                    const badge = entry.key === "reports" ? payload?.counts.open_reports : entry.key === "bans" ? payload?.counts.bans : null;
+                    return <Button key={entry.key} variant="ghost" aria-current={section === entry.key ? "page" : undefined} onClick={() => openSection(entry.key)} className={`h-auto min-h-12 w-full justify-start gap-3 rounded-none px-2 py-3 text-left ${destructive ? "text-destructive" : section === entry.key ? "bg-secondary text-primary" : "text-foreground"}`}>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="min-w-0 flex-1 whitespace-normal">{entry.label}</span>
+                      {badge ? <span className="text-xs text-primary">{badge}</span> : null}
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </Button>;
+                  })}
+                </div>
+              </section>;
             })}
           </div>
         </nav>
@@ -202,7 +229,7 @@ function RealmSettingsPage() {
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="min-w-0">
           {!payload ? (
             <div className="h-40 animate-pulse rounded-3xl glass" />
-          ) : section === "overview" ? (
+          ) : section === "home" ? null : section === "overview" ? (
             <OverviewSection realmId={payload.realm.id} realm={payload.realm} canManage={can("manage_realm")} />
           ) : section === "welcome" ? (
             <WelcomeSection realmId={payload.realm.id} realmName={payload.realm.name} canManage={can("moderate_messages")} />
@@ -215,7 +242,7 @@ function RealmSettingsPage() {
               realmId={payload.realm.id}
               roles={payload.roles}
               canManage={can("manage_roles")}
-              onOpenPermissions={() => setSection("permissions")}
+              onOpenPermissions={() => openSection("permissions")}
             />
           ) : section === "permissions" ? (
             <PermissionsSection
@@ -240,7 +267,7 @@ function RealmSettingsPage() {
           ) : section === "invites" ? (
             <InvitesSection realmId={payload.realm.id} canManage={can("manage_members")} />
           ) : section === "bots" ? (
-            <BotsSection realmId={payload.realm.id} realmName={payload.realm.name} installed={payload.counts.installed_bots} />
+            <BotsSection realmId={payload.realm.id} realmName={payload.realm.name} installed={payload.counts.installed_bots} isOwner={myRole === "owner"} canModerate={isStaff} />
           ) : section === "audit" ? (
             <AuditSection realmId={payload.realm.id} canView={can("view_audit")} />
           ) : section === "leave" ? (
@@ -265,6 +292,7 @@ function RealmSettingsPage() {
             />
           )}
         </motion.div>
+      </div>
       </div>
     </div>
   );
@@ -352,7 +380,7 @@ function Panel({
   action?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-white/10 glass p-4 sm:p-5">
+    <section className="min-w-0 py-2">
       <header className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg font-bold">{title}</h2>
@@ -1792,36 +1820,11 @@ function InvitesSection({ realmId, canManage }: { realmId: string; canManage: bo
 
 // ---------------------------------------------------------------- bots
 
-function BotsSection({ realmId, realmName, installed }: { realmId: string; realmName: string; installed: number }) {
-  const [open, setOpen] = useState(false);
+function BotsSection({ realmId, realmName, installed, isOwner, canModerate }: { realmId: string; realmName: string; installed: number; isOwner: boolean; canModerate: boolean }) {
   const rooms = useQuery({ queryKey: ["realm-rooms", realmId], queryFn: () => fetchRealmRooms(realmId) });
-
-  return (
-    <Panel title="Bots & integrations" description={`${installed} bot(s) installed. Bots only work inside realms.`}>
-      <Button
-        type="button"
-        className="h-11 w-full border-0 bg-primary text-primary-foreground"
-        onClick={() => setOpen(true)}
-      >
-        <BotIcon className="h-4 w-4" /> Manage bots
-      </Button>
-      <p className="mt-3 text-[11px] text-muted-foreground">
-        Want a bot of your own? Build one on the{" "}
-        <Link to="/bots/developer" className="text-primary hover:underline">
-          developer page
-        </Link>
-        .
-      </p>
-      <RealmBotsSheet
-        open={open}
-        onOpenChange={setOpen}
-        realmId={realmId}
-        realmName={realmName}
-        rooms={(rooms.data ?? []) as RealmRoom[]}
-        isOwner={false}
-      />
-    </Panel>
-  );
+  return <Panel title="Bots & integrations" description={`${installed} bot(s) installed.`}>
+    <RealmBotsSheet embedded open onOpenChange={() => {}} realmId={realmId} realmName={realmName} rooms={rooms.data ?? []} isOwner={isOwner} canModerate={canModerate} />
+  </Panel>;
 }
 
 // ---------------------------------------------------------------- audit

@@ -5423,6 +5423,7 @@ export type Database = {
       bounty_trust_stats: { Args: { _user?: string }; Returns: Json }
       bounty_trust_stats_many: { Args: { _users: string[] }; Returns: Json }
       buy_cat_item: { Args: { _item: string }; Returns: Json }
+      can_join_chat_typing: { Args: { _topic: string }; Returns: boolean }
       can_manage_realm_bots: {
         Args: { _realm_id: string; _user_id: string }
         Returns: boolean

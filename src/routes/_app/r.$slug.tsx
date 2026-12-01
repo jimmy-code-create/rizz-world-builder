@@ -178,6 +178,8 @@ import { fetchRealmEmoji, realmEmojiKey, splitEmojiSegments } from "@/lib/realm-
 import { useJoinedEmoji } from "@/lib/emoji-shared";
 import { RealmEmojiImage } from "@/components/emoji/RealmEmojiImage";
 import { emojiTextClass } from "@/lib/text-size";
+import { TypingIndicator } from "@/components/chat/TypingIndicator";
+import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 
 const TYPE_ICON = {
@@ -322,6 +324,18 @@ function RealmPage() {
   });
 
   const activeRoom = (rooms.data ?? []).find((r) => r.id === activeRoomId) ?? null;
+  const typingMembers = members.data ?? [];
+  const realmTyping = useChatTyping(
+    joined && realm.data && activeRoom?.kind !== "voice" && activeRoom?.kind !== "forum"
+      ? `typing:realm:${realm.data.id}:${activeRoomId ?? "main"}` : null,
+    user?.id ?? null,
+    typingMembers.map((member) => member.user_id),
+  );
+  const typingNames = realmTyping.typerIds.map((id) => {
+    const member = typingMembers.find((entry) => entry.user_id === id);
+    return member?.profile?.display_name || member?.profile?.username || "Someone";
+  });
+
 
   // A quote belongs to the conversation it was started in; switching channels
   // must never leave it dangling over a different room. This sits above the
@@ -1156,8 +1170,8 @@ function RealmPage() {
           size="icon"
           variant="ghost"
           className="realm-deck__action"
-          aria-label="Realm options"
-          onClick={() => setOptionsOpen(true)}
+          aria-label="Realm settings"
+          onClick={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
         >
           <Settings className="h-5 w-5" />
         </Button>
@@ -1278,115 +1292,6 @@ function RealmPage() {
           </DialogContent>
         </Dialog>
       </div>
-
-      <Sheet open={optionsOpen} onOpenChange={setOptionsOpen}>
-        <SheetContent
-          side="bottom"
-          className="glass-strong max-h-[85dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
-        >
-          <SheetHeader className="text-left">
-            <SheetTitle className="font-display text-xl break-words">{c.name}</SheetTitle>
-          </SheetHeader>
-          <div className="mt-4 space-y-2">
-            {joined && (
-              <SheetRowButton onClick={() => void copyRealmCode()}>
-                <Copy className="h-4 w-4" /> Copy invite link
-              </SheetRowButton>
-            )}
-            {/* Mod tools are for the owner and mods. A plain member sees the
-                invite link, their own settings and the way out — nothing that
-                they cannot actually use. */}
-            {canModerate && (
-              <>
-                <SheetRowButton
-                  onClick={() => {
-                    setOptionsOpen(false);
-                    setMembersOpen(true);
-                  }}
-                >
-                  <Shield className="h-4 w-4" /> Moderation
-                </SheetRowButton>
-                {/* The channel permission page opens from here, as its own sheet:
-                    opening it from inside the members dialog left it mounted behind
-                    that dialog, where every switch was inert. */}
-                <SheetRowButton
-                  onClick={() => {
-                    setOptionsOpen(false);
-                    setPermissionsOpen(true);
-                  }}
-                >
-                  <ShieldCheck className="h-4 w-4" /> Channels &amp; permissions
-                </SheetRowButton>
-                {/* Bots are a realm-only feature, so this lives on the realm, not in
-                    the global app settings. */}
-                <SheetRowButton
-                  onClick={() => {
-                    setOptionsOpen(false);
-                    setBotsOpen(true);
-                  }}
-                >
-                  <BotIcon className="h-4 w-4" /> Bots
-                </SheetRowButton>
-              </>
-            )}
-            {joined && (
-              <SheetRowButton
-                onClick={() => {
-                  setOptionsOpen(false);
-                  nav({ to: "/r/$slug/settings", params: { slug } });
-                }}
-              >
-                <Settings className="h-4 w-4" /> Realm settings
-              </SheetRowButton>
-            )}
-            {canModerate && (
-              <SheetRowButton
-                onClick={() => {
-                  setOptionsOpen(false);
-                  setEditOpen(true);
-                }}
-              >
-                <Pencil className="h-4 w-4" /> Edit realm
-              </SheetRowButton>
-            )}
-            {joined ? (
-              <SheetRowButton
-                destructive
-                onClick={() => {
-                  setOptionsOpen(false);
-                  setLeaveOpen(true);
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="flex-1">Leave realm</span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                  Joined
-                </span>
-              </SheetRowButton>
-            ) : (
-              <SheetRowButton
-                onClick={() => {
-                  setOptionsOpen(false);
-                  void handleJoin();
-                }}
-              >
-                <UserPlus className="h-4 w-4" /> Join realm
-              </SheetRowButton>
-            )}
-            {(myRole === "owner" || c.owner_id === user?.id) && (
-              <SheetRowButton
-                destructive
-                onClick={() => {
-                  setOptionsOpen(false);
-                  setDeleteOpen(true);
-                }}
-              >
-                <Trash2 className="h-4 w-4" /> Delete realm
-              </SheetRowButton>
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
 
       {c && (
         <EditRealmSheet
@@ -1565,7 +1470,6 @@ function RealmPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {c.topic && <RealmTopicBar topic={c.topic} />}
 
       {joined && rooms.data && rooms.data.length > 0 && (
         <div
@@ -1899,6 +1803,8 @@ function RealmPage() {
           </div>
         </div>
       )}
+
+      {joined && activeRoom?.kind !== "forum" && activeRoom?.kind !== "voice" && <TypingIndicator names={typingNames} />}
 
       {activeRoom?.kind !== "forum" && (activeRoom?.kind !== "voice" || showVoiceChat) && (
         <div
@@ -2799,6 +2705,7 @@ function RealmPage() {
           memberIds={(members.data ?? []).map((member) => member.user_id)}
           commands={[...realmCommands.commands, ...VOICE_BOT_COMMANDS]}
           commandsLoading={realmCommands.isLoading}
+          onTypingChange={realmTyping.updateTyping}
           onSend={handleSend}
           reply={
             replyTo
@@ -2850,39 +2757,3 @@ function SheetRowButton({
   );
 }
 
-/**
- * The realm description used to print its full length as three lines of
- * body-size copy above the room tabs. It now reads as a compact one-line strip
- * with a chevron; tapping it reveals the full text in place. The description is
- * never lost, it just stops pushing the rooms off screen.
- */
-function RealmTopicBar({ topic }: { topic: string }) {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <div className="chat-bar shrink-0 border-b border-white/5 px-3 py-1.5">
-      <button
-        type="button"
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        aria-label={expanded ? "Hide realm description" : "Show full realm description"}
-        className="flex w-full items-start gap-2 rounded-lg px-1 py-1 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-      >
-        <Hash className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
-        <span
-          className={`min-w-0 flex-1 text-[12.5px] leading-[1.45] text-muted-foreground ${
-            expanded ? "whitespace-pre-wrap" : "line-clamp-1"
-          }`}
-        >
-          {topic}
-        </span>
-        <ChevronDown
-          className={`mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform duration-200 ${
-            expanded ? "rotate-180" : ""
-          }`}
-          aria-hidden="true"
-        />
-      </button>
-    </div>
-  );
-}

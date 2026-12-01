@@ -1,5 +1,11 @@
 # Roadmap
 
+## Current Realm cleanup
+- [ ] Remove Realm topic banner and consolidate gear actions into full-page settings.
+- [ ] Organize settings into square category tiles and preserve all existing controls.
+- [ ] Polish animated-cat typing indicators and enable channel/group typing presence.
+- [ ] Verify the settings and typing flows on mobile and desktop.
+
 - [x] Replace homepage SEO share banner with a clean RIZZ wordmark on a gradient background.
 - [x] Fix Render build collision by separating the standalone production launcher from Nitro server-entry discovery.
 - [ ] Restore chat/feed permissions and reduce retry-driven lag.

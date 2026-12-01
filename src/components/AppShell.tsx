@@ -259,7 +259,7 @@ export function AppShell() {
   usePresenceHeartbeat(!!user?.id);
 
   const isConversation =
-    /^\/(?:_app\/)?(?:dm\/|g\/|c\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+\/?$/.test(path);
+    /^\/(?:_app\/)?(?:dm\/|g\/|c\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
   const isReels = path === "/reels" || path === "/_app/reels";
 
   /**

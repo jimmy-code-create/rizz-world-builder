@@ -37,6 +37,7 @@ export function RealmBotsSheet({
   rooms,
   isOwner,
   canModerate,
+  embedded = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,6 +46,7 @@ export function RealmBotsSheet({
   rooms: RealmRoom[];
   isOwner: boolean;
   canModerate?: boolean;
+  embedded?: boolean;
 }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
@@ -107,24 +109,8 @@ export function RealmBotsSheet({
     }
   };
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="glass-strong z-[110] max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
-      >
-        <SheetHeader className="text-left">
-          <SheetTitle className="font-display text-xl break-words">
-            <span className="flex items-center gap-2">
-              <BotIcon className="h-5 w-5 text-muted-foreground" /> Bots
-            </span>
-          </SheetTitle>
-          <p className="text-xs text-muted-foreground">
-            Bots answer slash commands in this realm's text channels. They never appear in DMs or
-            groups.
-          </p>
-        </SheetHeader>
-
+  const content = (
+    <div className="min-w-0">
         {bots.isLoading ? (
           <div className="mt-5 space-y-2" aria-busy="true">
             {[0, 1, 2].map((row) => (
@@ -387,9 +373,15 @@ export function RealmBotsSheet({
             )}
           </>
         )}
-      </SheetContent>
-    </Sheet>
+    </div>
   );
+  if (embedded) return content;
+  return <Sheet open={open} onOpenChange={onOpenChange}>
+    <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto border-border bg-background">
+      <SheetHeader><SheetTitle>Bots · {realmName}</SheetTitle></SheetHeader>
+      {content}
+    </SheetContent>
+  </Sheet>;
 }
 
 export default RealmBotsSheet;

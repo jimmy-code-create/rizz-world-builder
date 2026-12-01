@@ -22,6 +22,13 @@
       "when": 1791245325641,
       "tag": "0002_allow_group_invite_join_without_mutual_follow",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796093093474,
+      "tag": "0003_authorize_chat_typing_topics",
+      "breakpoints": true
     }
   ]
 }
