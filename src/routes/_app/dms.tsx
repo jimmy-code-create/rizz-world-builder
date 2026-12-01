@@ -26,7 +26,7 @@ import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { AvatarWithStatus, CustomStatusLine } from "@/components/presence/StatusDot";
+import { CustomStatusLine, StatusIcon } from "@/components/presence/StatusDot";
 import { publicCustomStatus, usePresenceMap } from "@/lib/presence";
 import { RizzCat } from "@/components/RizzCat";
 
@@ -584,7 +584,11 @@ function DMsPage() {
                 className="flex flex-col items-center gap-1.5 shrink-0 group"
               >
                 <div className="relative">
-                  <GroupAvatar group={g} size="md" />
+                  <span className="block rounded-full p-[2px] ring-1 ring-white/10 transition-colors group-hover:ring-primary/40">
+                    <span className="block overflow-hidden rounded-full">
+                      <GroupAvatar group={g} size="md" />
+                    </span>
+                  </span>
                   <span className="absolute -bottom-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-3 px-1 text-[9px] font-bold text-foreground border border-border">
                     {g.member_count}
                   </span>
@@ -649,24 +653,25 @@ function DMsPage() {
 
       {/* Direct messages list (shown on "all" and "direct") */}
       {tab !== "groups" && (
-        <div className="space-y-2">
+        <div className="-mx-3 sm:-mx-4">
           {tab === "all" && filteredGroups.length > 0 && activeThreads.length > 0 && (
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground pt-1">
+            <h2 className="px-4 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Direct Messages
             </h2>
           )}
           {threads.isError && (
-            <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
+            <div className="mx-4 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
               Messages couldn’t load. Check your connection, then refresh to try again.
             </div>
           )}
           {threads.isPending && !threads.isError && (
-            <div className="space-y-2">
+            <div className="space-y-2 px-4">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-16 rounded-xl" />
               ))}
             </div>
           )}
+          <div className="divide-y divide-white/[0.05]">
           {activeThreads.map(({ other, last, unread }) => {
             const isSelected = selectedSet.has(other.id);
             const peerStatus = publicCustomStatus(presence.rows[other.id], false);
@@ -697,55 +702,57 @@ function DMsPage() {
                     setRowMenu(other);
                   }}
                   aria-pressed={selecting ? isSelected : undefined}
-                  className={`w-full min-h-[56px] rounded-xl p-3 border flex items-center gap-3 text-left transition-colors ${
+                  className={`flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                     isSelected
-                      ? "border-primary bg-primary/10"
-                      : unread > 0
-                        ? "border-primary/40 bg-card"
-                        : "border-border bg-card hover:bg-surface-2"
+                      ? "bg-primary/10"
+                      : "hover:bg-white/[0.03] active:bg-white/[0.05]"
                   }`}
                 >
                   <div className="relative shrink-0">
-                    <AvatarWithStatus status={presence.statusOf(other.id)} dotSize={10}>
-                      <Avatar
-                        className={`h-11 w-11 ring-1 ${isSelected ? "ring-primary" : "ring-border"}`}
-                      >
-                        <AvatarImage src={other.avatar_url ?? undefined} />
-                        <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
-                          {(other.username ?? "?").charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </AvatarWithStatus>
+                    <Avatar
+                      className={`h-[52px] w-[52px] ${isSelected ? "ring-2 ring-primary" : "ring-1 ring-border"}`}
+                    >
+                      <AvatarImage src={other.avatar_url ?? undefined} />
+                      <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-sm">
+                        {(other.username ?? "?").charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span
+                      className="absolute bottom-0 right-0 z-[2] grid place-items-center rounded-full ring-2 ring-background"
+                      aria-hidden="true"
+                    >
+                      <StatusIcon status={presence.statusOf(other.id)} size={14} />
+                    </span>
                     {isSelected && (
                       <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
                         <Check className="h-3 w-3" strokeWidth={3} />
                       </span>
                     )}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate text-foreground">
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`truncate text-[15px] text-foreground ${unread > 0 ? "font-bold" : "font-semibold"}`}
+                    >
                       {other.display_name || other.username}
                     </p>
                     {peerStatus && (
                       <CustomStatusLine
                         status={peerStatus}
-                        className="text-[11px] text-primary/90"
+                        className="text-[12px] text-muted-foreground"
                       />
                     )}
                     <p
-                      className={`text-xs truncate ${unread > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}
+                      className={`truncate text-[13px] ${unread > 0 ? "text-foreground" : "text-muted-foreground"}`}
                     >
                       {previewText(last.body)}
                     </p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[10px] text-muted-foreground">
+                  <div className="flex shrink-0 flex-col items-end gap-1.5 self-start pt-1">
+                    <span className="text-[11px] tabular-nums text-muted-foreground">
                       {fmtTime(last.created_at)}
                     </span>
                     {unread > 0 && (
-                      <span className="text-[10px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full min-w-5 text-center">
-                        {unread}
-                      </span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
                     )}
                   </div>
                 </button>
@@ -792,6 +799,7 @@ function DMsPage() {
               </Fragment>
             );
           })}
+          </div>
         </div>
       )}
 
