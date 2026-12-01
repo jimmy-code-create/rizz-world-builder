@@ -77,9 +77,15 @@ export function Embed({
 }) {
   const [imageOk, setImageOk] = useState(true);
   const [thumbOk, setThumbOk] = useState(true);
-  // The colour arrives from a bot payload, so it is checked again here: a bad
-  // string in a style attribute is a small hole, not a cosmetic issue.
-  const accent = /^#[0-9a-f]{6}$/i.test(embed.color ?? "") ? embed.color! : ACCENT_FALLBACK;
+  // discord.py sends the colour as a packed int; the webhook sanitiser sends a
+  // hex string. Accept either and fall back to the app accent.
+  const rawColor = embed.color as unknown as string | number | undefined;
+  const accent =
+    typeof rawColor === "number"
+      ? `#${(rawColor & 0xffffff).toString(16).padStart(6, "0")}`
+      : typeof rawColor === "string" && /^#[0-9a-fA-F]{6}$/.test(rawColor)
+        ? rawColor
+        : ACCENT_FALLBACK;
   const inlineFields = (embed.fields ?? []).filter((f) => f.inline);
   const blockFields = (embed.fields ?? []).filter((f) => !f.inline);
   const showThumb = !!embed.thumbnail?.url && isHttpsUrl(embed.thumbnail.url) && thumbOk;
@@ -224,7 +230,7 @@ export function Embed({
           src={embed.image!.url}
           alt=""
           loading="lazy"
-          className="max-h-80 w-full bg-black object-cover"
+          className="max-h-80 w-full bg-background object-cover"
           onError={() => setImageOk(false)}
         />
       )}
