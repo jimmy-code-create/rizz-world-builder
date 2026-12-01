@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { CatEmoji } from "@/components/emoji/CatEmoji";
 import { FluentEmoji } from "@/components/emoji/FluentEmoji";
@@ -22,69 +22,71 @@ export function StatusIcon({
   size?: number;
   className?: string;
 }) {
+  const rawId = useId();
+  const cutoutId = `status-cutout-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const svgProps = {
+    width: size,
+    height: size,
+    viewBox: "0 0 16 16",
+    fill: "none",
+    xmlns: "http://www.w3.org/2000/svg",
+    className: `shrink-0 ${className}`,
+  } as const;
+  const maskProps = {
+    id: cutoutId,
+    maskUnits: "userSpaceOnUse",
+    maskContentUnits: "userSpaceOnUse",
+    x: 0,
+    y: 0,
+    width: 16,
+    height: 16,
+  } as const;
+
   switch (status) {
     case "online":
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`shrink-0 ${className}`}
-          aria-label="Online"
-        >
+        <svg {...svgProps} aria-label="Online">
           <circle cx="8" cy="8" r="8" fill="#22c55e" />
         </svg>
       );
     case "idle":
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`shrink-0 ${className}`}
-          aria-label="Idle"
-        >
-          {/* Discord crescent moon cutout */}
-          <path
-            d="M13.8 10.1A6 6 0 0 1 5.9 2.2a6.5 6.5 0 1 0 7.9 7.9Z"
-            fill="#facc15"
-          />
+        <svg {...svgProps} aria-label="Idle">
+          {/* Crescent moon punched out of the amber disc */}
+          <mask {...maskProps}>
+            <rect width="16" height="16" fill="#ffffff" />
+            <path
+              d="M13.6 10.35A5.4 5.4 0 0 1 6.1 2.9a6.3 6.3 0 1 0 7.5 7.45Z"
+              fill="#000000"
+            />
+          </mask>
+          <circle cx="8" cy="8" r="8" fill="#f59e0b" mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "dnd":
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`shrink-0 ${className}`}
-          aria-label="Do Not Disturb"
-        >
-          {/* Discord DND: red circle with centered white minus bar */}
-          <circle cx="8" cy="8" r="8" fill="#ef4444" />
-          <rect x="2.75" y="6.75" width="10.5" height="2.5" rx="1.25" fill="#ffffff" />
+        <svg {...svgProps} aria-label="Do Not Disturb">
+          {/* Minus bar punched out of the red disc */}
+          <mask {...maskProps}>
+            <rect width="16" height="16" fill="#ffffff" />
+            <rect x="3" y="7" width="10" height="2" rx="1" fill="#000000" />
+          </mask>
+          <circle cx="8" cy="8" r="8" fill="#ef4444" mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "invisible":
     case "offline":
     default:
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className={`shrink-0 ${className}`}
-          aria-label="Offline"
-        >
-          <circle cx="8" cy="8" r="6" stroke="#64748b" strokeWidth="2.75" fill="none" />
+        <svg {...svgProps} aria-label="Offline">
+          <circle
+            cx="8"
+            cy="8"
+            r="6.75"
+            stroke="#71717a"
+            strokeWidth="2.5"
+            fill="none"
+          />
         </svg>
       );
   }
