@@ -670,6 +670,75 @@ export type Database = {
           },
         ]
       }
+      cat_inventory: {
+        Row: {
+          acquired_at: string
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          acquired_at?: string
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          acquired_at?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cat_inventory_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "cat_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cat_inventory_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cat_items: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          price: number
+          rarity: string
+          requires_purify: boolean
+          slot: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id: string
+          name: string
+          price?: number
+          rarity: string
+          requires_purify?: boolean
+          slot: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          rarity?: string
+          requires_purify?: boolean
+          slot?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       chat_poll_votes: {
         Row: {
           created_at: string
@@ -2666,6 +2735,8 @@ export type Database = {
       profiles: {
         Row: {
           accent_color: string | null
+          avatar_config: Json | null
+          avatar_type: string
           avatar_url: string | null
           badges: string[]
           banner_gradient: Json | null
@@ -2674,6 +2745,7 @@ export type Database = {
           bio: string | null
           bounties_cancelled: number
           bounties_completed: number
+          cat_poster_url: string | null
           created_at: string
           display_name: string | null
           featured_badge: string | null
@@ -2699,6 +2771,8 @@ export type Database = {
         }
         Insert: {
           accent_color?: string | null
+          avatar_config?: Json | null
+          avatar_type?: string
           avatar_url?: string | null
           badges?: string[]
           banner_gradient?: Json | null
@@ -2707,6 +2781,7 @@ export type Database = {
           bio?: string | null
           bounties_cancelled?: number
           bounties_completed?: number
+          cat_poster_url?: string | null
           created_at?: string
           display_name?: string | null
           featured_badge?: string | null
@@ -2732,6 +2807,8 @@ export type Database = {
         }
         Update: {
           accent_color?: string | null
+          avatar_config?: Json | null
+          avatar_type?: string
           avatar_url?: string | null
           badges?: string[]
           banner_gradient?: Json | null
@@ -2740,6 +2817,7 @@ export type Database = {
           bio?: string | null
           bounties_cancelled?: number
           bounties_completed?: number
+          cat_poster_url?: string | null
           created_at?: string
           display_name?: string | null
           featured_badge?: string | null
@@ -3204,7 +3282,8 @@ export type Database = {
           id: string
           kind: string
           name: string
-          realm_id: string
+          owner_id: string | null
+          realm_id: string | null
           status: string
           url: string
         }
@@ -3215,7 +3294,8 @@ export type Database = {
           id?: string
           kind?: string
           name: string
-          realm_id: string
+          owner_id?: string | null
+          realm_id?: string | null
           status?: string
           url: string
         }
@@ -3226,7 +3306,8 @@ export type Database = {
           id?: string
           kind?: string
           name?: string
-          realm_id?: string
+          owner_id?: string | null
+          realm_id?: string | null
           status?: string
           url?: string
         }
@@ -3234,6 +3315,13 @@ export type Database = {
           {
             foreignKeyName: "realm_custom_emoji_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "realm_custom_emoji_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -5334,6 +5422,7 @@ export type Database = {
       bounty_paw_reward: { Args: never; Returns: number }
       bounty_trust_stats: { Args: { _user?: string }; Returns: Json }
       bounty_trust_stats_many: { Args: { _users: string[] }; Returns: Json }
+      buy_cat_item: { Args: { _item: string }; Returns: Json }
       can_manage_realm_bots: {
         Args: { _realm_id: string; _user_id: string }
         Returns: boolean
@@ -5458,6 +5547,16 @@ export type Database = {
           animated: boolean
           id: string
           realm_id: string
+          shortcode: string
+          status: string
+          url: string
+        }[]
+      }
+      emoji_public: {
+        Args: { _ids: string[] }
+        Returns: {
+          animated: boolean
+          id: string
           shortcode: string
           status: string
           url: string
@@ -5879,6 +5978,11 @@ export type Database = {
         Returns: Json
       }
       safe_uuid: { Args: { _text: string }; Returns: string }
+      save_cat_avatar: { Args: { _config: Json }; Returns: Json }
+      save_private_emoji: {
+        Args: { _name: string; _url: string }
+        Returns: Json
+      }
       save_realm_emoji: {
         Args: { _kind?: string; _name: string; _realm_id: string; _url: string }
         Returns: Json
