@@ -1,5 +1,12 @@
 # Roadmap
 
+## Realm and inbox polish — current request
+- [ ] Realm channel hub with categorized rooms, instant switching, and live voice occupancy.
+- [ ] Refine Realm header and move channel management actions into the hub flow.
+- [ ] Refresh bot embed cards and their configuration preview.
+- [ ] Restyle the DMs inbox in a cleaner Instagram Direct direction without changing chat behavior.
+- [ ] Verify mobile and desktop states; record any preview limitation.
+
 ## Current Realm cleanup
 - [ ] Remove Realm topic banner and consolidate gear actions into full-page settings.
 - [ ] Organize settings into square category tiles and preserve all existing controls.

@@ -8,7 +8,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -54,6 +53,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   useRealmVoiceChannels,
   useVoiceCallContext,
+  useVoiceSpeaking,
   type CallParticipantRow,
 } from "@/components/voice/VoiceCallProvider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -85,10 +85,7 @@ import {
   Trash2,
   UserCog,
   UserPlus,
-  Users,
   Copy,
-  Plus,
-  X,
   Volume2,
   Forward,
   MoreHorizontal,
@@ -181,6 +178,7 @@ import { emojiTextClass } from "@/lib/text-size";
 import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
+import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
 
 const TYPE_ICON = {
   text: Hash,
@@ -258,6 +256,7 @@ function RealmPage() {
   const [openMessageView, setOpenMessageView] = useState<"actions" | "reactions">("actions");
   const [membersOpen, setMembersOpen] = useState(false);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+  const [channelHubOpen, setChannelHubOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomKind, setNewRoomKind] = useState<RealmRoomKind>("text");
@@ -324,6 +323,10 @@ function RealmPage() {
   });
 
   const activeRoom = (rooms.data ?? []).find((r) => r.id === activeRoomId) ?? null;
+  const currentRoom = activeRoom ?? (rooms.data ?? []).find((room) => room.is_default) ?? null;
+  const CurrentRoomIcon = currentRoom
+    ? (TYPE_ICON[currentRoom.kind as keyof typeof TYPE_ICON] ?? Hash)
+    : Hash;
   const typingMembers = members.data ?? [];
   const realmTyping = useChatTyping(
     joined && realm.data && activeRoom?.kind !== "voice" && activeRoom?.kind !== "forum"
@@ -353,6 +356,7 @@ function RealmPage() {
     busy: joiningVoice,
     openView: openCallView,
   } = useVoiceCallContext();
+  const speakingUserIds = useVoiceSpeaking();
   const channelCalls = useRealmVoiceChannels(realm.data?.id);
   const channelCallsByRoom = new Map<string, RealmChannelCall>(
     ((channelCalls.data ?? []) as RealmChannelCall[]).map((entry) => [
@@ -381,53 +385,6 @@ function RealmPage() {
   const canModerate = canModerateRealm(myRole, realm.data?.owner_id, user?.id);
   const endRef = useRef<HTMLDivElement>(null);
   const messageListRef = useRef<HTMLDivElement>(null);
-  const subBarRef = useRef<HTMLDivElement>(null);
-
-  /**
-   * The channel rail is the app's second piece of chrome, so it tucks away
-   * while the reader moves down the conversation and returns on the first
-   * upward move — the same rule the shell's top bar uses, so the two never
-   * fight each other.
-   */
-  const [subBarHidden, setSubBarHidden] = useState(false);
-  useEffect(() => {
-    const el = messageListRef.current;
-    if (!el) return;
-    setSubBarHidden(false);
-    let last = el.scrollTop;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const next = el.scrollTop;
-        const delta = next - last;
-        last = next;
-        if (next < 24) setSubBarHidden(false);
-        else if (delta > 8) setSubBarHidden(true);
-        else if (delta < -8) setSubBarHidden(false);
-      });
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [activeRoomId, showVoiceChat]);
-
-  // Keep the live channel inside the rail: centre it on switch, and again when
-  // the rail is revealed after a moment of hiding.
-  useEffect(() => {
-    const row = subBarRef.current;
-    if (!row || !activeRoomId) return;
-    const chip = row.querySelector<HTMLElement>('[data-active="true"]');
-    if (!chip) return;
-    const left = chip.offsetLeft - (row.clientWidth - chip.clientWidth) / 2;
-    row.scrollTo({
-      left: Math.max(0, left),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-  }, [activeRoomId, subBarHidden]);
 
   useEffect(() => {
     if (realm.data && user) {
@@ -1142,10 +1099,20 @@ function RealmPage() {
         </div>
         <div className="flex-1 min-w-0">
           <h1 className="truncate font-display text-[17px] font-bold leading-tight">{c.name}</h1>
-          <p className="mt-0.5 flex h-4 items-center gap-1.5 overflow-hidden text-[11.5px] leading-4 text-muted-foreground">
-            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-            <span className="truncate">{c.member_count} members</span>
-          </p>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={channelHubOpen}
+            aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "all channels"}`}
+            onClick={() => setChannelHubOpen(true)}
+            className="mt-0.5 flex h-5 max-w-full items-center gap-1.5 overflow-hidden text-left text-[11.5px] leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <CurrentRoomIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <span className="truncate">{currentRoom?.name ?? "Channels"}</span>
+            <span aria-hidden="true" className="shrink-0">·</span>
+            <span className="shrink-0 tabular-nums">{c.member_count}</span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
         </div>
 
         <Button
@@ -1471,156 +1438,111 @@ function RealmPage() {
       </AlertDialog>
 
 
-      {joined && rooms.data && rooms.data.length > 0 && (
-        <div
-          ref={subBarRef}
-          data-hidden={subBarHidden}
-          className="realm-deck__bar realm-deck__bar--bottom realm-chips flex shrink-0 items-center gap-2 overflow-x-auto px-3 no-scrollbar"
-        >
-          {(rooms.data as RealmRoom[]).map((room) => {
-            const RoomIcon =
-              room.kind === "voice"
-                ? Volume2
-                : (TYPE_ICON[room.kind as keyof typeof TYPE_ICON] ?? Hash);
-            const isActive = room.id === activeRoomId;
-            const channelCall = room.kind === "voice" ? channelCallsByRoom.get(room.id) : undefined;
-            const people: CallParticipantRow[] = channelCall?.participants ?? [];
-            const inThisCall = activeCall?.channelId === room.id;
-            return (
-              <button
-                key={room.id}
-                type="button"
-                onClick={() => selectRoom(room.id)}
-                data-active={isActive ? "true" : undefined}
-                className={`flex h-9 min-h-[36px] shrink-0 snap-center items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 active:scale-[0.97] ${
-                  inThisCall
-                    ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
-                    : isActive
-                      ? "border-primary/50 bg-primary/15 text-primary"
-                      : "border-white/10 bg-surface-1 text-muted-foreground hover:border-white/20 hover:text-foreground"
-                }`}
-              >
-                {room.kind === "voice" && people.length > 0 ? (
-                  <span className="flex -space-x-1.5">
-                    {people.slice(0, 3).map((person) => (
-                      <Avatar key={person.user_id} className="h-4 w-4 ring-1 ring-background">
-                        <AvatarImage src={person.user?.avatar_url ?? undefined} />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-[8px] font-bold">
-                          {(person.user?.username ?? "?").charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    ))}
-                  </span>
-                ) : (
-                  <RoomIcon className="h-3.5 w-3.5" />
-                )}
-                {room.name}
-                {room.mods_only && (
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-label="Mods only" />
-                )}
-                {room.kind === "voice" && people.length > 0 && (
-                  <span className="text-[10px] font-bold text-emerald-300">{people.length}</span>
-                )}
-              </button>
-            );
-          })}
-          {/* Creating and renaming rooms is a mod action; members cannot even
-              open this dialog. */}
-          <Dialog open={roomsOpen} onOpenChange={setRoomsOpen}>
-            {canModerate && (
-              <DialogTrigger asChild>
-                <button
-                  type="button"
-                  className="grid h-9 min-h-[36px] w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-1 text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground"
-                  aria-label="New room"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </DialogTrigger>
-            )}
-            <DialogContent className="glass-strong max-h-[85dvh] overflow-y-auto border-white/10">
-              <DialogHeader>
-                <DialogTitle className="font-display">Rooms & channels</DialogTitle>
-              </DialogHeader>
-
-              {/* Channel settings — the lock switch is only rendered for the
-                  owner and admins, and re-checked server-side either way. */}
-              {canModerate && (rooms.data ?? []).length > 0 && (
-                <div className="space-y-2">
-                  {(rooms.data as RealmRoom[]).map((room) => (
-                    <div
-                      key={room.id}
-                      className="flex min-h-14 items-center gap-3 rounded-xl border border-white/10 glass px-3 py-2"
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5">
-                        {room.kind === "voice" ? (
-                          <Volume2 className="h-4 w-4" />
-                        ) : (
-                          <Hash className="h-4 w-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{room.name}</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {room.mods_only ? "Mods only" : "Everyone can post"}
-                        </p>
-                      </div>
-                      <Switch
-                        checked={room.mods_only}
-                        disabled={lockingRoomId === room.id}
-                        aria-label={`Mods only for ${room.name}`}
-                        onCheckedChange={(checked) => void toggleRoomLock(room, checked)}
-                      />
-                    </div>
-                  ))}
-                  <Link
-                    to="/r/$slug/settings"
-                    params={{ slug }}
-                    search={{ section: "channels" }}
-                    onClick={() => setRoomsOpen(false)}
-                    className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] text-[12px] font-semibold text-foreground/80 transition-colors hover:border-white/20 hover:text-foreground"
-                  >
-                    <Settings className="h-3.5 w-3.5" /> Rename, reorder or delete channels
-                  </Link>
-                </div>
-              )}
-
-              <div className="space-y-3">
-                <Input
-                  value={newRoomName}
-                  onChange={(e) => setNewRoomName(e.target.value)}
-                  placeholder="Room name"
-                  maxLength={40}
-                  className="glass border-white/10"
-                />
-                <div className="flex gap-2">
-                  {CREATABLE_ROOM_KINDS.map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setNewRoomKind(k)}
-                      className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold capitalize transition-colors ${
-                        newRoomKind === k
-                          ? "border-primary/40 bg-primary/10 text-primary"
-                          : "border-white/10 bg-white/[0.03] text-white/70"
-                      }`}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </div>
-                <Button
-                  onClick={handleCreateRoom}
-                  disabled={!newRoomName.trim() || creatingRoom}
-                  className="w-full bg-primary text-primary-foreground border-0 shadow-md"
-                >
-                  {creatingRoom ? "Creating…" : "Create room"}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+      {joined && (
+        <RealmChannelHub
+          open={channelHubOpen}
+          onOpenChange={setChannelHubOpen}
+          realmName={c.name}
+          rooms={rooms.data ?? []}
+          activeRoomId={activeRoomId}
+          voiceByRoom={new Map(
+            [...channelCallsByRoom].map(([roomId, channelCall]) => [roomId, channelCall.participants]),
+          )}
+          activeCallRoomId={activeCall?.channelId ?? null}
+          speakingUserIds={speakingUserIds}
+          joiningVoice={joiningVoice}
+          canModerate={canModerate}
+          onSelectRoom={selectRoom}
+          onJoinVoice={(room) => {
+            if (activeCall?.channelId === room.id) {
+              selectRoom(room.id);
+              openCallView();
+            } else {
+              selectRoom(room.id);
+              joinChannel({ id: room.id, realmId: c.id, name: room.name });
+            }
+          }}
+          onManageChannels={() => setRoomsOpen(true)}
+        />
       )}
+
+      <Dialog open={roomsOpen} onOpenChange={setRoomsOpen}>
+        <DialogContent className="glass-strong max-h-[85dvh] overflow-y-auto border-white/10">
+          <DialogHeader>
+            <DialogTitle className="font-display">Manage channels</DialogTitle>
+          </DialogHeader>
+
+          {canModerate && (rooms.data ?? []).length > 0 && (
+            <div className="space-y-2">
+              {(rooms.data as RealmRoom[]).map((room) => (
+                <div
+                  key={room.id}
+                  className="flex min-h-14 items-center gap-3 rounded-xl border border-white/10 glass px-3 py-2"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5">
+                    {room.kind === "voice" ? (
+                      <Volume2 className="h-4 w-4" />
+                    ) : (
+                      <Hash className="h-4 w-4" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{room.name}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {room.mods_only ? "Mods only" : "Everyone can post"}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={room.mods_only}
+                    disabled={lockingRoomId === room.id}
+                    aria-label={`Mods only for ${room.name}`}
+                    onCheckedChange={(checked) => void toggleRoomLock(room, checked)}
+                  />
+                </div>
+              ))}
+              <Link
+                to="/r/$slug/settings"
+                params={{ slug }}
+                search={{ section: "channels" }}
+                onClick={() => setRoomsOpen(false)}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] text-[12px] font-semibold text-foreground/80 transition-colors hover:border-white/20 hover:text-foreground"
+              >
+                <Settings className="h-3.5 w-3.5" /> Rename, reorder or delete channels
+              </Link>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <Input
+              value={newRoomName}
+              onChange={(e) => setNewRoomName(e.target.value)}
+              placeholder="Room name"
+              maxLength={40}
+              className="glass border-white/10"
+            />
+            <div className="flex gap-2">
+              {CREATABLE_ROOM_KINDS.map((kind) => (
+                <Button
+                  key={kind}
+                  type="button"
+                  variant={newRoomKind === kind ? "secondary" : "outline"}
+                  onClick={() => setNewRoomKind(kind)}
+                  className="min-h-10 flex-1 capitalize"
+                >
+                  {kind}
+                </Button>
+              ))}
+            </div>
+            <Button
+              onClick={handleCreateRoom}
+              disabled={!newRoomName.trim() || creatingRoom}
+              className="w-full bg-primary text-primary-foreground"
+            >
+              {creatingRoom ? "Creating…" : "Create room"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {activeRoom?.kind !== "voice" && activeRoom?.kind !== "forum" && (
         <PinnedBar
