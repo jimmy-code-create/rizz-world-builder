@@ -179,6 +179,7 @@ import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
+import { RealmServerMenu } from "@/components/realms/RealmServerMenu";
 import { rememberChannel, rememberedChannel } from "@/lib/realm-hub-memory";
 
 const TYPE_ICON = {
@@ -258,6 +259,8 @@ function RealmPage() {
   const [membersOpen, setMembersOpen] = useState(false);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [channelHubOpen, setChannelHubOpen] = useState(false);
+  // The "…" menu: server identity, search and the four server actions.
+  const [serverMenuOpen, setServerMenuOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomKind, setNewRoomKind] = useState<RealmRoomKind>("text");
@@ -349,29 +352,43 @@ function RealmPage() {
   }, [activeRoomId, activeRoom?.kind, realm.data?.id]);
 
   /**
-   * The channel sheet is a history entry of its own.
+   * The realm overlays (channel list, server menu) are one history entry.
    *
-   * Opening it pushes a marker state, so Android back and browser back close
-   * the sheet before the page navigates; closing it from the UI pops that same
-   * marker, so the back stack never collects dead entries.
+   * Opening either pushes a marker state, so Android back and browser back close
+   * the sheet before the page navigates; closing from the UI clears that marker
+   * in place, so the back stack never collects dead entries.
    */
-  const openChannelHub = () => {
-    setChannelHubOpen(true);
-    if (typeof window !== "undefined" && !window.history.state?.realmChannelHub) {
-      window.history.pushState({ ...(window.history.state ?? {}), realmChannelHub: true }, "");
-    }
+  const markOverlayHistory = () => {
+    if (typeof window === "undefined" || window.history.state?.realmOverlay) return;
+    window.history.pushState({ ...(window.history.state ?? {}), realmOverlay: true }, "");
   };
-  const closeChannelHub = () => {
+  const clearOverlayHistory = () => {
+    if (typeof window === "undefined" || !window.history.state?.realmOverlay) return;
+    // Replace instead of going back: picking a channel also rewrites this
+    // entry, and a `back()` here would restore the previous channel's URL
+    // under the newly opened one.
+    window.history.replaceState({ ...window.history.state, realmOverlay: undefined }, "");
+  };
+  const openChannelHub = () => {
+    setServerMenuOpen(false);
+    setChannelHubOpen(true);
+    markOverlayHistory();
+  };
+  const openServerMenu = () => {
     setChannelHubOpen(false);
-    if (typeof window !== "undefined" && window.history.state?.realmChannelHub) {
-      // Drop the marker in place instead of going back: picking a channel also
-      // rewrites this entry, and a `back()` here would restore the previous
-      // channel's URL under the newly opened one.
-      window.history.replaceState({ ...window.history.state, realmChannelHub: undefined }, "");
-    }
+    setServerMenuOpen(true);
+    markOverlayHistory();
+  };
+  const closeRealmOverlays = () => {
+    setChannelHubOpen(false);
+    setServerMenuOpen(false);
+    clearOverlayHistory();
   };
   useEffect(() => {
-    const onPop = () => setChannelHubOpen(false);
+    const onPop = () => {
+      setChannelHubOpen(false);
+      setServerMenuOpen(false);
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -1175,8 +1192,8 @@ function RealmPage() {
           variant="ghost"
           aria-label="Realm menu"
           aria-haspopup="dialog"
-          aria-expanded={channelHubOpen}
-          onClick={openChannelHub}
+          aria-expanded={serverMenuOpen}
+          onClick={openServerMenu}
           className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
         >
           <MoreHorizontal className="h-5 w-5" />
@@ -1478,9 +1495,10 @@ function RealmPage() {
 
 
       {joined && (
+        <>
         <RealmChannelHub
           open={channelHubOpen}
-          onOpenChange={(next) => (next ? openChannelHub() : closeChannelHub())}
+          onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
           realmId={c.id}
           realmName={c.name}
           realmIconUrl={c.icon_url}
@@ -1510,13 +1528,31 @@ function RealmPage() {
               joinChannel({ id: room.id, realmId: c.id, name: room.name });
             }
           }}
-          onManageChannels={() => setRoomsOpen(true)}
-          onInvite={() => void copyRealmCode()}
           onSearch={() => setSearchOpen(true)}
+        />
+
+        {/* The server menu behind the "…": who this server is and the actions,
+            without the channel list getting in the way. */}
+        <RealmServerMenu
+          open={serverMenuOpen}
+          onOpenChange={(next) => (next ? openServerMenu() : closeRealmOverlays())}
+          realmName={c.name}
+          realmIconUrl={c.icon_url}
+          realmAccent={c.accent_color}
+          memberCount={c.member_count}
+          onlineCount={
+            (members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline")
+              .length
+          }
+          canModerate={canModerate}
+          onSearch={() => setSearchOpen(true)}
+          onInvite={() => void copyRealmCode()}
           onLevels={() => setLevelsOpen(true)}
           onMembers={() => setMembersOpen(true)}
           onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
+          onManageChannels={() => setRoomsOpen(true)}
         />
+        </>
       )}
 
       <Dialog open={roomsOpen} onOpenChange={setRoomsOpen}>

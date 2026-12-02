@@ -1,17 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronDown,
-  ChevronRight,
   Hash,
   LockKeyhole,
   Megaphone,
   MessagesSquare,
   MicOff,
-  Plus,
   Search,
-  Settings,
-  Trophy,
-  UserPlus,
   Users,
   Volume2,
 } from "lucide-react";
@@ -43,15 +38,11 @@ type RealmChannelHubProps = {
   activeCallRoomId: string | null;
   speakingUserIds: string[];
   joiningVoice: boolean;
+  /** A mods-only voice room is joinable only for moderators. */
   canModerate: boolean;
   onSelectRoom: (roomId: string) => void;
   onJoinVoice: (room: RealmRoom) => void;
-  onManageChannels: () => void;
   onSearch: () => void;
-  onLevels: () => void;
-  onMembers: () => void;
-  onSettings: () => void;
-  onInvite: () => void;
 };
 
 const CATEGORY_ORDER: CategoryKey[] = ["text", "announcements", "voice", "forums"];
@@ -82,12 +73,16 @@ function memberLabel(member: VoiceRosterMember) {
 }
 
 /**
- * The server menu: a slide-up sheet with the realm's channels.
+ * The channel list: a full-height sheet, and the first thing a realm shows.
  *
- * Built on `SwipeSheet`, so the whole card is one black surface that follows a
- * pull and springs back, the backdrop dims with it, and the X lives in the grab
- * strip. The server header is a fixed block; only the channel list below it
- * scrolls.
+ * It is only the channels — who the server is lives at the top in one compact
+ * row, and the server's own menu (invite, levels, members, settings) opens from
+ * the "…" in the chat header. Tapping a channel closes this sheet and the chat
+ * underneath is already there, so a pick is one continuous gesture rather than
+ * a page load.
+ *
+ * Built on `SwipeSheet`: one black surface that follows a pull, springs back,
+ * and dims the backdrop with it.
  */
 export function RealmChannelHub({
   open,
@@ -108,12 +103,7 @@ export function RealmChannelHub({
   canModerate,
   onSelectRoom,
   onJoinVoice,
-  onManageChannels,
   onSearch,
-  onLevels,
-  onMembers,
-  onSettings,
-  onInvite,
 }: RealmChannelHubProps) {
   const groupedRooms = useMemo(() => {
     const groups: Record<CategoryKey, RealmRoom[]> = {
@@ -156,20 +146,8 @@ export function RealmChannelHub({
     onOpenChange(false);
   };
 
-  const closeThen = (action: () => void) => {
-    onOpenChange(false);
-    action();
-  };
-
   const accent = realmAccent || "#5865F2";
   const initial = (realmName || "?").charAt(0).toUpperCase();
-
-  const quickActions = [
-    { label: "Invite", icon: UserPlus, onClick: () => closeThen(onInvite) },
-    { label: "Levels", icon: Trophy, onClick: () => closeThen(onLevels) },
-    { label: "Members", icon: Users, onClick: () => closeThen(onMembers) },
-    { label: "Settings", icon: Settings, onClick: () => closeThen(onSettings) },
-  ];
 
   return (
     <SwipeSheet
@@ -177,93 +155,62 @@ export function RealmChannelHub({
       onOpenChange={onOpenChange}
       title={`${realmName} channels`}
       showClose
+      fullHeight
       className="realm-hub-sheet"
       bodyClassName="px-2"
       header={
-        <div className="px-4 pb-3">
-          <div className="flex min-w-0 items-center gap-3 pr-10">
-            <span
-              className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl text-[20px] font-bold text-white ring-1 ring-white/10"
-              style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}
-            >
-              {realmIconUrl ? (
-                <img
-                  src={realmIconUrl}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                initial
-              )}
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate font-display text-[19px] font-bold leading-tight">
-                {realmName}
-              </h2>
-              <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
-                <span className="inline-flex shrink-0 items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                  <span className="tabular-nums">{onlineCount ?? 0} Online</span>
-                </span>
-                <span aria-hidden className="text-muted-foreground/50">
-                  ·
-                </span>
-                <span className="truncate tabular-nums">{memberCount ?? 0} Members</span>
-              </p>
-            </div>
+        <div className="flex min-w-0 items-center gap-3 px-4 pb-3 pr-10">
+          <span
+            className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl text-[17px] font-bold text-white ring-1 ring-white/10"
+            style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}
+          >
+            {realmIconUrl ? (
+              <img
+                src={realmIconUrl}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initial
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-[17px] font-bold leading-tight">
+              {realmName}
+            </h2>
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="tabular-nums">{onlineCount ?? 0} Online</span>
+              </span>
+              <span aria-hidden className="text-muted-foreground/50">
+                ·
+              </span>
+              <span className="truncate tabular-nums">{memberCount ?? 0} Members</span>
+            </p>
           </div>
-
           <button
             type="button"
-            onClick={() => closeThen(onSearch)}
-            className="mt-3 flex h-10 w-full items-center gap-2 rounded-lg bg-white/[0.055] px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-white/[0.09] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => {
+              onOpenChange(false);
+              onSearch();
+            }}
+            aria-label={`Search ${realmName}`}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
           >
-            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Search {realmName}</span>
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
-
-          <div className="mt-2 grid grid-cols-4 gap-2">
-            {quickActions.map(({ label, icon: Icon, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={onClick}
-                className="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-1.5 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/[0.065] text-foreground/90">
-                  <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
-                </span>
-                <span className="max-w-full truncate text-[10.5px] font-semibold text-muted-foreground">
-                  {label}
-                </span>
-              </button>
-            ))}
-          </div>
         </div>
       }
     >
-      {/* A new realm swaps in with a fade instead of the sheet re-entering. */}
+      {/* A new realm's list fades in rather than re-entering the sheet. */}
       <div key={realmId ?? realmName} className="realm-hub-swap">
-        {canModerate && (
-          <button
-            type="button"
-            onClick={() => closeThen(onManageChannels)}
-            className="mb-1 flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="grid h-[18px] w-[18px] place-items-center rounded-full border border-white/25">
-              <Plus className="h-3 w-3" aria-hidden="true" />
-            </span>
-            <span className="truncate">Manage Channels</span>
-            <ChevronRight className="ml-auto h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
-          </button>
-        )}
-
         {loading && rooms.length === 0 ? (
           // Skeletons, not "No channels yet": the list is on its way.
           <div className="space-y-1.5 px-2 py-2" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="flex items-center gap-2.5 py-1">
+            {Array.from({ length: 7 }, (_, index) => (
+              <div key={index} className="flex items-center gap-2.5 py-1.5">
                 <span className="h-[18px] w-[18px] shrink-0 rounded-md bg-white/[0.07]" />
                 <span
                   className="h-3 rounded-full bg-white/[0.07]"
@@ -273,12 +220,12 @@ export function RealmChannelHub({
             ))}
           </div>
         ) : rooms.length === 0 ? (
-          <div className="grid min-h-40 place-items-center px-6 text-center">
+          <div className="grid min-h-52 place-items-center px-6 text-center">
             <div>
               <Users className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
               <p className="mt-3 text-sm font-semibold">No channels yet</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {canModerate ? "Create the first room for this Realm." : "Check back soon."}
+                Check back soon — or open the server menu to make the first one.
               </p>
             </div>
           </div>
@@ -433,3 +380,4 @@ export function RealmChannelHub({
     </SwipeSheet>
   );
 }
+

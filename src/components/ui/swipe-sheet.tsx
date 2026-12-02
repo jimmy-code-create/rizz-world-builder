@@ -29,6 +29,7 @@ export function SwipeSheet({
   bodyClassName,
   showClose = false,
   floatingHandle = false,
+  fullHeight = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -49,6 +50,8 @@ export function SwipeSheet({
   /** Lays the grab strip over the content instead of above it, so a hero header
    *  can begin at the sheet's top edge. The strip stays the drag surface. */
   floatingHandle?: boolean;
+  /** A page-like sheet: the card fills its height whether or not it is full. */
+  fullHeight?: boolean;
 }) {
   const controls = useDragControls();
   const sheet = useAnimationControls();
@@ -81,6 +84,7 @@ export function SwipeSheet({
           // The portal box is a frame only: transparent, no border or shadow.
           // styles.css makes this win over the generic bottom-sheet glass.
           "swipe-sheet max-h-[86dvh] gap-0 overflow-visible border-0 bg-transparent p-0 shadow-none",
+          fullHeight && "max-h-[94dvh]",
           className,
         )}
       >
@@ -108,7 +112,10 @@ export function SwipeSheet({
             else settle();
           }}
           animate={sheet}
-          className="flex max-h-[inherit] flex-col overflow-hidden rounded-t-[26px] bg-black"
+          className={cn(
+            "flex flex-col overflow-hidden rounded-t-[26px] bg-black",
+            fullHeight ? "h-[92dvh]" : "max-h-[inherit]",
+          )}
         >
           {/* The whole strip is the grab surface, not just the pill: one thumb
               on the header always finds the drag. The X keeps its own tap
