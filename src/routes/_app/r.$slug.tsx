@@ -346,6 +346,17 @@ function RealmPage() {
   useEffect(() => {
     setReplyTo(null);
   }, [activeRoomId, activeRoom?.kind, realm.data?.id]);
+
+  // Channels-first entry: a member who lands in a realm with no channel chosen
+  // yet gets the Discord-style hub once, so the room list is the first thing
+  // they see. After they pick a channel the choice is remembered.
+  const hubIntroducedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const realmId = realm.data?.id;
+    if (!joined || !realmId || !rooms.data || hubIntroducedFor.current === realmId) return;
+    hubIntroducedFor.current = realmId;
+    if (!activeRoomId) setChannelHubOpen(true);
+  }, [joined, realm.data?.id, rooms.data, activeRoomId]);
   const textRooms = (rooms.data ?? []).filter((r) => r.kind !== "voice");
   const voiceRoomsList = (rooms.data ?? []).filter((r) => r.kind === "voice");
 
@@ -1097,50 +1108,34 @@ function RealmPage() {
             <Icon className="h-5 w-5 text-white" />
           )}
         </div>
-        <div className="flex-1 min-w-0">
-          <h1 className="truncate font-display text-[17px] font-bold leading-tight">{c.name}</h1>
+        <div className="flex min-w-0 flex-1 justify-center">
           <button
             type="button"
             aria-haspopup="dialog"
             aria-expanded={channelHubOpen}
-            aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "all channels"}`}
+            aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "general"}`}
             onClick={() => setChannelHubOpen(true)}
-            className="mt-0.5 flex h-5 max-w-full items-center gap-1.5 overflow-hidden text-left text-[11.5px] leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-left transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
           >
-            <CurrentRoomIcon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="truncate">{currentRoom?.name ?? "Channels"}</span>
-            <span aria-hidden="true" className="shrink-0">·</span>
-            <span className="shrink-0 tabular-nums">{c.member_count}</span>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="truncate text-sm font-semibold text-foreground">
+              {currentRoom?.kind === "voice" ? "" : "#"}
+              {currentRoom?.name ?? "general"}
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </button>
         </div>
 
         <Button
           size="icon"
           variant="ghost"
-          className="realm-deck__action"
-          aria-label="Search messages"
-          onClick={() => setSearchOpen(true)}
+          aria-label="Realm menu"
+          aria-haspopup="dialog"
+          aria-expanded={channelHubOpen}
+          onClick={() => setChannelHubOpen(true)}
+          className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
         >
-          <Search className="h-5 w-5" />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="realm-deck__action"
-          aria-label="Levels"
-          onClick={() => setLevelsOpen(true)}
-        >
-          <Trophy className="h-5 w-5" />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="realm-deck__action"
-          aria-label="Realm settings"
-          onClick={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
-        >
-          <Settings className="h-5 w-5" />
+          <MoreHorizontal className="h-5 w-5" />
         </Button>
         <Dialog open={membersOpen} onOpenChange={setMembersOpen}>
           <DialogContent className="glass-strong border-white/10">
@@ -1443,6 +1438,9 @@ function RealmPage() {
           open={channelHubOpen}
           onOpenChange={setChannelHubOpen}
           realmName={c.name}
+          realmIconUrl={c.icon_url}
+          realmAccent={c.accent_color}
+          memberCount={c.member_count}
           rooms={rooms.data ?? []}
           activeRoomId={activeRoomId}
           voiceByRoom={new Map(
@@ -1463,6 +1461,10 @@ function RealmPage() {
             }
           }}
           onManageChannels={() => setRoomsOpen(true)}
+          onSearch={() => setSearchOpen(true)}
+          onLevels={() => setLevelsOpen(true)}
+          onMembers={() => setMembersOpen(true)}
+          onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
         />
       )}
 
