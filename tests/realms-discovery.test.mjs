@@ -9,7 +9,7 @@
  * Run: node tests/realms-discovery.test.mjs
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 let passed = 0;
 async function check(name, fn) {
@@ -30,10 +30,9 @@ const migration = read("supabase/migrations/20261117000000_realm_covers.sql");
 const types = read("src/integrations/supabase/types.ts");
 const officials = read("src/lib/official-realms.ts");
 const page = read("src/routes/_app/realms.tsx");
-const picker = read("src/components/realms/RealmCoverPicker.tsx");
 const sheet = read("src/components/realms/EditRealmSheet.tsx");
 const detail = read("src/routes/_app/r.$slug.tsx");
-const cover = read("src/lib/realm-cover.ts");
+const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
 
 await check("covers are an additive realm column", () => {
   assert.ok(migration.includes("ADD COLUMN IF NOT EXISTS cover_url"), "no cover column");
@@ -82,15 +81,14 @@ await check("your rooms are one list of identical rows", () => {
   assert.ok(!page.includes("rounded-[24px]"), "the old card radius is back");
 });
 
-await check("animated covers are accepted and shown", () => {
-  assert.ok(cover.includes("image/gif,image/webp"), "GIF/WebP covers are rejected");
-  assert.ok(cover.includes("uploadRealmCover"), "no cover upload path");
-  assert.ok(picker.includes("REALM_COVER_ACCEPT"), "picker does not use the shared accept list");
-  assert.ok(
-    sheet.includes("coverUrl") && sheet.includes("removeCover"),
-    "edit sheet cannot save a cover",
-  );
-  assert.ok(detail.includes("cover_url:"), "realm header does not map the cover");
+await check("realms have no cover or banner option left", () => {
+  // Removed on request: not hidden, not disabled — gone from the app.
+  assert.ok(!exists("src/components/realms/RealmCoverPicker.tsx"), "cover picker still exists");
+  assert.ok(!exists("src/lib/realm-cover.ts"), "cover helpers still exist");
+  assert.ok(!page.includes("RealmCoverPicker"), "realms page still mounts a cover picker");
+  assert.ok(!page.includes("cover_url"), "realms page still reads a cover");
+  assert.ok(!sheet.includes("coverUrl"), "edit sheet still saves a cover");
+  assert.ok(!detail.includes("cover_url:"), "realm header still maps the cover");
 });
 
 await check("a missing migration does not empty the existing lists", () => {

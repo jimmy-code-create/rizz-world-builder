@@ -267,7 +267,9 @@ function RealmPage() {
   const [openMessageView, setOpenMessageView] = useState<"actions" | "reactions">("actions");
   const [membersOpen, setMembersOpen] = useState(false);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
-  const [channelHubOpen, setChannelHubOpen] = useState(false);
+  // `?channels=1` (a tap in the rooms list) opens the channel page from the
+  // very first paint, so the chat's messages never flash before the list.
+  const [channelHubOpen, setChannelHubOpen] = useState(search.channels === "1");
   // The "…" menu: server identity, search and the four server actions.
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
   // The Channels page: create, group, reorder, rename and delete channels.
@@ -464,9 +466,13 @@ function RealmPage() {
   const messageListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (realm.data && user) {
-      isRealmMember(realm.data.id, user.id).then(setJoined);
-    }
+    if (!realm.data || !user) return;
+    void isRealmMember(realm.data.id, user.id).then((member) => {
+      setJoined(member);
+      // A realm opened from Discover is not joined yet: the channel page has
+      // nothing to show there, so it steps aside for the join screen.
+      if (!member) setChannelHubOpen(false);
+    });
   }, [realm.data, user]);
 
   useEffect(() => {
@@ -802,7 +808,39 @@ function RealmPage() {
     };
   }, [search.message, realm.data?.id, activeRoomId, roomMessages.dataUpdatedAt]);
 
-  if (realm.isLoading) return <div className="h-64 animate-pulse rounded-3xl glass" />;
+  if (realm.isLoading)
+    return (
+      <>
+        <div className="h-64 animate-pulse rounded-3xl glass" />
+        {/* The channel page is the first thing on screen when the realm was
+            opened from the rooms list — it does not wait for the chat below it. */}
+        <RealmChannelHub
+          open={channelHubOpen}
+          onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
+          onBack={() => {
+            closeRealmOverlays();
+            void nav({ to: "/realms" });
+          }}
+          realmId={null}
+          realmName={slug}
+          memberCount={0}
+          onlineCount={0}
+          rooms={[]}
+          loading
+          activeRoomId={null}
+          voiceByRoom={new Map()}
+          activeCallRoomId={null}
+          speakingUserIds={[]}
+          joiningVoice={false}
+          canModerate={false}
+          onSelectRoom={selectRoom}
+          onJoinVoice={() => {
+            // Channels arrive with the realm; a tap before then is a no-op.
+          }}
+          onSearch={() => setSearchOpen(true)}
+        />
+      </>
+    );
   if (!realm.data)
     return (
       <div className="text-center py-20">
@@ -1435,7 +1473,6 @@ function RealmPage() {
             name: c.name,
             topic: c.topic ?? null,
             icon_url: c.icon_url ?? null,
-            cover_url: (c as { cover_url?: string | null }).cover_url ?? null,
           }}
         />
       )}
@@ -1603,9 +1640,7 @@ function RealmPage() {
       </AlertDialog>
 
 
-      {joined && (
-        <>
-        <RealmChannelHub
+      <RealmChannelHub
           open={channelHubOpen}
           onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
           onBack={() => {
@@ -1645,8 +1680,9 @@ function RealmPage() {
           onSearch={() => setSearchOpen(true)}
         />
 
-        {/* The server menu behind the "…": who this server is and the actions,
-            without the channel list getting in the way. */}
+      {/* The server menu behind the "…": who this server is and the actions,
+          without the channel list getting in the way. */}
+      {joined && (
         <RealmServerMenu
           open={serverMenuOpen}
           onOpenChange={(next) => (next ? openServerMenu() : closeRealmOverlays())}
@@ -1666,7 +1702,6 @@ function RealmPage() {
           onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
           onManageChannels={() => setChannelsManagerOpen(true)}
         />
-        </>
       )}
 
       {/* The Channels page: the whole management surface, replacing the old

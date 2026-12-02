@@ -5971,3 +5971,22 @@ body {
   /* In flow, but only rendered while the field is empty, so it can never end up
      in the value the message is built from. */
 }
+
+/* ---------------------------------------------------------------
+   Full-screen realm pages (channels, manage channels, search)
+   A real page, not a sheet: it rises over the chat when it opens and
+   drops away when it closes. Transform only, so the whole animation
+   stays on the compositor while the list underneath still scrolls.
+   --------------------------------------------------------------- */
+.realm-fullpage {
+  transition:
+    transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-fullpage {
+    transition-duration: 1ms;
+  }
+}

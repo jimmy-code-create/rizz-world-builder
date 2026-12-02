@@ -230,11 +230,8 @@ export function RealmSearchPage({
       aria-label={`Search ${realmName}`}
       aria-hidden={!open}
       className={cn(
-        "realm-search-page fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-black",
-        "transition-[transform,opacity] duration-200 ease-out will-change-transform",
-        open
-          ? "pointer-events-auto translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-4 opacity-0",
+        "realm-search-page realm-fullpage fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-black",
+        open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >
       <div

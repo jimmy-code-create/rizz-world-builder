@@ -10,7 +10,6 @@ import {
   extractRealmInviteCode,
 } from "@/lib/realms";
 import { updateRealmDetails } from "@/lib/realms.functions";
-import { realmCoverProblem, uploadRealmCover } from "@/lib/realm-cover";
 import { OFFICIAL_REALMS, type OfficialRealm } from "@/lib/official-realms";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -44,7 +43,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { RealmCoverPicker } from "@/components/realms/RealmCoverPicker";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/realms")({
@@ -60,7 +58,6 @@ type RealmRow = {
   name: string;
   topic: string | null;
   icon_url: string | null;
-  cover_url: string | null;
   accent_color: string | null;
   kind: "text" | "announcement" | "voice" | "drops";
   is_public: boolean;
@@ -140,7 +137,7 @@ function RealmArt({
 }) {
   const accent = realmAccent(realm, official);
   const initial = (realm.name || official?.name || "?").charAt(0).toUpperCase();
-  const image = realm.icon_url ?? realm.cover_url;
+  const image = realm.icon_url;
 
   return (
     <div
@@ -481,8 +478,6 @@ function RealmsPage() {
   const [accent, setAccent] = useState("#c9ff3d");
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [iconPreview, setIconPreview] = useState<string | null>(null);
-  const [coverFile, setCoverFile] = useState<File | null>(null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(true);
   const [creating, setCreating] = useState(false);
 
@@ -629,11 +624,6 @@ function RealmsPage() {
       toast.error("Choose a PNG, JPG, WebP, or GIF under 5 MB");
       return;
     }
-    const coverProblem = realmCoverProblem(coverFile);
-    if (coverProblem) {
-      toast.error(coverProblem);
-      return;
-    }
     setCreating(true);
     try {
       const realm = await createRealmSecure({
@@ -671,25 +661,13 @@ function RealmsPage() {
         }
       }
 
-      let coverUrl: string | null = null;
-      if (coverFile) {
-        try {
-          coverUrl = await uploadRealmCover(coverFile, user.id, realm.id);
-        } catch (coverError) {
-          toast.error(
-            `Realm created, but its cover couldn't be saved: ${coverError instanceof Error ? coverError.message : "upload failed"}`,
-          );
-        }
-      }
-
-      if (iconUrl || coverUrl) {
+      if (iconUrl) {
         try {
           await updateRealmDetails({
             realmId: realm.id,
             name: name.trim(),
             description: topic.trim() || null,
             iconUrl: iconUrl ?? undefined,
-            coverUrl: coverUrl ?? undefined,
           });
         } catch (detailsError) {
           toast.error(
@@ -705,11 +683,8 @@ function RealmsPage() {
       setName("");
       setTopic("");
       setIconFile(null);
-      setCoverFile(null);
       if (iconPreview) URL.revokeObjectURL(iconPreview);
-      if (coverPreview) URL.revokeObjectURL(coverPreview);
       setIconPreview(null);
-      setCoverPreview(null);
       nav({ to: "/r/$slug", params: { slug: realm.slug } });
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Couldn't create the realm");
@@ -919,28 +894,6 @@ function RealmsPage() {
                       onChange={(event) => handlePickRealmIcon(event.target.files?.[0])}
                     />
                   </label>
-
-                  <RealmCoverPicker
-                    file={coverFile}
-                    preview={coverPreview}
-                    existingUrl={null}
-                    remove={false}
-                    onPick={(picked) => {
-                      const problem = realmCoverProblem(picked);
-                      if (problem) {
-                        toast.error(problem);
-                        return;
-                      }
-                      if (coverPreview) URL.revokeObjectURL(coverPreview);
-                      setCoverFile(picked);
-                      setCoverPreview(URL.createObjectURL(picked));
-                    }}
-                    onRemove={() => {
-                      if (coverPreview) URL.revokeObjectURL(coverPreview);
-                      setCoverFile(null);
-                      setCoverPreview(null);
-                    }}
-                  />
 
                   <Input
                     placeholder="Realm name"
