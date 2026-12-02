@@ -26,8 +26,8 @@ import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { CustomStatusLine, StatusIcon } from "@/components/presence/StatusDot";
-import { publicCustomStatus, usePresenceMap } from "@/lib/presence";
+import { AvatarStatusCutout, StatusIcon } from "@/components/presence/StatusDot";
+import { usePresenceMap } from "@/lib/presence";
 import { RizzCat } from "@/components/RizzCat";
 
 export const Route = createFileRoute("/_app/dms")({
@@ -604,7 +604,7 @@ function DMsPage() {
 
       {/* "Groups" dedicated tab */}
       {tab === "groups" && !selecting && (
-        <div className="space-y-2 mb-4">
+        <div className="mb-4">
           <div className="flex items-center justify-between mb-1">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Your Groups
@@ -635,12 +635,12 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="w-full rounded-xl p-3 border border-border bg-card hover:bg-surface-2 flex items-center gap-3 text-left transition-colors"
+                className="w-full border-b border-border/40 px-4 py-2.5 hover:bg-muted/30 active:bg-muted/40 flex items-center gap-3 text-left transition-colors"
               >
-                <GroupAvatar group={g} />
+                <GroupAvatar group={g} size="sm" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate text-foreground">{g.name}</p>
-                  <p className="text-xs text-muted-foreground truncate flex items-center gap-1 mt-0.5">
+                  <p className="truncate text-[15px] font-medium text-foreground">{g.name}</p>
+                  <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
                     <Users className="h-3.5 w-3.5 shrink-0" /> {g.member_count} member
                     {g.member_count === 1 ? "" : "s"}
                   </p>
@@ -671,10 +671,9 @@ function DMsPage() {
               ))}
             </div>
           )}
-          <div className="divide-y divide-white/[0.05]">
+          <div>
           {activeThreads.map(({ other, last, unread }) => {
             const isSelected = selectedSet.has(other.id);
-            const peerStatus = publicCustomStatus(presence.rows[other.id], false);
             return (
               <Fragment key={other.id}>
                 <button
@@ -702,58 +701,69 @@ function DMsPage() {
                     setRowMenu(other);
                   }}
                   aria-pressed={selecting ? isSelected : undefined}
-                  className={`flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
-                    isSelected
-                      ? "bg-primary/10"
-                      : "hover:bg-white/[0.03] active:bg-white/[0.05]"
+                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-border/40 px-4 py-2.5 text-left transition-colors ${
+                    isSelected ? "bg-primary/10" : "hover:bg-muted/30 active:bg-muted/40"
                   }`}
                 >
                   <div className="relative shrink-0">
-                    <Avatar
-                      className={`h-[52px] w-[52px] ${isSelected ? "ring-2 ring-primary" : "ring-1 ring-border"}`}
-                    >
-                      <AvatarImage src={other.avatar_url ?? undefined} />
-                      <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-sm">
-                        {(other.username ?? "?").charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    {/* Instagram story ring for a hot conversation: unread or picked. */}
                     <span
-                      className="absolute bottom-0 right-0 z-[2] grid place-items-center rounded-full ring-2 ring-background"
+                      className={`block rounded-full p-[2px] ${
+                        unread > 0 || isSelected
+                          ? "bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5]"
+                          : "bg-transparent"
+                      }`}
+                    >
+                      <Avatar
+                        className={`h-11 w-11 border-2 ${isSelected ? "border-primary" : "border-background"}`}
+                      >
+                        <AvatarImage src={other.avatar_url ?? undefined} />
+                        <AvatarFallback className="bg-surface-2 text-foreground text-[13px] font-semibold">
+                          {(other.username ?? "?").charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    </span>
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-[15px] w-[15px] place-items-center"
                       aria-hidden="true"
                     >
-                      <StatusIcon status={presence.statusOf(other.id)} size={14} />
+                      <AvatarStatusCutout size={11} />
+                      <StatusIcon status={presence.statusOf(other.id)} size={11} />
                     </span>
                     {isSelected && (
-                      <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+                      <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
                         <Check className="h-3 w-3" strokeWidth={3} />
                       </span>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p
-                      className={`truncate text-[15px] text-foreground ${unread > 0 ? "font-bold" : "font-semibold"}`}
-                    >
-                      {other.display_name || other.username}
-                    </p>
-                    {peerStatus && (
-                      <CustomStatusLine
-                        status={peerStatus}
-                        className="text-[12px] text-muted-foreground"
-                      />
-                    )}
-                    <p
-                      className={`truncate text-[13px] ${unread > 0 ? "text-foreground" : "text-muted-foreground"}`}
-                    >
-                      {previewText(last.body)}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5 self-start pt-1">
-                    <span className="text-[11px] tabular-nums text-muted-foreground">
-                      {fmtTime(last.created_at)}
-                    </span>
-                    {unread > 0 && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
-                    )}
+                    <div className="flex items-baseline gap-2">
+                      <p
+                        className={`min-w-0 flex-1 truncate text-[15px] text-foreground ${
+                          unread > 0 ? "font-semibold" : "font-medium"
+                        }`}
+                      >
+                        {other.display_name || other.username}
+                      </p>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        {fmtTime(last.created_at)}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-2">
+                      <p
+                        className={`min-w-0 flex-1 truncate text-sm ${
+                          unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"
+                        }`}
+                      >
+                        {previewText(last.body)}
+                      </p>
+                      {unread > 0 && (
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full bg-primary"
+                          aria-label={`${unread} unread`}
+                        />
+                      )}
+                    </div>
                   </div>
                 </button>
                 <Sheet
