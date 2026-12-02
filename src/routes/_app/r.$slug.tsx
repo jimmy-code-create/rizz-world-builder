@@ -209,8 +209,11 @@ export const Route = createFileRoute("/_app/r/$slug")({
   // live in the URL so a link lands where it was meant to.
   validateSearch: (
     search: Record<string, unknown>,
-  ): { room?: string; post?: string; message?: string } => ({
+  ): { room?: string; post?: string; message?: string; channels?: string } => ({
     room: typeof search.room === "string" && search.room ? search.room : undefined,
+    // A realm opened from the rooms list always lands on its channel page,
+    // even if this device still remembers a channel in it.
+    channels: search.channels === "1" ? "1" : undefined,
     post: typeof search.post === "string" && search.post ? search.post : undefined,
     // A mention notification points at one message: open its channel and land on it.
     message: typeof search.message === "string" && search.message ? search.message : undefined,
@@ -401,9 +404,10 @@ function RealmPage() {
     const realmId = realm.data?.id;
     if (!joined || !realmId || !rooms.data || hubIntroducedFor.current === realmId) return;
     hubIntroducedFor.current = realmId;
-    // A link that names a channel goes straight to it; a plain realm tap opens
-    // the channel list first.
-    if (!activeRoomId && !search.room) openChannelHub();
+    // A link that names a channel goes straight to it; tapping a realm in the
+    // rooms list (`?channels=1`) always opens the channel page first, and so
+    // does landing on a realm with no channel chosen yet.
+    if (search.channels === "1" || (!activeRoomId && !search.room)) openChannelHub();
     // `openChannelHub` is stable enough for this one-shot guard.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined, realm.data?.id, rooms.data, activeRoomId]);
@@ -1146,13 +1150,20 @@ function RealmPage() {
         className="realm-deck__bar realm-deck__bar--top chrome relative z-20 flex shrink-0 items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-4"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
-        <Link
-          to="/realms"
-          aria-label="Back to realms"
+        {/* Back goes to the channel page, not straight out of the realm: that
+            is how another channel is one tap away. The channel page's own back
+            arrow is what leaves for the rooms list. */}
+        <button
+          type="button"
+          onClick={() => {
+            if (activeRoomId) openChannelHub();
+            else void nav({ to: "/realms" });
+          }}
+          aria-label={activeRoomId ? "Back to channels" : "Back to realms"}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-white/5"
         >
           <ArrowLeft className="h-5 w-5" />
-        </Link>
+        </button>
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] ring-1 ring-primary/45"
           style={{ background: `linear-gradient(135deg, ${c.accent_color || "#38bdf8"}, #2563eb)` }}
@@ -1499,6 +1510,10 @@ function RealmPage() {
         <RealmChannelHub
           open={channelHubOpen}
           onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
+          onBack={() => {
+            closeRealmOverlays();
+            void nav({ to: "/realms" });
+          }}
           realmId={c.id}
           realmName={c.name}
           realmIconUrl={c.icon_url}

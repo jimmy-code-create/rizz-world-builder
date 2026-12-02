@@ -291,6 +291,7 @@ function RealmSpotlight({
       <Link
         to="/r/$slug"
         params={{ slug: realm.slug }}
+        search={{ channels: "1" }}
         aria-label={`Open ${official?.name ?? realm.name}`}
         className="absolute inset-0 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
@@ -352,6 +353,7 @@ function RealmRow({
       <Link
         to="/r/$slug"
         params={{ slug: realm.slug }}
+        search={{ channels: "1" }}
         aria-label={`Open ${realm.name}`}
         className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
