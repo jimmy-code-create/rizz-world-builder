@@ -1441,6 +1441,10 @@ function RealmPage() {
           realmIconUrl={c.icon_url}
           realmAccent={c.accent_color}
           memberCount={c.member_count}
+          onlineCount={
+            (members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline")
+              .length
+          }
           rooms={rooms.data ?? []}
           activeRoomId={activeRoomId}
           voiceByRoom={new Map(
@@ -1461,6 +1465,7 @@ function RealmPage() {
             }
           }}
           onManageChannels={() => setRoomsOpen(true)}
+          onInvite={() => void copyRealmCode()}
           onSearch={() => setSearchOpen(true)}
           onLevels={() => setLevelsOpen(true)}
           onMembers={() => setMembersOpen(true)}
