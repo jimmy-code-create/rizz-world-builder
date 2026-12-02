@@ -3895,6 +3895,31 @@ button:active > .motion-icon {
   animation: none !important;
 }
 
+/* The realm channel sheet (SwipeSheet): one opaque surface. The body fades
+   when a different realm's channels swap in, so a swap never re-slides the
+   whole sheet. */
+@keyframes realm-hub-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.realm-hub-swap {
+  animation: realm-hub-swap-in 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .realm-hub-swap {
+    animation: none !important;
+  }
+}
+[data-reduced-motion="true"] .realm-hub-swap {
+  animation: none !important;
+}
+
 /* Reaction rows scroll sideways and keep the scrollbar out of the design.
    The inline padding means the first and last chip keep their rounded corners
    instead of being sliced flat by the scroll container. */

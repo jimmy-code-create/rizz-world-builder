@@ -599,8 +599,6 @@ function RealmsPage() {
   // One room carries the page: your top room when you're home, or the first
   // RIZZ-run room in the directory. Everything else becomes a ruled row, so
   // the page has hierarchy instead of a stack of identical cards.
-  const mineLead = myShown[0];
-  const mineRest = myShown.slice(1);
   const discoverLead = shownFeatured[0] ?? null;
   const discoverRows: { realm: RealmRow; official: OfficialRealm | null }[] = [
     ...(discoverLead ? shownFeatured.slice(1) : []),
@@ -1143,26 +1141,18 @@ function RealmsPage() {
               </div>
             ) : null}
 
-            {!myMemberships.isLoading && !myMemberships.isError && mineLead ? (
-              <>
-                <div className="mt-4">
-                  <RealmSpotlight realm={mineLead.realm} role={mineLead.role} />
-                </div>
-                {mineRest.length > 0 ? (
-                  <section className="mt-7">
-                    <SectionHeading title="Also yours" count={mineRest.length} />
-                    <div className="mt-2 border-t border-border">
-                      {mineRest.map((membership) => (
-                        <RealmRow
-                          key={membership.realm.id}
-                          realm={membership.realm}
-                          role={membership.role}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-              </>
+            {/* One row per room, yours included: the room you happen to use most
+                (or the official one) is not drawn as a different kind of thing. */}
+            {!myMemberships.isLoading && !myMemberships.isError && myShown.length > 0 ? (
+              <div className="mt-3 border-t border-border">
+                {myShown.map((membership) => (
+                  <RealmRow
+                    key={membership.realm.id}
+                    realm={membership.realm}
+                    role={membership.role}
+                  />
+                ))}
+              </div>
             ) : null}
           </section>
         ) : (

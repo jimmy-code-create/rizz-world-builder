@@ -179,6 +179,7 @@ import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
+import { rememberChannel, rememberedChannel } from "@/lib/realm-hub-memory";
 
 const TYPE_ICON = {
   text: Hash,
@@ -347,6 +348,34 @@ function RealmPage() {
     setReplyTo(null);
   }, [activeRoomId, activeRoom?.kind, realm.data?.id]);
 
+  /**
+   * The channel sheet is a history entry of its own.
+   *
+   * Opening it pushes a marker state, so Android back and browser back close
+   * the sheet before the page navigates; closing it from the UI pops that same
+   * marker, so the back stack never collects dead entries.
+   */
+  const openChannelHub = () => {
+    setChannelHubOpen(true);
+    if (typeof window !== "undefined" && !window.history.state?.realmChannelHub) {
+      window.history.pushState({ ...(window.history.state ?? {}), realmChannelHub: true }, "");
+    }
+  };
+  const closeChannelHub = () => {
+    setChannelHubOpen(false);
+    if (typeof window !== "undefined" && window.history.state?.realmChannelHub) {
+      // Drop the marker in place instead of going back: picking a channel also
+      // rewrites this entry, and a `back()` here would restore the previous
+      // channel's URL under the newly opened one.
+      window.history.replaceState({ ...window.history.state, realmChannelHub: undefined }, "");
+    }
+  };
+  useEffect(() => {
+    const onPop = () => setChannelHubOpen(false);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   // Channels-first entry: a member who lands in a realm with no channel chosen
   // yet gets the Discord-style hub once, so the room list is the first thing
   // they see. After they pick a channel the choice is remembered.
@@ -355,7 +384,11 @@ function RealmPage() {
     const realmId = realm.data?.id;
     if (!joined || !realmId || !rooms.data || hubIntroducedFor.current === realmId) return;
     hubIntroducedFor.current = realmId;
-    if (!activeRoomId) setChannelHubOpen(true);
+    // A link that names a channel goes straight to it; a plain realm tap opens
+    // the channel list first.
+    if (!activeRoomId && !search.room) openChannelHub();
+    // `openChannelHub` is stable enough for this one-shot guard.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined, realm.data?.id, rooms.data, activeRoomId]);
   const textRooms = (rooms.data ?? []).filter((r) => r.kind !== "voice");
   const voiceRoomsList = (rooms.data ?? []).filter((r) => r.kind === "voice");
@@ -431,15 +464,24 @@ function RealmPage() {
     };
   }, [realm.data, activeRoomId, qc]);
 
-  // Default to the room the link named, then the realm's default room.
+  // Default to the room the link named, then the channel this device last had
+  // open in this realm, then the realm's default room.
   useEffect(() => {
     if (activeRoomId) return;
     const list = rooms.data ?? [];
     if (list.length === 0) return;
-    const linked = search.room ? list.find((r) => r.id === search.room) : undefined;
-    const def = linked ?? list.find((r) => r.is_default) ?? list[0];
+    // Deep links may name a room by id (`?room=<uuid>`) or by channel name,
+    // which is what `/r/<realm>/<channel>` redirects to.
+    const slug = (value: string) => value.trim().toLowerCase().replace(/\s+/g, "-");
+    const linked = search.room
+      ? (list.find((r) => r.id === search.room) ??
+        list.find((r) => slug(r.name) === slug(search.room!)))
+      : undefined;
+    const remembered = rememberedChannel(realm.data?.id, list);
+    const rememberedRoom = remembered ? list.find((r) => r.id === remembered) : undefined;
+    const def = linked ?? rememberedRoom ?? list.find((r) => r.is_default) ?? list[0];
     setActiveRoomId(def.id);
-  }, [rooms.data, activeRoomId, search.room]);
+  }, [rooms.data, activeRoomId, search.room, realm.data?.id]);
 
   /**
    * Switching channel writes the choice to the URL, so a channel — and a forum
@@ -447,6 +489,8 @@ function RealmPage() {
    */
   const selectRoom = (roomId: string) => {
     setActiveRoomId(roomId);
+    // The hub reopens on this channel next time, on this device.
+    rememberChannel(realm.data?.id, roomId);
     void nav({ to: "/r/$slug", params: { slug }, search: { room: roomId }, replace: true });
   };
 
@@ -1114,7 +1158,7 @@ function RealmPage() {
             aria-haspopup="dialog"
             aria-expanded={channelHubOpen}
             aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "general"}`}
-            onClick={() => setChannelHubOpen(true)}
+            onClick={openChannelHub}
             className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-left transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
           >
             <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -1132,7 +1176,7 @@ function RealmPage() {
           aria-label="Realm menu"
           aria-haspopup="dialog"
           aria-expanded={channelHubOpen}
-          onClick={() => setChannelHubOpen(true)}
+          onClick={openChannelHub}
           className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
         >
           <MoreHorizontal className="h-5 w-5" />
@@ -1436,7 +1480,8 @@ function RealmPage() {
       {joined && (
         <RealmChannelHub
           open={channelHubOpen}
-          onOpenChange={setChannelHubOpen}
+          onOpenChange={(next) => (next ? openChannelHub() : closeChannelHub())}
+          realmId={c.id}
           realmName={c.name}
           realmIconUrl={c.icon_url}
           realmAccent={c.accent_color}
@@ -1446,6 +1491,7 @@ function RealmPage() {
               .length
           }
           rooms={rooms.data ?? []}
+          loading={rooms.isLoading}
           activeRoomId={activeRoomId}
           voiceByRoom={new Map(
             [...channelCallsByRoom].map(([roomId, channelCall]) => [roomId, channelCall.participants]),

@@ -23,6 +23,7 @@ export function SwipeSheet({
   open,
   onOpenChange,
   title,
+  header,
   children,
   className,
   bodyClassName,
@@ -33,6 +34,12 @@ export function SwipeSheet({
   onOpenChange: (open: boolean) => void;
   /** Screen-reader title; nothing is drawn from it. */
   title: string;
+  /**
+   * A fixed block under the grab strip: a server header, a search field, quick
+   * actions. It never scrolls, so the X and the context stay on screen while the
+   * body underneath moves.
+   */
+  header?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
@@ -157,9 +164,10 @@ export function SwipeSheet({
               </button>
             ) : null}
           </div>
+          {header ? <div className="shrink-0">{header}</div> : null}
           <div
             className={cn(
-              "min-h-0 overflow-y-auto overscroll-contain px-2 pb-[max(env(safe-area-inset-bottom),0.85rem)]",
+              "min-h-0 overflow-y-auto overscroll-contain px-2 pb-[max(env(safe-area-inset-bottom),0.85rem)] [touch-action:pan-y]",
               bodyClassName,
             )}
           >

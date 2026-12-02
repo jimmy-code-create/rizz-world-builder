@@ -67,13 +67,16 @@ await check("discovery is searchable and keeps the four scope filters", () => {
   assert.ok(page.includes("setRealmScope(key)"), "scope filters cannot change the selection");
 });
 
-await check("the redesigned screen keeps one lead room and a ruled list", () => {
+await check("your rooms are one list of identical rows", () => {
   assert.ok(page.includes('role="tablist"'), "no tab list");
   assert.ok(page.includes("My rooms") && page.includes("Discover"), "tab labels missing");
   assert.ok(!page.includes('layoutId="realms-tab-thumb"'), "the old sliding pill is back");
   assert.ok(page.includes("RealmRow"), "ruled realm rows removed");
-  assert.ok(page.includes("myShown[0]"), "no lead room");
-  assert.ok(page.includes("myShown.slice(1)"), "the lead room repeats in the list");
+  // The room you use most is not drawn as a different kind of card: the whole
+  // list is RealmRow, so the official room looks like every other room.
+  assert.ok(page.includes("myShown.map"), "your rooms are not one list");
+  assert.ok(!page.includes("RealmSpotlight realm={mineLead.realm}"), "a lead card is back");
+  assert.ok(!page.includes("Also yours"), "your list is split into two again");
   assert.ok(page.includes("JoinButton"), "Join action removed");
   assert.ok(!page.includes("RealmBannerCard"), "the old banner card is back");
   assert.ok(!page.includes("rounded-[24px]"), "the old card radius is back");

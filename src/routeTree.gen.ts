@@ -70,6 +70,7 @@ import { Route as ApiEmojisAvailableRouteImport } from './routes/api.emojis.avai
 import { Route as ApiLinkPreviewImageRouteImport } from './routes/api.link-preview.image'
 import { Route as ApiPurifyCheckoutRouteImport } from './routes/api.purify.checkout'
 import { Route as ApiPurifyWebhookRouteImport } from './routes/api.purify.webhook'
+import { Route as AppRSlugChannelRouteImport } from './routes/_app/r.$slug.$channel'
 import { Route as AppRSlugSettingsRouteImport } from './routes/_app/r.$slug_.settings'
 import { Route as ApiBotWebhookBotIdSecretRouteImport } from './routes/api.bot-webhook.$botId.$secret'
 import { Route as ApiEmojisIdImageRouteImport } from './routes/api.emojis.$id.image'
@@ -379,6 +380,11 @@ const ApiPurifyWebhookRoute = ApiPurifyWebhookRouteImport.update({
   path: '/api/purify/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRSlugChannelRoute = AppRSlugChannelRouteImport.update({
+  id: '/$channel',
+  path: '/$channel',
+  getParentRoute: () => AppRSlugRoute,
+} as any)
 const AppRSlugSettingsRoute = AppRSlugSettingsRouteImport.update({
   id: '/r/$slug_/settings',
   path: '/r/$slug/settings',
@@ -440,7 +446,7 @@ export interface FileRoutesByFullPath {
   '/g/$id': typeof AppGIdRoute
   '/live/$roomId': typeof AppLiveRoomIdRoute
   '/p/$postId': typeof AppPPostIdRoute
-  '/r/$slug': typeof AppRSlugRoute
+  '/r/$slug': typeof AppRSlugRouteWithChildren
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/blocked': typeof AppSettingsBlockedRoute
@@ -457,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
   '/bots/': typeof AppBotsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/r/$slug/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -504,7 +511,7 @@ export interface FileRoutesByTo {
   '/g/$id': typeof AppGIdRoute
   '/live/$roomId': typeof AppLiveRoomIdRoute
   '/p/$postId': typeof AppPPostIdRoute
-  '/r/$slug': typeof AppRSlugRoute
+  '/r/$slug': typeof AppRSlugRouteWithChildren
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/blocked': typeof AppSettingsBlockedRoute
@@ -521,6 +528,7 @@ export interface FileRoutesByTo {
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
   '/bots': typeof AppBotsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/r/$slug/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -571,7 +579,7 @@ export interface FileRoutesById {
   '/_app/g/$id': typeof AppGIdRoute
   '/_app/live/$roomId': typeof AppLiveRoomIdRoute
   '/_app/p/$postId': typeof AppPPostIdRoute
-  '/_app/r/$slug': typeof AppRSlugRoute
+  '/_app/r/$slug': typeof AppRSlugRouteWithChildren
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/_app/settings/blocked': typeof AppSettingsBlockedRoute
@@ -588,6 +596,7 @@ export interface FileRoutesById {
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
   '/_app/bots/': typeof AppBotsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/_app/r/$slug_/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -655,6 +664,7 @@ export interface FileRouteTypes {
     | '/api/purify/webhook'
     | '/bots/'
     | '/settings/'
+    | '/r/$slug/$channel'
     | '/r/$slug/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -719,6 +729,7 @@ export interface FileRouteTypes {
     | '/api/purify/webhook'
     | '/bots'
     | '/settings'
+    | '/r/$slug/$channel'
     | '/r/$slug/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -785,6 +796,7 @@ export interface FileRouteTypes {
     | '/api/purify/webhook'
     | '/_app/bots/'
     | '/_app/settings/'
+    | '/_app/r/$slug/$channel'
     | '/_app/r/$slug_/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -1245,6 +1257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPurifyWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/r/$slug/$channel': {
+      id: '/_app/r/$slug/$channel'
+      path: '/$channel'
+      fullPath: '/r/$slug/$channel'
+      preLoaderRoute: typeof AppRSlugChannelRouteImport
+      parentRoute: typeof AppRSlugRoute
+    }
     '/_app/r/$slug_/settings': {
       id: '/_app/r/$slug_/settings'
       path: '/r/$slug/settings'
@@ -1282,6 +1301,18 @@ const AppBotsRouteChildren: AppBotsRouteChildren = {
 const AppBotsRouteWithChildren =
   AppBotsRoute._addFileChildren(AppBotsRouteChildren)
 
+interface AppRSlugRouteChildren {
+  AppRSlugChannelRoute: typeof AppRSlugChannelRoute
+}
+
+const AppRSlugRouteChildren: AppRSlugRouteChildren = {
+  AppRSlugChannelRoute: AppRSlugChannelRoute,
+}
+
+const AppRSlugRouteWithChildren = AppRSlugRoute._addFileChildren(
+  AppRSlugRouteChildren,
+)
+
 interface AppRouteChildren {
   AppBadgesRoute: typeof AppBadgesRoute
   AppBookmarksRoute: typeof AppBookmarksRoute
@@ -1308,7 +1339,7 @@ interface AppRouteChildren {
   AppGIdRoute: typeof AppGIdRoute
   AppLiveRoomIdRoute: typeof AppLiveRoomIdRoute
   AppPPostIdRoute: typeof AppPPostIdRoute
-  AppRSlugRoute: typeof AppRSlugRoute
+  AppRSlugRoute: typeof AppRSlugRouteWithChildren
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
   AppSettingsBlockedRoute: typeof AppSettingsBlockedRoute
@@ -1348,7 +1379,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGIdRoute: AppGIdRoute,
   AppLiveRoomIdRoute: AppLiveRoomIdRoute,
   AppPPostIdRoute: AppPPostIdRoute,
-  AppRSlugRoute: AppRSlugRoute,
+  AppRSlugRoute: AppRSlugRouteWithChildren,
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
   AppSettingsBlockedRoute: AppSettingsBlockedRoute,
