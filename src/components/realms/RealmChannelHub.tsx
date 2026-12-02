@@ -14,7 +14,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { CallParticipantRow } from "@/components/voice/VoiceCallProvider";
-import type { RealmRoom } from "@/lib/realms";
+import type { RealmCategory, RealmRoom } from "@/lib/realms";
 import { rememberCollapsed, rememberedCollapsed } from "@/lib/realm-hub-memory";
 
 type CategoryKey = "text" | "announcements" | "voice" | "forums";
@@ -34,6 +34,8 @@ type RealmChannelHubProps = {
   memberCount?: number;
   onlineCount?: number;
   rooms: RealmRoom[];
+  /** Owner-made headings; channels under one skip the built-in kind groups. */
+  categories?: RealmCategory[];
   /** True while the first channel list is still in flight: rows, not "empty". */
   loading?: boolean;
   activeRoomId: string | null;
@@ -84,8 +86,8 @@ function memberLabel(member: VoiceRosterMember) {
  * and the chat is already live beneath it; the chat's back arrow brings this
  * page back so a different channel is one tap away.
  *
- * It is only the channels. Who the server is, its search and its actions live in
- * the "…" server menu on the chat header.
+ * Owner-made categories come first, in their own order, and every channel
+ * without one falls back to the heading for its kind.
  */
 export function RealmChannelHub({
   open,
@@ -98,6 +100,7 @@ export function RealmChannelHub({
   memberCount,
   onlineCount,
   rooms,
+  categories,
   loading = false,
   activeRoomId,
   voiceByRoom,
@@ -109,6 +112,15 @@ export function RealmChannelHub({
   onJoinVoice,
   onSearch,
 }: RealmChannelHubProps) {
+  const customGroups = useMemo(
+    () =>
+      (categories ?? []).map((category) => ({
+        category,
+        rooms: rooms.filter((room) => room.category_id === category.id),
+      })),
+    [categories, rooms],
+  );
+
   const groupedRooms = useMemo(() => {
     const groups: Record<CategoryKey, RealmRoom[]> = {
       text: [],
@@ -116,27 +128,25 @@ export function RealmChannelHub({
       voice: [],
       forums: [],
     };
-    for (const room of rooms) groups[categoryForRoom(room)].push(room);
+    // Channels with a heading of their own are not repeated under their kind.
+    for (const room of rooms) {
+      if (room.category_id) continue;
+      groups[categoryForRoom(room)].push(room);
+    }
     return groups;
   }, [rooms]);
 
   // Collapsed groups come back collapsed next time this realm is opened; they
   // are stored per realm so two servers never share a fold.
-  const storedCollapsed = (id: string | null | undefined) =>
-    new Set(
-      [...rememberedCollapsed(id)].filter((key): key is CategoryKey =>
-        (CATEGORY_ORDER as readonly string[]).includes(key),
-      ),
-    );
-
-  const [collapsed, setCollapsed] = useState<Set<CategoryKey>>(() => storedCollapsed(realmId));
+  const [collapsed, setCollapsed] = useState<Set<string>>(
+    () => new Set(rememberedCollapsed(realmId)),
+  );
 
   useEffect(() => {
-    setCollapsed(storedCollapsed(realmId));
+    setCollapsed(new Set(rememberedCollapsed(realmId)));
   }, [realmId]);
 
-  // A page behind a page should not scroll the chat underneath it, and the
-  // browser's own back gesture must keep working: just stop the page scroll.
+  // A page behind a page should not scroll the chat underneath it.
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
     const previous = document.body.style.overflow;
@@ -146,12 +156,12 @@ export function RealmChannelHub({
     };
   }, [open]);
 
-  const toggleCategory = (key: CategoryKey) => {
+  const toggleGroup = (key: string) => {
     setCollapsed((current) => {
       const next = new Set(current);
       if (next.has(key)) next.delete(key);
       else next.add(key);
-      rememberCollapsed(realmId, next);
+      rememberCollapsed(realmId, [...next]);
       return next;
     });
   };
@@ -163,6 +173,132 @@ export function RealmChannelHub({
 
   const accent = realmAccent || "#5865F2";
   const initial = (realmName || "?").charAt(0).toUpperCase();
+
+  const rowToneFor = (room: RealmRoom) =>
+    room.id === activeRoomId
+      ? "bg-white/[0.09] font-semibold text-foreground"
+      : "text-muted-foreground hover:bg-white/[0.045] hover:text-foreground";
+
+  /** One channel row; text rooms are a button, voice rooms carry a Join split. */
+  const renderRoom = (room: RealmRoom) => {
+    const RoomIcon = roomIcon(room);
+    const isActive = room.id === activeRoomId;
+    const people = voiceByRoom.get(room.id) ?? [];
+    const inThisCall = activeCallRoomId === room.id;
+    const rowTone = rowToneFor(room);
+
+    if (room.kind === "voice") {
+      return (
+        <div key={room.id}>
+          <div
+            className={`flex min-h-11 w-full min-w-0 items-center gap-1 rounded-[12px] pl-2 pr-1.5 transition-colors ${rowTone}`}
+          >
+            <button
+              type="button"
+              onClick={() => selectRoom(room.id)}
+              aria-pressed={isActive}
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
+            >
+              <RoomIcon className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-[14px]">{room.name}</span>
+              {room.mods_only && (
+                <LockKeyhole className="h-3.5 w-3.5 shrink-0 opacity-70" aria-label="Mods only" />
+              )}
+              {people[0]?.muted && (
+                <MicOff
+                  className="h-3.5 w-3.5 shrink-0 opacity-70"
+                  aria-label="Some members are muted"
+                />
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={joiningVoice || (room.mods_only && !canModerate)}
+              aria-label={inThisCall ? `Open ${room.name}` : `Join ${room.name}`}
+              onClick={() => onJoinVoice(room)}
+              className={`h-8 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-40 ${
+                inThisCall
+                  ? "bg-primary/20 text-primary"
+                  : "bg-white/[0.07] text-foreground/85 hover:bg-white/[0.12]"
+              }`}
+            >
+              {inThisCall ? "Open" : "Join"}
+            </button>
+          </div>
+
+          {people.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pb-2 pl-8 pr-2 pt-1">
+              {people.slice(0, 8).map((person) => {
+                const speaking = speakingUserIds.includes(person.user_id);
+                return (
+                  <span
+                    key={person.user_id}
+                    className={`relative rounded-full transition-[box-shadow] ${
+                      speaking
+                        ? "ring-2 ring-emerald-500 ring-offset-1 ring-offset-background"
+                        : "ring-1 ring-white/10"
+                    }`}
+                    title={memberLabel(person)}
+                  >
+                    <Avatar className="h-6 w-6">
+                      <AvatarImage src={person.user?.avatar_url ?? undefined} />
+                      <AvatarFallback className="bg-muted text-[9px] font-semibold">
+                        {memberLabel(person).charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </span>
+                );
+              })}
+              <span className="ml-0.5 text-[10.5px] text-muted-foreground">
+                {people.length} in voice
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <button
+        key={room.id}
+        type="button"
+        aria-pressed={isActive}
+        onClick={() => selectRoom(room.id)}
+        className={`flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[12px] px-2 text-left text-[14px] transition-[background-color,color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${rowTone}`}
+      >
+        <RoomIcon className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{room.name}</span>
+        {room.mods_only && (
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 opacity-70" aria-label="Mods only" />
+        )}
+      </button>
+    );
+  };
+
+  const renderGroup = (key: string, title: string, groupRooms: RealmRoom[]) => {
+    const isCollapsed = collapsed.has(key);
+    return (
+      <section key={key}>
+        <button
+          type="button"
+          aria-expanded={!isCollapsed}
+          onClick={() => toggleGroup(key)}
+          className="flex min-h-9 w-full items-center gap-1 px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.05em] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 transition-transform ${isCollapsed ? "-rotate-90" : ""}`}
+            aria-hidden="true"
+          />
+          <span className="truncate">{title}</span>
+          <span className="ml-auto pr-1 text-[10px] font-semibold tabular-nums opacity-60">
+            {groupRooms.length}
+          </span>
+        </button>
+
+        {!isCollapsed && <div className="space-y-px">{groupRooms.map(renderRoom)}</div>}
+      </section>
+    );
+  };
 
   return (
     <div
@@ -245,157 +381,22 @@ export function RealmChannelHub({
                 <Users className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold">No channels yet</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Check back soon — or open the server menu to make the first one.
+                  Open the server menu to create the first one.
                 </p>
               </div>
             </div>
           ) : (
             <div className="space-y-0.5">
-              {CATEGORY_ORDER.map((key) => {
-                const category = CATEGORY_META[key];
-                const categoryRooms = groupedRooms[key];
-                if (categoryRooms.length === 0) return null;
-                const isCollapsed = collapsed.has(key);
-
-                return (
-                  <section key={key}>
-                    <button
-                      type="button"
-                      aria-expanded={!isCollapsed}
-                      onClick={() => toggleCategory(key)}
-                      className="flex min-h-9 w-full items-center gap-1 px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.05em] text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 shrink-0 transition-transform ${isCollapsed ? "-rotate-90" : ""}`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{category.title}</span>
-                      <span className="ml-auto pr-1 text-[10px] font-semibold tabular-nums opacity-60">
-                        {categoryRooms.length}
-                      </span>
-                    </button>
-
-                    {!isCollapsed && (
-                      <div className="space-y-px">
-                        {categoryRooms.map((room) => {
-                          const RoomIcon = roomIcon(room);
-                          const isActive = room.id === activeRoomId;
-                          const people = voiceByRoom.get(room.id) ?? [];
-                          const inThisCall = activeCallRoomId === room.id;
-                          const rowTone = isActive
-                            ? "bg-white/[0.09] font-semibold text-foreground"
-                            : "text-muted-foreground hover:bg-white/[0.045] hover:text-foreground";
-
-                          if (room.kind === "voice") {
-                            return (
-                              <div key={room.id}>
-                                <div
-                                  className={`flex min-h-11 w-full min-w-0 items-center gap-1 rounded-[12px] pl-2 pr-1.5 transition-colors ${rowTone}`}
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() => selectRoom(room.id)}
-                                    aria-pressed={isActive}
-                                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
-                                  >
-                                    <RoomIcon
-                                      className="h-[18px] w-[18px] shrink-0 opacity-80"
-                                      aria-hidden="true"
-                                    />
-                                    <span className="min-w-0 flex-1 truncate text-[14px]">
-                                      {room.name}
-                                    </span>
-                                    {room.mods_only && (
-                                      <LockKeyhole
-                                        className="h-3.5 w-3.5 shrink-0 opacity-70"
-                                        aria-label="Mods only"
-                                      />
-                                    )}
-                                    {people[0]?.muted && (
-                                      <MicOff
-                                        className="h-3.5 w-3.5 shrink-0 opacity-70"
-                                        aria-label="Some members are muted"
-                                      />
-                                    )}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={joiningVoice || (room.mods_only && !canModerate)}
-                                    aria-label={
-                                      inThisCall ? `Open ${room.name}` : `Join ${room.name}`
-                                    }
-                                    onClick={() => onJoinVoice(room)}
-                                    className={`h-8 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-40 ${
-                                      inThisCall
-                                        ? "bg-primary/20 text-primary"
-                                        : "bg-white/[0.07] text-foreground/85 hover:bg-white/[0.12]"
-                                    }`}
-                                  >
-                                    {inThisCall ? "Open" : "Join"}
-                                  </button>
-                                </div>
-
-                                {people.length > 0 && (
-                                  <div className="flex flex-wrap items-center gap-1.5 pb-2 pl-8 pr-2 pt-1">
-                                    {people.slice(0, 8).map((person) => {
-                                      const speaking = speakingUserIds.includes(person.user_id);
-                                      return (
-                                        <span
-                                          key={person.user_id}
-                                          className={`relative rounded-full transition-[box-shadow] ${
-                                            speaking
-                                              ? "ring-2 ring-emerald-500 ring-offset-1 ring-offset-background"
-                                              : "ring-1 ring-white/10"
-                                          }`}
-                                          title={memberLabel(person)}
-                                        >
-                                          <Avatar className="h-6 w-6">
-                                            <AvatarImage
-                                              src={person.user?.avatar_url ?? undefined}
-                                            />
-                                            <AvatarFallback className="bg-muted text-[9px] font-semibold">
-                                              {memberLabel(person).charAt(0).toUpperCase()}
-                                            </AvatarFallback>
-                                          </Avatar>
-                                        </span>
-                                      );
-                                    })}
-                                    <span className="ml-0.5 text-[10.5px] text-muted-foreground">
-                                      {people.length} in voice
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <button
-                              key={room.id}
-                              type="button"
-                              aria-pressed={isActive}
-                              onClick={() => selectRoom(room.id)}
-                              className={`flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[12px] px-2 text-left text-[14px] transition-[background-color,color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${rowTone}`}
-                            >
-                              <RoomIcon
-                                className="h-[18px] w-[18px] shrink-0 opacity-80"
-                                aria-hidden="true"
-                              />
-                              <span className="min-w-0 flex-1 truncate">{room.name}</span>
-                              {room.mods_only && (
-                                <LockKeyhole
-                                  className="h-3.5 w-3.5 shrink-0 opacity-70"
-                                  aria-label="Mods only"
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
+              {customGroups.map(({ category, rooms: categoryRooms }) =>
+                categoryRooms.length > 0
+                  ? renderGroup(`category:${category.id}`, category.name, categoryRooms)
+                  : null,
+              )}
+              {CATEGORY_ORDER.map((key) =>
+                groupedRooms[key].length > 0
+                  ? renderGroup(key, CATEGORY_META[key].title, groupedRooms[key])
+                  : null,
+              )}
             </div>
           )}
         </div>

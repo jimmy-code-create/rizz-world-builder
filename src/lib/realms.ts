@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { untypedFrom } from "@/lib/untyped-db";
 
 export type Realm = {
   id: string;
@@ -81,7 +82,17 @@ export type RealmRoom = {
   slowmode_seconds?: number;
   /** Hidden from members who lack the "view private channels" permission. */
   is_private?: boolean;
+  /** Owner-made heading this channel sits under; null means its kind's group. */
+  category_id?: string | null;
   created_at: string;
+};
+
+/** A custom channel heading an owner made for a realm ("WELCOME", "GAMING"). */
+export type RealmCategory = {
+  id: string;
+  realm_id: string;
+  name: string;
+  position: number;
 };
 
 export type RealmRole = "owner" | "mod" | "member";
@@ -358,19 +369,102 @@ export async function createRealmRoom(input: {
   name: string;
   kind: RealmRoomKind;
   topic?: string;
+  /** Omitted when the caller has no category list (pre-migration database). */
+  categoryId?: string | null;
 }) {
-  const { data, error } = await supabase
-    .from("realm_rooms")
+  // Untyped so the pending `category_id` column exists for TypeScript before
+  // the generated Supabase types are refreshed; only sent when it is set, so a
+  // database without the categories migration still creates channels.
+  const { data, error } = await untypedFrom(supabase)("realm_rooms")
     .insert({
       realm_id: input.realmId,
       name: input.name,
       kind: input.kind,
       topic: input.topic || null,
+      ...(input.categoryId ? { category_id: input.categoryId } : {}),
     })
     .select("*")
     .single();
   if (error) throw error;
   return data as RealmRoom;
+}
+
+/** Custom channel headings. Empty when the categories migration is not applied. */
+export async function fetchRealmCategories(realmId: string): Promise<RealmCategory[]> {
+  try {
+    const { data, error } = await untypedFrom(supabase)("realm_room_categories")
+      .select("id, realm_id, name, position")
+      .eq("realm_id", realmId)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return ((data ?? []) as RealmCategory[]).sort((a, b) => a.position - b.position);
+  } catch {
+    // No migration yet: the channel page keeps its built-in kind headings.
+    return [];
+  }
+}
+
+export async function createRealmCategory(input: {
+  realmId: string;
+  name: string;
+  position?: number;
+}): Promise<RealmCategory> {
+  const { data, error } = await untypedFrom(supabase)("realm_room_categories")
+    .insert({
+      realm_id: input.realmId,
+      name: input.name.trim(),
+      position: input.position ?? 0,
+    })
+    .select("id, realm_id, name, position")
+    .single();
+  if (error) throw error;
+  return data as RealmCategory;
+}
+
+export async function renameRealmCategory(categoryId: string, name: string) {
+  const { error } = await untypedFrom(supabase)("realm_room_categories")
+    .update({ name: name.trim() })
+    .eq("id", categoryId);
+  if (error) throw error;
+}
+
+/** Deleting a heading keeps its channels, which fall back to their kind group. */
+export async function deleteRealmCategory(categoryId: string) {
+  const { error } = await untypedFrom(supabase)("realm_room_categories")
+    .delete()
+    .eq("id", categoryId);
+  if (error) throw error;
+}
+
+/** Renames a channel, edits its topic or moves it under a heading. */
+export async function updateRealmRoom(input: {
+  roomId: string;
+  name?: string;
+  topic?: string | null;
+  categoryId?: string | null;
+}) {
+  const patch: Record<string, unknown> = {};
+  if (input.name !== undefined) patch.name = input.name.trim();
+  if (input.topic !== undefined) patch.topic = input.topic?.trim() || null;
+  if (input.categoryId !== undefined) patch.category_id = input.categoryId;
+  if (Object.keys(patch).length === 0) return;
+  const { error } = await untypedFrom(supabase)("realm_rooms").update(patch).eq("id", input.roomId);
+  if (error) throw error;
+}
+
+/** Writes a whole new order in one pass (positions are what the list sorts by). */
+export async function reorderRealmRooms(realmId: string, orderedIds: string[]) {
+  const results = await Promise.all(
+    orderedIds.map((id, position) =>
+      untypedFrom(supabase)("realm_rooms")
+        .update({ position })
+        .eq("id", id)
+        .eq("realm_id", realmId),
+    ),
+  );
+  const failed = results.find((result) => result?.error);
+  if (failed?.error) throw failed.error;
 }
 
 export async function deleteRealmRoom(roomId: string) {

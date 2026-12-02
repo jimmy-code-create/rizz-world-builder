@@ -48,8 +48,15 @@ import {
   createRealmInvite,
   deleteRealm,
   setRealmRoomLock,
+  deleteRealmRoom,
+  fetchRealmCategories,
+  createRealmCategory,
+  renameRealmCategory,
+  deleteRealmCategory,
+  updateRealmRoom,
+  reorderRealmRooms,
+  type RealmCategory,
 } from "@/lib/realms";
-import { Switch } from "@/components/ui/switch";
 import {
   useRealmVoiceChannels,
   useVoiceCallContext,
@@ -149,7 +156,7 @@ import {
 import { PollCard } from "@/components/chat/PollCard";
 import { TrackCard } from "@/components/chat/TrackCard";
 import { ThreadSheet } from "@/components/chat/ThreadSheet";
-import { MessageSearchSheet } from "@/components/chat/MessageSearchSheet";
+
 import { LevelsSheet } from "@/components/chat/LevelsSheet";
 import { VoiceChannelMusic } from "@/components/chat/VoiceChannelMusic";
 import { ScheduleDialog } from "@/components/chat/ScheduleDialog";
@@ -180,6 +187,8 @@ import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
 import { RealmServerMenu } from "@/components/realms/RealmServerMenu";
+import { RealmChannelsManager } from "@/components/realms/RealmChannelsManager";
+import { RealmSearchPage } from "@/components/realms/RealmSearchPage";
 import { rememberChannel, rememberedChannel } from "@/lib/realm-hub-memory";
 
 const TYPE_ICON = {
@@ -189,9 +198,6 @@ const TYPE_ICON = {
   drops: Coins,
   forum: MessagesSquare,
 };
-
-/** Room kinds a moderator can create from here, forum included. */
-const CREATABLE_ROOM_KINDS: RealmRoomKind[] = ["text", "announcement", "voice", "forum"];
 
 /** Member lists paginate instead of mounting every row of a big realm at once. */
 const MEMBER_PAGE_SIZE = 25;
@@ -264,10 +270,8 @@ function RealmPage() {
   const [channelHubOpen, setChannelHubOpen] = useState(false);
   // The "…" menu: server identity, search and the four server actions.
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
-  const [roomsOpen, setRoomsOpen] = useState(false);
-  const [newRoomName, setNewRoomName] = useState("");
-  const [newRoomKind, setNewRoomKind] = useState<RealmRoomKind>("text");
-  const [creatingRoom, setCreatingRoom] = useState(false);
+  // The Channels page: create, group, reorder, rename and delete channels.
+  const [channelsManagerOpen, setChannelsManagerOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -327,6 +331,14 @@ function RealmPage() {
     queryKey: ["realm-rooms", realm.data?.id],
     enabled: !!realm.data && joined,
     queryFn: () => fetchRealmRooms(realm.data!.id),
+  });
+
+  // Owner-made channel headings. A database without the categories migration
+  // answers with an empty list, so the page keeps its built-in groups.
+  const categories = useQuery({
+    queryKey: ["realm-categories", realm.data?.id],
+    enabled: !!realm.data && joined,
+    queryFn: () => fetchRealmCategories(realm.data!.id),
   });
 
   const activeRoom = (rooms.data ?? []).find((r) => r.id === activeRoomId) ?? null;
@@ -1078,30 +1090,116 @@ function RealmPage() {
     qc.invalidateQueries({ queryKey: ["realm", slug] });
   };
 
-  const handleCreateRoom = async () => {
-    if (!user || !newRoomName.trim()) return;
-    setCreatingRoom(true);
+  const handleCreateRoom = async (input: {
+    name: string;
+    kind: RealmRoomKind;
+    categoryId: string | null;
+  }) => {
+    if (!user || !input.name.trim()) return;
     try {
-      const room = await createRealmRoom({
+      await createRealmRoom({
         realmId: c.id,
-        name: newRoomName.trim(),
-        kind: newRoomKind,
+        name: input.name.trim(),
+        kind: input.kind,
+        categoryId: input.categoryId,
       });
       await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
-      selectRoom(room.id);
-      setRoomsOpen(false);
-      setNewRoomName("");
       toast.success(
-        newRoomKind === "voice"
-          ? "Voice room created"
-          : newRoomKind === "forum"
+        input.kind === "voice"
+          ? "Voice channel created"
+          : input.kind === "forum"
             ? "Forum created"
-            : "Text room created",
+            : input.kind === "announcement"
+              ? "Announcement channel created"
+              : "Text channel created",
       );
-    } catch (e: any) {
-      toast.error(e?.message ?? "Couldn't create the room");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't create the channel");
+    }
+  };
+
+  const handleCreateCategory = async (name: string) => {
+    try {
+      await createRealmCategory({
+        realmId: c.id,
+        name,
+        position: (categories.data ?? []).length,
+      });
+      await qc.invalidateQueries({ queryKey: ["realm-categories", c.id] });
+      toast.success(`Category “${name}” created`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Couldn't create the category — is the migration applied?",
+      );
+    }
+  };
+
+  const handleRenameCategory = async (id: string, name: string) => {
+    try {
+      await renameRealmCategory(id, name);
+      await qc.invalidateQueries({ queryKey: ["realm-categories", c.id] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't rename the category");
+    }
+  };
+
+  const handleDeleteCategory = async (id: string) => {
+    try {
+      await deleteRealmCategory(id);
+      await qc.invalidateQueries({ queryKey: ["realm-categories", c.id] });
+      await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
+      toast.success("Category deleted");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't delete the category");
+    }
+  };
+
+  const handleUpdateRoom = async (
+    id: string,
+    patch: { name?: string; topic?: string | null; categoryId?: string | null },
+  ) => {
+    try {
+      await updateRealmRoom({ roomId: id, ...patch });
+      await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
+      toast.success("Channel updated");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't update that channel");
+    }
+  };
+
+  const handleDeleteRoom = async (id: string) => {
+    try {
+      await deleteRealmRoom(id);
+      if (activeRoomId === id) {
+        setActiveRoomId(null);
+        void nav({ to: "/r/$slug", params: { slug }, search: {}, replace: true });
+      }
+      await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
+      toast.success("Channel deleted");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't delete that channel");
+    }
+  };
+
+  const handleMoveRoom = async (id: string, direction: -1 | 1) => {
+    const ordered = [...(rooms.data ?? [])].sort((a, b) => a.position - b.position);
+    const index = ordered.findIndex((room) => room.id === id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    const [moved] = ordered.splice(index, 1);
+    ordered.splice(target, 0, moved);
+    // Paint the new order at once, then persist it; the reply confirms it.
+    const renumbered = ordered.map((room, position) => ({ ...room, position }));
+    qc.setQueryData<RealmRoom[]>(["realm-rooms", c.id], renumbered);
+    try {
+      await reorderRealmRooms(
+        c.id,
+        renumbered.map((room) => room.id),
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't move that channel");
     } finally {
-      setCreatingRoom(false);
+      await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
     }
   };
 
@@ -1524,6 +1622,7 @@ function RealmPage() {
               .length
           }
           rooms={rooms.data ?? []}
+          categories={categories.data ?? []}
           loading={rooms.isLoading}
           activeRoomId={activeRoomId}
           voiceByRoom={new Map(
@@ -1565,88 +1664,33 @@ function RealmPage() {
           onLevels={() => setLevelsOpen(true)}
           onMembers={() => setMembersOpen(true)}
           onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
-          onManageChannels={() => setRoomsOpen(true)}
+          onManageChannels={() => setChannelsManagerOpen(true)}
         />
         </>
       )}
 
-      <Dialog open={roomsOpen} onOpenChange={setRoomsOpen}>
-        <DialogContent className="glass-strong max-h-[85dvh] overflow-y-auto border-white/10">
-          <DialogHeader>
-            <DialogTitle className="font-display">Manage channels</DialogTitle>
-          </DialogHeader>
-
-          {canModerate && (rooms.data ?? []).length > 0 && (
-            <div className="space-y-2">
-              {(rooms.data as RealmRoom[]).map((room) => (
-                <div
-                  key={room.id}
-                  className="flex min-h-14 items-center gap-3 rounded-xl border border-white/10 glass px-3 py-2"
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5">
-                    {room.kind === "voice" ? (
-                      <Volume2 className="h-4 w-4" />
-                    ) : (
-                      <Hash className="h-4 w-4" />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{room.name}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {room.mods_only ? "Mods only" : "Everyone can post"}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={room.mods_only}
-                    disabled={lockingRoomId === room.id}
-                    aria-label={`Mods only for ${room.name}`}
-                    onCheckedChange={(checked) => void toggleRoomLock(room, checked)}
-                  />
-                </div>
-              ))}
-              <Link
-                to="/r/$slug/settings"
-                params={{ slug }}
-                search={{ section: "channels" }}
-                onClick={() => setRoomsOpen(false)}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] text-[12px] font-semibold text-foreground/80 transition-colors hover:border-white/20 hover:text-foreground"
-              >
-                <Settings className="h-3.5 w-3.5" /> Rename, reorder or delete channels
-              </Link>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            <Input
-              value={newRoomName}
-              onChange={(e) => setNewRoomName(e.target.value)}
-              placeholder="Room name"
-              maxLength={40}
-              className="glass border-white/10"
-            />
-            <div className="flex gap-2">
-              {CREATABLE_ROOM_KINDS.map((kind) => (
-                <Button
-                  key={kind}
-                  type="button"
-                  variant={newRoomKind === kind ? "secondary" : "outline"}
-                  onClick={() => setNewRoomKind(kind)}
-                  className="min-h-10 flex-1 capitalize"
-                >
-                  {kind}
-                </Button>
-              ))}
-            </div>
-            <Button
-              onClick={handleCreateRoom}
-              disabled={!newRoomName.trim() || creatingRoom}
-              className="w-full bg-primary text-primary-foreground"
-            >
-              {creatingRoom ? "Creating…" : "Create room"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* The Channels page: the whole management surface, replacing the old
+          "Manage channels" dialog. */}
+      <RealmChannelsManager
+        open={channelsManagerOpen}
+        onOpenChange={setChannelsManagerOpen}
+        realmName={c.name}
+        realmIconUrl={c.icon_url}
+        realmAccent={c.accent_color}
+        roleLabel={myRole === "owner" ? "Owner" : "Moderator"}
+        rooms={rooms.data ?? []}
+        categories={categories.data ?? []}
+        canModerate={canModerate}
+        loading={rooms.isLoading}
+        onCreateRoom={handleCreateRoom}
+        onCreateCategory={handleCreateCategory}
+        onRenameCategory={handleRenameCategory}
+        onDeleteCategory={handleDeleteCategory}
+        onUpdateRoom={handleUpdateRoom}
+        onDeleteRoom={handleDeleteRoom}
+        onMoveRoom={handleMoveRoom}
+        onToggleLock={(room, locked) => toggleRoomLock(room, locked)}
+      />
 
       {activeRoom?.kind !== "voice" && activeRoom?.kind !== "forum" && (
         <PinnedBar
@@ -2618,12 +2662,41 @@ function RealmPage() {
         }}
         draft={forwardDraft}
       />
-      <MessageSearchSheet
+      <RealmSearchPage
         open={searchOpen}
         onOpenChange={setSearchOpen}
+        realmName={c.name}
+        channelName={currentRoom?.name ?? "general"}
         realmId={c.id}
         roomId={slashRoomId}
-        onJump={jumpToMessage}
+        members={(members.data ?? []).map((member) => ({
+          userId: member.user_id,
+          name: member.profile?.display_name || member.profile?.username || "Member",
+          username: member.profile?.username ?? null,
+          avatarUrl: member.profile?.avatar_url ?? null,
+          role: member.role,
+          status: presence.statusOf(member.user_id),
+        }))}
+        messages={messageRows.map((message) => ({
+          id: message.id,
+          body: message.body ?? "",
+          author:
+            message.bot?.name ||
+            message.sender?.display_name ||
+            message.sender?.username ||
+            message.webhook_meta?.name ||
+            "Member",
+          createdAt: message.created_at,
+          attachmentUrl: message.attachment_url ?? null,
+        }))}
+        pins={pins.map((pin) => ({
+          id: pin.message_id,
+          body: pin.message?.body ?? "Pinned message",
+          author:
+            pin.message?.sender?.display_name || pin.message?.sender?.username || null,
+        }))}
+        onJumpMessage={jumpToMessage}
+        onOpenMember={(userId) => void openMemberCard(userId)}
       />
       <LevelsSheet open={levelsOpen} onOpenChange={setLevelsOpen} realmId={c.id} />
       <ThreadSheet
