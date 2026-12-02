@@ -49,7 +49,21 @@ const SMILEY_OVERSCAN = 40;
  */
 function VirtualSmileyGrid({ onPick }: { onPick: (char: string) => void }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef(0);
+  const artTimer = useRef(0);
   const [viewport, setViewport] = useState({ top: 0, height: 320, width: 0 });
+  // Same rule as the composer grid: a cell is its system glyph while the list
+  // moves, and gets its Fluent artwork back when the scroll settles. A flick
+  // then never waits on a CDN request per row.
+  const [art, setArt] = useState(false);
+
+  useEffect(() => {
+    artTimer.current = window.setTimeout(() => setArt(true), 220);
+    return () => {
+      window.clearTimeout(artTimer.current);
+      if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -91,8 +105,18 @@ function VirtualSmileyGrid({ onPick }: { onPick: (char: string) => void }) {
       ref={scrollRef}
       className="rizz-scroll h-[38dvh] overflow-y-auto overscroll-contain pb-2"
       onScroll={(event) => {
-        const top = Math.floor(event.currentTarget.scrollTop / SMILEY_ROW_H) * SMILEY_ROW_H;
-        setViewport((current) => (current.top === top ? current : { ...current, top }));
+        const element = event.currentTarget;
+        const top = Math.floor(element.scrollTop / SMILEY_ROW_H) * SMILEY_ROW_H;
+        // Artwork off for the movement, back after it has been still for a
+        // moment; the row window itself is measured once per frame.
+        setArt((ready) => (ready ? false : ready));
+        window.clearTimeout(artTimer.current);
+        artTimer.current = window.setTimeout(() => setArt(true), 160);
+        if (frameRef.current) return;
+        frameRef.current = window.requestAnimationFrame(() => {
+          frameRef.current = 0;
+          setViewport((current) => (current.top === top ? current : { ...current, top }));
+        });
       }}
     >
       <div className="relative" style={{ height: rows.length * SMILEY_ROW_H }}>
@@ -118,7 +142,7 @@ function VirtualSmileyGrid({ onPick }: { onPick: (char: string) => void }) {
                   title={entry.name}
                 >
                   <span className="emoji-cell__glyph" aria-hidden="true">
-                    <FluentEmoji glyph={entry.char} size={28} />
+                    {art ? <FluentEmoji glyph={entry.char} size={28} /> : null}
                     <span className="emoji-cell__char">{entry.char}</span>
                   </span>
                 </button>

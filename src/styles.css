@@ -3918,6 +3918,35 @@ button:active > .motion-icon {
   backface-visibility: hidden;
 }
 
+/* A reaction that just landed gives once under the finger: a quick swell, a
+   settle, done. The glyph is thrown by the shared burst layer on top of this,
+   so the pill itself only has to acknowledge the tap. */
+@keyframes reaction-chip-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.16);
+  }
+  72% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.reaction-chip--pop {
+  animation: reaction-chip-pop 420ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction-chip--pop {
+    animation: none !important;
+  }
+}
+[data-reduced-motion="true"] .reaction-chip--pop {
+  animation: none !important;
+}
+
 /* An emoji inside realm chat tracks the shared emoji size. */
 .chat-inline-emoji {
   height: var(--emoji-size, 1.15em);

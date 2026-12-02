@@ -68,9 +68,12 @@ function chunkRows(cells: Cell[], columns: number): Cell[][] {
 const EmojiCell = memo(function EmojiCell({
   cell,
   onPick,
+  art,
 }: {
   cell: Cell;
   onPick: (cell: Cell) => void;
+  /** False while the list is moving: the glyph alone keeps the frame cheap. */
+  art: boolean;
 }) {
   return (
     <button
@@ -90,10 +93,10 @@ const EmojiCell = memo(function EmojiCell({
         />
       ) : (
         <span className="emoji-cell__glyph" aria-hidden="true">
-          {/* The unicode glyph paints in the same frame the row mounts; the
-              Fluent artwork covers it once the lazy image has decoded. That
-              keeps the grid from looking empty while CDN assets arrive. */}
-          {cell.char ? <FluentEmoji glyph={cell.char} size={28} /> : null}
+          {/* The unicode glyph paints in the same frame the row mounts and is
+              all a moving list draws. `art` asks for the Fluent artwork on top
+              once the scroll settles, so a flick never waits on the CDN. */}
+          {art && cell.char ? <FluentEmoji glyph={cell.char} size={28} /> : null}
           {cell.char ? <span className="emoji-cell__char">{cell.char}</span> : null}
         </span>
       )}
@@ -144,6 +147,13 @@ function RizzEmojiPanelImpl({
   const saveToLibrary = useSavePrivateEmojis();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef(0);
+  // Fluent artwork is a network fetch and a decode per glyph. Mounting it for
+  // rows that fly past during a flick was the real cost of scrolling: the
+  // phone decoded a new SVG for every row while the frame budget was already
+  // spent. The system glyph already paints in the first frame, so the artwork
+  // is layered on only when the list is still again.
+  const [artReady, setArtReady] = useState(false);
+  const artTimer = useRef(0);
 
   const controlledSearch = query !== undefined;
   const searchValue = controlledSearch ? (query ?? "") : localQuery;
@@ -324,6 +334,31 @@ function RizzEmojiPanelImpl({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, term]);
 
+  // A fresh list gets its artwork shortly after opening, whether or not the
+  // reader touches it. `source` and `term` re-arm the same timer.
+  useEffect(() => {
+    setArtReady(false);
+    window.clearTimeout(artTimer.current);
+    artTimer.current = window.setTimeout(() => setArtReady(true), 220);
+    return () => window.clearTimeout(artTimer.current);
+  }, [source, term]);
+
+  const handleScroll = useCallback(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    onScrollTopChange?.(element.scrollTop);
+    // Drop the artwork for the duration of the movement, then bring it back
+    // once the scroll has been still for a moment.
+    setArtReady((ready) => (ready ? false : ready));
+    window.clearTimeout(artTimer.current);
+    artTimer.current = window.setTimeout(() => setArtReady(true), 160);
+    if (frameRef.current) return;
+    frameRef.current = window.requestAnimationFrame(() => {
+      frameRef.current = 0;
+      measure();
+    });
+  }, [measure, onScrollTopChange]);
+
   const pick = useCallback(
     (cell: Cell) => {
       recordEmojiUse(cell.token, realmId);
@@ -371,8 +406,8 @@ function RizzEmojiPanelImpl({
   );
 
   const renderCell = useCallback(
-    (cell: Cell) => <EmojiCell key={cell.key} cell={cell} onPick={pick} />,
-    [pick],
+    (cell: Cell) => <EmojiCell key={cell.key} cell={cell} onPick={pick} art={artReady} />,
+    [artReady, pick],
   );
 
   return (
@@ -476,15 +511,7 @@ function RizzEmojiPanelImpl({
       <div
         ref={scrollRef}
         className="rizz-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
-        onScroll={() => {
-          const element = scrollRef.current;
-          if (element) onScrollTopChange?.(element.scrollTop);
-          if (frameRef.current) return;
-          frameRef.current = window.requestAnimationFrame(() => {
-            frameRef.current = 0;
-            measure();
-          });
-        }}
+        onScroll={handleScroll}
       >
         <div style={{ height: totalHeight }} className="relative">
           {visibleLayout.map(({ row, top, height }) => {

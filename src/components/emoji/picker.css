@@ -21,6 +21,9 @@
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
   -webkit-overflow-scrolling: touch;
+  /* One axis only: a sideways thumb gesture never gets claimed by the grid. */
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
 }
 
 .rizz-scroll::-webkit-scrollbar {
@@ -172,6 +175,9 @@
   gap: 0;
   align-items: center;
   padding-top: 2px;
+  /* Each row is a fixed-height, absolutely placed strip: containing it keeps
+     a row that scrolls in from repainting its neighbours. */
+  contain: layout paint;
 }
 
 @media (min-width: 640px) {
@@ -212,9 +218,35 @@
 }
 
 .emoji-cell__glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
   font-size: min(calc(24px * var(--emoji-scale, 1)), 30px);
   line-height: 1;
   pointer-events: none;
+}
+
+/* The artwork fades over the glyph it replaces instead of snapping in, and the
+   glyph fades out underneath: the swap reads as one emoji sharpening up rather
+   than two different pictures trading places mid-scroll. */
+.emoji-cell__glyph > .fluent-emoji {
+  animation: emoji-art-in 170ms ease-out both;
+}
+
+.emoji-cell__char {
+  transition: opacity 140ms ease-out;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+@keyframes emoji-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ------------------------------------------------------- smiley panel */
@@ -571,6 +603,8 @@
   .emoji-preview__card,
   .emoji-rail__btn,
   .emoji-cell,
+  .emoji-cell__glyph > .fluent-emoji,
+  .emoji-cell__char,
   .sticker-card {
     animation: none !important;
     transition: none !important;

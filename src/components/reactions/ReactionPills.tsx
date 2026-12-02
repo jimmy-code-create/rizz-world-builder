@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { reactionHaptic, triggerReactionBurst } from "@/components/chat/ReactionBurst";
 import { customReactionId, emojiMapOf, emojiReactionKey, useEmojiLookup } from "@/lib/emoji-shared";
 import { EmojiGlyph, UnicodeGlyph } from "@/components/emoji/EmojiGlyph";
 import { EmojiPicker, type EmojiPick } from "@/components/emoji/EmojiPicker";
@@ -67,6 +68,36 @@ export function ReactionPills({
   const map = useMemo(() => emojiMapOf(lookup.data), [lookup.data]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // The pill that just landed. Tapping a reaction used to swap the number with
+  // no acknowledgement at all, which read as the app jumping the gun; the pop
+  // plus the shared burst make the tap feel like it landed. Removing is quiet.
+  const [pulse, setPulse] = useState<string | null>(null);
+  const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+    },
+    [],
+  );
+
+  const celebrate = (event: React.MouseEvent<HTMLButtonElement>, group: SharedReactionGroup) => {
+    if (group.mine) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    reactionHaptic();
+    // Only a glyph can be thrown: a `ce:` key is an uploaded image and a cat
+    // shortcode is a sticker, so those get the pill pop alone.
+    if (!group.key.startsWith("ce:") && !group.key.startsWith(":")) {
+      triggerReactionBurst({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        emoji: group.key,
+      });
+    }
+    setPulse(group.key);
+    if (pulseTimer.current) clearTimeout(pulseTimer.current);
+    pulseTimer.current = setTimeout(() => setPulse(null), 480);
+  };
+
   // Supers lead, then the loudest. Sorted here too, so a caller that hands over
   // rows in query order still gets one predictable row.
   const ordered = useMemo(
@@ -105,7 +136,10 @@ export function ReactionPills({
           <button
             key={group.key}
             type="button"
-            onClick={() => onToggle(group.key)}
+            onClick={(event) => {
+              celebrate(event, group);
+              onToggle(group.key);
+            }}
             onPointerDown={() => start(group.key)}
             onPointerUp={stop}
             onPointerLeave={stop}
@@ -132,6 +166,7 @@ export function ReactionPills({
             }
             className={cn(
               "reaction-chip inline-flex shrink-0 items-center rounded-[10px] border bg-clip-padding transition-[transform,background-color,border-color,color] duration-[220ms] ease-out active:scale-[0.96] motion-reduce:transition-none",
+              pulse === group.key && "reaction-chip--pop",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               compact ? "h-[23px] gap-1 pl-1.5 pr-1.5 text-[10.5px]" : "h-[27px] gap-1.5 pl-2 pr-2 text-[11.5px]",
               isSuper
