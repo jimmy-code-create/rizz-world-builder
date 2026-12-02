@@ -46,7 +46,7 @@ export function StatusIcon({
     case "online":
       return (
         <svg {...svgProps} aria-label="Online">
-          <circle cx="8" cy="8" r="8" fill="#22c55e" />
+          <circle cx="8" cy="8" r="8" fill="#23a55a" />
         </svg>
       );
     case "idle":
@@ -55,12 +55,9 @@ export function StatusIcon({
           {/* Crescent moon punched out of the amber disc */}
           <mask {...maskProps}>
             <rect width="16" height="16" fill="#ffffff" />
-            <path
-              d="M13.6 10.35A5.4 5.4 0 0 1 6.1 2.9a6.3 6.3 0 1 0 7.5 7.45Z"
-              fill="#000000"
-            />
+            <path d="M13.6 10.35A5.4 5.4 0 0 1 6.1 2.9a6.3 6.3 0 1 0 7.5 7.45Z" fill="#000000" />
           </mask>
-          <circle cx="8" cy="8" r="8" fill="#f59e0b" mask={`url(#${cutoutId})`} />
+          <circle cx="8" cy="8" r="8" fill="#f0b232" mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "dnd":
@@ -71,7 +68,7 @@ export function StatusIcon({
             <rect width="16" height="16" fill="#ffffff" />
             <rect x="3" y="7" width="10" height="2" rx="1" fill="#000000" />
           </mask>
-          <circle cx="8" cy="8" r="8" fill="#ef4444" mask={`url(#${cutoutId})`} />
+          <circle cx="8" cy="8" r="8" fill="#f23f43" mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "invisible":
@@ -79,14 +76,7 @@ export function StatusIcon({
     default:
       return (
         <svg {...svgProps} aria-label="Offline">
-          <circle
-            cx="8"
-            cy="8"
-            r="6.75"
-            stroke="#71717a"
-            strokeWidth="2.5"
-            fill="none"
-          />
+          <circle cx="8" cy="8" r="7" stroke="#80848e" strokeWidth="2" fill="none" />
         </svg>
       );
   }
@@ -147,7 +137,8 @@ export function StatusDotButton({
   // Invisible users read as offline to everyone but themselves.
   const hidden = !!row && !isSelf && row.status === "invisible";
   const expired =
-    !!row?.custom_status_expires_at && new Date(row.custom_status_expires_at).getTime() <= Date.now();
+    !!row?.custom_status_expires_at &&
+    new Date(row.custom_status_expires_at).getTime() <= Date.now();
   const custom =
     !row || hidden || expired
       ? null
@@ -173,7 +164,11 @@ export function StatusDotButton({
           <StatusIcon status={status} size={size} />
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="center" className="w-60 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3">
+      <PopoverContent
+        side="top"
+        align="center"
+        className="w-60 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3"
+      >
         <p className="flex items-center gap-2 text-sm font-semibold text-[#f2efe6]">
           <StatusIcon status={status} size={14} />
           {who} · {statusLabel(status)}
@@ -183,7 +178,9 @@ export function StatusDotButton({
             <div className="mt-1.5 text-[13px]">
               <CustomStatusLine status={custom} className="text-muted-foreground" />
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">{expiryLabel(custom.expiresAt)}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {expiryLabel(custom.expiresAt)}
+            </p>
           </>
         ) : (
           <p className="mt-1 text-xs text-muted-foreground">No custom status set.</p>
@@ -249,7 +246,9 @@ export function StatusPill({
   const inner = (
     <>
       {emoji && <PillEmoji emoji={emoji} />}
-      {text && <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>}
+      {text && (
+        <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>
+      )}
     </>
   );
   const pillCls = `status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-[#2a2a2e] bg-[#1c1c1f] px-2.5 py-1.5 text-left ${className}`;
@@ -277,12 +276,22 @@ export function StatusPill({
           {inner}
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="start" className="w-64 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3">
+      <PopoverContent
+        side="top"
+        align="start"
+        className="w-64 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3"
+      >
         <span className="flex items-start gap-2 text-sm">
           {emoji && <PillEmoji emoji={emoji} size={20} />}
-          {text && <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug text-[#f2efe6]">{text}</span>}
+          {text && (
+            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug text-[#f2efe6]">
+              {text}
+            </span>
+          )}
         </span>
-        <span className="mt-1 block text-[11px] text-muted-foreground">{expiryLabel(expiresAt ?? null)}</span>
+        <span className="mt-1 block text-[11px] text-muted-foreground">
+          {expiryLabel(expiresAt ?? null)}
+        </span>
       </PopoverContent>
     </Popover>
   );
@@ -305,8 +314,47 @@ export function AvatarStatusBadge({ emoji, size = 16 }: { emoji?: string | null;
 }
 
 /**
+ * The Discord avatar cutout: an SVG mask paints a background-coloured annulus
+ * over the bottom-right corner, so the avatar is notched back around the dot
+ * instead of being covered by a padded ring that clips against the photo.
+ */
+export function AvatarStatusCutout({
+  size = 12,
+  gap = 1.5,
+  className = "",
+}: {
+  size?: number;
+  gap?: number;
+  className?: string;
+}) {
+  const rawId = useId();
+  const maskId = `status-avatar-cutout-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const box = size + gap * 2;
+  const centre = box / 2;
+  return (
+    <svg
+      aria-hidden="true"
+      width={box}
+      height={box}
+      viewBox={`0 0 ${box} ${box}`}
+      className={`pointer-events-none absolute inset-0 ${className}`}
+    >
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={box} height={box}>
+          <rect width={box} height={box} fill="#000000" />
+          <circle cx={centre} cy={centre} r={centre} fill="#ffffff" />
+          <circle cx={centre} cy={centre} r={size / 2 + 0.75} fill="#000000" />
+        </mask>
+      </defs>
+      <rect width={box} height={box} fill="var(--background, #0a0a0b)" mask={`url(#${maskId})`} />
+    </svg>
+  );
+}
+
+/**
  * An avatar with its presence dot tucked into the corner. Pass the Avatar as
- * children so every call site keeps the sizing and ring it already uses.
+ * children so every call site keeps the sizing and ring it already uses. The
+ * SVG cutout notches the avatar around the dot so the badge never clips.
  */
 export function AvatarWithStatus({
   status,
@@ -321,13 +369,18 @@ export function AvatarWithStatus({
   dotSize?: number;
   label?: string;
 }) {
+  const box = dotSize + 3;
   return (
-    <span className={`relative inline-flex shrink-0 ${className}`} title={label ?? statusLabel(status)}>
+    <span
+      className={`relative inline-flex shrink-0 ${className}`}
+      title={label ?? statusLabel(status)}
+    >
       {children}
       <span
-        className="absolute -bottom-0.5 -right-0.5 z-[2] grid place-items-center rounded-full bg-background"
-        style={{ padding: 1.5 }}
+        className="absolute -bottom-0.5 -right-0.5 z-[2] grid place-items-center"
+        style={{ width: box, height: box }}
       >
+        <AvatarStatusCutout size={dotSize} />
         <StatusIcon status={status} size={dotSize} />
       </span>
     </span>
@@ -403,14 +456,22 @@ export function StatusBubble({
   const pill = (
     <span className="status-bubble-float inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-[#2a2a2e] bg-[#1c1c1f] px-2.5 py-1.5 text-left">
       {emoji && <StatusBubbleEmoji emoji={emoji} />}
-      {text && <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>}
+      {text && (
+        <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>
+      )}
     </span>
   );
   const dots = (
     <>
       {/* two trailing circles leading to the avatar */}
-      <span aria-hidden className="absolute -bottom-1.5 left-4 h-2 w-2 rounded-full border border-[#2a2a2e] bg-[#1c1c1f]" />
-      <span aria-hidden className="absolute -bottom-3 left-2.5 h-[5px] w-[5px] rounded-full border border-[#2a2a2e] bg-[#1c1c1f]" />
+      <span
+        aria-hidden
+        className="absolute -bottom-1.5 left-4 h-2 w-2 rounded-full border border-[#2a2a2e] bg-[#1c1c1f]"
+      />
+      <span
+        aria-hidden
+        className="absolute -bottom-3 left-2.5 h-[5px] w-[5px] rounded-full border border-[#2a2a2e] bg-[#1c1c1f]"
+      />
     </>
   );
   if (onActivate) {
@@ -452,7 +513,11 @@ export function StatusBubble({
         >
           <span className="flex items-start gap-2 text-sm">
             {emoji && <StatusBubbleEmoji emoji={emoji} />}
-            {text && <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug">{text}</span>}
+            {text && (
+              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug">
+                {text}
+              </span>
+            )}
           </span>
         </PopoverContent>
       </Popover>
@@ -484,5 +549,13 @@ export function ThoughtBubble({
   onActivate?: () => void;
   emptyLabel?: string | null;
 }) {
-  return <StatusBubble emoji={emoji} text={text} className={className} onActivate={onActivate} emptyLabel={emptyLabel} />;
+  return (
+    <StatusBubble
+      emoji={emoji}
+      text={text}
+      className={className}
+      onActivate={onActivate}
+      emptyLabel={emptyLabel}
+    />
+  );
 }

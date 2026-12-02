@@ -4,6 +4,7 @@ import { Bot as BotIcon, Eye, RotateCcw, Save, ShieldAlert } from "lucide-react"
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Embed } from "@/components/chat/Embed";
+import { BotBadge } from "@/components/bots/BotBadge";
 import { EmbedForm } from "@/components/bots/EmbedBuilder";
 import { supabase } from "@/integrations/supabase/client";
 import { emptyEmbed, type EmbedData } from "@/lib/embeds";
@@ -212,7 +213,10 @@ export function BuiltinBotEmbeds({
                     <BotIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold">{bot.name}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 truncate text-sm font-bold">
+                      <span className="truncate">{bot.name}</span>
+                      <BotBadge />
+                    </p>
                     <p className="truncate text-[11px] text-muted-foreground">{status}</p>
                   </div>
                   {canManage && (

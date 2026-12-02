@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { isHttpsUrl, type EmbedButton, type EmbedData } from "@/lib/embeds";
 
+const DISCORD_BLURPLE = "#5865F2";
+
 function LinkText({ text }: { text: string }) {
   const parts = text.split(/(https:\/\/[^\s]+)/g);
-  if (parts.length === 1) return <>{text}</>;
+  if (parts.length === 1) return <InlineMarkdown text={text} />;
   return (
     <>
       {parts.map((part, i) =>
@@ -13,15 +15,55 @@ function LinkText({ text }: { text: string }) {
             href={part}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-all font-medium text-primary hover:underline"
+            className="break-all text-[#00a8fc] hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             {part}
           </a>
         ) : (
-          <span key={i}>{part}</span>
+          <InlineMarkdown key={i} text={part} />
         ),
       )}
+    </>
+  );
+}
+
+const MARKDOWN_TOKEN = /(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_|`[^`\n]+`|~~[^~\n]+~~)/g;
+
+/** The inline markdown Discord renders in embed bodies: bold, italics, code, strikethrough. */
+function InlineMarkdown({ text }: { text: string }) {
+  const parts = text.split(MARKDOWN_TOKEN);
+  if (parts.length === 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return <strong key={i}>{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith("__") && part.endsWith("__")) {
+          return <u key={i}>{part.slice(2, -2)}</u>;
+        }
+        if (part.startsWith("~~") && part.endsWith("~~")) {
+          return <del key={i}>{part.slice(2, -2)}</del>;
+        }
+        if (part.startsWith("`") && part.endsWith("`")) {
+          return (
+            <code
+              key={i}
+              className="rounded bg-black/30 px-1 py-0.5 font-mono text-[0.92em] text-[#dbdee1]"
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+        if (part.startsWith("*") && part.endsWith("*")) {
+          return <em key={i}>{part.slice(1, -1)}</em>;
+        }
+        if (part.startsWith("_") && part.endsWith("_")) {
+          return <em key={i}>{part.slice(1, -1)}</em>;
+        }
+        return <span key={i}>{part}</span>;
+      })}
     </>
   );
 }
@@ -49,23 +91,33 @@ function SafeLink({
   );
 }
 
-const ACCENT_FALLBACK = "#c9ff3d";
+/** Discord's footer clock: "Today at 4:20 PM", "Yesterday at …", then a date. */
+function formatEmbedTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const now = new Date();
+  const startOf = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  const days = Math.round((startOf(now).getTime() - startOf(date).getTime()) / 86_400_000);
+  if (days === 0) return `Today at ${time}`;
+  if (days === 1) return `Yesterday at ${time}`;
+  return `${date.toLocaleDateString([], { month: "short", day: "numeric" })} at ${time}`;
+}
+
+/** Discord sends the colour as a packed integer; the webhook sanitiser sends hex. */
+function embedColor(raw: unknown): string {
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    return `#${(raw & 0xffffff).toString(16).padStart(6, "0")}`;
+  }
+  if (typeof raw === "string" && /^#[0-9a-fA-F]{6}$/.test(raw)) return raw;
+  return DISCORD_BLURPLE;
+}
 
 /**
- * A bot card, drawn in this app's language rather than Discord's.
- *
- * The old card was the Discord embed translated into classes: a 3px colour bar
- * down the left edge, an author line above a bold title, a field grid and a
- * footer — the exact silhouette everyone recognises. This one keeps the data
- * (author, title, body, fields, image, button, footer) but rebuilds the shape:
- *
- *  - the bot's colour becomes a soft wash behind the header instead of a stripe,
- *  - the heading speaks in the display face the rest of the app uses,
- *  - inline fields are tiles on a hairline grid, not three squeezed columns,
- *  - the action is a pill in the signal colour, like every other button here.
- *
- * Nothing about the contract moved: https-only links, plain text, lazy images,
- * one optional action, and the caller still decides what that action does.
+ * A genuine Discord.py embed: a 4px colour rail, author line, linked title,
+ * markdown description, inline/block field grid, a corner thumbnail, a
+ * full-width image and a footer with its clock — drawn with this app's tokens
+ * so it sits in the dark chat surface without looking pasted in.
  */
 export function Embed({
   embed,
@@ -77,61 +129,60 @@ export function Embed({
 }) {
   const [imageOk, setImageOk] = useState(true);
   const [thumbOk, setThumbOk] = useState(true);
-  // discord.py sends the colour as a packed int; the webhook sanitiser sends a
-  // hex string. Accept either and fall back to the app accent.
-  const rawColor = embed.color as unknown as string | number | undefined;
-  const accent =
-    typeof rawColor === "number"
-      ? `#${(rawColor & 0xffffff).toString(16).padStart(6, "0")}`
-      : typeof rawColor === "string" && /^#[0-9a-fA-F]{6}$/.test(rawColor)
-        ? rawColor
-        : ACCENT_FALLBACK;
-  const inlineFields = (embed.fields ?? []).filter((f) => f.inline);
-  const blockFields = (embed.fields ?? []).filter((f) => !f.inline);
+  const [authorIconOk, setAuthorIconOk] = useState(true);
+  const accent = embedColor(embed.color);
+  const fields = embed.fields ?? [];
   const showThumb = !!embed.thumbnail?.url && isHttpsUrl(embed.thumbnail.url) && thumbOk;
   const showImage = !!embed.image?.url && isHttpsUrl(embed.image.url) && imageOk;
   const showAuthor = !!(embed.author?.name || embed.author?.icon_url);
+  const showFooter = !!(embed.footer?.text || embed.footer?.icon_url || embed.timestamp);
+  const hasBody = !!(
+    embed.title ||
+    embed.description ||
+    fields.length ||
+    embed.button ||
+    showFooter
+  );
 
   return (
     <article
-      className="w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-card"
-      style={{ boxShadow: `inset 0 1px 0 0 ${accent}33` }}
+      className="w-full max-w-lg overflow-hidden rounded-r-lg border border-white/5 bg-[#2b2d31]/80 dark:bg-[#1e1f22]/90"
+      style={{ borderLeft: `4px solid ${accent}` }}
     >
-      <div className="relative">
-        {/* The bot's colour, as light rather than as a bar. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-20"
-          style={{ background: `linear-gradient(180deg, ${accent}1f 0%, transparent 100%)` }}
-        />
-        <div className="relative flex min-w-0 gap-3 p-3.5">
-          <div className="min-w-0 flex-1">
-            {showAuthor && (
-              <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                {embed.author?.icon_url && isHttpsUrl(embed.author.icon_url) && (
-                  <img
-                    src={embed.author.icon_url}
-                    alt=""
-                    loading="lazy"
-                    className="h-4 w-4 shrink-0 rounded-full object-cover ring-1 ring-white/10"
-                    onError={() => setThumbOk(false)}
-                  />
-                )}
-                {embed.author?.name && embed.author.url ? (
-                  <SafeLink href={embed.author.url} className="truncate hover:text-foreground">
-                    {embed.author.name}
-                  </SafeLink>
-                ) : (
-                  <span className="truncate">{embed.author?.name}</span>
-                )}
-              </p>
+      <div className="p-3.5">
+        {showAuthor && (
+          <div className="mb-2 flex min-w-0 items-center gap-2">
+            {embed.author?.icon_url && isHttpsUrl(embed.author.icon_url) && authorIconOk && (
+              <img
+                src={embed.author.icon_url}
+                alt=""
+                loading="lazy"
+                className="h-5 w-5 shrink-0 rounded-full object-cover"
+                onError={() => setAuthorIconOk(false)}
+              />
             )}
+            {embed.author?.name &&
+              (embed.author.url ? (
+                <SafeLink
+                  href={embed.author.url}
+                  className="truncate text-[13px] font-semibold text-foreground hover:underline"
+                >
+                  {embed.author.name}
+                </SafeLink>
+              ) : (
+                <span className="truncate text-[13px] font-semibold text-foreground">
+                  {embed.author.name}
+                </span>
+              ))}
+          </div>
+        )}
+
+        <div className={showThumb ? "flex items-start gap-3" : undefined}>
+          <div className="min-w-0 flex-1">
             {embed.title && (
-              <p
-                className={`font-display text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground ${showAuthor ? "mt-1" : ""}`}
-              >
+              <p className="font-bold text-[15px] leading-snug text-foreground">
                 {embed.url ? (
-                  <SafeLink href={embed.url} className="hover:underline">
+                  <SafeLink href={embed.url} className="cursor-pointer hover:underline">
                     {embed.title}
                   </SafeLink>
                 ) : (
@@ -139,34 +190,25 @@ export function Embed({
                 )}
               </p>
             )}
+
             {embed.description && (
-              <p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground/85">
+              <p className="mt-1 whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-foreground/90">
                 <LinkText text={embed.description} />
               </p>
             )}
 
-            {blockFields.map((f, i) => (
-              <div key={`b-${i}`} className="mt-2.5">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                  {f.name}
-                </p>
-                <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-foreground/85">
-                  <LinkText text={f.value} />
-                </p>
-              </div>
-            ))}
-
-            {inlineFields.length > 0 && (
-              // Tiles on one hairline grid: the same three facts as Discord's
-              // inline fields, but they read as a stat strip instead of columns.
-              <div className="mt-2.5 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/[0.07] min-[360px]:grid-cols-3">
-                {inlineFields.map((f, i) => (
-                  <div key={`f-${i}`} className="min-w-0 bg-card px-2.5 py-2">
-                    <p className="truncate text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                      {f.name}
+            {fields.length > 0 && (
+              <div className="my-2 grid grid-cols-2 gap-2.5 md:grid-cols-3">
+                {fields.map((field, index) => (
+                  <div
+                    key={`${field.name}-${index}`}
+                    className={field.inline ? "min-w-0" : "col-span-full min-w-0"}
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {field.name}
                     </p>
-                    <p className="mt-0.5 break-words text-[13px] font-semibold leading-tight text-foreground tabular-nums">
-                      <LinkText text={f.value} />
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-foreground">
+                      <LinkText text={field.value} />
                     </p>
                   </div>
                 ))}
@@ -174,63 +216,65 @@ export function Embed({
             )}
 
             {embed.button && (
-              <div className="mt-3">
+              <div className="mt-2.5">
                 <button
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();
                     onAction?.(embed.button!);
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[12px] font-bold text-primary-foreground transition-[filter,transform] hover:brightness-105 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="inline-flex h-8 items-center gap-1.5 rounded bg-[#5865F2] px-3 text-[12px] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5865F2]"
                 >
                   {embed.button.label || "Say hi"}
                 </button>
               </div>
             )}
-
-            {(embed.footer?.text || embed.timestamp) && (
-              <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
-                {embed.footer?.icon_url && isHttpsUrl(embed.footer.icon_url) && (
-                  <img
-                    src={embed.footer.icon_url}
-                    alt=""
-                    loading="lazy"
-                    className="h-3.5 w-3.5 rounded-full object-cover"
-                  />
-                )}
-                {embed.footer?.text && <span className="truncate">{embed.footer.text}</span>}
-                {embed.footer?.text && embed.timestamp && <span aria-hidden>·</span>}
-                {embed.timestamp && (
-                  <time
-                    dateTime={embed.timestamp}
-                    title={new Date(embed.timestamp).toLocaleString()}
-                  >
-                    {new Date(embed.timestamp).toLocaleDateString([], {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </time>
-                )}
-              </p>
-            )}
           </div>
+
           {showThumb && (
             <img
               src={embed.thumbnail!.url}
               alt=""
               loading="lazy"
-              className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-white/10"
+              className="h-20 w-20 shrink-0 rounded object-cover"
               onError={() => setThumbOk(false)}
             />
           )}
         </div>
+
+        {hasBody && showFooter && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted-foreground">
+            {embed.footer?.icon_url && isHttpsUrl(embed.footer.icon_url) && (
+              <img
+                src={embed.footer.icon_url}
+                alt=""
+                loading="lazy"
+                className="h-4 w-4 rounded-full object-cover"
+              />
+            )}
+            {embed.footer?.text && (
+              <span className="min-w-0 truncate text-[12px]">{embed.footer.text}</span>
+            )}
+            {embed.footer?.text && embed.timestamp && <span aria-hidden>•</span>}
+            {embed.timestamp && (
+              <time
+                dateTime={embed.timestamp}
+                title={new Date(embed.timestamp).toLocaleString()}
+                className="text-[12px]"
+              >
+                {formatEmbedTimestamp(embed.timestamp)}
+              </time>
+            )}
+          </div>
+        )}
       </div>
+
       {showImage && (
         <img
           src={embed.image!.url}
           alt=""
           loading="lazy"
-          className="max-h-80 w-full bg-background object-cover"
+          className="max-h-80 w-full rounded-b-[3px] bg-black/20 object-cover"
           onError={() => setImageOk(false)}
         />
       )}
