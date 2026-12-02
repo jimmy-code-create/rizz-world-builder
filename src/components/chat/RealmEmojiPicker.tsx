@@ -116,7 +116,7 @@ export function RealmEmojiPicker({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="glass-strong max-h-[72dvh] rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:mx-auto sm:max-w-md"
+        className="opaque-picker-sheet max-h-[78dvh] rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:mx-auto sm:max-w-md"
       >
         <SheetHeader className="px-1 text-left">
           <SheetTitle className="flex items-center justify-between font-display text-base">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Search, Smile, Sparkles, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -18,8 +18,7 @@ import {
 import { removeSharedEmoji, reportRealmEmoji } from "@/lib/realm-emoji-actions";
 import { CatEmoji } from "@/components/emoji/CatEmoji";
 import { CAT_EMOJI_MANIFEST } from "@/components/emoji/cat-emoji-manifest";
-import { SMILEY_EMOJI } from "@/lib/smiley-data";
-import { FluentEmoji } from "@/components/emoji/FluentEmoji";
+import { SMILEY_EMOJI, type Smiley } from "@/lib/smiley-data";
 import "./picker.css";
 
 export type EmojiPick = { kind: "unicode"; value: string } | { kind: "custom"; emoji: SharedEmoji };
@@ -35,122 +34,40 @@ export type EmojiPick = { kind: "unicode"; value: string } | { kind: "custom"; e
  * Super-reaction mode (`accent`) opens on the RIZZ pack, but every tab stays
  * available: a super can be a cat, a plain glyph or a realm upload. The mode
  * changes how a pick is sent, never which emoji are allowed.
+ *
+ * The unicode tab is 118 glyphs — small enough to mount whole. It used to be a
+ * virtual window of Fluent SVG images, one request per cell, and that is what
+ * made the grid feel heavy: a flick mounted rows faster than the CDN could
+ * answer, so the reader scrolled a wall of placeholders. The tab is now one
+ * plain grid of the device's own emoji: every cell paints in the first frame,
+ * nothing is fetched, and the list scrolls at native speed. Fluent artwork is
+ * still what messages, comments and reactions draw.
  */
 const RIZZ_TAB = "rizz";
 
-/** One row of the default tab, measured in pixels for the virtual window. */
-const SMILEY_ROW_H = 40;
-const SMILEY_OVERSCAN = 40;
-
-/**
- * The unicode set is ~750 glyphs. Mounting all of them made the sheet's first
- * frame do the work of a long scroll; this keeps only the rows around the
- * viewport in the tree, the same way the composer's picker does.
- */
-function VirtualSmileyGrid({ onPick }: { onPick: (char: string) => void }) {
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef(0);
-  const artTimer = useRef(0);
-  const [viewport, setViewport] = useState({ top: 0, height: 320, width: 0 });
-  // Same rule as the composer grid: a cell is its system glyph while the list
-  // moves, and gets its Fluent artwork back when the scroll settles. A flick
-  // then never waits on a CDN request per row.
-  const [art, setArt] = useState(false);
-
-  useEffect(() => {
-    artTimer.current = window.setTimeout(() => setArt(true), 220);
-    return () => {
-      window.clearTimeout(artTimer.current);
-      if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const element = scrollRef.current;
-    if (!element) return;
-    const measure = () => {
-      setViewport((current) => {
-        const top = Math.floor(element.scrollTop / SMILEY_ROW_H) * SMILEY_ROW_H;
-        const height = element.clientHeight || current.height;
-        const width = element.clientWidth || current.width;
-        return current.top === top && current.height === height && current.width === width
-          ? current
-          : { top, height, width };
-      });
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const columns = viewport.width >= 560 ? 10 : viewport.width >= 440 ? 9 : 8;
-  const rows = useMemo(() => {
-    const out: Array<Array<(typeof SMILEY_EMOJI)[number]>> = [];
-    for (let index = 0; index < SMILEY_EMOJI.length; index += columns) {
-      out.push(SMILEY_EMOJI.slice(index, index + columns));
-    }
-    return out;
-  }, [columns]);
-
-  const start = Math.max(0, Math.floor((viewport.top - SMILEY_OVERSCAN) / SMILEY_ROW_H));
-  const end = Math.min(
-    rows.length,
-    Math.ceil((viewport.top + viewport.height + SMILEY_OVERSCAN) / SMILEY_ROW_H),
-  );
-
+function SmileyGrid({ onPick }: { onPick: (char: string) => void }) {
   return (
     <div
-      ref={scrollRef}
-      className="rizz-scroll h-[38dvh] overflow-y-auto overscroll-contain pb-2"
-      onScroll={(event) => {
-        const element = event.currentTarget;
-        const top = Math.floor(element.scrollTop / SMILEY_ROW_H) * SMILEY_ROW_H;
-        // Artwork off for the movement, back after it has been still for a
-        // moment; the row window itself is measured once per frame.
-        setArt((ready) => (ready ? false : ready));
-        window.clearTimeout(artTimer.current);
-        artTimer.current = window.setTimeout(() => setArt(true), 160);
-        if (frameRef.current) return;
-        frameRef.current = window.requestAnimationFrame(() => {
-          frameRef.current = 0;
-          setViewport((current) => (current.top === top ? current : { ...current, top }));
-        });
-      }}
+      role="listbox"
+      aria-label="Emoji"
+      className="grid grid-cols-8 gap-0 px-1 pb-3 min-[440px]:grid-cols-9 min-[560px]:grid-cols-10"
     >
-      <div className="relative" style={{ height: rows.length * SMILEY_ROW_H }}>
-        {rows.slice(start, end).map((row, rowIndex) => {
-          const rowIndexAbsolute = start + rowIndex;
-          return (
-            <div
-              key={rowIndexAbsolute}
-              className="rizz-emoji-grid absolute inset-x-0"
-              style={{
-                top: rowIndexAbsolute * SMILEY_ROW_H,
-                height: SMILEY_ROW_H,
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-              }}
-            >
-              {row.map((entry) => (
-                <button
-                  key={entry.char}
-                  type="button"
-                  onClick={() => onPick(entry.char)}
-                  className="emoji-cell emoji-cell--smiley"
-                  aria-label={entry.name}
-                  title={entry.name}
-                >
-                  <span className="emoji-cell__glyph" aria-hidden="true">
-                    {art ? <FluentEmoji glyph={entry.char} size={28} /> : null}
-                    <span className="emoji-cell__char">{entry.char}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          );
-        })}
-      </div>
+      {SMILEY_EMOJI.map((entry: Smiley) => (
+        <button
+          key={entry.char}
+          type="button"
+          role="option"
+          aria-selected={false}
+          onClick={() => onPick(entry.char)}
+          aria-label={entry.name}
+          title={entry.name}
+          className="emoji-cell emoji-cell--smiley"
+        >
+          <span className="emoji-cell__glyph" aria-hidden="true">
+            <span className="emoji-cell__char">{entry.char}</span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -254,9 +171,9 @@ export function EmojiPicker({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="glass-strong max-h-[76dvh] rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] sm:mx-auto sm:max-w-md"
+        className="opaque-picker-sheet flex h-[min(82dvh,680px)] max-h-[min(82dvh,680px)] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 p-0 sm:mx-auto sm:max-w-md"
       >
-        <SheetHeader className="px-1 text-left">
+        <SheetHeader className="shrink-0 px-4 pr-10 pt-4 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-base">
             <Smile className="h-4 w-4 text-primary" /> {title}
             {accent ? (
@@ -267,14 +184,14 @@ export function EmojiPicker({
           </SheetTitle>
         </SheetHeader>
 
-        <div className="mt-2 space-y-3">
+        <div className="mt-2 shrink-0 space-y-2 px-4">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search shortcodes"
-              className="glass h-10 border-white/10 pl-9"
+              className="h-10 border-white/10 bg-white/[0.05] pl-9"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -325,16 +242,20 @@ export function EmojiPicker({
               RIZZ
             </TabChip>
           </div>
+        </div>
 
+        {/* One scroll region: the header, tabs and footer stay put, the cells
+            move. Nothing here fetches while it scrolls. */}
+        <div className="rizz-scroll mt-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2">
           {tab === RIZZ_TAB ? (
-            <div className="grid max-h-[38dvh] grid-cols-8 gap-1 overflow-y-auto pb-2">
+            <div className="grid grid-cols-8 gap-1 px-1 pb-3">
               {rizzEntries.length ? (
                 rizzEntries.map((entry) => (
                   <button
                     key={entry.shortcode}
                     type="button"
                     onClick={() => chooseUnicode(entry.shortcode)}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform hover:scale-110 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     title={`${entry.label} ${entry.shortcode}`}
                     aria-label={`${entry.label} ${entry.shortcode}`}
                   >
@@ -352,7 +273,7 @@ export function EmojiPicker({
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : query || tab === "recent" ? (
-            <div className="grid max-h-[38dvh] grid-cols-8 gap-1 overflow-y-auto pb-2">
+            <div className="grid grid-cols-8 gap-1 px-1 pb-3">
               {showing.length === 0 ? (
                 <p className="col-span-8 py-8 text-center text-sm text-muted-foreground">
                   {query ? `No emoji match “${query}”` : "Emoji you use will show up here."}
@@ -371,9 +292,9 @@ export function EmojiPicker({
               )}
             </div>
           ) : tab === "default" ? (
-            <VirtualSmileyGrid onPick={chooseUnicode} />
+            <SmileyGrid onPick={chooseUnicode} />
           ) : (
-            <div className="grid max-h-[38dvh] grid-cols-8 gap-1 overflow-y-auto pb-2">
+            <div className="grid grid-cols-8 gap-1 px-1 pb-3">
               {(groups.find((group) => group.id === tab)?.emoji ?? []).map((row) => (
                 <CustomTile
                   key={row.id}
@@ -386,9 +307,13 @@ export function EmojiPicker({
               ))}
             </div>
           )}
-
-          {footer ? <div className="pt-1">{footer}</div> : null}
         </div>
+
+        {footer ? (
+          <div className="shrink-0 border-t border-white/5 px-4 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+            {footer}
+          </div>
+        ) : null}
       </SheetContent>
     </Sheet>
   );
@@ -446,7 +371,7 @@ function CustomTile({
           event.preventDefault();
           setMenu((value) => !value);
         }}
-        className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform hover:scale-110 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-10 w-10 items-center justify-center rounded-lg transition-transform active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={`:${row.shortcode}:`}
         aria-label={`:${row.shortcode}:`}
       >

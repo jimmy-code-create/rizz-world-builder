@@ -98,16 +98,49 @@ export function ReactionPills({
     pulseTimer.current = setTimeout(() => setPulse(null), 480);
   };
 
-  // Supers lead, then the loudest. Sorted here too, so a caller that hands over
-  // rows in query order still gets one predictable row.
-  const ordered = useMemo(
-    () =>
-      [...groups].sort(
-        (a, b) =>
-          Number((b.superCount ?? 0) > 0) - Number((a.superCount ?? 0) > 0) || b.count - a.count,
-      ),
-    [groups],
-  );
+  /**
+   * The row keeps its order while it is on screen.
+   *
+   * It used to re-sort on every count change, so tapping a reaction made the
+   * pills under the finger swap places — the "too fast, buggy" feeling. New
+   * reactions are appended where an eye is not already looking: supers first,
+   * then the loudest among the ones that just arrived.
+   */
+  const orderRef = useRef<string[]>([]);
+  const ordered = useMemo(() => {
+    const remaining = new Map(groups.map((group) => [group.key, group]));
+    const next: SharedReactionGroup[] = [];
+    for (const key of orderRef.current) {
+      const group = remaining.get(key);
+      if (group) {
+        next.push(group);
+        remaining.delete(key);
+      }
+    }
+    const fresh = [...remaining.values()].sort(
+      (a, b) =>
+        Number((b.superCount ?? 0) > 0) - Number((a.superCount ?? 0) > 0) || b.count - a.count,
+    );
+    const result = [...next, ...fresh];
+    orderRef.current = result.map((group) => group.key);
+    return result;
+  }, [groups]);
+
+  // A reaction can arrive without a tap on this row: the picker above sends
+  // one, and someone else's reaction is echoed live. The pill that turned mine
+  // pops once, so the row acknowledges it even when the finger was elsewhere.
+  const mineRef = useRef<Set<string>>(new Set());
+  const mineReady = useRef(false);
+  useEffect(() => {
+    const mine = new Set(groups.filter((group) => group.mine).map((group) => group.key));
+    const became = mineReady.current ? [...mine].filter((key) => !mineRef.current.has(key)) : [];
+    mineRef.current = mine;
+    mineReady.current = true;
+    if (!became.length) return;
+    setPulse(became[became.length - 1]);
+    if (pulseTimer.current) clearTimeout(pulseTimer.current);
+    pulseTimer.current = setTimeout(() => setPulse(null), 480);
+  }, [groups]);
 
   if (!groups.length) return null;
 

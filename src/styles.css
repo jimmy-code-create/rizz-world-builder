@@ -5067,6 +5067,15 @@ body {
 /* SwipeSheet owns its own black card and grabber. The Radix box stays a bare
    portal frame, so a pull moves one surface instead of revealing a static
    glass/black strip above it — and the close has no empty panel to flash. */
+/* Emoji, reaction and realm-emoji sheets: the same opaque surface as the
+   channel sheet. The generic bottom-sheet glass let the feed show through the
+   picker, which read as a broken, half-loaded panel. */
+[data-side="bottom"][role="dialog"].opaque-picker-sheet {
+  background: #0b0c0e;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--glass-border);
+}
 [data-side="bottom"][role="dialog"].swipe-sheet {
   background: transparent !important;
   -webkit-backdrop-filter: none;

@@ -286,7 +286,8 @@
 }
 
 .emoji-cell--smiley .emoji-cell__glyph {
-  font-size: min(calc(27px * var(--emoji-scale, 1)), 34px);
+  /* The device emoji is the whole picture here, so it gets the full cell. */
+  font-size: min(calc(29px * var(--emoji-scale, 1)), 34px);
   display: grid;
   place-items: center;
 }

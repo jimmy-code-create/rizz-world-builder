@@ -57,13 +57,17 @@ await check("the grid mounts only the rows near the viewport", () => {
   assert.ok(!/emoji-section-head/.test(panel), "sections are not measured or stickied");
 });
 
-await check("a cell paints its glyph, then Fluent art covers it", () => {
-  assert.match(panel, /<FluentEmoji glyph=\{cell\.char\} size=\{28\} \/>/);
+await check("a picker cell is the device emoji, with nothing to fetch", () => {
+  // The grids stopped drawing Fluent images: one SVG request per cell is what
+  // made a flick wait on the CDN. Messages and reactions still use the artwork.
   assert.match(panel, /className="emoji-cell__char"/);
+  assert.ok(!/<FluentEmoji/.test(panel), "the grid fetches artwork again");
+  assert.ok(!/<FluentEmoji/.test(emojiPicker), "the reaction sheet fetches artwork again");
+  assert.match(emojiPicker, /<SmileyGrid onPick=\{chooseUnicode\} \/>/);
   assert.match(
     css,
     /\.emoji-cell__glyph > \.fluent-emoji\[data-loaded="true"\] \+ \.emoji-cell__char/,
-    "the system glyph hides only after the artwork decodes",
+    "the layered rule that hides the glyph is still available to other surfaces",
   );
   assert.match(fluent, /export function fluentEmojiUrl/);
   assert.match(fluent, /URL_CACHE/);
@@ -90,18 +94,18 @@ await check("the composer panel and the post sheet share the smiley table", () =
 await check("every picker is loaded with its screen, not fetched on first tap", () => {
   assert.match(gifPicker, /import \{ RizzEmojiPanel \} from "@\/components\/emoji\/RizzEmojiPanel";/);
   assert.ok(!/lazy\(|Suspense|EmojiPanelSkeleton/.test(gifPicker), "no lazy chunk or skeleton");
-  assert.match(emojiPicker, /import \{ FluentEmoji \}/);
   assert.match(emojiPicker, /import "\.\/picker\.css"/);
 });
 
-await check("the post sheet's default tab is virtualised as well", () => {
-  assert.match(emojiPicker, /function VirtualSmileyGrid/);
-  assert.match(emojiPicker, /const SMILEY_ROW_H = 40;/);
-  assert.match(emojiPicker, /rows\.slice\(start, end\)/);
-  assert.match(emojiPicker, /<VirtualSmileyGrid onPick=\{chooseUnicode\} \/>/);
+await check("the post sheet's default tab mounts the whole smiley table", () => {
+  // 118 plain glyphs is cheaper than a virtual window that has to measure,
+  // re-render and fetch on every row. One grid, one paint, no blank frames.
+  assert.match(emojiPicker, /function SmileyGrid/);
+  assert.match(emojiPicker, /SMILEY_EMOJI\.map/);
+  assert.ok(!/VirtualSmileyGrid|SMILEY_ROW_H/.test(emojiPicker), "the virtual window is back");
   assert.ok(
-    !/SMILEY_EMOJI\.map\(\(\{ char, name \}\) => \(/.test(emojiPicker),
-    "the default tab no longer mounts all ~750 cells at once",
+    !/\.slice\(index, index \+ columns\)/.test(emojiPicker),
+    "the sheet still chunks the table per row",
   );
 });
 
