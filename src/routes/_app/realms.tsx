@@ -282,77 +282,49 @@ function RealmSpotlight({
   joining?: boolean;
   onJoin?: () => void;
 }) {
-  const accent = realmAccent(realm, official);
-  const initial = (realm.name || official?.name || "?").charAt(0).toUpperCase();
   const description = official?.blurb ?? realm.topic;
 
+  // A 48px pill, not a cover: the room list below is the point, so the lead
+  // room costs one row instead of half a screen. The cover still sets the tint.
   return (
     <article className="group relative">
       <Link
         to="/r/$slug"
         params={{ slug: realm.slug }}
-        aria-label={`Open ${realm.name}`}
-        className="absolute inset-0 z-10 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={`Open ${official?.name ?? realm.name}`}
+        className="absolute inset-0 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div className="relative h-[190px] overflow-hidden rounded-[12px] border border-border bg-secondary transition-colors group-hover:border-white/25 sm:h-[248px]">
-        {realm.cover_url ? (
-          <img
-            src={realm.cover_url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: `color-mix(in srgb, ${accent} 24%, #0a0a0b)` }}
-          >
-            <span
-              aria-hidden
-              className="absolute inset-0 grid place-items-center font-display text-[8rem] font-extrabold leading-none"
-              style={{ color: accent, opacity: 0.24 }}
-            >
-              {initial}
-            </span>
-            <span
-              aria-hidden
-              className="absolute inset-y-0 left-0 w-1.5"
-              style={{ backgroundColor: accent }}
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="pointer-events-none relative z-20 mt-3 flex items-start gap-3">
-        <RealmArt realm={realm} official={official} size="lg" className="h-12 w-12" />
+      <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-border bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-white/25">
+        <RealmArt
+          realm={realm}
+          official={official}
+          className="h-9 w-9 shrink-0 rounded-full"
+        />
         <div className="min-w-0 flex-1">
-          <RealmMeta realm={realm} official={official} role={role} joined={joined} fresh={fresh} />
-          <h3 className="mt-1 truncate font-display text-[24px] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-[30px]">
+          <h3 className="truncate font-display text-[14px] font-bold leading-tight tracking-[-0.02em]">
             {official?.name ?? realm.name}
           </h3>
-          {description ? (
-            <p className="mt-1 line-clamp-2 max-w-[46ch] text-[12px] leading-snug text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-          <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-            <Users className="h-3 w-3" />
+          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
+            <Users className="h-3 w-3 shrink-0" />
             {memberLabel(realm.member_count)}
+            {description ? (
+              <span className="hidden truncate sm:inline"> · {description}</span>
+            ) : null}
           </p>
         </div>
-        <div className="shrink-0 pl-1">
+        <RealmMeta realm={realm} official={official} role={role} joined={joined} fresh={fresh} />
+        <span className="shrink-0">
           {onJoin && !joined ? (
-            <JoinButton joining={joining} onJoin={onJoin} />
+            <JoinButton joining={joining} onJoin={onJoin} compact />
           ) : (
             <span
               aria-hidden
-              className="grid h-10 w-10 place-items-center rounded-[8px] border border-border text-muted-foreground transition-colors group-hover:border-white/25 group-hover:text-foreground"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors group-hover:text-foreground"
             >
               <ArrowUpRight className="h-4 w-4" />
             </span>
           )}
-        </div>
+        </span>
       </div>
     </article>
   );
@@ -476,16 +448,11 @@ function EmptyButton({
 function RealmsSkeleton() {
   return (
     <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="h-[190px] rounded-[12px] border border-border bg-white/[0.04] sm:h-[248px]" />
-      <div className="mt-3 flex gap-3">
-        <div className="h-12 w-12 rounded-[8px] border border-border bg-white/[0.04]" />
-        <div className="flex-1 space-y-2 pt-1">
-          <div className="h-2.5 w-24 rounded-full bg-white/[0.06]" />
-          <div className="h-5 w-40 rounded-[4px] bg-white/[0.06]" />
-          <div className="h-2.5 w-28 rounded-full bg-white/[0.04]" />
-        </div>
+      <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-white/[0.04] px-2">
+        <div className="h-9 w-9 rounded-full bg-white/[0.06]" />
+        <div className="h-3 w-32 rounded-full bg-white/[0.06]" />
       </div>
-      <div className="mt-7 border-t border-border">
+      <div className="mt-4 border-t border-border">
         {[0, 1, 2].map((index) => (
           <div key={index} className="flex items-center gap-3 border-b border-border py-3">
             <div className="h-14 w-14 rounded-[8px] bg-white/[0.04]" />

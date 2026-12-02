@@ -141,7 +141,9 @@ export function ProfileHeader({
       <div
         className="relative w-full touch-none overflow-hidden rounded-3xl sm:touch-auto"
         style={{
-          aspectRatio: "3 / 1",
+          // The compact sheet (profile preview) gets a flatter cover so the
+          // identity row and its Message / Follow actions stay on screen.
+          aspectRatio: compact ? "4 / 1" : "3 / 1",
           background: banner.background ?? "var(--profile-banner-fallback, #141416)",
         }}
         onPointerDown={onBannerPointerDown}
@@ -188,7 +190,7 @@ export function ProfileHeader({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-20"
-          style={{ height: "calc(100cqw / 3)" }}
+          style={{ height: compact ? "calc(100cqw / 4)" : "calc(100cqw / 3)" }}
         >
           <ProfileEffectArt
             slug={profileEffect}
