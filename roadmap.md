@@ -1,5 +1,13 @@
 # Roadmap
 
+## RIZZ post quality + multi-photo update — current request
+- [ ] Enforce low-effort post moderation on the trusted creation path; retain removed status and an exact reason.
+- [ ] Use the existing RIZZ account as an official, non-replyable identity with a dedicated badge.
+- [ ] Send a detailed official DM and in-app notification whenever a post is removed.
+- [ ] Add up to six images per post, upload and clean up safely, and preserve legacy single-image posts.
+- [ ] Render multi-image posts as swipeable feed carousels with a full-image viewer.
+- [ ] Add concrete behavior tests and verify the preview or document its existing dependency failure.
+
 ## Realm and inbox polish — current request
 - [ ] Realm channel hub with categorized rooms, instant switching, and live voice occupancy.
 - [ ] Refine Realm header and move channel management actions into the hub flow.
