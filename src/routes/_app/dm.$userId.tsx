@@ -37,6 +37,7 @@ import {
   ChevronUp,
   ChevronDown,
 } from "lucide-react";
+import { ChatSlideBackButton, ChatSlideScreen } from "@/components/chat/ChatSlideScreen";
 import { ChatComposer, type PendingComposerFile } from "@/components/chat/MessageComposer";
 import { TypingMascot } from "@/components/chat/TypingMascot";
 import type { ComposerInputHandle } from "@/components/chat/ComposerInput";
@@ -1578,6 +1579,7 @@ function DMPage() {
   return (
     // Two-pane on desktop: the conversation list sits beside the open chat, the
     // phone layout keeps the single column and uses /dms for the list.
+    <ChatSlideScreen onExit={() => nav({ to: "/dms" })} label="Direct message">
     <div className="flex h-full min-h-0 w-full overflow-hidden">
       <DmThreadRail activeId={userId} />
       {/* The column is exactly as tall as the app shell's space above the
@@ -1601,14 +1603,9 @@ function DMPage() {
         )}
         <header className="chat-header chat-header--dm">
           <div className="chat-header__row">
-            <Link
-              to="/dms"
-              aria-label="Back to messages"
-              title="Back to messages"
-              className="chat-header__action"
-            >
+            <ChatSlideBackButton label="Back to messages" className="chat-header__action">
               <ArrowLeft aria-hidden="true" />
-            </Link>
+            </ChatSlideBackButton>
 
             <div className="chat-header__identity">
               <Link
@@ -2753,6 +2750,7 @@ function DMPage() {
         />
       </div>
     </div>
+    </ChatSlideScreen>
   );
 }
 

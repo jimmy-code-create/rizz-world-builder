@@ -651,21 +651,17 @@ export function AppShell() {
                 </span>
               )}
             </Link>
-            {/* Straight to the profile. The old account sheet is gone; its
-                actions live in the top-left menu and on the profile page. */}
-            <Link
-              to="/u/$username"
-              params={{ username: profile?.username ?? "" }}
-              aria-label={t("profile")}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            {/* Live sits in the top bar now, and the dock's last slot returns
+                to the profile, so the two swapped places. */}
+            <button
+              type="button"
+              onClick={() => setLiveBrowseOpen(true)}
+              aria-label="Live"
+              title="Live"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <UserAvatar
-                src={profile?.avatar_url}
-                fallback={initial}
-                size="sm"
-                presence={presence.status}
-              />
-            </Link>
+              <Radio className={`h-5 w-5 ${path.startsWith("/live/") ? "text-primary" : ""}`} />
+            </button>
           </div>
         </header>
       )}
@@ -735,36 +731,35 @@ export function AppShell() {
                 />
               );
             })}
-            {/* Live takes the last slot: one tap opens every host who is on
-                air right now. Your own page is the avatar in the top bar. */}
-            <button
-              type="button"
-              onClick={() => setLiveBrowseOpen(true)}
-              aria-label="Live"
+            {/* Profile holds the last slot; Live moved up to the top bar. */}
+            <Link
+              to="/u/$username"
+              params={{ username: profile?.username ?? "" }}
+              aria-label={t("profile")}
               className="flex min-h-[48px] flex-1 flex-col items-center justify-start gap-[2px] pt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 className={`grid h-10 w-10 place-items-center rounded-xl transition-colors ${
-                  path.startsWith("/live/") ? "bg-primary/15" : ""
+                  path.startsWith("/u/") ? "bg-primary/15" : ""
                 }`}
               >
-                <Radio
-                  className={`h-5 w-5 ${
-                    path.startsWith("/live/") ? "text-primary" : "text-muted-foreground"
-                  }`}
-                  strokeWidth={path.startsWith("/live/") ? 2.2 : 1.8}
+                <UserAvatar
+                  src={profile?.avatar_url}
+                  fallback={initial}
+                  size="sm"
+                  presence={presence.status}
                 />
               </span>
               <span
                 className={`text-[11px] leading-none ${
-                  path.startsWith("/live/")
+                  path.startsWith("/u/")
                     ? "font-semibold text-primary"
                     : "font-medium text-muted-foreground"
                 }`}
               >
-                Live
+                {t("profile")}
               </span>
-            </button>
+            </Link>
           </div>
         </nav>
       )}

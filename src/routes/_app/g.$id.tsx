@@ -3,6 +3,7 @@ import { Fragment, startTransition, useEffect, useMemo, useRef, useState } from 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Users, Link2, LogOut, Copy, Crown, Trash2, Palette, Forward, CornerUpLeft } from "lucide-react";
+import { ChatSlideBackButton, ChatSlideScreen } from "@/components/chat/ChatSlideScreen";
 import { ChatComposer, type PendingComposerFile } from "@/components/chat/MessageComposer";
 import type { ComposerInputHandle } from "@/components/chat/ComposerInput";
 import { useAvailableEmojis } from "@/lib/emoji-available";
@@ -605,12 +606,15 @@ function GroupRoom() {
   const isOwner = user?.id === g.owner_id;
 
   return (
+    <ChatSlideScreen onExit={() => nav({ to: "/groups" })} label="Group chat">
     <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
       <div
         className="chat-bar relative z-20 flex shrink-0 items-center gap-3 border-b border-divider px-4 pb-3"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
-        <Link to="/groups"><ArrowLeft className="h-5 w-5" /></Link>
+        <ChatSlideBackButton label="Back to groups" className="-ml-1 p-1 text-muted-foreground">
+          <ArrowLeft className="h-5 w-5" />
+        </ChatSlideBackButton>
         <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-display font-bold shadow-md shrink-0">
           {g.name.charAt(0).toUpperCase()}
         </div>
@@ -1032,6 +1036,7 @@ function GroupRoom() {
           the transcript like any other message. */}
       <PollDialog open={pollOpen} onOpenChange={setPollOpen} groupId={id} />
 
+
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display text-xl">Invite to {g.name}</DialogTitle>
@@ -1043,5 +1048,6 @@ function GroupRoom() {
         </DialogContent>
       </Dialog>
     </div>
+    </ChatSlideScreen>
   );
 }
