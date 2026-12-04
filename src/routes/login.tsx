@@ -80,14 +80,14 @@ function LoginPage() {
       <form onSubmit={onEmail} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-border bg-secondary" />
+          <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-divider bg-secondary" />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
             <Link to="/reset-password" className="text-xs text-muted-foreground hover:text-foreground">Forgot?</Link>
           </div>
-          <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-border bg-secondary" />
+          <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-divider bg-secondary" />
         </div>
         <Button type="submit" disabled={loading} className="h-11 w-full rounded-[6px] font-semibold">
           {loading ? "Logging in…" : "Log in"}

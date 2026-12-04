@@ -82,7 +82,7 @@ function PollCardView({
   };
 
   return (
-    <div className={`mt-1 w-full rounded-[10px] border border-border bg-card p-3.5 ${fullWidth ? "" : "max-w-md"}`}>
+    <div className={`mt-1 w-full rounded-[10px] border border-divider bg-card p-3.5 ${fullWidth ? "" : "max-w-md"}`}>
       <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-primary">
         <IconTile
           size="xs"
@@ -111,7 +111,7 @@ function PollCardView({
               className={`relative block w-full overflow-hidden rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${
                 chosen
                   ? "border-primary/60 bg-primary/15"
-                  : "border-border bg-surface-2 hover:bg-secondary"
+                  : "border-divider bg-surface-2 hover:bg-secondary"
               } ${closable ? "cursor-pointer" : "cursor-default"}`}
             >
               <span
@@ -163,7 +163,7 @@ function PollCardView({
       </div>
 
       <Dialog open={votersOpen} onOpenChange={onVotersOpenChange}>
-        <DialogContent className="max-w-md bg-card text-card-foreground border border-border rounded-2xl p-5">
+        <DialogContent className="max-w-md bg-card text-card-foreground border border-divider rounded-2xl p-5">
           <DialogTitle className="font-display text-base font-bold flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" /> Who voted ({total})
           </DialogTitle>
@@ -174,7 +174,7 @@ function PollCardView({
             {voters.data && options.map((optLabel, optIndex) => {
               const optVoters = (voters.data ?? []).filter((v) => v.option_index === optIndex);
               return (
-                <div key={optIndex} className="rounded-xl border border-border/70 bg-muted/30 p-3">
+                <div key={optIndex} className="rounded-xl border border-divider/70 bg-muted/30 p-3">
                   <div className="flex items-center justify-between text-xs font-semibold mb-2">
                     <span className="truncate flex-1 font-medium">{optLabel}</span>
                     <span className="text-muted-foreground ml-2 text-[11px] font-bold tabular-nums">
@@ -186,7 +186,7 @@ function PollCardView({
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {optVoters.map((v) => (
-                        <div key={v.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card py-1 px-2 text-xs">
+                        <div key={v.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-divider/60 bg-card py-1 px-2 text-xs">
                           <Avatar className="h-4 w-4">
                             <AvatarImage src={v.user?.avatar_url ?? undefined} />
                             <AvatarFallback className="text-[8px] font-bold">

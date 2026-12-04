@@ -845,7 +845,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           {media.viewer}
           {post.media_type === "video" ? (
             externalVideo?.ok ? (
-              <ExternalVideoEmbed sourceUrl={post.media_url} className="aspect-video w-full rounded-xl border border-border" />
+              <ExternalVideoEmbed sourceUrl={post.media_url} className="aspect-video w-full rounded-xl border border-divider" />
             ) : (
               <RizzVideoPlayer src={post.media_url} label={`Video by @${post.author?.username ?? "creator"}`} />
             )
@@ -880,7 +880,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                 transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
                 className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
               >
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-media-text shadow-lg backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-media-text shadow-lg backdrop-blur-md">
                   <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
                   Liked
                 </span>

@@ -113,10 +113,10 @@ function SignupPage() {
           <Label htmlFor="username">Username</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">@</span>
-            <Input id="username" required value={username} onChange={(e) => setUsername(e.target.value)} className="h-11 border-border bg-secondary pl-7" placeholder="yourname" />
+            <Input id="username" required value={username} onChange={(e) => setUsername(e.target.value)} className="h-11 border-divider bg-secondary pl-7" placeholder="yourname" />
           </div>
         </div>
-        <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-border bg-secondary" /></div>
+        <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-divider bg-secondary" /></div>
         <SegmentedControl
           label="Sign-up method"
           value={mode}
@@ -130,9 +130,9 @@ function SignupPage() {
           }}
         />
         {mode === "password" ? (
-          <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-border bg-secondary" /></div>
+          <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-divider bg-secondary" /></div>
         ) : otpSent ? (
-          <div className="space-y-2"><Label htmlFor="otp">Email code</Label><Input id="otp" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.slice(0, 8))} className="h-11 border-border bg-secondary tracking-[0.3em]" placeholder="123456" /></div>
+          <div className="space-y-2"><Label htmlFor="otp">Email code</Label><Input id="otp" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.slice(0, 8))} className="h-11 border-divider bg-secondary tracking-[0.3em]" placeholder="123456" /></div>
         ) : null}
         <Button type={mode === "otp" && otpSent ? "button" : "submit"} onClick={mode === "otp" && otpSent ? verifyOtp : undefined} disabled={loading} className="h-11 w-full rounded-[6px] font-semibold">
           {loading ? "Please wait…" : mode === "otp" ? (otpSent ? "Verify code" : "Send email code") : "Create account"}

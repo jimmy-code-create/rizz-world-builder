@@ -501,7 +501,7 @@ export function ChatComposer({
         {above}
 
         {reply ? (
-          <div className="chat-reply-strip mb-1.5 flex h-9 items-stretch overflow-hidden rounded-lg border border-border bg-card">
+          <div className="chat-reply-strip mb-1.5 flex h-9 items-stretch overflow-hidden rounded-lg border border-divider bg-card">
             <span className="w-[3px] shrink-0 bg-primary" aria-hidden="true" />
             <button
               type="button"
@@ -541,7 +541,7 @@ export function ChatComposer({
               title="Attach"
               aria-expanded={panel === "attach"}
               className={cn(
-                "chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-secondary text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-40",
+                "chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-divider bg-secondary text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-40",
                 panel === "attach" && "border-primary/60 text-primary",
               )}
             >
@@ -561,8 +561,8 @@ export function ChatComposer({
               "relative flex min-w-0 flex-1 items-center rounded-[20px] border transition-colors duration-150",
               "motion-reduce:transition-none",
               disabled
-                ? "border-border bg-muted"
-                : "border-border bg-card focus-within:border-foreground/25",
+                ? "border-divider bg-muted"
+                : "border-divider bg-card focus-within:border-foreground/25",
             )}
             style={{ minHeight: 40 }}
           >

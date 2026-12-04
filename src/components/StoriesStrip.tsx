@@ -275,8 +275,8 @@ export function StoriesStrip() {
                   myStories.length > 0
                     ? myHasUnseen
                       ? "bg-primary"
-                      : "border-2 border-border"
-                    : "border-2 border-dashed border-border hover:border-primary/60"
+                      : "border-2 border-divider"
+                    : "border-2 border-dashed border-divider hover:border-primary/60"
                 }`}
                 aria-label={myStories.length > 0 ? "View your story" : "Add to your story"}
               >
@@ -333,7 +333,7 @@ export function StoriesStrip() {
                   className={`relative h-16 w-16 rounded-full p-[2.5px] ${
                     unseen
                       ? "bg-primary"
-                      : "border-2 border-border"
+                      : "border-2 border-divider"
                   }`}
                 >
                   <Avatar className="h-full w-full ring-2 ring-background">

@@ -1453,7 +1453,7 @@ function RealmPage() {
                 <button
                   type="button"
                   onClick={() => setVisibleMembers((v) => v + MEMBER_PAGE_SIZE)}
-                  className="w-full min-h-12 rounded-2xl glass border border-divider text-sm font-medium text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+                  className="w-full min-h-12 rounded-2xl glass border border-divider text-sm font-medium text-muted-foreground hover:text-foreground hover:border-divider transition-colors"
                 >
                   Show more members
                 </button>

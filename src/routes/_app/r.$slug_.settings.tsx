@@ -162,7 +162,7 @@ function RealmSettingsPage() {
   return (
     <div className="realm-settings-page h-full min-h-0 w-full overflow-y-auto bg-background">
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6">
-      <header className="realm-settings-header sticky top-0 z-20 mb-5 flex items-center gap-3 border-b border-border bg-background py-3">
+      <header className="realm-settings-header sticky top-0 z-20 mb-5 flex items-center gap-3 border-b border-divider bg-background py-3">
         {section === "home" ? (
           <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0">
             <Link to="/r/$slug" params={{ slug }} aria-label="Back to the realm"><ArrowLeft className="h-5 w-5" /></Link>
@@ -170,7 +170,7 @@ function RealmSettingsPage() {
         ) : (
           <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => openSection("home")} aria-label="Back to Realm settings"><ArrowLeft className="h-5 w-5" /></Button>
         )}
-        <Avatar className="h-11 w-11 rounded-lg border border-border">
+        <Avatar className="h-11 w-11 rounded-lg border border-divider">
           <AvatarImage src={realm.data.icon_url ?? undefined} alt="" />
           <AvatarFallback className="rounded-lg bg-secondary">{realm.data.name.charAt(0)}</AvatarFallback>
         </Avatar>
@@ -208,7 +208,7 @@ function RealmSettingsPage() {
               if (!entries.length) return null;
               return <section key={category.label} className="min-w-0">
                 <h2 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{category.label}</h2>
-                <div className="divide-y divide-border border-y border-border">
+                <div className="divide-y divide-divider border-y border-divider">
                   {entries.map((entry) => {
                     const Icon = entry.icon;
                     const destructive = entry.key === "danger" || entry.key === "leave";

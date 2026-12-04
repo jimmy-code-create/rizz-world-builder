@@ -130,7 +130,7 @@ export function MarkdownText({ text, className, renderPlainText }: MarkdownTextP
         blocks.push(
           <pre
             key={`fence-${blocks.length}`}
-            className="my-2 max-w-full overflow-x-auto rounded-xl border border-border bg-muted/50 p-3 text-left font-mono text-[0.86em] leading-relaxed"
+            className="my-2 max-w-full overflow-x-auto rounded-xl border border-divider bg-muted/50 p-3 text-left font-mono text-[0.86em] leading-relaxed"
           >
             {codeLanguage && (
               <span className="mb-2 block text-[10px] font-sans uppercase tracking-wider text-muted-foreground">
@@ -180,7 +180,7 @@ export function MarkdownText({ text, className, renderPlainText }: MarkdownTextP
 
     if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) {
       flushParagraph();
-      blocks.push(<hr key={`rule-${blocks.length}`} className="my-2 border-border" />);
+      blocks.push(<hr key={`rule-${blocks.length}`} className="my-2 border-divider" />);
       continue;
     }
 
@@ -236,7 +236,7 @@ export function MarkdownText({ text, className, renderPlainText }: MarkdownTextP
     blocks.push(
       <pre
         key={`fence-${blocks.length}`}
-        className="my-2 max-w-full overflow-x-auto rounded-xl border border-border bg-muted/50 p-3 text-left font-mono text-[0.86em] leading-relaxed"
+        className="my-2 max-w-full overflow-x-auto rounded-xl border border-divider bg-muted/50 p-3 text-left font-mono text-[0.86em] leading-relaxed"
       >
         {codeLanguage && (
           <span className="mb-2 block text-[10px] font-sans uppercase tracking-wider text-muted-foreground">

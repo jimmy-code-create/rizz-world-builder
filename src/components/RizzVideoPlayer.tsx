@@ -143,14 +143,14 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
         <>
           {loading && (
             <div className="pointer-events-none absolute inset-0 grid place-items-center bg-overlay/20" aria-live="polite">
-              <span className="h-9 w-9 animate-spin rounded-full border-2 border-border border-t-primary" aria-label="Loading video" />
+              <span className="h-9 w-9 animate-spin rounded-full border-2 border-divider border-t-primary" aria-label="Loading video" />
             </div>
           )}
           {!playing && !loading && (
             <button
               type="button"
               onClick={() => void togglePlayback()}
-              className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-overlay/35 text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
+              className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-divider bg-overlay/35 text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
               aria-label="Play video"
             >
               <Play className="ml-0.5 h-6 w-6 fill-current" />

@@ -177,7 +177,7 @@ function FeedPage() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {todayCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full border border-divider bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                 <Flame className="h-3 w-3 text-primary" />
                 {tp("new_count_one", "new_count_other", todayCount)}
               </span>
@@ -211,7 +211,7 @@ function FeedPage() {
         )}
 
         {!feed.isLoading && posts.length === 0 && (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
+          <div className="rounded-2xl border border-divider bg-card p-8 text-center">
             <RizzCat mood="box" size={124} className="mx-auto" />
             <h2 className="mt-4 font-display text-xl font-bold">Nothing here yet</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -249,7 +249,7 @@ function FeedPage() {
         )}
 
         {!feed.isLoading && posts.length > 0 && remaining <= 0 && (
-          <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-6 text-center">
+          <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-divider bg-card p-6 text-center">
             <p className="font-display text-base font-bold">You&apos;re all caught up</p>
             <p className="text-xs text-muted-foreground">
               New posts show up here the moment they land.
@@ -259,7 +259,7 @@ function FeedPage() {
               variant="outline"
               disabled={feed.isFetching}
               onClick={() => void feed.refetch()}
-              className="h-11 gap-2 border-border bg-surface-2 hover:bg-surface-3"
+              className="h-11 gap-2 border-divider bg-surface-2 hover:bg-surface-3"
             >
               <RefreshCw className={`h-4 w-4 ${feed.isFetching ? "animate-spin" : ""}`} />
               {feed.isFetching ? "Checking…" : "Check for new posts"}

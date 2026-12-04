@@ -569,7 +569,7 @@ function MicLiveMeter({
         </Button>
       </div>
 
-      <div className="relative h-3 w-full overflow-hidden rounded-full bg-surface-2 border border-border">
+      <div className="relative h-3 w-full overflow-hidden rounded-full bg-surface-2 border border-divider">
         <div
           className={`h-full transition-all duration-75 rounded-full ${isAboveThreshold ? "bg-primary" : "bg-primary/50"}`}
           style={{ width: `${level}%` }}

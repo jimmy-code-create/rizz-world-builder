@@ -135,7 +135,7 @@ function PulsePage() {
             <div className="h-20 animate-pulse rounded-2xl bg-surface-2" />
           </div>
         ) : nothingUnread ? (
-          <div className="rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-divider bg-card px-4 py-3 text-sm text-muted-foreground">
             {t("caught_up")}
           </div>
         ) : (
@@ -173,7 +173,7 @@ function PulsePage() {
             <div className="h-16 animate-pulse rounded-2xl bg-surface-2" />
           </div>
         ) : rooms.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card p-4 text-center">
+          <div className="rounded-2xl border border-divider bg-card p-4 text-center">
             <Radio className="mx-auto mb-2 h-5 w-5 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{t("no_live_rooms")}</p>
             <Link
@@ -194,7 +194,7 @@ function PulsePage() {
               return (
                 <div
                   key={room.id}
-                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                  className="flex items-center gap-3 rounded-2xl border border-divider bg-card p-3"
                 >
                   <RealmBadge realm={realm} />
                   <div className="min-w-0 flex-1">
@@ -252,7 +252,7 @@ function PulsePage() {
             <div className="h-14 animate-pulse rounded-2xl bg-surface-2" />
           </div>
         ) : realms.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="rounded-2xl border border-divider bg-card p-4">
             <p className="text-sm text-muted-foreground">{t("public_realms_desc")}</p>
             <Link
               to="/realms"
@@ -266,7 +266,7 @@ function PulsePage() {
             {realms.slice(0, 5).map((realm) => (
               <div
                 key={realm.id}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                className="flex items-center gap-3 rounded-2xl border border-divider bg-card p-3"
               >
                 <RealmBadge realm={realm} />
                 <div className="min-w-0 flex-1">
@@ -280,7 +280,7 @@ function PulsePage() {
                 <Link
                   to="/r/$slug"
                   params={{ slug: realm.slug }}
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-border px-3.5 text-xs font-bold text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-divider px-3.5 text-xs font-bold text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {t("open")} <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
@@ -309,7 +309,7 @@ function CatchUpCard({
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-3 rounded-2xl border border-divider bg-card p-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
         <Icon className="h-5 w-5" />
@@ -329,11 +329,11 @@ function RealmBadge({ realm }: { realm: RealmRef }) {
       src={realm.icon_url}
       alt=""
       loading="lazy"
-      className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover"
+      className="h-10 w-10 shrink-0 rounded-xl border border-divider object-cover"
     />
   ) : (
     <span
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-surface-2 text-muted-foreground"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-divider bg-surface-2 text-muted-foreground"
       style={realm.accent_color ? { color: realm.accent_color } : undefined}
     >
       <Hash className="h-5 w-5" />

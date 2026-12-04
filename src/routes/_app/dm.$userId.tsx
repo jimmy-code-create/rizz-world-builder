@@ -1965,7 +1965,7 @@ function DMPage() {
                 setCallPrompt(null);
                 placeCall(false);
               }}
-              className="flex h-14 items-center gap-3 rounded-xl border border-border/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm font-semibold">Voice call</span>
@@ -1976,7 +1976,7 @@ function DMPage() {
                 setCallPrompt(null);
                 placeCall(true);
               }}
-              className="flex h-14 items-center gap-3 rounded-xl border border-border/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Video className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm font-semibold">Video call</span>
@@ -2361,7 +2361,7 @@ function DMPage() {
                                   e.stopPropagation();
                                   jumpToMessage(String(quotedMessageId));
                                 }}
-                                className="mb-1 flex w-fit max-w-full items-center gap-1 self-start border-l-2 border-border pl-2 text-[11px] text-muted-foreground line-clamp-2"
+                                className="mb-1 flex w-fit max-w-full items-center gap-1 self-start border-l-2 border-divider pl-2 text-[11px] text-muted-foreground line-clamp-2"
                               >
                                 <CornerUpLeft className="h-3 w-3 shrink-0" /> {quote}
                               </span>

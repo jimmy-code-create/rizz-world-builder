@@ -44,7 +44,7 @@ export class SafeSection extends Component<
         <button
           type="button"
           onClick={() => this.setState({ error: null })}
-          className="mt-2 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-[11px] font-semibold text-foreground"
+          className="mt-2 rounded-lg border border-divider bg-surface-2 px-3 py-1.5 text-[11px] font-semibold text-foreground"
         >
           Retry section
         </button>

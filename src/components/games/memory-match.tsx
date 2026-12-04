@@ -133,7 +133,7 @@ export function MemoryMatchGame() {
                   card.matched
                     ? "border-primary/60 bg-primary/15"
                     : faceUp
-                      ? "border-border bg-foreground/[0.08]"
+                      ? "border-divider bg-foreground/[0.08]"
                       : "border-divider bg-surface-2 hover:border-primary/40"
                 }`}
               >

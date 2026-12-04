@@ -36,7 +36,7 @@ export function ReelsRealmRail() {
     <div className="pointer-events-auto flex items-center gap-2 overflow-x-auto no-scrollbar pr-8">
       <Link
         to="/realms"
-        className="grid h-10 shrink-0 place-items-center rounded-full border border-border bg-overlay/40 px-3 text-[11px] font-bold uppercase tracking-wide text-foreground backdrop-blur transition active:scale-95"
+        className="grid h-10 shrink-0 place-items-center rounded-full border border-divider bg-overlay/40 px-3 text-[11px] font-bold uppercase tracking-wide text-foreground backdrop-blur transition active:scale-95"
       >
         Realms
       </Link>

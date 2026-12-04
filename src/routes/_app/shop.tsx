@@ -183,7 +183,7 @@ function ShopPage() {
                         key={effect.slug}
                         type="button"
                         onClick={() => setOpenSlug(effect.slug)}
-                        className="group overflow-hidden rounded-2xl border border-divider bg-surface-2 text-left transition-colors hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="group overflow-hidden rounded-2xl border border-divider bg-surface-2 text-left transition-colors hover:border-divider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <EffectThumb
                           effect={effect}

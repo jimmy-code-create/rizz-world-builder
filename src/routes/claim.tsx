@@ -81,7 +81,7 @@ function ClaimUsernamePage() {
   if (loading) {
     return (
       <div className="min-h-dvh flex items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-border border-t-[var(--brand-signal)]" role="status" aria-label="Loading account" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-divider border-t-[var(--brand-signal)]" role="status" aria-label="Loading account" />
       </div>
     );
   }
@@ -204,7 +204,7 @@ function ClaimUsernamePage() {
               autoComplete="username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              className="h-11 border-border bg-secondary pl-7"
+              className="h-11 border-divider bg-secondary pl-7"
               placeholder="yourname"
               aria-describedby="claim-username-status"
             />
@@ -226,7 +226,7 @@ function ClaimUsernamePage() {
             autoComplete="nickname"
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
-            className="h-11 border-border bg-secondary"
+            className="h-11 border-divider bg-secondary"
             placeholder="What should people call you?"
           />
         </div>

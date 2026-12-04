@@ -377,7 +377,7 @@ export function RealmBotsSheet({
   );
   if (embedded) return content;
   return <Sheet open={open} onOpenChange={onOpenChange}>
-    <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto border-border bg-background">
+    <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto border-divider bg-background">
       <SheetHeader><SheetTitle>Bots · {realmName}</SheetTitle></SheetHeader>
       {content}
     </SheetContent>

@@ -377,7 +377,7 @@ function ProfileSettingsPage() {
                     aria-checked={active}
                     onClick={() => void chooseAvatar(avatar.url)}
                     className={`relative aspect-square overflow-hidden rounded-full border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      active ? "border-primary shadow-md" : "border-divider hover:border-border"
+                      active ? "border-primary shadow-md" : "border-divider hover:border-divider"
                     }`}
                   >
                     <img

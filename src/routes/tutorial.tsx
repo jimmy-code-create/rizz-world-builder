@@ -106,7 +106,7 @@ function TutorialPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div
-          className="h-10 w-10 animate-spin rounded-full border-2 border-border border-t-[var(--brand-signal)]"
+          className="h-10 w-10 animate-spin rounded-full border-2 border-divider border-t-[var(--brand-signal)]"
           role="status"
           aria-label="Loading"
         />
@@ -131,7 +131,7 @@ function TutorialPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div
-          className="h-10 w-10 animate-spin rounded-full border-2 border-border border-t-[var(--brand-signal)]"
+          className="h-10 w-10 animate-spin rounded-full border-2 border-divider border-t-[var(--brand-signal)]"
           role="status"
           aria-label="Loading"
         />
@@ -188,7 +188,7 @@ function TutorialPage() {
                   className={`group flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     active
                       ? "border-primary bg-primary/10 shadow-[0_0_0_1px_var(--primary)]"
-                      : "border-border bg-card hover:border-primary/50"
+                      : "border-divider bg-card hover:border-primary/50"
                   }`}
                 >
                   <img src={avatar.url} alt="" className="h-14 w-14 rounded-full object-cover" />
@@ -207,7 +207,7 @@ function TutorialPage() {
                 className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   selectedAvatar === profile.avatar_url
                     ? "border-primary bg-primary/10 shadow-[0_0_0_1px_var(--primary)]"
-                    : "border-border bg-card hover:border-primary/50"
+                    : "border-divider bg-card hover:border-primary/50"
                 }`}
               >
                 <img
@@ -227,7 +227,7 @@ function TutorialPage() {
         <div>
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">What are you into?</p>
-            <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium tabular-nums">
+            <span className="rounded-full border border-divider bg-muted/50 px-2.5 py-1 text-xs font-medium tabular-nums">
               {selected.length} / 6
             </span>
           </div>
@@ -242,7 +242,7 @@ function TutorialPage() {
                   aria-pressed={isSelected}
                   disabled={busy || (!isSelected && selected.length >= 6)}
                   onClick={() => toggleInterest(id)}
-                  className={`h-11 justify-start gap-2 rounded-xl ${isSelected ? "border-transparent bg-primary text-primary-foreground hover:bg-primary" : "border-border bg-card"}`}
+                  className={`h-11 justify-start gap-2 rounded-xl ${isSelected ? "border-transparent bg-primary text-primary-foreground hover:bg-primary" : "border-divider bg-card"}`}
                 >
                   <CustomEmoji name={emoji} className="h-5 w-5" />
                   <span>{id}</span>

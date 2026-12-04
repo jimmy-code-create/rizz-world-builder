@@ -98,7 +98,7 @@ function ExplorePage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search creators, tags…  (⌘K)"
-          className="pl-10 border-border bg-card h-10 min-h-[40px]"
+          className="pl-10 border-divider bg-card h-10 min-h-[40px]"
         />
         {q && (
           <button
@@ -134,7 +134,7 @@ function ExplorePage() {
               <button
                 key={r}
                 onClick={() => setQ(r)}
-                className="border border-border bg-card rounded-full px-3 py-1 text-xs hover:border-primary/40 transition-colors"
+                className="border border-divider bg-card rounded-full px-3 py-1 text-xs hover:border-primary/40 transition-colors"
               >
                 {r}
               </button>
@@ -154,7 +154,7 @@ function ExplorePage() {
                 key={t.tag}
                 to="/tag/$tag"
                 params={{ tag: t.tag }}
-                className="border border-border bg-card rounded-full px-3 py-1 text-xs hover:border-primary/40 transition-colors flex items-center gap-1.5"
+                className="border border-divider bg-card rounded-full px-3 py-1 text-xs hover:border-primary/40 transition-colors flex items-center gap-1.5"
               >
                 <span className="font-medium text-foreground">#{t.tag}</span>
                 <span className="text-[11px] text-muted-foreground">
@@ -175,7 +175,7 @@ function ExplorePage() {
             {trending.data.map((p) => (
               <div
                 key={p.id}
-                className="aspect-square rounded-xl overflow-hidden bg-card border border-border relative group"
+                className="aspect-square rounded-xl overflow-hidden bg-card border border-divider relative group"
               >
                 {p.media_type === "video" ? (
                   // A trending tile is a thumbnail, not a player: it needs the
@@ -219,7 +219,7 @@ function ExplorePage() {
             <ProfilePreviewTrigger
               key={p.id}
               username={p.username}
-              className="rounded-xl p-3 flex min-h-[56px] w-full items-center gap-3 hover:bg-surface-2 border border-border bg-card transition-colors text-left"
+              className="rounded-xl p-3 flex min-h-[56px] w-full items-center gap-3 hover:bg-surface-2 border border-divider bg-card transition-colors text-left"
             >
               <InteractiveAvatar
                 src={p.avatar_url}

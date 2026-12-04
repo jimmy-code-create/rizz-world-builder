@@ -326,7 +326,7 @@ export function BountyCard({
             className={`flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold ${
               ending && state === "open"
                 ? "border-warning bg-warning text-warning"
-                : "border-border bg-card"
+                : "border-divider bg-card"
             }`}
           >
             <Timer className="h-3 w-3 text-primary" />

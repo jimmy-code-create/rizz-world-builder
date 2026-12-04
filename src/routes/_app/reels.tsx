@@ -1171,7 +1171,7 @@ function ReelItem({
                 onClick={remix}
                 size="sm"
                 variant="outline"
-                className="rounded-full bg-foreground/10 border-border text-foreground h-8 px-3 text-xs"
+                className="rounded-full bg-foreground/10 border-divider text-foreground h-8 px-3 text-xs"
               >
                 Remix
               </Button>
@@ -1207,7 +1207,7 @@ function ReelItem({
           {stickerBurst && (
             <span
               key={stickerBurst.id}
-              className="pointer-events-none absolute z-[15] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-overlay/35 shadow-[var(--shadow-2)] backdrop-blur-sm"
+              className="pointer-events-none absolute z-[15] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-divider bg-overlay/35 shadow-[var(--shadow-2)] backdrop-blur-sm"
               style={{
                 left: `${stickerBurst.x}%`,
                 top: `${stickerBurst.y}%`,
@@ -1240,7 +1240,7 @@ function ReelItem({
           )}
           {staticLikeFeedback && (
             <span className="pointer-events-none absolute inset-0 z-[15] grid place-items-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg backdrop-blur-md">
                 <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
                 Liked
               </span>
@@ -1320,7 +1320,7 @@ function ReelItem({
               onClick={remix}
               size="sm"
               variant="outline"
-              className="rounded-full bg-foreground/10 border-border text-foreground h-8 px-3 text-xs"
+              className="rounded-full bg-foreground/10 border-divider text-foreground h-8 px-3 text-xs"
             >
               Remix
             </Button>

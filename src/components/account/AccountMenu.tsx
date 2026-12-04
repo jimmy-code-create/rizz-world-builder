@@ -377,7 +377,7 @@ export function AccountMenu({
             to="/u/$username"
             params={{ username }}
             onClick={() => setOpen(false)}
-            className="shrink-0 rounded-full border border-border bg-overlay/35 px-3 py-1.5 text-[12px] font-semibold text-media-text backdrop-blur-sm transition-colors hover:bg-overlay/50"
+            className="shrink-0 rounded-full border border-divider bg-overlay/35 px-3 py-1.5 text-[12px] font-semibold text-media-text backdrop-blur-sm transition-colors hover:bg-overlay/50"
           >
             View profile
           </Link>

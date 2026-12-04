@@ -246,7 +246,7 @@ function LeaderboardPage() {
         {board.isLoading && <BoardSkeleton />}
 
         {board.isError && (
-          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+          <div className="rounded-2xl border border-divider bg-card p-6 text-center">
             <p className="text-sm text-muted-foreground">Couldn&apos;t load the leaderboard.</p>
             <Button type="button" variant="outline" onClick={refresh} className="mt-3 h-11">
               Try again
@@ -255,7 +255,7 @@ function LeaderboardPage() {
         )}
 
         {!board.isLoading && !board.isError && !tracked && (
-          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+          <div className="rounded-2xl border border-divider bg-card p-6 text-center">
             <p className="text-sm font-semibold text-foreground">
               Daily boards aren&apos;t tracked yet
             </p>
@@ -274,7 +274,7 @@ function LeaderboardPage() {
         )}
 
         {showEmpty && (
-          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+          <div className="rounded-2xl border border-divider bg-card p-6 text-center">
             <Trophy className="mx-auto h-8 w-8 text-primary" />
             <p className="mt-2 text-sm font-semibold text-foreground">
               Earn your first Paws to get on the board
@@ -502,7 +502,7 @@ function BoardSkeleton({ short = false }: { short?: boolean }) {
       {Array.from({ length: short ? 3 : 8 }).map((_, i) => (
         <div
           key={i}
-          className="flex h-16 items-center gap-3 rounded-2xl border border-border bg-card/60 px-3"
+          className="flex h-16 items-center gap-3 rounded-2xl border border-divider bg-card/60 px-3"
         >
           <div className="skeleton-shimmer h-6 w-8 rounded" />
           <div className="skeleton-shimmer h-10 w-10 rounded-full" />

@@ -140,7 +140,7 @@ export function FollowSuggestions() {
     <section
       data-focus-hide
       aria-labelledby="suggested-for-you-heading"
-      className="mb-3 overflow-hidden rounded-2xl border border-border bg-card"
+      className="mb-3 overflow-hidden rounded-2xl border border-divider bg-card"
     >
       <div className="flex items-center gap-2.5 px-3.5 pb-2.5 pt-3">
         <span
@@ -156,7 +156,7 @@ export function FollowSuggestions() {
           {t("suggested_for_you")}
         </h3>
         <span
-          className="shrink-0 rounded-full border border-border/70 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-muted-foreground"
+          className="shrink-0 rounded-full border border-divider/70 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-muted-foreground"
           aria-hidden="true"
         >
           {data.length}
@@ -179,7 +179,7 @@ export function FollowSuggestions() {
                 "flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-foreground/[0.035]",
                 // A hairline seam rather than a boxed card per person: the
                 // panel is already the frame.
-                index > 0 && "border-t border-border/60",
+                index > 0 && "border-t border-divider/60",
               )}
             >
               <Link

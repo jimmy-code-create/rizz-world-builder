@@ -224,7 +224,7 @@ export function CreateAvatarScreen() {
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.glasses
                     ? "border-primary/60 bg-primary/10 text-primary-contrast"
-                    : "border-divider bg-surface-2 text-muted-foreground hover:border-border",
+                    : "border-divider bg-surface-2 text-muted-foreground hover:border-divider",
                 )}
               >
                 {config.glasses ? "Wearing glasses" : "No glasses"}
@@ -271,7 +271,7 @@ export function CreateAvatarScreen() {
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.beard
                     ? "border-primary/60 bg-primary/10 text-primary-contrast"
-                    : "border-divider bg-surface-2 text-muted-foreground hover:border-border",
+                    : "border-divider bg-surface-2 text-muted-foreground hover:border-divider",
                 )}
               >
                 {config.beard ? "Beard on" : "Clean shave"}
@@ -330,13 +330,13 @@ function ChoiceRow({
                 "flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors",
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
-                  : "border-divider text-muted-foreground hover:border-border hover:text-foreground",
+                  : "border-divider text-muted-foreground hover:border-divider hover:text-foreground",
               )}
             >
               {entry.swatch && (
                 <span
                   aria-hidden="true"
-                  className="h-3 w-3 rounded-full border border-border"
+                  className="h-3 w-3 rounded-full border border-divider"
                   style={{ background: entry.swatch }}
                 />
               )}

@@ -993,7 +993,7 @@ export function ChatStoryPlayer({
                       className={`${line.speaker === "narrator" ? "flex justify-center" : line.speaker === "me" ? "flex justify-end" : "flex justify-start"} [content-visibility:auto] [contain-intrinsic-size:auto_56px]`}
                     >
                       {line.speaker === "narrator" ? (
-                        <span className="rounded-full border border-border/60 bg-card/80 px-3 py-1 text-center text-[11px] text-muted-foreground backdrop-blur">
+                        <span className="rounded-full border border-divider/60 bg-card/80 px-3 py-1 text-center text-[11px] text-muted-foreground backdrop-blur">
                           {displayText(storyText(line.body, line.body_en, language))}
                         </span>
                       ) : (
@@ -1032,7 +1032,7 @@ export function ChatStoryPlayer({
           </div>
 
           <footer
-            className="glass-strong relative z-10 shrink-0 border-t border-border/60 px-4 pt-3"
+            className="glass-strong relative z-10 shrink-0 border-t border-divider/60 px-4 pt-3"
             style={{ paddingBottom: "calc(env(safe-area-inset-bottom,0px) + 12px)" }}
           >
             {done ? (

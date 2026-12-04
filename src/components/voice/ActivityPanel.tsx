@@ -103,7 +103,7 @@ export function ActivityPanel({
       <button
         type="button"
         onClick={() => void copyInvite()}
-        className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold transition-colors hover:border-primary/50"
+        className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider px-3 text-xs font-semibold transition-colors hover:border-primary/50"
       >
         <Copy className="h-3.5 w-3.5" /> Copy invite
       </button>

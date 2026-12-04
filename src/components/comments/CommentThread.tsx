@@ -187,7 +187,7 @@ const CommentNodeView = memo(function CommentNodeView({
               compact ? "h-8 w-7 text-[10px]" : "h-9 w-8 text-[11px]",
               voted
                 ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-divider bg-foreground/[0.03] text-muted-foreground hover:border-border hover:text-foreground",
+                : "border-divider bg-foreground/[0.03] text-muted-foreground hover:border-divider hover:text-foreground",
             )}
           >
             <ChevronUp className={cn("motion-icon", compact ? "h-3 w-3" : "h-3.5 w-3.5")} />
@@ -200,7 +200,7 @@ const CommentNodeView = memo(function CommentNodeView({
             {deleted ? (
               <span
                 aria-hidden="true"
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-border text-[10px] text-muted-foreground"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-divider text-[10px] text-muted-foreground"
               >
                 ×
               </span>
@@ -265,7 +265,7 @@ const CommentNodeView = memo(function CommentNodeView({
                     "flex h-6 items-center gap-1 rounded-full border px-1.5 text-[11px] leading-none transition",
                     group.mine
                       ? "border-primary/45 bg-primary/15 text-primary-contrast"
-                      : "border-divider bg-foreground/[0.05] text-muted-foreground hover:border-border hover:text-foreground",
+                      : "border-divider bg-foreground/[0.05] text-muted-foreground hover:border-divider hover:text-foreground",
                     !signedIn && "cursor-default",
                   )}
                 >

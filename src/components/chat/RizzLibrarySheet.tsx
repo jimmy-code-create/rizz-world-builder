@@ -334,7 +334,7 @@ export function RizzLibrarySheet({
         </button>
       )}
 
-      <div className="flex shrink-0 items-center gap-1.5 border-t border-border px-2.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5">
+      <div className="flex shrink-0 items-center gap-1.5 border-t border-divider px-2.5 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1.5">
         <ActionPill label="Photos" onClick={onPhotos} disabled={disabled} />
         {onPoll && <ActionPill label="Poll" onClick={onPoll} disabled={disabled} />}
         {onSchedule && (

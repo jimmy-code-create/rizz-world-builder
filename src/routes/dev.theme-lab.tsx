@@ -53,7 +53,7 @@ function Swatch({ token }: { token: string }) {
   return (
     <div className="flex items-center gap-2">
       <span
-        className="h-8 w-8 shrink-0 rounded-md border border-border"
+        className="h-8 w-8 shrink-0 rounded-md border border-divider"
         style={{ background: `var(--${token})` }}
         aria-hidden="true"
       />
@@ -77,7 +77,7 @@ function ThemePreview({
       data-theme={theme}
       data-mode={mode}
       style={{ colorScheme: mode === "light" ? "light" : "dark" }}
-      className="space-y-5 rounded-2xl border border-border bg-background p-4 text-foreground sm:p-6"
+      className="space-y-5 rounded-2xl border border-divider bg-background p-4 text-foreground sm:p-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -97,7 +97,7 @@ function ThemePreview({
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <section className="rounded-xl border border-border bg-surface p-4">
+        <section className="rounded-xl border border-divider bg-surface p-4">
           <h3 className="text-sm font-bold">Buttons & inputs</h3>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" className="h-11">
@@ -125,7 +125,7 @@ function ThemePreview({
           </label>
         </section>
 
-        <section className="rounded-xl border border-border bg-surface-2 p-4">
+        <section className="rounded-xl border border-divider bg-surface-2 p-4">
           <h3 className="text-sm font-bold">States</h3>
           <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold">
             <span className="rounded-full bg-success/15 px-2.5 py-1 text-success">
@@ -137,7 +137,7 @@ function ThemePreview({
             <span className="rounded-full bg-danger/15 px-2.5 py-1 text-danger">
               Blocked
             </span>
-            <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-muted-foreground">
+            <span className="rounded-full border border-divider bg-surface px-2.5 py-1 text-muted-foreground">
               Neutral
             </span>
           </div>
@@ -151,7 +151,7 @@ function ThemePreview({
         </section>
       </div>
 
-      <section className="rounded-xl border border-border bg-surface p-4">
+      <section className="rounded-xl border border-divider bg-surface p-4">
         <h3 className="text-sm font-bold">Tokens</h3>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {TOKEN_KEYS.map((token) => (
@@ -219,7 +219,7 @@ function ThemeLabPage() {
                   "min-h-11 rounded-full border px-3 text-xs font-semibold transition-colors",
                   theme === preset.id
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                    : "border-divider bg-surface text-muted-foreground hover:text-foreground",
                 )}
               >
                 {preset.name}
@@ -243,7 +243,7 @@ function ThemeLabPage() {
                     "min-h-11 rounded-full border px-3 text-xs font-semibold transition-colors",
                     mode === id
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                      : "border-divider bg-surface text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {entry.label}
@@ -264,7 +264,7 @@ function ThemeLabPage() {
               key={preset.id}
               type="button"
               onClick={() => setTheme(preset.id)}
-              className="overflow-hidden rounded-xl border border-border bg-surface text-left transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="overflow-hidden rounded-xl border border-divider bg-surface text-left transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 data-theme-preview
@@ -275,7 +275,7 @@ function ThemeLabPage() {
                 <span className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold">{preset.name}</span>
                   <span className="flex gap-1" aria-hidden="true">
-                    <span className="h-3 w-3 rounded-full border border-border bg-background" />
+                    <span className="h-3 w-3 rounded-full border border-divider bg-background" />
                     <span className="h-3 w-3 rounded-full bg-primary" />
                     <span className="h-3 w-3 rounded-full bg-text-muted" />
                   </span>
@@ -283,7 +283,7 @@ function ThemeLabPage() {
                 <span className="mt-1 block text-[11px] text-muted-foreground">
                   {preset.desc}
                 </span>
-                <span className="mt-3 block rounded-md border border-border bg-surface-2 p-2">
+                <span className="mt-3 block rounded-md border border-divider bg-surface-2 p-2">
                   <span className="block h-2 w-3/4 rounded-full bg-foreground/30" />
                   <span className="mt-1.5 block h-2 w-1/2 rounded-full bg-foreground/15" />
                 </span>

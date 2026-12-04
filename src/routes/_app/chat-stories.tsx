@@ -384,7 +384,7 @@ function ChatStoriesPage() {
               setImportError(null);
               setIsImportOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-3 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-divider/70 bg-card/50 px-3 text-xs font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Upload className="h-4 w-4" />
             <span className="hidden sm:inline">Upload story</span>
@@ -407,7 +407,7 @@ function ChatStoriesPage() {
           if (!isImporting) setIsImportOpen(nextOpen);
         }}
       >
-        <DialogContent className="max-h-[92dvh] overflow-y-auto border border-border/70 bg-background/95 backdrop-blur-2xl sm:rounded-2xl">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto border border-divider/70 bg-background/95 backdrop-blur-2xl sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-left">
               <Upload className="h-5 w-5 text-primary" /> Upload a story
@@ -431,7 +431,7 @@ function ChatStoriesPage() {
                 const file = event.dataTransfer.files?.[0];
                 if (file && !isImporting) void importStoryFile(file);
               }}
-              className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition ${isDragActive ? "border-primary bg-primary/10" : "border-border/70 bg-card/50 hover:border-primary/50"} ${isImporting ? "pointer-events-none opacity-80" : ""}`}
+              className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition ${isDragActive ? "border-primary bg-primary/10" : "border-divider/70 bg-card/50 hover:border-primary/50"} ${isImporting ? "pointer-events-none opacity-80" : ""}`}
             >
               <input
                 id="story-upload-input"
@@ -460,7 +460,7 @@ function ChatStoriesPage() {
                 <span className="font-mono">---</span>
               </span>
             </label>
-            <div className="rounded-xl border border-border/60 bg-card/40 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
+            <div className="rounded-xl border border-divider/60 bg-card/40 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
               <p>{'{ "title": "Room 4B", "hook": "…", "language": "hi", "genre": "horror",'}</p>
               <p>{' "characters": [{ "id", "name", "role", "voice_profile" }],'}</p>
               <p>{' "chapters": [{ "title", "scenes": [{ "id", "narration", "messages":'}</p>
@@ -492,7 +492,7 @@ function ChatStoriesPage() {
               type="button"
               onClick={() => setIsImportOpen(false)}
               disabled={isImporting}
-              className="h-10 rounded-full border border-border/70 px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
+              className="h-10 rounded-full border border-divider/70 px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
             >
               Close
             </button>
@@ -540,7 +540,7 @@ function ChatStoriesPage() {
                 rows={3}
                 disabled={isGenerating}
                 placeholder="A midnight elevator stops on a floor that shouldn't exist…"
-                className="w-full resize-y rounded-xl border border-border/70 bg-card/70 px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground/65 focus:border-border focus:ring-2 focus:ring-border disabled:opacity-60"
+                className="w-full resize-y rounded-xl border border-divider/70 bg-card/70 px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground/65 focus:border-divider focus:ring-2 focus:ring-border disabled:opacity-60"
               />
               <div className="flex justify-between text-[11px] text-muted-foreground">
                 <span>At least 4 characters</span>
@@ -553,7 +553,7 @@ function ChatStoriesPage() {
                     type="button"
                     disabled={isGenerating}
                     onClick={() => setGenPrompt(prompt)}
-                    className="rounded-full border border-border/70 bg-card/55 px-3 py-1.5 text-left text-[11px] text-muted-foreground transition hover:border-primary/50 hover:text-foreground disabled:opacity-50"
+                    className="rounded-full border border-divider/70 bg-card/55 px-3 py-1.5 text-left text-[11px] text-muted-foreground transition hover:border-primary/50 hover:text-foreground disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -570,7 +570,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genCategory === genre}
                       onClick={() => setGenCategory(genre)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {genre}
                     </button>
@@ -586,7 +586,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genLang === language}
                       onClick={() => setGenLang(language)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {language === "hi" ? "हिंदी" : "English"}
                     </button>
@@ -612,7 +612,7 @@ function ChatStoriesPage() {
                       aria-pressed={genLength === length}
                       title={`${plan.targetLines[0]}–${plan.targetLines[1]} messages, takes ${plan.eta}`}
                       onClick={() => setGenLength(length)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {label}
                     </button>
@@ -631,7 +631,7 @@ function ChatStoriesPage() {
               type="button"
               onClick={() => setIsGenOpen(false)}
               disabled={isGenerating}
-              className="h-10 rounded-full border border-border/70 px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
+              className="h-10 rounded-full border border-divider/70 px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-50"
             >
               Cancel
             </button>
@@ -815,7 +815,7 @@ function ChatStoriesPage() {
       {openId && (lines.isLoading || choices.isLoading) && !lines.isError && !choices.isError && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-5 z-[140] mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl border border-border/70 bg-background/95 p-4 shadow-xl backdrop-blur"
+          className="fixed inset-x-4 bottom-5 z-[140] mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl border border-divider/70 bg-background/95 p-4 shadow-xl backdrop-blur"
         >
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <p className="text-xs font-semibold">Opening story…</p>

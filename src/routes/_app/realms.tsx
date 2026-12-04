@@ -142,7 +142,7 @@ function RealmArt({
   return (
     <div
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-[8px] border border-divider",
         className,
       )}
       style={{ backgroundColor: `color-mix(in srgb, ${accent} 22%, var(--bg))` }}
@@ -292,7 +292,7 @@ function RealmSpotlight({
         aria-label={`Open ${official?.name ?? realm.name}`}
         className="absolute inset-0 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-border bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-border">
+      <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-divider bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-divider">
         <RealmArt
           realm={realm}
           official={official}
@@ -346,7 +346,7 @@ function RealmRow({
   onJoin?: () => void;
 }) {
   return (
-    <article className="group relative -mx-2 flex items-center gap-3 border-b border-border px-2 py-3 transition-colors hover:bg-foreground/[0.025]">
+    <article className="group relative -mx-2 flex items-center gap-3 border-b border-divider px-2 py-3 transition-colors hover:bg-foreground/[0.025]">
       <Link
         to="/r/$slug"
         params={{ slug: realm.slug }}
@@ -402,9 +402,9 @@ function RealmsEmpty({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-y border-border py-8">
+    <div className="border-y border-divider py-8">
       <div className="flex items-start gap-4">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-border text-primary">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-divider text-primary">
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">
@@ -436,7 +436,7 @@ function EmptyButton({
         "inline-flex h-10 items-center gap-1.5 rounded-[6px] px-3.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         variant === "primary"
           ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "border border-border text-foreground hover:border-border",
+          : "border border-divider text-foreground hover:border-divider",
       )}
     >
       {children}
@@ -447,13 +447,13 @@ function EmptyButton({
 function RealmsSkeleton() {
   return (
     <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-foreground/[0.04] px-2">
+      <div className="flex h-12 items-center gap-2.5 rounded-full border border-divider bg-foreground/[0.04] px-2">
         <div className="h-9 w-9 rounded-full bg-foreground/[0.06]" />
         <div className="h-3 w-32 rounded-full bg-foreground/[0.06]" />
       </div>
-      <div className="mt-4 border-t border-border">
+      <div className="mt-4 border-t border-divider">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="flex items-center gap-3 border-b border-border py-3">
+          <div key={index} className="flex items-center gap-3 border-b border-divider py-3">
             <div className="h-14 w-14 rounded-[8px] bg-foreground/[0.04]" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-36 rounded-[4px] bg-foreground/[0.06]" />
@@ -790,7 +790,7 @@ function RealmsPage() {
                 onClick={() => setJoinOpen(true)}
                 aria-label="Join a realm with an invite code"
                 title="Join with a code"
-                className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-divider bg-surface-1 px-3.5 text-[12px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-border hover:bg-surface-2 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-divider bg-surface-1 px-3.5 text-[12px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-divider hover:bg-surface-2 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 Code
@@ -1099,7 +1099,7 @@ function RealmsPage() {
             {/* One row per room, yours included: the room you happen to use most
                 (or the official one) is not drawn as a different kind of thing. */}
             {!myMemberships.isLoading && !myMemberships.isError && myShown.length > 0 ? (
-              <div className="mt-3 border-t border-border">
+              <div className="mt-3 border-t border-divider">
                 {myShown.map((membership) => (
                   <RealmRow
                     key={membership.realm.id}
@@ -1112,7 +1112,7 @@ function RealmsPage() {
           </section>
         ) : (
           <section aria-label="Discover rooms">
-            <div className="relative mt-4 border-b border-border transition-colors focus-within:border-primary">
+            <div className="relative mt-4 border-b border-divider transition-colors focus-within:border-primary">
               <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -1235,7 +1235,7 @@ function RealmsPage() {
                 {discoverRows.length > 0 ? (
                   <section className={discoverLead ? "mt-7" : "mt-5"}>
                     <SectionHeading title="Open rooms" count={discoverRows.length} />
-                    <div className="mt-2 border-t border-border">
+                    <div className="mt-2 border-t border-divider">
                       {discoverRows.map(({ realm, official }) => {
                         const joined = myRealmIds.has(realm.id);
                         return (

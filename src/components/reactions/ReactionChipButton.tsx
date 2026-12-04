@@ -60,7 +60,7 @@ export function ReactionChipButton({
         SIZES[size],
         mine
           ? "border-primary/50 bg-primary/10 text-primary-contrast"
-          : "border-divider bg-foreground/[0.05] text-muted-foreground hover:border-border hover:bg-foreground/[0.08]",
+          : "border-divider bg-foreground/[0.05] text-muted-foreground hover:border-divider hover:bg-foreground/[0.08]",
         className,
       )}
     >

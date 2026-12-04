@@ -28,7 +28,7 @@ const OPTION_BASE =
   "relative w-full min-h-11 rounded-[10px] border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
 const OPTION_SELECTED = "border-primary bg-primary text-primary-contrast";
 const OPTION_IDLE =
-  "border-divider bg-surface text-foreground hover:border-border hover:bg-surface-2";
+  "border-divider bg-surface text-foreground hover:border-divider hover:bg-surface-2";
 
 function useDeviceLight() {
   const [light, setLight] = useState(false);

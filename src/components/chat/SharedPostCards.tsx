@@ -58,7 +58,7 @@ function SharedPostCardView({ post }: { post: FeedPost }) {
     <Link
       to="/p/$postId"
       params={{ postId: post.id }}
-      className="block overflow-hidden rounded-xl border border-divider bg-surface-2 text-left transition-colors hover:border-border hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+      className="block overflow-hidden rounded-xl border border-divider bg-surface-2 text-left transition-colors hover:border-divider hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       aria-label={`Open ${isVideo ? "reel" : "post"} by ${authorName}`}
     >
       <div className="flex items-center gap-2 px-3 pt-2.5">

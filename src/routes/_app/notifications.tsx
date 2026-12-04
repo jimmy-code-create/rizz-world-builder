@@ -467,7 +467,7 @@ function NotificationsPage() {
                 className={
                   active
                     ? "shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-foreground"
-                    : "shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:text-muted-foreground"
+                    : "shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-divider hover:text-muted-foreground"
                 }
               >
                 {item.label}

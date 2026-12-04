@@ -675,14 +675,14 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
               ROOM {roomCode}
             </span>
           ) : (
-            <span className="rounded-full border border-border/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
+            <span className="rounded-full border border-divider/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
               Solo / same-screen
             </span>
           )}
           <button
             type="button"
             onClick={roomCode ? copyInvite : createRoom}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-border/50 px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider/50 px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50"
           >
             <Copy className="h-3.5 w-3.5" /> {roomCode ? "Copy invite" : "Create room"}
           </button>
@@ -974,7 +974,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                       key={m}
                       type="button"
                       onClick={() => setMode(m)}
-                      className={`rounded-xl border p-2 text-left transition-colors ${mode === m ? "border-primary bg-primary/[0.06]" : "border-divider hover:border-border"}`}
+                      className={`rounded-xl border p-2 text-left transition-colors ${mode === m ? "border-primary bg-primary/[0.06]" : "border-divider hover:border-divider"}`}
                     >
                       <span className="flex items-center gap-1 text-xs font-bold text-foreground">
                         {m === "speed" ? (

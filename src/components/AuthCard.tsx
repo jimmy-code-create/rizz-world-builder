@@ -32,7 +32,7 @@ export function AuthCard({
         </Link>
         <div
           className={cn(
-            "rounded-[10px] border border-border bg-card p-6 shadow-[var(--shadow-1)] sm:p-8",
+            "rounded-[10px] border border-divider bg-card p-6 shadow-[var(--shadow-1)] sm:p-8",
             className,
           )}
         >

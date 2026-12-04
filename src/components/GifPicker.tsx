@@ -540,7 +540,7 @@ export function GifPicker({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={SEARCH_PLACEHOLDER[tab]}
               aria-label={SEARCH_PLACEHOLDER[tab]}
-              className="h-10 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-border"
+              className="h-10 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-divider"
             />
             {query && (
               <button

@@ -215,7 +215,7 @@ export function ReactorPeekProvider({ children }: { children: ReactNode }) {
           id={tooltipId}
           role="tooltip"
           style={placement}
-          className="pointer-events-none fixed z-[300] w-[min(20rem,calc(100vw-1rem))] rounded-[10px] border border-border bg-popover p-3 shadow-[var(--shadow-2)] transition-opacity duration-150"
+          className="pointer-events-none fixed z-[300] w-[min(20rem,calc(100vw-1rem))] rounded-[10px] border border-divider bg-popover p-3 shadow-[var(--shadow-2)] transition-opacity duration-150"
         >
           <PeekBody target={peek.target} onClose={close} />
         </div>
@@ -296,7 +296,7 @@ function PeekBody({ target, onClose }: { target: ReactionTarget; onClose: () => 
                         event.stopPropagation();
                         void Promise.resolve(target.remove!()).then(() => onClose());
                       }}
-                      className="rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                      className="rounded-lg border border-divider px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     >
                       Remove
                     </button>

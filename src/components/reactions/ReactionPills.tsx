@@ -206,7 +206,7 @@ export function ReactionPills({
                 ? "font-bold super-reaction-in"
                 : group.mine
                   ? "border-primary/45 bg-primary/[0.10] font-semibold text-primary hover:bg-primary/[0.16]"
-                  : "border-divider bg-foreground/[0.05] font-semibold text-[#e6e6e6] hover:border-border hover:bg-foreground/[0.08]",
+                  : "border-divider bg-foreground/[0.05] font-semibold text-[#e6e6e6] hover:border-divider hover:bg-foreground/[0.08]",
             )}
           >
             {id ? (

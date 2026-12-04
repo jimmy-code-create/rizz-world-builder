@@ -465,7 +465,7 @@ function RizzEmojiPanelImpl({
               onChange={(event) => setLocalQuery(event.target.value)}
               placeholder={source === "smileys" ? "Search smileys" : "Search realm emoji"}
               aria-label="Search emoji"
-              className="h-9 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-border"
+              className="h-9 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-divider"
               autoFocus={mode === "reactions"}
             />
             {searchValue && (

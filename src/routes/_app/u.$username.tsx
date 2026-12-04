@@ -565,7 +565,7 @@ function ProfilePage() {
                 to="/settings/profile"
                 search={{ part: "banner" }}
                 aria-label="Add a banner to your profile"
-                className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-3 py-1.5 text-[12px] font-semibold text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-colors hover:border-border hover:bg-overlay/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-3 py-1.5 text-[12px] font-semibold text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-colors hover:border-divider hover:bg-overlay/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               >
                 <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 Add banner
@@ -1198,7 +1198,7 @@ export function PawsBreakdown({
 
   return (
     <div className="space-y-4">
-      <div className="border border-border bg-card rounded-2xl p-6 text-center">
+      <div className="border border-divider bg-card rounded-2xl p-6 text-center">
         <div className="text-xs uppercase tracking-widest text-muted-foreground">Paws balance</div>
         <div
           className="font-display text-5xl font-bold mt-2 flex items-center justify-center gap-2"

@@ -416,7 +416,7 @@ export function BadgesPage() {
                     isSelected
                       ? "border-primary/60 bg-primary/[0.07]"
                       : hasIt
-                        ? "border-divider bg-foreground/[0.03] hover:border-border"
+                        ? "border-divider bg-foreground/[0.03] hover:border-divider"
                         : "border-divider bg-foreground/[0.015] hover:border-divider"
                   }`}
                 >

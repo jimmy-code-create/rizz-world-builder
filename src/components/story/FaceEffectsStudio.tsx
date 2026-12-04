@@ -371,10 +371,10 @@ export function FaceEffectsStudio({
                       <TriangleAlert className="h-7 w-7 text-warning" />
                       <p className="text-sm text-foreground/90">{cameraError}</p>
                       <div className="flex flex-wrap justify-center gap-2">
-                        <Button type="button" size="sm" variant="outline" className="border-border" onClick={() => void startStream(facing)}>
+                        <Button type="button" size="sm" variant="outline" className="border-divider" onClick={() => void startStream(facing)}>
                           <RotateCcw className="h-4 w-4" /> Retry
                         </Button>
-                        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground">
+                        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-divider px-3 text-xs font-semibold text-foreground">
                           <ImageIcon className="h-4 w-4" /> Pick a photo
                           <input
                             type="file"
@@ -506,7 +506,7 @@ export function FaceEffectsStudio({
               onClick={() => void capture()}
               disabled={capturing || (!hasStreamedFrame && !stillSource)}
               aria-label="Use this frame"
-              className="grid h-16 w-16 place-items-center rounded-full border-4 border-border bg-surface text-foreground transition disabled:opacity-50"
+              className="grid h-16 w-16 place-items-center rounded-full border-4 border-divider bg-surface text-foreground transition disabled:opacity-50"
             >
               {capturing ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
             </button>

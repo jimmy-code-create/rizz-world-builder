@@ -134,7 +134,7 @@ export function ReactionRushGame() {
               className={`grid aspect-square place-items-center rounded-2xl border transition duration-75 ${
                 active === cell
                   ? "border-primary bg-primary text-primary-contrast shadow-[0_0_24px_rgba(201,255,61,0.5)]"
-                  : "border-divider bg-foreground/[0.04] text-transparent hover:border-border"
+                  : "border-divider bg-foreground/[0.04] text-transparent hover:border-divider"
               }`}
             >
               <Zap className="h-6 w-6" />

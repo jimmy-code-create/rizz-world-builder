@@ -45,7 +45,7 @@ export function MediaFrame({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[6px] border border-border bg-surface-2",
+        "relative overflow-hidden rounded-[6px] border border-divider bg-surface-2",
         className,
       )}
       style={{ aspectRatio: ratio }}

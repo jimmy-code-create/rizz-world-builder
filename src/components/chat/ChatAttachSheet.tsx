@@ -79,8 +79,8 @@ export function ChatAttachButton({
         aria-label={label}
         className={cn(
           appearance === "circle"
-            ? "group grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-surface-2 text-foreground transition-colors hover:border-primary/40 hover:bg-surface-3 hover:text-primary disabled:opacity-40"
-            : "group grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-divider bg-foreground/[0.04] text-muted-foreground transition-colors hover:border-border hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-40",
+            ? "group grid h-10 w-10 shrink-0 place-items-center rounded-full border border-divider bg-surface-2 text-foreground transition-colors hover:border-primary/40 hover:bg-surface-3 hover:text-primary disabled:opacity-40"
+            : "group grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-divider bg-foreground/[0.04] text-muted-foreground transition-colors hover:border-divider hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-40",
           className,
         )}
       >
@@ -91,7 +91,7 @@ export function ChatAttachButton({
         ) : (
           // A squared frame inside the squared button: the plus always sits in
           // a box, at 44px and at the 36px DM size alike.
-          <span className="grid h-6 w-6 place-items-center rounded-md border border-divider bg-foreground/[0.06] transition-colors group-hover:border-border">
+          <span className="grid h-6 w-6 place-items-center rounded-md border border-divider bg-foreground/[0.06] transition-colors group-hover:border-divider">
             <Plus className="h-4 w-4" />
           </span>
         )}
@@ -166,7 +166,7 @@ export function ChatAttachButton({
                 disabled={action.disabled}
                 className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-40"
               >
-                <span className="grid h-8 w-8 place-items-center rounded-lg border border-divider bg-foreground/[0.06] text-foreground transition-colors group-hover:border-border">
+                <span className="grid h-8 w-8 place-items-center rounded-lg border border-divider bg-foreground/[0.06] text-foreground transition-colors group-hover:border-divider">
                   <action.icon className="h-[17px] w-[17px]" />
                 </span>
                 <span className="max-w-full truncate">{action.label}</span>

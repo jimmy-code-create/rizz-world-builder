@@ -42,13 +42,13 @@ export function ExternalVideoEmbed({
                 <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Linked reel</p>
               </div>
             </div>
-            <span className="inline-flex max-w-[48%] shrink-0 items-center gap-1.5 truncate rounded-full border border-border bg-foreground/[0.06] px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground">
+            <span className="inline-flex max-w-[48%] shrink-0 items-center gap-1.5 truncate rounded-full border border-divider bg-foreground/[0.06] px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
               <span className="truncate">{platformName} · {source}</span>
             </span>
           </div>
 
-          <div className="relative mt-4 grid min-h-40 place-items-center overflow-hidden rounded-2xl border border-border bg-background/70 px-4 py-5 text-center">
+          <div className="relative mt-4 grid min-h-40 place-items-center overflow-hidden rounded-2xl border border-divider bg-background/70 px-4 py-5 text-center">
             <div className="relative flex flex-col items-center">
               <span className="relative grid h-14 w-14 place-items-center rounded-2xl border border-divider bg-foreground/[0.07]">
                 <Film className="h-6 w-6 text-muted-foreground" strokeWidth={1.6} />

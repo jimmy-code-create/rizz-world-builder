@@ -91,14 +91,14 @@ function Index() {
       </section>
 
       {/* ---- Product: icon + text rows, no cards ---- */}
-      <section className="shell-gutter shell-section border-t border-border">
+      <section className="shell-gutter shell-section border-t border-divider">
         <div className="mx-auto max-w-[1400px]">
           <h2 className="type-title max-w-2xl">Four things, one app, no app-switching.</h2>
-          <dl className="mt-10 border-t border-border">
+          <dl className="mt-10 border-t border-divider">
             {pillars.map((item, i) => (
               <div
                 key={item.title}
-                className="border-b border-border py-6 md:grid md:grid-cols-[3rem_2.25rem_13rem_1fr] md:items-center md:gap-x-6"
+                className="border-b border-divider py-6 md:grid md:grid-cols-[3rem_2.25rem_13rem_1fr] md:items-center md:gap-x-6"
               >
                 {/* Phone: number, tile and title share one line; desktop: the
                     wrapper dissolves (md:contents) into the four-column grid. */}
@@ -107,7 +107,7 @@ function Index() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {/* One shared tile keeps every glyph the same size and centred. */}
-                  <IconTile size="sm" className="border border-border bg-card text-foreground">
+                  <IconTile size="sm" className="border border-divider bg-card text-foreground">
                     <item.icon />
                   </IconTile>
                   <dt className="font-display text-lg font-semibold">{item.title}</dt>
@@ -122,7 +122,7 @@ function Index() {
       </section>
 
       {/* ---- Community: pull quote + an example conversation ---- */}
-      <section className="shell-gutter shell-section border-t border-border">
+      <section className="shell-gutter shell-section border-t border-divider">
         <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-12 lg:gap-16">
           <blockquote className="lg:col-span-5 lg:pt-6">
             <p className="font-display text-2xl leading-snug md:text-4xl">
@@ -138,7 +138,7 @@ function Index() {
                 #art-dump
               </p>
               {/* Honest labelling: this transcript is a mock, and it says so. */}
-              <span className="rounded-[4px] border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="rounded-[4px] border border-divider px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                 example
               </span>
             </div>
@@ -218,7 +218,7 @@ function Index() {
         </div>
       </section>
 
-      <footer className="shell-gutter border-t border-border py-8">
+      <footer className="shell-gutter border-t border-divider py-8">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 text-[13px] text-muted-foreground">
           <span>RIZZ — built by people who post too much.</span>
           <div className="flex items-center gap-5">
@@ -237,7 +237,7 @@ function Index() {
 
 function SiteNav() {
   return (
-    <header className="shell-gutter sticky top-0 z-20 border-b border-border bg-background">
+    <header className="shell-gutter sticky top-0 z-20 border-b border-divider bg-background">
       <nav className="mx-auto flex max-w-[1400px] items-center justify-between py-4">
         <Link to="/" className="flex items-center gap-2.5" aria-label="RIZZ home">
           <img src="/brand/rizz-cat-logo.svg" alt="" className="h-7 w-7 shrink-0" />
@@ -266,8 +266,8 @@ function SiteNav() {
  */
 function ProductCrop() {
   return (
-    <div className="rounded-[10px] border border-border bg-card p-3 shadow-[var(--shadow-2)] sm:p-4">
-      <div className="flex items-center gap-3 border-b border-border pb-3">
+    <div className="rounded-[10px] border border-divider bg-card p-3 shadow-[var(--shadow-2)] sm:p-4">
+      <div className="flex items-center gap-3 border-b border-divider pb-3">
         <img src="/avatars/cat-2.svg" alt="" className="h-9 w-9 rounded-full" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-sm font-semibold text-primary">
@@ -278,10 +278,10 @@ function ProductCrop() {
         {/* Both a demo post and a demo transcript are labelled, so no number on
             this page reads as live product data. */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-[4px] border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="rounded-[4px] border border-divider px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             realm
           </span>
-          <span className="rounded-[4px] border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="rounded-[4px] border border-divider px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             example
           </span>
         </div>
@@ -312,7 +312,7 @@ function ProductCrop() {
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
               mine
                 ? "border-primary bg-[color-mix(in_srgb,var(--brand-signal)_18%,transparent)] text-foreground"
-                : "border-border text-muted-foreground"
+                : "border-divider text-muted-foreground"
             }`}
           >
             <span aria-hidden>{emoji}</span>
@@ -338,13 +338,13 @@ function VoiceRoomMock() {
   ];
 
   return (
-    <div className="rounded-[10px] border border-border bg-background p-4 text-foreground shadow-[var(--shadow-2)] sm:p-6">
+    <div className="rounded-[10px] border border-divider bg-background p-4 text-foreground shadow-[var(--shadow-2)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-4">
         <div className="flex items-center gap-2">
           <Mic className="h-4 w-4 shrink-0" aria-hidden />
           <span className="font-display text-base font-bold"># drops-live</span>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-semibold">
+        <span className="inline-flex items-center gap-2 rounded-full border border-divider px-3 py-1 text-xs font-semibold">
           <span
             aria-hidden
             className="anim-presence h-2 w-2 rounded-full bg-primary"
@@ -379,7 +379,7 @@ function VoiceRoomMock() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4 rounded-[8px] border border-border px-3 py-2.5">
+      <div className="mt-6 flex items-center justify-between gap-4 rounded-[8px] border border-divider px-3 py-2.5">
         <span className="min-w-0 flex-1 truncate text-sm opacity-80">mara is drawing, come sit</span>
         <span className="rounded-[6px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-contrast">
           Join room

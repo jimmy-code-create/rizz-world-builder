@@ -78,19 +78,19 @@ export function KeyboardShortcuts({ profileUsername }: { profileUsername?: strin
   return (
     <>
       {pending === "g" && (
-        <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-border rounded-xl px-3.5 py-1.5 text-xs font-medium pointer-events-none shadow-lg">
+        <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-divider rounded-xl px-3.5 py-1.5 text-xs font-medium pointer-events-none shadow-lg">
           <kbd className="font-mono text-primary font-bold">g</kbd> + …
         </div>
       )}
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="border-border bg-card max-w-md">
+        <DialogContent className="border-divider bg-card max-w-md">
           <DialogTitle className="font-display">Keyboard shortcuts</DialogTitle>
           <DialogDescription className="text-muted-foreground">Move around faster.</DialogDescription>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-divider">
             {SHORTCUTS.map((s) => (
               <li key={s.keys} className="flex items-center justify-between py-2 text-sm">
                 <span>{s.label}</span>
-                <kbd className="px-2 py-0.5 rounded bg-surface-2 border border-border font-mono text-xs">{s.keys}</kbd>
+                <kbd className="px-2 py-0.5 rounded bg-surface-2 border border-divider font-mono text-xs">{s.keys}</kbd>
               </li>
             ))}
           </ul>

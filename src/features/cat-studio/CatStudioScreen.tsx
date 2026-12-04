@@ -180,7 +180,7 @@ export function CatStudioScreen() {
             >
               <span
                 aria-hidden="true"
-                className="h-3 w-3 rounded-full border border-border"
+                className="h-3 w-3 rounded-full border border-divider"
                 style={{ background: entry.swatch }}
               />
               {entry.name}

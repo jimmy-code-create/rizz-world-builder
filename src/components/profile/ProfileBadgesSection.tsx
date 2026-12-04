@@ -172,7 +172,7 @@ export function ProfileBadgesSection({
                   className={`group relative flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 ${
                     on
                       ? "border-primary/60 bg-primary/10"
-                      : "border-divider bg-foreground/[0.03] hover:border-border hover:bg-foreground/[0.06]"
+                      : "border-divider bg-foreground/[0.03] hover:border-divider hover:bg-foreground/[0.06]"
                   } ${atCap ? "opacity-70" : ""}`}
                 >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-divider bg-surface-2">

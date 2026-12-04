@@ -85,7 +85,7 @@ export function CatStickerSheet({
               }}
               className={cn(
                 "flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border border-divider bg-surface-2",
-                "transition-colors hover:border-border hover:bg-surface-3 active:scale-95",
+                "transition-colors hover:border-divider hover:bg-surface-3 active:scale-95",
               )}
             >
               <CatEmoji name={entry.name as CatEmojiName} size={40} animate={false} />

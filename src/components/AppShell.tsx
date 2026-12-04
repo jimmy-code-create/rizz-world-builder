@@ -19,7 +19,6 @@ import {
   Search,
   Palette,
   Film,
-  Menu,
   MessageSquareText,
   Gamepad2,
   ChevronRight,
@@ -47,7 +46,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
@@ -506,13 +504,13 @@ export function AppShell() {
 
       {/* Desktop sidebar */}
       {!isConversation && (
-        <aside className="shell-sidebar hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-card/60 backdrop-blur-md border-r border-border px-4 py-6 z-30">
+        <aside className="shell-sidebar hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-card/60 backdrop-blur-md border-r border-divider px-4 py-6 z-30">
           <Link
             to="/feed"
             className="flex items-center gap-2.5 mb-6 px-2 group"
             aria-label="RIZZ home"
           >
-            <div className="h-10 w-10 rounded-2xl bg-surface-2 border border-border flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
+            <div className="h-10 w-10 rounded-2xl bg-surface-2 border border-divider flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
               <img
                 src="/brand/rizz-cat-logo.svg"
                 alt="RIZZ"
@@ -541,7 +539,7 @@ export function AppShell() {
               <span className="font-medium text-sm flex-1 text-left">
                 {t("search_placeholder")}
               </span>
-              <kbd className="rounded border border-border bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+              <kbd className="rounded border border-divider bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                 ⌘K
               </kbd>
             </button>
@@ -640,13 +638,9 @@ export function AppShell() {
             data-tour="mobile-more"
             aria-label={t("everything_on_rizz")}
             aria-haspopup="dialog"
-            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-divider bg-surface-2 text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Menu className="h-[19px] w-[19px]" strokeWidth={2.2} />
-            <span
-              aria-hidden="true"
-              className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary"
-            />
+            <VibeMenuIcon className="h-[22px] w-[22px]" />
           </button>
 
           <Link
@@ -655,7 +649,7 @@ export function AppShell() {
             className="flex h-11 min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-full px-2 text-left text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{t("search_placeholder")}</span>
+            <span className="min-w-0 flex-1 truncate">Search</span>
           </Link>
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -673,13 +667,21 @@ export function AppShell() {
                 </span>
               )}
             </Link>
-            <AccountMenu
-              profile={profile}
-              initial={initial}
-              signOut={signOut}
-              compact
-              onStatus={() => setStatusOpen(true)}
-            />
+            {/* Straight to the profile. The old account sheet is gone; its
+                actions live in the top-left menu and on the profile page. */}
+            <Link
+              to="/u/$username"
+              params={{ username: profile?.username ?? "" }}
+              aria-label={t("profile")}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <UserAvatar
+                src={profile?.avatar_url}
+                fallback={initial}
+                size="sm"
+                presence={presence.status}
+              />
+            </Link>
           </div>
         </header>
       )}
@@ -749,27 +751,37 @@ export function AppShell() {
                 />
               );
             })}
-            {/* More lives in the top-left menu now; the fifth slot belongs
-                to Search, one tap from anywhere in the app. */}
-            <button
-              type="button"
-              onClick={openSearch}
+            {/* One tap to your own page. The menu up top holds everything
+                else, so the bar stays Feed · Reels · Create · DMs · You. */}
+            <Link
+              to="/u/$username"
+              params={{ username: profile?.username ?? "" }}
+              aria-label={t("profile")}
               className="flex min-h-[48px] flex-1 flex-col items-center justify-start gap-[2px] pt-0.5 focus-visible:outline-none"
-              aria-label="Search"
             >
-              <span className="grid h-10 w-10 place-items-center rounded-xl">
-                <Search className="h-5 w-5 text-muted-foreground" strokeWidth={1.8} />
+              <span
+                className={`grid h-10 w-10 place-items-center rounded-xl transition-colors ${
+                  path.startsWith("/u/") ? "bg-primary/15" : ""
+                }`}
+              >
+                <UserAvatar src={profile?.avatar_url} fallback={initial} size="xs" />
               </span>
-              <span className="text-[11px] font-medium leading-none text-muted-foreground">
-                Search
+              <span
+                className={`text-[11px] leading-none ${
+                  path.startsWith("/u/")
+                    ? "font-semibold text-primary"
+                    : "font-medium text-muted-foreground"
+                }`}
+              >
+                {t("profile")}
               </span>
-            </button>
+            </Link>
           </div>
         </nav>
       )}
 
       <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
-        <DialogContent className="border-border bg-card max-w-lg">
+        <DialogContent className="border-divider bg-card max-w-lg">
           <DialogTitle className="font-display text-xl">{t("create_post")}</DialogTitle>
           <Suspense fallback={<div className="h-24 rounded-2xl bg-surface-2 animate-pulse" />}>
             <PostComposer onPosted={() => setComposerOpen(false)} />
@@ -805,140 +817,258 @@ export function AppShell() {
         </Suspense>
       )}
 
-      {/* Mobile "More" drawer */}
-      <SwipeSheet
-        open={moreOpen}
-        onOpenChange={(open) => {
-          setMoreOpen(open);
-          if (!open) setEditShortcuts(false);
-        }}
-        title={t("everything_on_rizz")}
-        showClose
-        className="max-h-[85dvh]"
-        bodyClassName="px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
-      >
-        <SheetHeader className="text-left pt-2 pr-8">
-          <div className="flex items-center justify-between gap-3">
-            <SheetTitle className="font-display text-xl">{t("everything_on_rizz")}</SheetTitle>
+      {/* Mobile menu — the logo moved in here. One column, no boxes, the
+          sections read like a feed list instead of a tile grid. */}
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent
+          side="left"
+          className="w-[86vw] max-w-[340px] border-r-0 bg-background p-0"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Menu</SheetTitle>
+          </SheetHeader>
+          <div className="flex h-full flex-col overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),1rem)]">
+            <Link
+              to="/feed"
+              onClick={() => setMoreOpen(false)}
+              className="flex items-center gap-2.5 pb-4 pl-1"
+              aria-label="RIZZ feed"
+            >
+              <img src="/brand/rizz-cat-logo.svg" alt="" className="h-8 w-8 shrink-0" />
+              <span className="font-display text-xl font-bold tracking-tight text-foreground">
+                RIZZ
+              </span>
+            </Link>
+
+            <Link
+              to="/u/$username"
+              params={{ username: profile?.username ?? "" }}
+              onClick={() => setMoreOpen(false)}
+              className="flex items-center gap-3 rounded-2xl bg-surface-2 p-3 transition-colors hover:bg-surface-3"
+            >
+              <UserAvatar
+                src={profile?.avatar_url}
+                fallback={initial}
+                size="lg"
+                presence={presence.status}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold text-foreground">
+                  {profile?.display_name || profile?.username}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  @{profile?.username}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </Link>
+
+            <section className="mt-6">
+              <h3 className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Communities
+              </h3>
+              <Link
+                to="/realms"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/r/") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Hash className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Realms</span>
+              </Link>
+              <Link
+                to="/groups"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/g/") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Users className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Groups</span>
+              </Link>
+              <Link
+                to="/explore"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/explore") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Compass className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Explore</span>
+              </Link>
+              <Link
+                to="/chat-stories"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/chat-stories") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <MessageSquareText
+                  className="h-5 w-5 shrink-0 text-muted-foreground"
+                  strokeWidth={1.9}
+                />
+                <span className="flex-1">Chat stories</span>
+              </Link>
+            </section>
+
+            <section className="mt-5">
+              <h3 className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Other feeds
+              </h3>
+              <Link
+                to="/feed"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path === "/feed" || path === "/" ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Home className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Feed</span>
+              </Link>
+              <Link
+                to="/pulse"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/pulse") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Activity className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">What's happening</span>
+              </Link>
+              <Link
+                to="/bookmarks"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/bookmarks") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Bookmark className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Saved</span>
+              </Link>
+              <Link
+                to="/notifications"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/notifications") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Bell className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Inbox</span>
+                {unreadCount > 0 && (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold leading-none text-primary-foreground">
+                    {unreadBadge}
+                  </span>
+                )}
+              </Link>
+            </section>
+
+            <section className="mt-5">
+              <h3 className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Play
+              </h3>
+              <Link
+                to="/games"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/games") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Gamepad2 className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Games</span>
+              </Link>
+              <Link
+                to="/bots"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/bots") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Bot className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Bots</span>
+              </Link>
+              <Link
+                to="/drops"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/drops") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Coins className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Drops</span>
+              </Link>
+              <Link
+                to="/leaderboard"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/leaderboard") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Trophy className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Leaderboard</span>
+              </Link>
+            </section>
+
+            <section className="mt-5">
+              <h3 className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                You
+              </h3>
+              <Link
+                to="/badges"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/badges") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <BadgesMark className="h-5 w-5 shrink-0" />
+                <span className="flex-1">Badges</span>
+              </Link>
+              <Link
+                to="/shop"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/shop") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Sparkles className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Effects</span>
+              </Link>
+              <Link
+                to="/settings/appearance"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/settings/appearance") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Palette className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Appearance</span>
+              </Link>
+              <Link
+                to="/settings"
+                onClick={() => setMoreOpen(false)}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  path.startsWith("/settings") ? "text-primary" : "text-foreground"
+                }`}
+              >
+                <Settings className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+                <span className="flex-1">Settings</span>
+              </Link>
+            </section>
+
             <button
               type="button"
-              onClick={() => setEditShortcuts((editing) => !editing)}
-              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                setMoreOpen(false);
+                setMobileSignOutConfirm(true);
+              }}
+              className="mt-auto flex min-h-[48px] items-center gap-3 rounded-xl px-1 pt-6 text-[15px] font-semibold text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {editShortcuts ? t("done") : t("edit")}
+              <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.9} />
+              Sign out
             </button>
           </div>
-          {editShortcuts && <p className="mt-1 text-xs text-muted-foreground">{t("pin_hint")}</p>}
-        </SheetHeader>
-
-        {/* What's happening */}
-        <Link
-          to="/pulse"
-          className="mt-3 flex min-h-[64px] items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.02] p-3 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
-            <Activity className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-foreground">{t("whats_happening")}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {t("pulse_subtitle")}
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Link>
-
-        {/* Profile card */}
-        <Link
-          to="/u/$username"
-          params={{ username: profile?.username ?? "" }}
-          className="mt-3 flex items-center gap-3 rounded-2xl border border-divider bg-transparent p-3 transition-colors hover:bg-foreground/[0.04] min-h-[56px]"
-        >
-          <UserAvatar
-            src={profile?.avatar_url}
-            fallback={initial}
-            size="lg"
-            presence={presence.status}
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold truncate text-foreground">
-              {profile?.display_name || profile?.username}
-            </p>
-            <p className="text-xs text-muted-foreground truncate">
-              @{profile?.username} · {t("view_profile")}
-            </p>
-          </div>
-        </Link>
-
-        {/* Pinned + recently used shortcuts */}
-        {!editShortcuts && (pinnedDests.length > 0 || recentDests.length > 0) && (
-          <div className="mt-4 space-y-3">
-            {pinnedDests.length > 0 && (
-              <section>
-                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-                  <Pin className="h-3 w-3" /> {t("pinned")}
-                </h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {pinnedDests.map((key) => (
-                    <ShortcutChip key={key} destKey={key} />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-
-        {/* Grouped destinations */}
-        {moreGroups.map((group) => (
-          <section key={group.titleKey} className="mt-4">
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-              {t(group.titleKey)}
-            </h3>
-            <div className="grid grid-cols-4 gap-2">
-              {group.items.map((item) =>
-                item.kind === "action" ? (
-                  <button
-                    key={item.action}
-                    type="button"
-                    onClick={() => {
-                      setMoreOpen(false);
-                      setComposerOpen(true);
-                    }}
-                    className={navTile(false)}
-                  >
-                    <Plus className="h-5 w-5" />
-                    <span className="text-[11px] font-medium text-center leading-tight">
-                      {t("create_post")}
-                    </span>
-                  </button>
-                ) : (
-                  <ShortcutTile
-                    key={item.key}
-                    destKey={item.key}
-                    active={isActive(item.key)}
-                    editing={editShortcuts}
-                    pinned={pinnedDests.includes(item.key)}
-                    badge={
-                      item.key === "/notifications" && unreadCount > 0 ? unreadBadge : undefined
-                    }
-                    onTogglePin={handleTogglePin}
-                  />
-                ),
-              )}
-            </div>
-          </section>
-        ))}
-
-        <button
-          onClick={() => {
-            setMoreOpen(false);
-            setMobileSignOutConfirm(true);
-          }}
-          className="mt-4 w-full min-h-[48px] flex items-center justify-center gap-2 p-3 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive font-medium text-sm transition-colors hover:bg-destructive/20"
-        >
-          <LogOut className="h-4 w-4" /> {t("sign_out")}
-        </button>
-      </SwipeSheet>
+        </SheetContent>
+      </Sheet>
 
       <AlertDialog open={mobileSignOutConfirm} onOpenChange={setMobileSignOutConfirm}>
         <AlertDialogContent className="glass-strong border-divider rounded-2xl max-w-sm">
@@ -974,6 +1104,21 @@ export function AppShell() {
         <KeyboardShortcuts profileUsername={profile?.username} />
       </Suspense>
     </div>
+  );
+}
+
+/* The three-line mark that opens the menu: a full line, a shorter one, a
+   short one. It reads as a spark, not a generic hamburger. */
+function VibeMenuIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <path
+        d="M4 7.5h16M4 12.5h10.5M4 17.5h6.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -1076,7 +1221,7 @@ function ShortcutChip({ destKey }: { destKey: DestKey }) {
   return (
     <Link
       to={destKey}
-      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-divider bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <dest.icon className="h-3.5 w-3.5 text-muted-foreground" />
       {t(dest.labelKey)}

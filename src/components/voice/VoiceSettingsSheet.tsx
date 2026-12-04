@@ -582,7 +582,7 @@ function MicLiveMeter({
         </Button>
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-surface-2 border border-border">
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-surface-2 border border-divider">
         <div
           ref={barRef}
           className="h-full rounded-full transition-[width] duration-75"

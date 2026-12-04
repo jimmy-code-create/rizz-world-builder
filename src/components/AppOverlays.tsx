@@ -151,7 +151,7 @@ export function AppOverlays() {
         {installEvt && !installDismissed && (
           <motion.div
             initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
-            className="fixed bottom-24 md:bottom-6 right-4 z-40 bg-card border border-border rounded-2xl p-3 pr-2 shadow-xl flex items-center gap-3 max-w-xs"
+            className="fixed bottom-24 md:bottom-6 right-4 z-40 bg-card border border-divider rounded-2xl p-3 pr-2 shadow-xl flex items-center gap-3 max-w-xs"
           >
             <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground grid place-items-center font-bold">
               <Download className="h-4 w-4" />
@@ -179,7 +179,7 @@ export function AppOverlays() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed bottom-24 left-4 z-30 grid h-11 w-11 place-items-center rounded-full border border-border bg-card shadow-lg active:scale-95 md:bottom-6 md:left-72 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="fixed bottom-24 left-4 z-30 grid h-11 w-11 place-items-center rounded-full border border-divider bg-card shadow-lg active:scale-95 md:bottom-6 md:left-72 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Scroll to top"
           >
             <ArrowUp className="h-4 w-4" />
@@ -191,7 +191,7 @@ export function AppOverlays() {
       <button
         data-overlay-hide
         onClick={() => setFocusMode((v) => !v)}
-        className={`hidden md:grid fixed bottom-6 right-6 z-30 h-11 w-11 place-items-center rounded-full border bg-card shadow-lg active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${focusMode ? "border-primary text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+        className={`hidden md:grid fixed bottom-6 right-6 z-30 h-11 w-11 place-items-center rounded-full border bg-card shadow-lg active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${focusMode ? "border-primary text-primary" : "border-divider text-muted-foreground hover:text-foreground"}`}
         aria-label="Toggle focus mode"
         title="Focus mode (shift+F)"
       >
@@ -199,14 +199,14 @@ export function AppOverlays() {
       </button>
 
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="border-border bg-card max-w-md">
+        <DialogContent className="border-divider bg-card max-w-md">
           <DialogTitle className="font-display text-xl">Keyboard shortcuts</DialogTitle>
           <DialogDescription className="text-muted-foreground">Move around RIZZ at the speed of thought.</DialogDescription>
-          <ul className="divide-y divide-border text-sm mt-2">
+          <ul className="divide-y divide-divider text-sm mt-2">
             {SHORTCUTS.map((s) => (
               <li key={s.label} className="flex items-center justify-between py-2.5">
                 <span className="text-muted-foreground">{s.label}</span>
-                <kbd className="font-mono text-[11px] bg-surface-2 border border-border rounded px-2 py-0.5">{s.keys}</kbd>
+                <kbd className="font-mono text-[11px] bg-surface-2 border border-divider rounded px-2 py-0.5">{s.keys}</kbd>
               </li>
             ))}
           </ul>

@@ -25,7 +25,7 @@ export function QuoteEmbed({ postId }: { postId: string }) {
     <Link
       to="/u/$username"
       params={{ username: p.author?.username ?? "" }}
-      className="mx-4 mb-3 block rounded-2xl border border-divider bg-foreground/[0.03] p-3 transition hover:border-border"
+      className="mx-4 mb-3 block rounded-2xl border border-divider bg-foreground/[0.03] p-3 transition hover:border-divider"
     >
       <div className="flex items-center gap-2">
         <Quote className="h-3 w-3 shrink-0 text-primary" />

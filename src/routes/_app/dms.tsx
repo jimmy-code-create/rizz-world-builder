@@ -508,19 +508,19 @@ function DMsPage() {
                 ? "Search messages…"
                 : "Search conversations…"
           }
-          className="pl-9 h-11 border-border bg-card"
+          className="pl-9 h-11 border-divider bg-card"
         />
       </div>
 
       {/* Segmented Filter Tabs */}
       {!selecting && (
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-2 border border-border mb-4">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-2 border border-divider mb-4">
           <button
             type="button"
             onClick={() => setTab("all")}
             className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
               tab === "all"
-                ? "bg-card text-foreground shadow-sm border border-border"
+                ? "bg-card text-foreground shadow-sm border border-divider"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -531,7 +531,7 @@ function DMsPage() {
             onClick={() => setTab("direct")}
             className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
               tab === "direct"
-                ? "bg-card text-foreground shadow-sm border border-border"
+                ? "bg-card text-foreground shadow-sm border border-divider"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -542,7 +542,7 @@ function DMsPage() {
             onClick={() => setTab("groups")}
             className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
               tab === "groups"
-                ? "bg-card text-foreground shadow-sm border border-border"
+                ? "bg-card text-foreground shadow-sm border border-divider"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -572,7 +572,7 @@ function DMsPage() {
               onClick={() => setGroupSheetOpen(true)}
               className="flex flex-col items-center gap-1.5 shrink-0 group"
             >
-              <div className="h-12 w-12 rounded-2xl border border-dashed border-border bg-card group-hover:border-primary/50 group-hover:bg-surface-2 flex items-center justify-center transition-colors">
+              <div className="h-12 w-12 rounded-2xl border border-dashed border-divider bg-card group-hover:border-primary/50 group-hover:bg-surface-2 flex items-center justify-center transition-colors">
                 <Plus className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
               </div>
               <span className="text-[11px] font-medium text-muted-foreground truncate max-w-16">
@@ -592,7 +592,7 @@ function DMsPage() {
                       <GroupAvatar group={g} size="md" />
                     </span>
                   </span>
-                  <span className="absolute -bottom-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-3 px-1 text-[9px] font-bold text-foreground border border-border">
+                  <span className="absolute -bottom-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-3 px-1 text-[9px] font-bold text-foreground border border-divider">
                     {g.member_count}
                   </span>
                 </div>
@@ -616,13 +616,13 @@ function DMsPage() {
               size="sm"
               variant="outline"
               onClick={() => setGroupSheetOpen(true)}
-              className="h-8 text-xs gap-1.5 rounded-lg border-border bg-card"
+              className="h-8 text-xs gap-1.5 rounded-lg border-divider bg-card"
             >
               <Plus className="h-3.5 w-3.5" /> Create
             </Button>
           </div>
           {filteredGroups.length === 0 ? (
-            <div className="rounded-2xl border border-border bg-card p-6 text-center">
+            <div className="rounded-2xl border border-divider bg-card p-6 text-center">
               <p className="text-sm text-muted-foreground mb-3">No groups found.</p>
               <Button
                 onClick={() => setGroupSheetOpen(true)}
@@ -638,7 +638,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="w-full border-b border-border/40 px-4 py-2.5 hover:bg-muted/30 active:bg-muted/40 flex items-center gap-3 text-left transition-colors"
+                className="w-full border-b border-divider/40 px-4 py-2.5 hover:bg-muted/30 active:bg-muted/40 flex items-center gap-3 text-left transition-colors"
               >
                 <GroupAvatar group={g} size="sm" />
                 <div className="flex-1 min-w-0">
@@ -704,7 +704,7 @@ function DMsPage() {
                     setRowMenu(other);
                   }}
                   aria-pressed={selecting ? isSelected : undefined}
-                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-border/40 px-4 py-2.5 text-left transition-colors ${
+                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-divider/40 px-4 py-2.5 text-left transition-colors ${
                     isSelected ? "bg-primary/10" : "hover:bg-muted/30 active:bg-muted/40"
                   }`}
                 >
@@ -782,7 +782,7 @@ function DMsPage() {
                 >
                   <SheetContent
                     side="bottom"
-                    className="bg-card border-border rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
+                    className="bg-card border-divider rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
                   >
                     <SheetHeader className="text-left">
                       <SheetTitle className="font-display text-lg">
@@ -797,7 +797,7 @@ function DMsPage() {
                           setRowMenu(null);
                           if (target) nav({ to: "/u/$username", params: { username: target } });
                         }}
-                        className="w-full rounded-xl border border-border bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
+                        className="w-full rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
                       >
                         View profile
                       </button>
@@ -1032,7 +1032,7 @@ function GroupAvatar({ group, size = "md" }: { group: Group; size?: "sm" | "md" 
   const dim = size === "sm" ? "h-11 w-11 text-sm rounded-xl" : "h-12 w-12 text-base rounded-2xl";
   return (
     <div
-      className={`${dim} shrink-0 overflow-hidden bg-surface-2 border border-border grid place-items-center font-display font-bold text-foreground`}
+      className={`${dim} shrink-0 overflow-hidden bg-surface-2 border border-divider grid place-items-center font-display font-bold text-foreground`}
     >
       {group.icon_url ? (
         <img

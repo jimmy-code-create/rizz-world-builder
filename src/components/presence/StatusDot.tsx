@@ -236,7 +236,7 @@ export function StatusPill({
         type="button"
         onClick={onActivate}
         aria-label={emptyLabel}
-        className={`status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-dashed border-border bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
+        className={`status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-dashed border-divider bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
       >
         <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="truncate">{emptyLabel}</span>
@@ -444,7 +444,7 @@ export function StatusBubble({
           type="button"
           onClick={onActivate}
           aria-label={emptyLabel}
-          className="status-bubble-in inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="status-bubble-in inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-dashed border-divider bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           style={{ borderRadius: 16 }}
         >
           <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CornerDownRight, Link2, Loader2, Plus } from "lucide-react";
+import { Link2, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { UserAvatar } from "@/components/ui/avatar";
 import { EmojiText } from "@/components/emoji/EmojiText";
 import { useAuth } from "@/lib/auth";
 import { createPost, fetchPostThread, type FeedPost } from "@/lib/posts";
@@ -17,6 +18,9 @@ import { toast } from "@/lib/toast";
  * the chain's root in `posts.thread_id`, so the whole story reads in order on
  * every part's page. Only the author can add to the chain, and the database
  * trigger keeps every connection inside that author's own thread.
+ *
+ * The other parts stay compact, like replies in a thread: one avatar line, a
+ * few lines of caption and small square photos — never a second full post card.
  *
  * Until the migration is applied the query fails, and the section hides itself
  * rather than offering a composer that cannot save.
@@ -58,29 +62,24 @@ export function ConnectedPosts({ post }: { post: FeedPost }) {
   if (!thread.isLoading && parts.length <= 1 && !isAuthor) return null;
 
   return (
-    <section
-      aria-label="Connected posts"
-      className="glass mt-3 overflow-hidden rounded-3xl border border-divider"
-    >
-      <header className="flex items-center gap-2.5 border-b border-divider px-4 py-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary">
-          <Link2 className="h-4 w-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">Connected</p>
-          <p className="truncate text-[11px] text-muted-foreground">
+    <section aria-label="Connected posts" className="mt-3 border-t border-divider pt-3">
+      <header className="flex items-center gap-2 px-1 pb-2">
+        <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+        <p className="min-w-0 flex-1 truncate text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          Connected
+          <span className="ml-1.5 font-medium normal-case tracking-normal text-muted-foreground/80">
             {parts.length > 1
-              ? `${parts.length} posts · ${position >= 0 ? `part ${position + 1} of ${parts.length}` : "linked"}`
+              ? `${parts.length} posts${position >= 0 ? ` · part ${position + 1} of ${parts.length}` : ""}`
               : isAuthor
-                ? "Keep the story going"
-                : "One post in this thread"}
-          </p>
-        </div>
+                ? "start a chain"
+                : "one post"}
+          </span>
+        </p>
         {post.thread_id ? (
           <Link
             to="/p/$postId"
             params={{ postId: rootId }}
-            className="shrink-0 rounded-full border border-divider px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10"
+            className="shrink-0 text-[11px] font-semibold text-primary"
           >
             Start
           </Link>
@@ -88,79 +87,97 @@ export function ConnectedPosts({ post }: { post: FeedPost }) {
       </header>
 
       {others.length > 0 ? (
-        <ol className="divide-y divide-divider">
+        <ol>
           {others.map((part) => {
             const index = parts.findIndex((item) => item.id === part.id) + 1;
+            const photos = (
+              part.media_urls?.length ? part.media_urls : part.media_url ? [part.media_url] : []
+            ).slice(0, 3);
             return (
               <li key={part.id}>
                 <Link
                   to="/p/$postId"
                   params={{ postId: part.id }}
-                  className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex gap-2.5 rounded-2xl px-1 py-2.5 transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-divider font-mono text-[10px] font-semibold text-muted-foreground">
-                    {index}
+                  <span className="flex flex-col items-center">
+                    <UserAvatar
+                      src={part.author?.avatar_url}
+                      fallback={part.author?.username?.slice(0, 1).toUpperCase() || "?"}
+                      size="sm"
+                    />
+                    <span className="mt-1 font-mono text-[10px] font-semibold text-muted-foreground/70">
+                      {index}/{parts.length}
+                    </span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-semibold text-muted-foreground">
-                      {part.author?.username ? `@${part.author.username}` : "Post"} ·{" "}
-                      {formatRelativeTime(part.created_at)}
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="truncate text-[13px] font-semibold text-foreground">
+                        {part.author?.username ? `@${part.author.username}` : "Post"}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        {formatRelativeTime(part.created_at)}
+                      </span>
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-sm leading-snug text-foreground">
-                      {part.caption ? <EmojiText text={part.caption} /> : "Photo post"}
-                    </span>
+                    {part.caption ? (
+                      <span className="mt-0.5 line-clamp-3 block text-[13.5px] leading-snug text-foreground">
+                        <EmojiText text={part.caption} />
+                      </span>
+                    ) : (
+                      <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                        Photo post
+                      </span>
+                    )}
+                    {photos.length > 0 ? (
+                      <span className="mt-1.5 flex gap-1.5">
+                        {photos.map((url) => (
+                          <img
+                            key={url}
+                            src={url}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-24 w-[72px] rounded-lg bg-surface-2 object-cover"
+                          />
+                        ))}
+                      </span>
+                    ) : null}
                   </span>
-                  {part.media_url && part.media_type === "image" ? (
-                    <img
-                      src={part.media_url}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-12 w-12 shrink-0 rounded-lg border border-divider object-cover"
-                    />
-                  ) : (
-                    <CornerDownRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
-                  )}
                 </Link>
               </li>
             );
           })}
         </ol>
       ) : thread.isLoading ? (
-        <div className="flex items-center gap-2 px-4 py-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 px-1 py-3 text-xs text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading the thread…
         </div>
       ) : null}
 
       {isAuthor ? (
-        <div className="border-t border-divider p-3">
+        <div className="mt-1 flex items-end gap-2 rounded-2xl bg-surface-2 p-2">
           <Textarea
             value={caption}
             onChange={(event) => setCaption(event.target.value)}
-            placeholder="Connect another post to this thread…"
-            rows={2}
+            placeholder="Add to this thread…"
+            rows={1}
             maxLength={2000}
-            className="min-h-[64px] resize-none rounded-2xl border-divider bg-surface-2 text-sm"
+            className="max-h-32 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1.5 py-2 text-sm shadow-none focus-visible:ring-0"
           />
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-muted-foreground">
-              Same author, same thread.
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              disabled={!caption.trim() || add.isPending}
-              onClick={() => add.mutate()}
-              className="h-9 gap-1.5 rounded-full px-4"
-            >
-              {add.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-              Connect
-            </Button>
-          </div>
+          <Button
+            type="button"
+            size="icon"
+            disabled={!caption.trim() || add.isPending}
+            onClick={() => add.mutate()}
+            aria-label="Connect a post"
+            className="h-9 w-9 shrink-0 rounded-full"
+          >
+            {add.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+          </Button>
         </div>
       ) : null}
     </section>

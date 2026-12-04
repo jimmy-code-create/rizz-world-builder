@@ -172,7 +172,7 @@ export function KnockButton({
         }}
         title={`Knock on ${name}'s door`}
         className={cn(
-          "inline-flex max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-2 py-0.5 text-[11px] transition-colors hover:border-border hover:bg-foreground/[0.08]",
+          "inline-flex max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-2 py-0.5 text-[11px] transition-colors hover:border-divider hover:bg-foreground/[0.08]",
           className,
         )}
       >

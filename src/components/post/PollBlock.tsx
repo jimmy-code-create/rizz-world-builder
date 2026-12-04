@@ -167,7 +167,7 @@ export function PollBlock({ postId, translation }: { postId: string; translation
               onClick={() => vote.mutate(o.id)}
               className={`group relative min-h-11 w-full overflow-hidden rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 mine ? "border-primary/50 bg-primary/[0.07]" : "border-divider bg-foreground/10"
-              } ${revealed ? "cursor-default" : "hover:border-border hover:bg-foreground/[0.045] active:bg-foreground/[0.08]"}`}
+              } ${revealed ? "cursor-default" : "hover:border-divider hover:bg-foreground/[0.045] active:bg-foreground/[0.08]"}`}
             >
               {revealed && (
                 <motion.span
@@ -179,7 +179,7 @@ export function PollBlock({ postId, translation }: { postId: string; translation
                 />
               )}
               <span className="relative flex items-center gap-2.5">
-                <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${mine ? "border-primary bg-primary text-primary-foreground" : "border-border group-hover:border-border"}`}>
+                <span className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${mine ? "border-primary bg-primary text-primary-foreground" : "border-divider group-hover:border-divider"}`}>
                   {mine && <Check aria-hidden="true" className="h-3 w-3" strokeWidth={3} />}
                 </span>
                 <span className="flex-1 truncate font-medium">{shownLabel(o)}</span>
@@ -211,7 +211,7 @@ export function PollBlock({ postId, translation }: { postId: string; translation
       </div>
 
       <Dialog open={votersOpen} onOpenChange={setVotersOpen}>
-        <DialogContent className="max-w-md bg-card text-card-foreground border border-border rounded-2xl p-5">
+        <DialogContent className="max-w-md bg-card text-card-foreground border border-divider rounded-2xl p-5">
           <DialogTitle className="font-display text-base font-bold flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" /> {t("who_voted")} ({tp("votes_one", "votes_other", p.total_votes)})
           </DialogTitle>
@@ -222,7 +222,7 @@ export function PollBlock({ postId, translation }: { postId: string; translation
             {voters.data && p.options.map((opt) => {
               const optVoters = (voters.data ?? []).filter((v) => v.option_id === opt.id);
               return (
-                <div key={opt.id} className="rounded-xl border border-border/70 bg-muted/30 p-3">
+                <div key={opt.id} className="rounded-xl border border-divider/70 bg-muted/30 p-3">
                   <div className="flex items-center justify-between text-xs font-semibold mb-2">
                     <span className="truncate flex-1 font-medium">{shownLabel(opt)}</span>
                     <span className="text-muted-foreground ml-2 text-[11px] font-bold tabular-nums">
@@ -234,7 +234,7 @@ export function PollBlock({ postId, translation }: { postId: string; translation
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {optVoters.map((v) => (
-                        <div key={v.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card py-1 px-2 text-xs">
+                        <div key={v.user_id} className="inline-flex items-center gap-1.5 rounded-full border border-divider/60 bg-card py-1 px-2 text-xs">
                           <Avatar className="h-4 w-4">
                             <AvatarImage src={v.user?.avatar_url ?? undefined} />
                             <AvatarFallback className="text-[8px] font-bold">

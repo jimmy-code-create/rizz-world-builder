@@ -225,7 +225,7 @@ export function BannerGradientPicker({
                 variant="outline"
                 disabled={uploading}
                 onClick={() => fileRef.current?.click()}
-                className="h-11 border-border bg-overlay/40"
+                className="h-11 border-divider bg-overlay/40"
               >
                 {uploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -240,7 +240,7 @@ export function BannerGradientPicker({
                 variant="outline"
                 disabled={uploading}
                 onClick={() => void onRemoveImage()}
-                className="h-11 border-border bg-overlay/40"
+                className="h-11 border-divider bg-overlay/40"
               >
                 Remove
               </Button>
@@ -396,7 +396,7 @@ export function BannerGradientPicker({
                   )}
                 >
                   <span
-                    className="h-6 w-6 shrink-0 rounded-md border border-border"
+                    className="h-6 w-6 shrink-0 rounded-md border border-divider"
                     style={{ background: hex }}
                     aria-hidden
                   />
@@ -449,7 +449,7 @@ export function BannerGradientPicker({
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-divider shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
                 style={{
                   left: `${hsv.s * 100}%`,
                   top: `${(1 - hsv.v) * 100}%`,
@@ -470,7 +470,7 @@ export function BannerGradientPicker({
               />
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-divider shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
                 style={{
                   left: `${(hsv.h / 360) * 100}%`,
                   background: hsvToHex(hsv.h, 1, 1),
@@ -545,7 +545,7 @@ export function BannerGradientPicker({
                     className={cn(
                       "min-h-11 w-full rounded-lg border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                       activeHex.toLowerCase() === color
-                        ? "border-border ring-2 ring-primary"
+                        ? "border-divider ring-2 ring-primary"
                         : "border-divider",
                     )}
                     style={{ background: color }}

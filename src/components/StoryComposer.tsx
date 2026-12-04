@@ -1027,7 +1027,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     onDragOverlay(ov.id, true)(e);
                     textEditorRef.current?.blur();
                   }}
-                  className="mb-1.5 flex min-h-[40px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-border bg-overlay/75 px-3 text-[12px] font-bold text-foreground active:cursor-grabbing"
+                  className="mb-1.5 flex min-h-[40px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-divider bg-overlay/75 px-3 text-[12px] font-bold text-foreground active:cursor-grabbing"
                 >
                   <Move className="h-4 w-4" />
                   Drag to move
@@ -1065,7 +1065,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 >{ov.value}</span>
                 {/* Fine nudges: 1% of the stage per tap, so text can be centred
                     exactly without fighting a 360px-wide drag. */}
-                <span className="mt-1 flex touch-none items-center gap-0.5 rounded-full border border-border bg-overlay/70 p-0.5">
+                <span className="mt-1 flex touch-none items-center gap-0.5 rounded-full border border-divider bg-overlay/70 p-0.5">
                   {([["left", ChevronLeft, -0.02, 0], ["up", ChevronUp, 0, -0.02], ["down", ChevronDown, 0, 0.02], ["right", ChevronRight, 0.02, 0]] as const).map(
                     ([dir, Icon, dx, dy]) => (
                       <button
@@ -1151,7 +1151,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
           )}
 
           {/* Trash drop zone (visible while dragging) */}
-          <div id="story-trash" className={`absolute left-1/2 bottom-4 -translate-x-1/2 h-14 w-14 rounded-full grid place-items-center transition-all ${selected ? "opacity-100" : "opacity-0 pointer-events-none"} ${dragOverTrash ? "bg-destructive scale-125" : "bg-overlay/50 border border-border"}`}>
+          <div id="story-trash" className={`absolute left-1/2 bottom-4 -translate-x-1/2 h-14 w-14 rounded-full grid place-items-center transition-all ${selected ? "opacity-100" : "opacity-0 pointer-events-none"} ${dragOverTrash ? "bg-destructive scale-125" : "bg-overlay/50 border border-divider"}`}>
             <Trash2 className="h-5 w-5" />
           </div>
 
@@ -1291,7 +1291,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {TEXT_COLORS.map((c) => (
                   <button key={c} onClick={() => updateSelected({ color: c })}
                     aria-pressed={sel.color === c}
-                    className={`h-8 flex-1 rounded-lg border-2 transition-transform ${sel.color===c ? "scale-105 border-border" : "border-divider"}`}
+                    className={`h-8 flex-1 rounded-lg border-2 transition-transform ${sel.color===c ? "scale-105 border-divider" : "border-divider"}`}
                     style={{ background: c }} aria-label={`Text colour ${c}`} />
                 ))}
               </div>
@@ -1316,7 +1316,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {TEXT_STYLES.map((s) => (
                   <button key={s.id} onClick={() => updateSelected({ style: s.id })}
                     aria-pressed={sel.style === s.id || (!sel.style && s.id === "classic")}
-                    className={`h-8 shrink-0 rounded-lg border px-2 text-[10px] font-semibold ${sel.style===s.id || (!sel.style && s.id==="classic") ? "bg-foreground/15 border-border" : "border-divider text-muted-foreground"}`}>
+                    className={`h-8 shrink-0 rounded-lg border px-2 text-[10px] font-semibold ${sel.style===s.id || (!sel.style && s.id==="classic") ? "bg-foreground/15 border-divider" : "border-divider text-muted-foreground"}`}>
                     {s.label}
                   </button>
                 ))}
@@ -1632,7 +1632,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   aria-label={`Brush ${c}`}
                   onClick={() => setBrushColor(c)}
-                  className={`h-8 w-8 rounded-full border ${brushColor === c ? "border-border" : "border-border"}`}
+                  className={`h-8 w-8 rounded-full border ${brushColor === c ? "border-divider" : "border-divider"}`}
                   style={{ background: c }}
                 />
               ))}
@@ -1772,7 +1772,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
         <div className="px-2 pb-1 shrink-0">
           <div className="glass-strong rounded-2xl p-2 flex gap-2 overflow-x-auto no-scrollbar">
             {BAKE_FILTERS.map((f) => (
-              <button key={f.id} onClick={() => { setFilter(f.css); setBakeId(f.id); }} className={`shrink-0 text-xs px-3 py-2 rounded-xl border ${bakeId===f.id ? "bg-foreground/15 border-border" : "border-divider"}`}>
+              <button key={f.id} onClick={() => { setFilter(f.css); setBakeId(f.id); }} className={`shrink-0 text-xs px-3 py-2 rounded-xl border ${bakeId===f.id ? "bg-foreground/15 border-divider" : "border-divider"}`}>
                 {f.label}
               </button>
             ))}
@@ -1791,7 +1791,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               "linear-gradient(135deg,#111,#333)",
               "linear-gradient(135deg,#fde047,#f97316)",
             ].map((g) => (
-              <button key={g} onClick={() => setBg(g)} className={`h-12 w-20 rounded-xl border ${bg===g ? "border-border" : "border-divider"}`} style={{ background: g }} />
+              <button key={g} onClick={() => setBg(g)} className={`h-12 w-20 rounded-xl border ${bg===g ? "border-divider" : "border-divider"}`} style={{ background: g }} />
             ))}
           </div>
         </div>

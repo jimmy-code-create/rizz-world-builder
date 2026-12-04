@@ -334,7 +334,7 @@ export function TestNotificationsPanel() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
-          className="border-border bg-card rounded-t-3xl max-h-[90dvh] overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+          className="border-divider bg-card rounded-t-3xl max-h-[90dvh] overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
         >
           <SheetHeader className="text-left pt-2 pr-8">
             <div className="flex items-center justify-between gap-3">

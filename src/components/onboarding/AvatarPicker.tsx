@@ -114,7 +114,7 @@ export function AvatarPicker({
             disabled={disabled || uploading}
             aria-label="Upload a new photo"
             className={cn(
-              "flex h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm font-medium text-muted-foreground transition",
+              "flex h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-divider text-sm font-medium text-muted-foreground transition",
               "hover:border-ring/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
             )}
           >
@@ -133,7 +133,7 @@ export function AvatarPicker({
                 "flex h-16 items-center justify-center gap-2 rounded-xl border p-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 value === currentPhotoUrl
                   ? "border-primary bg-primary/10 shadow-[0_0_0_1px_var(--primary)] text-foreground"
-                  : "border-border bg-card hover:border-primary/50 text-muted-foreground",
+                  : "border-divider bg-card hover:border-primary/50 text-muted-foreground",
               )}
             >
               <img src={currentPhotoUrl!} alt="" className="h-9 w-9 rounded-full object-cover" />

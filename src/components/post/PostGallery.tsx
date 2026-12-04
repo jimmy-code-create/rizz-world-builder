@@ -77,7 +77,7 @@ function SinglePhoto({ url, onOpen }: { url: string; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label="Open photo"
-      className="group relative block w-full overflow-hidden bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="group relative block w-full max-h-[min(58dvh,520px)] overflow-hidden bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       style={{ aspectRatio: ratio }}
     >
       {state === "loading" ? (

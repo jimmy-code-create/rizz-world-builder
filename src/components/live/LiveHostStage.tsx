@@ -170,7 +170,7 @@ export function LiveHostStage({
               <span className="tabular-nums">{compact(live.heartCount)}</span>
             </p>
           </div>
-          <span className="ml-1 inline-flex h-7 items-center rounded-full border border-border bg-foreground/10 px-2 text-[10px] font-black uppercase tracking-[0.1em] text-foreground/80">
+          <span className="ml-1 inline-flex h-7 items-center rounded-full border border-divider bg-foreground/10 px-2 text-[10px] font-black uppercase tracking-[0.1em] text-foreground/80">
             Host
           </span>
         </div>
@@ -286,7 +286,7 @@ export function LiveHostStage({
               type="button"
               onClick={() => live.decline(request)}
               aria-label={`Decline ${request.name}`}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-foreground/75"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-divider text-foreground/75"
             >
               <X className="h-4 w-4" />
             </button>

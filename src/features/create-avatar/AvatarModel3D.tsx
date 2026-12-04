@@ -770,7 +770,7 @@ export function AvatarModel3D({
             <button
               type="button"
               onClick={() => setAttempt((n) => n + 1)}
-              className="mt-3 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-[11.5px] font-semibold text-foreground"
+              className="mt-3 rounded-lg border border-divider bg-surface-2 px-3 py-1.5 text-[11.5px] font-semibold text-foreground"
             >
               Try again
             </button>

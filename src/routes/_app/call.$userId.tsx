@@ -719,7 +719,7 @@ function CallPage() {
       {/* Local self-view PiP */}
       {cam && (
         <div
-          className="absolute right-4 z-20 h-40 w-28 rounded-2xl overflow-hidden border border-border shadow-2xl bg-media-bg"
+          className="absolute right-4 z-20 h-40 w-28 rounded-2xl overflow-hidden border border-divider shadow-2xl bg-media-bg"
           style={{ top: "calc(env(safe-area-inset-top) + 1rem)" }}
         >
           <video ref={localVideoRef} autoPlay playsInline muted className="h-full w-full object-cover scale-x-[-1]" />

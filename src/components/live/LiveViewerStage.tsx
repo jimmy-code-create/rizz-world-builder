@@ -258,7 +258,7 @@ export function LiveViewerStage({
               onClick={() => void toggleFollow()}
               className={`ml-1 inline-flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-bold transition-colors ${
                 following
-                  ? "border border-border bg-foreground/10 text-foreground"
+                  ? "border border-divider bg-foreground/10 text-foreground"
                   : "bg-primary text-primary-foreground"
               }`}
             >

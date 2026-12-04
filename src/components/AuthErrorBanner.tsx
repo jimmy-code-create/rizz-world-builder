@@ -113,7 +113,7 @@ export function AuthErrorBanner({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-8 rounded-[6px] border-border bg-card"
+                className="h-8 rounded-[6px] border-divider bg-card"
                 onClick={() => window.location.reload()}
               >
                 Refresh page

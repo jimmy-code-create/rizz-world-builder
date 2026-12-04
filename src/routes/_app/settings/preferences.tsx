@@ -119,7 +119,7 @@ function PreferencesSettingsPage() {
               >
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 rounded-full border border-border"
+                  className="h-3.5 w-3.5 rounded-full border border-divider"
                   style={{ background: preset.value }}
                 />
                 {preset.label}

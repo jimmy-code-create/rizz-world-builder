@@ -36,7 +36,7 @@ export function TrendingTagsRail() {
               key={t.tag}
               to="/tag/$tag"
               params={{ tag: t.tag }}
-              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-divider bg-foreground/[0.05] pl-2.5 pr-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-foreground/10"
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-divider bg-foreground/[0.05] pl-2.5 pr-1 text-[11px] font-medium text-foreground transition-colors hover:border-divider hover:bg-foreground/10"
             >
               <Hash className="h-3 w-3 shrink-0 text-primary" strokeWidth={2.5} />
               <span className="max-w-[8.5rem] truncate">{t.tag}</span>

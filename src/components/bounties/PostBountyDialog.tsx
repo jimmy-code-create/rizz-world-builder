@@ -776,7 +776,7 @@ export function PostBountyDialog({
                   className={`grid h-8 w-8 place-items-center rounded-full border-2 transition-transform active:scale-95 ${
                     titleColor.toLowerCase() === color.value
                       ? "border-foreground/80 ring-2 ring-primary/40"
-                      : "border-divider hover:border-border"
+                      : "border-divider hover:border-divider"
                   }`}
                   style={{ backgroundColor: color.value }}
                 >
@@ -832,7 +832,7 @@ export function PostBountyDialog({
                     size="sm"
                     variant="outline"
                     onClick={() => fileRef.current?.click()}
-                    className="h-8 border-border bg-overlay/55 text-xs font-bold backdrop-blur hover:bg-overlay/70"
+                    className="h-8 border-divider bg-overlay/55 text-xs font-bold backdrop-blur hover:bg-overlay/70"
                   >
                     Replace
                   </Button>
@@ -842,7 +842,7 @@ export function PostBountyDialog({
                     variant="outline"
                     onClick={removeCover}
                     aria-label="Remove cover image"
-                    className="h-8 w-8 border-border bg-overlay/55 backdrop-blur hover:bg-destructive/30"
+                    className="h-8 w-8 border-divider bg-overlay/55 backdrop-blur hover:bg-destructive/30"
                   >
                     <X className="h-3.5 w-3.5" />
                   </Button>
