@@ -32,23 +32,23 @@ type Suggestion = {
  * classes it can see in the source, and a `hue-${n}` template would render grey.
  */
 const ACTIVITY_STYLES: Record<string, string> = {
-  music: "border-[#f0a6ff]/30 bg-[#f0a6ff]/10 text-[#f0b8ff]",
-  study: "border-[#9fc8ff]/30 bg-[#9fc8ff]/10 text-[#a9ceff]",
-  gaming: "border-[#c9a6ff]/30 bg-[#c9a6ff]/10 text-[#d0b0ff]",
-  games: "border-[#c9a6ff]/30 bg-[#c9a6ff]/10 text-[#d0b0ff]",
-  art: "border-[#ffc48a]/30 bg-[#ffc48a]/10 text-[#ffcb96]",
-  sports: "border-[#8ff0c0]/30 bg-[#8ff0c0]/10 text-[#9bf3c7]",
-  movies: "border-[#ffb3c1]/30 bg-[#ffb3c1]/10 text-[#ffbcc9]",
-  travel: "border-[#9ff0e6]/30 bg-[#9ff0e6]/10 text-[#a9f2e9]",
-  food: "border-[#ffd28a]/30 bg-[#ffd28a]/10 text-[#ffd99a]",
-  tech: "border-[#a6d4ff]/30 bg-[#a6d4ff]/10 text-[#b0daff]",
+  music: "border-accent/30 bg-accent/10 text-accent",
+  study: "border-info/30 bg-info/10 text-info",
+  gaming: "border-accent/30 bg-accent/10 text-accent",
+  games: "border-accent/30 bg-accent/10 text-accent",
+  art: "border-warning/30 bg-warning/10 text-warning",
+  sports: "border-success/30 bg-success/10 text-success",
+  movies: "border-danger/30 bg-danger/10 text-danger",
+  travel: "border-info/30 bg-info/10 text-info",
+  food: "border-warning/30 bg-warning/10 text-warning",
+  tech: "border-info/30 bg-info/10 text-info",
 };
 const ACTIVITY_FALLBACK = [
-  "border-[#c9ff3d]/30 bg-[#c9ff3d]/10 text-[#d4ff6a]",
-  "border-[#ffc48a]/30 bg-[#ffc48a]/10 text-[#ffcb96]",
-  "border-[#9fc8ff]/30 bg-[#9fc8ff]/10 text-[#a9ceff]",
-  "border-[#f0a6ff]/30 bg-[#f0a6ff]/10 text-[#f0b8ff]",
-  "border-[#8ff0c0]/30 bg-[#8ff0c0]/10 text-[#9bf3c7]",
+  "border-primary/30 bg-primary/10 text-primary",
+  "border-warning/30 bg-warning/10 text-warning",
+  "border-info/30 bg-info/10 text-info",
+  "border-accent/30 bg-accent/10 text-accent",
+  "border-success/30 bg-success/10 text-success",
 ];
 
 /** Same activity, same colour, every session. */
@@ -176,7 +176,7 @@ export function FollowSuggestions() {
             <div
               key={p.id}
               className={cn(
-                "flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-white/[0.035]",
+                "flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-foreground/[0.035]",
                 // A hairline seam rather than a boxed card per person: the
                 // panel is already the frame.
                 index > 0 && "border-t border-border/60",
@@ -188,8 +188,8 @@ export function FollowSuggestions() {
                 className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               >
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-white/10"
-                  style={{ background: p.avatar_url ? "#141418" : palette.bg }}
+                  className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-border"
+                  style={{ background: p.avatar_url ? "var(--surface-2)" : palette.bg }}
                   aria-hidden={p.avatar_url ? undefined : true}
                 >
                   {normalizeAvatarUrl(p.avatar_url) ? (

@@ -150,7 +150,7 @@ export function EditRealmSheet({
     >
       <SheetContent
         side="bottom"
-        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-divider pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
         <SheetHeader className="text-left">
           <SheetTitle className="font-display text-xl flex items-center gap-2">
@@ -160,7 +160,7 @@ export function EditRealmSheet({
 
         <div className="mt-5 space-y-5">
           <div className="flex items-center gap-4">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/15 glass grid place-items-center">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-border glass grid place-items-center">
               {currentIcon ? (
                 <img
                   src={currentIcon}
@@ -178,7 +178,7 @@ export function EditRealmSheet({
                 type="button"
                 variant="outline"
                 onClick={() => inputRef.current?.click()}
-                className="min-h-12 glass border-white/10 rounded-xl gap-2"
+                className="min-h-12 glass border-divider rounded-xl gap-2"
               >
                 <Camera className="h-4 w-4" /> Choose photo
               </Button>
@@ -219,7 +219,7 @@ export function EditRealmSheet({
               maxLength={REALM_NAME_MAX}
               onChange={(e) => setName(e.target.value)}
               placeholder="Realm name"
-              className="mt-1 glass border-white/10"
+              className="mt-1 glass border-divider"
             />
             <p
               className={`mt-1 text-[11px] ${nameTooShort || nameTooLong ? "text-destructive" : "text-muted-foreground"}`}
@@ -240,7 +240,7 @@ export function EditRealmSheet({
               maxLength={REALM_DESCRIPTION_MAX}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What's this realm about?"
-              className="mt-1 glass border-white/10 min-h-24"
+              className="mt-1 glass border-divider min-h-24"
             />
             <p className="mt-1 text-[11px] text-muted-foreground">
               {description.length}/{REALM_DESCRIPTION_MAX}
@@ -259,7 +259,7 @@ export function EditRealmSheet({
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={saving}
-              className="min-h-12 flex-1 glass border-white/10 rounded-xl"
+              className="min-h-12 flex-1 glass border-divider rounded-xl"
             >
               Cancel
             </Button>

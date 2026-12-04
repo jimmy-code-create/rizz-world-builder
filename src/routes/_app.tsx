@@ -34,7 +34,7 @@ function AppErrorComponent({ error, reset }: { error: unknown; reset: () => void
           being worked on: the first frames name the file and position, which is
           the only way to find a crash that cannot be reproduced on a desk. */}
       {frames && (
-        <pre className="mt-3 max-w-[92%] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-2 text-left text-[10px] leading-snug text-muted-foreground/60">
+        <pre className="mt-3 max-w-[92%] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-overlay/40 p-2 text-left text-[10px] leading-snug text-muted-foreground/60">
           {frames}
         </pre>
       )}

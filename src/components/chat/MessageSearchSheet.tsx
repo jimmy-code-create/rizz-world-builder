@@ -38,20 +38,20 @@ export function MessageSearchSheet({ open, onOpenChange, realmId, roomId, onJump
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="glass-strong flex w-full flex-col gap-0 border-white/10 p-0 sm:max-w-md">
-        <SheetHeader className="shrink-0 border-b border-white/10 px-4 py-3 text-left">
+      <SheetContent side="right" className="glass-strong flex w-full flex-col gap-0 border-divider p-0 sm:max-w-md">
+        <SheetHeader className="shrink-0 border-b border-divider px-4 py-3 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-base">
             <Search className="h-4 w-4 text-primary" /> Search messages
           </SheetTitle>
         </SheetHeader>
 
-        <div className="shrink-0 border-b border-white/10 px-4 py-3">
+        <div className="shrink-0 border-b border-divider px-4 py-3">
           <Input
             autoFocus
             value={term}
             onChange={(event) => setTerm(event.target.value)}
             placeholder="Search this realm…"
-            className="glass border-white/10"
+            className="glass border-divider"
           />
         </div>
 
@@ -73,7 +73,7 @@ export function MessageSearchSheet({ open, onOpenChange, realmId, roomId, onJump
                 key={row.id}
                 type="button"
                 onClick={() => { onJump(row.id); onOpenChange(false); }}
-                className="block w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.07]"
+                className="block w-full rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:bg-foreground/[0.07]"
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs font-semibold">

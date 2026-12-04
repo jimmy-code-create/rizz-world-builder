@@ -24,9 +24,9 @@ export function PostCommentsSheet({
       <DialogContent
         hideClose
         onOpenAutoFocus={(event) => event.preventDefault()}
-        className="flex h-[92dvh] w-[min(100vw-1rem,44rem)] max-w-none flex-col gap-0 overflow-hidden rounded-3xl border-white/10 glass-strong p-0 sm:h-[86dvh]"
+        className="flex h-[92dvh] w-[min(100vw-1rem,44rem)] max-w-none flex-col gap-0 overflow-hidden rounded-3xl border-divider glass-strong p-0 sm:h-[86dvh]"
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-divider px-4 py-2.5">
           <DialogTitle className="min-w-0 truncate font-display text-base font-bold">
             Comments
           </DialogTitle>

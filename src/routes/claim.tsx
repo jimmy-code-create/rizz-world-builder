@@ -183,7 +183,7 @@ function ClaimUsernamePage() {
                     "relative aspect-square overflow-hidden rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
                       ? "ring-2 ring-[var(--ring)] ring-offset-2 ring-offset-background"
-                      : "ring-1 ring-white/10 hover:ring-white/35",
+                      : "ring-1 ring-border hover:ring-border",
                   )}
                 >
                   <img src={option.url} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -211,7 +211,7 @@ function ClaimUsernamePage() {
           </div>
           <p id="claim-username-status" role="status" className="text-xs" aria-live="polite">
             {availability === "checking" && <span className="text-muted-foreground">Checking availability…</span>}
-            {availability === "free" && <span className="font-medium text-[#c8ff3d]">@{username.trim().toLowerCase()} is available</span>}
+            {availability === "free" && <span className="font-medium text-primary">@{username.trim().toLowerCase()} is available</span>}
             {availability === "taken" && <span className="font-medium text-destructive">That username is taken</span>}
             {availability === "invalid" && username.trim() && (
               <span className="text-muted-foreground">3–20 chars, letters/numbers/underscore</span>

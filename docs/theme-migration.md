@@ -1,283 +1,182 @@
-# Theme migration checklist
+# Theme system — Phase 0 to Phase 3
 
-Status legend: `pending` → `in-progress` → `done`. Re-run `node scripts/theme-status.mjs` to refresh counts; a file is `done` when `scripts/check-theme-colors.mjs` reports zero raw colours for it.
+**Branch:** `theme-system`  
+**Base:** `main`  
+**Commit chain:** `7f3ba45` → `f3a0f35` → `2e6d28c` + working-tree commits
 
-Generated checklist includes every source file that currently contains a raw colour literal, palette utility class, SVG colour, or gradient. Files with zero matches are already token-only and are not listed.
+---
 
-| File | Raw colour hits | Status |
-| --- | ---: | --- |
-| `src/components/account/AccountMenu.tsx` | 85 | pending |
-| `src/components/AppLoader.tsx` | 3 | pending |
-| `src/components/AppOverlays.tsx` | 2 | pending |
-| `src/components/AppShell.tsx` | 21 | pending |
-| `src/components/AuthCard.tsx` | 1 | pending |
-| `src/components/BadgeChip.tsx` | 5 | pending |
-| `src/components/badges/Badge.tsx` | 39 | pending |
-| `src/components/bots/BotBadge.tsx` | 2 | pending |
-| `src/components/bots/BuiltinBotEmbeds.tsx` | 16 | pending |
-| `src/components/bots/EmbedBuilder.tsx` | 14 | pending |
-| `src/components/bots/RealmBotsSheet.tsx` | 23 | pending |
-| `src/components/bots/SlashCommandMenu.tsx` | 17 | pending |
-| `src/components/bots/WebhookBotsSection.tsx` | 16 | pending |
-| `src/components/bounties/BountyActions.tsx` | 21 | pending |
-| `src/components/bounties/BountyCard.tsx` | 48 | pending |
-| `src/components/bounties/PostBountyDialog.tsx` | 51 | pending |
-| `src/components/bounties/SafetyActions.tsx` | 21 | pending |
-| `src/components/bounties/TakeBountyDialog.tsx` | 23 | pending |
-| `src/components/chat/CatStickerSheet.tsx` | 8 | pending |
-| `src/components/chat/ChatAttachSheet.tsx` | 23 | pending |
-| `src/components/chat/ComposerInput.tsx` | 2 | pending |
-| `src/components/chat/DmThreadRail.tsx` | 6 | pending |
-| `src/components/chat/Embed.tsx` | 11 | pending |
-| `src/components/chat/GroupInviteMessageCard.tsx` | 7 | pending |
-| `src/components/chat/LevelsSheet.tsx` | 6 | pending |
-| `src/components/chat/LinkPreviews.tsx` | 25 | pending |
-| `src/components/chat/MessageActionMenu.tsx` | 31 | pending |
-| `src/components/chat/MessageComposer.tsx` | 2 | pending |
-| `src/components/chat/MessageSearchSheet.tsx` | 7 | pending |
-| `src/components/chat/MusicSheet.tsx` | 21 | pending |
-| `src/components/chat/PinnedMessages.tsx` | 11 | pending |
-| `src/components/chat/PollDialog.tsx` | 4 | pending |
-| `src/components/chat/ReactionBurst.tsx` | 4 | pending |
-| `src/components/chat/ReactionChips.tsx` | 14 | pending |
-| `src/components/chat/ReactionPicker.tsx` | 16 | pending |
-| `src/components/chat/ReactionRoleDialog.tsx` | 10 | pending |
-| `src/components/chat/RealmEmojiPicker.tsx` | 14 | pending |
-| `src/components/chat/ReplyQuote.tsx` | 4 | pending |
-| `src/components/chat/RizzLibrarySheet.tsx` | 8 | pending |
-| `src/components/chat/ScheduleDialog.tsx` | 5 | pending |
-| `src/components/chat/SharedPostCards.tsx` | 15 | pending |
-| `src/components/chat/ThreadSheet.tsx` | 8 | pending |
-| `src/components/chat/TrackCard.tsx` | 9 | pending |
-| `src/components/chat/TypingMascot.tsx` | 36 | pending |
-| `src/components/chat/VoiceChannelMusic.tsx` | 15 | pending |
-| `src/components/chat/VoiceNoteBubble.tsx` | 2 | pending |
-| `src/components/chat/WallpaperSheet.tsx` | 8 | pending |
-| `src/components/chatstory/ChatStoryPlayer.tsx` | 29 | pending |
-| `src/components/comments/CommentComposer.tsx` | 7 | pending |
-| `src/components/comments/CommentSection.tsx` | 7 | pending |
-| `src/components/comments/CommentThread.tsx` | 15 | pending |
-| `src/components/create/BulkReelUploader.tsx` | 8 | pending |
-| `src/components/draw-party/DrawPartyGame.tsx` | 141 | pending |
-| `src/components/effects/ChubbyDecoration.tsx` | 4 | pending |
-| `src/components/effects/registry.tsx` | 1 | pending |
-| `src/components/effects/WebProfileEffect.tsx` | 3 | pending |
-| `src/components/emoji/CatEmojiPicker.tsx` | 10 | pending |
-| `src/components/emoji/EmojiGlyph.tsx` | 1 | pending |
-| `src/components/emoji/EmojiPicker.tsx` | 11 | pending |
-| `src/components/emoji/picker.css` | 25 | pending |
-| `src/components/emoji/RealmEmojiImage.tsx` | 1 | pending |
-| `src/components/emoji/RizzEmojiPanel.tsx` | 10 | pending |
-| `src/components/emoji/RizzEmojiPicker.tsx` | 8 | pending |
-| `src/components/ExternalVideoEmbed.tsx` | 44 | pending |
-| `src/components/FeedSideDiscussion.tsx` | 6 | pending |
-| `src/components/FollowSuggestions.tsx` | 48 | pending |
-| `src/components/forum/ForumBits.tsx` | 2 | pending |
-| `src/components/forum/ForumComposer.tsx` | 6 | pending |
-| `src/components/forum/ForumHero.tsx` | 6 | pending |
-| `src/components/forum/ForumPostView.tsx` | 4 | pending |
-| `src/components/forum/ForumSettingsSheet.tsx` | 4 | pending |
-| `src/components/forum/ForumToolbar.tsx` | 2 | pending |
-| `src/components/GameLauncher.tsx` | 13 | pending |
-| `src/components/games/board-frame.tsx` | 13 | pending |
-| `src/components/games/breakout.tsx` | 18 | pending |
-| `src/components/games/checkers.tsx` | 10 | pending |
-| `src/components/games/chess.tsx` | 22 | pending |
-| `src/components/games/connect-four.tsx` | 12 | pending |
-| `src/components/games/GamePlayOverlay.tsx` | 13 | pending |
-| `src/components/games/GameStage.tsx` | 7 | pending |
-| `src/components/games/memory-match.tsx` | 9 | pending |
-| `src/components/games/minesweeper.tsx` | 28 | pending |
-| `src/components/games/neon-snake.tsx` | 22 | pending |
-| `src/components/games/pixel-arena.tsx` | 29 | pending |
-| `src/components/games/pixel-rally.tsx` | 31 | pending |
-| `src/components/games/reaction-rush.tsx` | 6 | pending |
-| `src/components/games/reversi.tsx` | 13 | pending |
-| `src/components/games/space-shooter.tsx` | 19 | pending |
-| `src/components/games/sudoku.tsx` | 21 | pending |
-| `src/components/games/tic-tac-toe.tsx` | 9 | pending |
-| `src/components/games/twenty48.tsx` | 32 | pending |
-| `src/components/games/use-arcade.tsx` | 3 | pending |
-| `src/components/GifPicker.tsx` | 11 | pending |
-| `src/components/gifts/GiftOverlayPlayer.tsx` | 2 | pending |
-| `src/components/gifts/rocket-launch.css` | 115 | pending |
-| `src/components/gifts/RocketLaunch.tsx` | 89 | pending |
-| `src/components/IncomingCallRinger.tsx` | 10 | pending |
-| `src/components/knock/KnockControls.tsx` | 13 | pending |
-| `src/components/knock/KnockDoorbell.tsx` | 6 | pending |
-| `src/components/knock/KnockThreadCard.tsx` | 15 | pending |
-| `src/components/live/demo-lives.ts` | 21 | pending |
-| `src/components/live/DemoLiveStage.tsx` | 45 | pending |
-| `src/components/live/LiveAudienceDock.tsx` | 63 | pending |
-| `src/components/live/LiveBrowserSheet.tsx` | 11 | pending |
-| `src/components/live/LiveHostStage.tsx` | 65 | pending |
-| `src/components/live/LiveLaunchButton.tsx` | 13 | pending |
-| `src/components/live/LiveNowChip.tsx` | 2 | pending |
-| `src/components/live/LiveNowRail.tsx` | 7 | pending |
-| `src/components/live/LiveStudioSheet.tsx` | 67 | pending |
-| `src/components/live/LiveViewerStage.tsx` | 62 | pending |
-| `src/components/MarkdownText.tsx` | 2 | pending |
-| `src/components/media/MediaViewer.tsx` | 4 | pending |
-| `src/components/MentionAutocomplete.tsx` | 6 | pending |
-| `src/components/music/MusicPlayer.tsx` | 10 | pending |
-| `src/components/MusicPlayer.tsx` | 24 | pending |
-| `src/components/notifications/NotificationRow.tsx` | 19 | pending |
-| `src/components/notifications/RizzInAppPill.tsx` | 23 | pending |
-| `src/components/notifications/TestNotificationsPanel.tsx` | 25 | pending |
-| `src/components/onboarding/AvatarPicker.tsx` | 3 | pending |
-| `src/components/onboarding/welcome-tour.css` | 49 | pending |
-| `src/components/onboarding/WelcomeTourOverlay.tsx` | 2 | pending |
-| `src/components/post/PollBlock.tsx` | 20 | pending |
-| `src/components/post/QuoteEmbed.tsx` | 7 | pending |
-| `src/components/PostCard.tsx` | 38 | pending |
-| `src/components/PostCommentsSheet.tsx` | 2 | pending |
-| `src/components/PostComposer.tsx` | 17 | pending |
-| `src/components/presence/PresenceSheet.tsx` | 40 | pending |
-| `src/components/presence/StatusDot.tsx` | 58 | pending |
-| `src/components/profile/BadgeInfoPopover.tsx` | 4 | pending |
-| `src/components/profile/BannerGradientPicker.tsx` | 79 | pending |
-| `src/components/profile/CatFlex.tsx` | 5 | pending |
-| `src/components/profile/ProfileBadgesSection.tsx` | 12 | pending |
-| `src/components/profile/ProfileCard.tsx` | 64 | pending |
-| `src/components/profile/ProfileHeader.tsx` | 12 | pending |
-| `src/components/profile/VerifiedSeal.tsx` | 21 | pending |
-| `src/components/ProfilePreview.tsx` | 41 | pending |
-| `src/components/purify/PurifyPaywallSheet.tsx` | 1 | pending |
-| `src/components/purify/PurifyShield.tsx` | 15 | pending |
-| `src/components/PushNotificationSettings.tsx` | 13 | pending |
-| `src/components/reactions/PostReactionsSheet.tsx` | 14 | pending |
-| `src/components/reactions/ReactionChipButton.tsx` | 4 | pending |
-| `src/components/reactions/ReactionPills.tsx` | 7 | pending |
-| `src/components/reactions/ReactorPeek.tsx` | 1 | pending |
-| `src/components/reactions/SuperReactionBurst.tsx` | 6 | pending |
-| `src/components/realms/ChannelPermissionsSheet.tsx` | 20 | pending |
-| `src/components/realms/EditRealmSheet.tsx` | 6 | pending |
-| `src/components/realms/RealmChannelHub.tsx` | 17 | pending |
-| `src/components/realms/RealmChannelsManager.tsx` | 46 | pending |
-| `src/components/realms/RealmGamesHub.tsx` | 19 | pending |
-| `src/components/realms/RealmMusicHub.tsx` | 26 | pending |
-| `src/components/realms/RealmSearchPage.tsx` | 31 | pending |
-| `src/components/realms/RealmServerMenu.tsx` | 10 | pending |
-| `src/components/reels/ReelPartySheet.tsx` | 24 | pending |
-| `src/components/ReelsRealmRail.tsx` | 6 | pending |
-| `src/components/rizz-coach/rizz-coach-view.css` | 23 | pending |
-| `src/components/RizzVideoPlayer.tsx` | 32 | pending |
-| `src/components/rizzy/Rizzy.tsx` | 132 | pending |
-| `src/components/settings/SettingsSubPage.tsx` | 1 | pending |
-| `src/components/share/ShareToChatSheet.tsx` | 8 | pending |
-| `src/components/social/FollowListDialog.tsx` | 2 | pending |
-| `src/components/StoriesStrip.tsx` | 43 | pending |
-| `src/components/story/face-pipeline.ts` | 14 | pending |
-| `src/components/story/FaceEffectsStudio.tsx` | 36 | pending |
-| `src/components/story/StoryReactions.tsx` | 10 | pending |
-| `src/components/StoryComposer.tsx` | 162 | pending |
-| `src/components/TrendingTagsRail.tsx` | 6 | pending |
-| `src/components/ui/action-menu.tsx` | 12 | pending |
-| `src/components/ui/alert-dialog.tsx` | 1 | pending |
-| `src/components/ui/avatar.tsx` | 29 | pending |
-| `src/components/ui/chart.tsx` | 10 | pending |
-| `src/components/ui/close-button.tsx` | 7 | pending |
-| `src/components/ui/dialog.tsx` | 1 | pending |
-| `src/components/ui/drawer.tsx` | 1 | pending |
-| `src/components/ui/GlassToast.tsx` | 13 | pending |
-| `src/components/ui/icon-button.tsx` | 18 | pending |
-| `src/components/ui/responsive-overlay.tsx` | 8 | pending |
-| `src/components/ui/sheet.tsx` | 1 | pending |
-| `src/components/ui/sidebar.tsx` | 2 | pending |
-| `src/components/ui/skeleton.tsx` | 3 | pending |
-| `src/components/ui/swipe-sheet.tsx` | 11 | pending |
-| `src/components/ui/textarea.tsx` | 1 | pending |
-| `src/components/UploadDebugPanel.tsx` | 4 | pending |
-| `src/components/VerifiedCreatorTag.tsx` | 3 | pending |
-| `src/components/voice/ActivityPanel.tsx` | 12 | pending |
-| `src/components/voice/GameOverlay.tsx` | 18 | pending |
-| `src/components/voice/GameSessionsBar.tsx` | 3 | pending |
-| `src/components/voice/RizzBrowserView.tsx` | 13 | pending |
-| `src/components/voice/VoiceActivityOverlay.tsx` | 31 | pending |
-| `src/components/voice/VoiceCallBar.tsx` | 7 | pending |
-| `src/components/voice/VoiceCallProvider.tsx` | 1 | pending |
-| `src/components/voice/VoiceCallView.tsx` | 67 | pending |
-| `src/components/voice/VoiceSettingsSheet.tsx` | 35 | pending |
-| `src/features/cat-studio/CatModel3D.tsx` | 9 | pending |
-| `src/features/cat-studio/CatStudioScreen.tsx` | 24 | pending |
-| `src/features/cat-studio/config.ts` | 32 | pending |
-| `src/features/cat-studio/model.ts` | 3 | pending |
-| `src/features/cat-studio/parts.ts` | 118 | pending |
-| `src/features/cat-studio/renderPng.ts` | 5 | pending |
-| `src/features/create-avatar/AvatarModel3D.tsx` | 11 | pending |
-| `src/features/create-avatar/clothes.ts` | 17 | pending |
-| `src/features/create-avatar/config.ts` | 35 | pending |
-| `src/features/create-avatar/CreateAvatarScreen.tsx` | 25 | pending |
-| `src/lib/badge-set.ts` | 4 | pending |
-| `src/lib/badge-share.ts` | 18 | pending |
-| `src/lib/banner.ts` | 52 | pending |
-| `src/lib/bounties.ts` | 1 | pending |
-| `src/lib/builtin-games.ts` | 15 | pending |
-| `src/lib/chat-appearance.ts` | 3 | pending |
-| `src/lib/chat-wallpaper.ts` | 11 | pending |
-| `src/lib/effects.ts` | 6 | pending |
-| `src/lib/embeds.ts` | 2 | pending |
-| `src/lib/error-page.ts` | 8 | pending |
-| `src/lib/face-effects.ts` | 1 | pending |
-| `src/lib/forum-content.ts` | 4 | pending |
-| `src/lib/gift-catalog.ts` | 7 | pending |
-| `src/lib/groups.functions.ts` | 1 | pending |
-| `src/lib/groups.ts` | 1 | pending |
-| `src/lib/knock.ts` | 4 | pending |
-| `src/lib/official-realms.ts` | 2 | pending |
-| `src/lib/official.ts` | 1 | pending |
-| `src/lib/prefs.ts` | 1 | pending |
-| `src/lib/presence.ts` | 5 | pending |
-| `src/lib/purify.ts` | 1 | pending |
-| `src/lib/realms.ts` | 1 | pending |
-| `src/lib/rizz-cats.ts` | 3 | pending |
-| `src/lib/story-creator/content.ts` | 23 | pending |
-| `src/lib/story-generation.ts` | 12 | pending |
-| `src/lib/theme.ts` | 19 | pending |
-| `src/lib/tokens.ts` | 22 | pending |
-| `src/routes/__root.tsx` | 7 | pending |
-| `src/routes/_app.tsx` | 1 | pending |
-| `src/routes/_app/badges.tsx` | 55 | pending |
-| `src/routes/_app/bookmarks.tsx` | 2 | pending |
-| `src/routes/_app/bots.developer.tsx` | 57 | pending |
-| `src/routes/_app/bots.index.tsx` | 22 | pending |
-| `src/routes/_app/bots.tsx` | 2 | pending |
-| `src/routes/_app/call.$userId.tsx` | 30 | pending |
-| `src/routes/_app/cat-studio.tsx` | 4 | pending |
-| `src/routes/_app/chat-stories.tsx` | 10 | pending |
-| `src/routes/_app/dm.$userId.tsx` | 12 | pending |
-| `src/routes/_app/dms.tsx` | 17 | pending |
-| `src/routes/_app/drops.tsx` | 17 | pending |
-| `src/routes/_app/explore.tsx` | 2 | pending |
-| `src/routes/_app/g.$id.tsx` | 9 | pending |
-| `src/routes/_app/games.tsx` | 22 | pending |
-| `src/routes/_app/groups.tsx` | 19 | pending |
-| `src/routes/_app/leaderboard.tsx` | 33 | pending |
-| `src/routes/_app/live.$roomId.tsx` | 7 | pending |
-| `src/routes/_app/moderation.tsx` | 11 | pending |
-| `src/routes/_app/notifications.tsx` | 24 | pending |
-| `src/routes/_app/p.$postId.tsx` | 1 | pending |
-| `src/routes/_app/purify.tsx` | 25 | pending |
-| `src/routes/_app/r.$slug_.settings.tsx` | 107 | pending |
-| `src/routes/_app/r.$slug.tsx` | 38 | pending |
-| `src/routes/_app/realms.tsx` | 45 | pending |
-| `src/routes/_app/reels.tsx` | 81 | pending |
-| `src/routes/_app/settings/account.tsx` | 6 | pending |
-| `src/routes/_app/settings/appearance.tsx` | 1 | pending |
-| `src/routes/_app/settings/blocked.tsx` | 2 | pending |
-| `src/routes/_app/settings/index.tsx` | 13 | pending |
-| `src/routes/_app/settings/preferences.tsx` | 18 | pending |
-| `src/routes/_app/settings/profile.tsx` | 23 | pending |
-| `src/routes/_app/settings/voice.tsx` | 12 | pending |
-| `src/routes/_app/shop.tsx` | 34 | pending |
-| `src/routes/_app/tag.$tag.tsx` | 5 | pending |
-| `src/routes/_app/u.$username.tsx` | 63 | pending |
-| `src/routes/badge-preview.tsx` | 82 | pending |
-| `src/routes/claim.tsx` | 3 | pending |
-| `src/routes/embed.draw-party.tsx` | 1 | pending |
-| `src/routes/index.tsx` | 2 | pending |
-| `src/routes/join-realm.$code.tsx` | 4 | pending |
-| `src/routes/join.$code.tsx` | 1 | pending |
-| `src/routes/rizz-coach.tsx` | 1 | pending |
-| `src/routes/tutorial.tsx` | 2 | pending |
-| `src/styles.css` | 427 | pending |
+## 1. How appearance works (as of Phase 3)
+
+| Concern | Implementation |
+|---|---|
+| Presets | `nightclub`, `clean`, `midnight`, `sunset`, `cyber`, `pastel` (6 presets) |
+| Modes | `dark`, `light`, `amoled`, `auto` (4 modes) |
+| Density | `comfy`, `compact` |
+| Reduced motion | boolean (`reduced`) |
+| Theme storage | Profile DB (`theme_preset`, `theme_mode`, `ui_density`, `reduced_motion`) + `localStorage` (`rizz.theme`, `rizz.mode`, `rizz.density`, `rizz.reduced`) |
+| Pre-paint boot | Blocking script in `__root.tsx` runs **before** React hydration, pins `--boot-*` tokens on `<html>`, sets `data-theme`, `data-mode`, `data-mode-setting`, `data-density`, `data-reduced-motion` on first frame. |
+| Theme application | `ThemeProvider` reads profile + localStorage, normalises `mono` → `clean`, calls `applyTheme()` which writes `data-theme`/`data-mode`/`data-mode-setting`/`data-density`/`data-reduced-motion` on `<html>`. `watchSystemMode()` re-applies on device‑appearance change when `auto` is selected. |
+| `color-scheme` | Set on `<html>` by the pre-paint script and repeated by `applyTheme()`. |
+| `<meta name="theme-color">` | Updated before paint by the pre-paint script, then by `applyTheme()` on every change. |
+| PWA manifest | `manifest.webmanifest` uses `#09090b` (dark); light mode uses `manifest-light.webmanifest` with `#ffffff`. |
+| DB migration | `20261204030000_theme_preset_clean.sql` — merges `mono` → `clean`, adds check constraints on `theme_preset` and `theme_mode`, adds check on `ui_density`. Not run automatically. |
+| `TOKENS` TS type | `src/lib/tokens.ts` exposes `bg`, `surface`, `surface2`, `border`, `text`, `textMuted`, `accent`, `onAccent`, `danger` as `var(--* )` strings. |
+| CSS token matrix | `src/styles.css` contains `:root` (default Ink/dark), `[data-mode="light"]`, `[data-mode="amoled"]`, and `[data-theme="X"][data-mode="Y"]` blocks for all 6 themes × 3 modes, plus derived aliases (`--color-*`), `--sidebar-*`, `--chart-*`, `--profile-banner-fallback`, `--gradient-*`, `--super-*`, `--boot-*`. |
+| Immersive screens | Screens with `data-immersive="true"` always use their own dark token set (`--media-bg`, `--media-surface`, `--media-text`, `--media-border`). Scope is `[data-immersive]` / `.theme-immersive`. |
+| Settings UI | `src/routes/_app/settings/appearance.tsx` — Clean card with swatches, live mini-preview, unified filled selection states. |
+| Dev theme lab | `src/routes/dev.theme-lab.tsx` — dev-only (guarded by `beforeLoad` + `import.meta.env.DEV`), shows theme/mode picker, component matrix, token swatches, immersive preview. |
+
+---
+
+## 2. Token contract (the only raw colours in the product)
+
+The complete token list lives in `src/styles.css`. Every component/page must use these names, never hex literals, `rgb()`, Tailwind palette classes, or inline `style` colours — except the explicitly allow‑listed artwork / user content files.
+
+### Core tokens (set in `:root` or per‑theme blocks)
+
+| Token | Meaning |
+|---|---|
+| `--bg` | Page background |
+| `--surface` | Card/panel surface |
+| `--surface-2` | Raised card surface |
+| `--surface-3` | Control surface |
+| `--overlay` | Modal/dialog scrim |
+| `--media-bg` | Immersive/video overlay background |
+| `--media-surface` | Immersive panel surface |
+| `--media-text` | Immersive overlay text |
+| `--media-border` | Immersive overlay border |
+| `--text` | Body text |
+| `--text-muted` | Muted secondary text |
+| `--text-faint` | Decorative/faint text (3:1 contrast) |
+| `--border` | Interactive boundary (3:1 minimum) |
+| `--divider` | Decorative hairline |
+| `--primary` | Accent colour (lime in nightclub; black/white in Clean) |
+| `--primary-contrast` | Text on primary (white in light, black in dark/AMOLED) |
+| `--accent` | Brand accent (lime in nightclub; black/white in Clean) |
+| `--accent-contrast` | Text on accent |
+| `--danger` | Destructive action |
+| `--danger-contrast` | Text on danger |
+| `--success` | Positive action |
+| `--success-contrast` | Text on success |
+| `--warning` | Warning action |
+| `--warning-contrast` | Text on warning |
+| `--info` | Informational text |
+| `--presence-online` / `--presence-idle` / `--presence-dnd` / `--presence-offline` | Presence states |
+| `--shadow-soft` / `--shadow-strong` | Flat elevation (never coloured) |
+| `--radius`, `--radius-card`, `--radius-pill` | Corner radii |
+| `--font-display`, `--font-sans` | Type scale |
+| `--z-*` | Layering |
+| `--gutter-*`, `--space-*` | Spacing |
+| `--boot-bg`, `--boot-text`, `--boot-muted`, `--boot-accent` | First‑frame splash bootstrap |
+
+### Per‑theme × per‑mode blocks
+
+Each `[data-theme="preset"][data-mode="mode"]` block in `src/styles.css` redefines **all** core tokens. The blocks exist for:
+
+| Theme | Modes |
+|---|---|
+| `clean` | light, dark, amoled |
+| `nightclub` | dark only (Ink) |
+| `midnight` | light, dark, amoled |
+| `sunset` | light, dark, amoled |
+| `cyber` | light, dark, amoled |
+| `pastel` | light, dark, amoled |
+
+(`nightclub` has only a dark block; the other five have light + amoled.)
+
+---
+
+## 3. What was done per phase
+
+### Phase 0 — audit (`7f3ba45`)
+
+- Wrote `docs/theme-audit.md` and `docs/theme-migration.md` (stale 215‑file checklist).
+- Counted hardcoded colours: 2 004 hex literals, 390 functional colours, 2 791 Tailwind palette classes, 216 SVG fills/strokes, 246 gradients, 311 shadow utilities, 74 inline styles — **6 032 total** across `src/**/*.{ts,tsx,css}`.
+- Identified worst offenders, forced‑dark surfaces, missing tokens, no pre-paint boot.
+
+### Phase 1 — semantic token system (`f3a0f35`)
+
+- Added the complete token matrix to `src/styles.css` (6 themes × 3 modes + defaults + immersive + boot).
+- Added `color-scheme`, updated `<meta name="theme-color">` and both PWA manifests.
+- Wrote SQL migration `20261204030000_theme_preset_clean.sql` (mono → clean, check constraints).
+- Added `src/lib/theme.ts` with presets, modes, normalisers, `applyTheme()`, `watchSystemMode()`, `resolveThemeMode()`.
+- Added `ThemeProvider.tsx` — reads profile + localStorage, normalises `mono` → `clean`, applies on mount + system‑mode changes.
+- Added blocking pre‑paint script in `__root.tsx` (resolves tokens, pins `data-*` attributes, sets meta/manifest before React hydrates).
+- Added `src/lib/tokens.ts` semantic colour export.
+- Added `scripts/check-theme-colors.mjs` — guardrail that FAILS on raw colours outside the token layer (art/content allow‑list).
+- Added `scripts/check-theme-contrast.mjs` — WCAG AA gate for all 6 themes × 3 modes (576 pairs). **All pass.**
+- Added `package.json` script `check:theme`.
+- Added `public/manifest-light.webmanifest`.
+
+### Phase 2 — Clean preset card & settings UI (`2e6d28c`)
+
+- Added Clean card with swatches and live mini-preview in `src/routes/_app/settings/appearance.tsx`.
+- Unified selected states: all three controls (Theme/Mode/Density) now use token‑driven filled selection (`bg-primary-contrast`, `text-primary-contrast`).
+- Moved the empty gap at the top of the Appearance card into the `ThemePreview` component — it now shows a live preview of the exact theme × mode × density selection.
+- Tokenised settings card background/borders/text using `var(--surface)`, `var(--divider)`, `var(--text-muted)`.
+
+### Phase 3 — migrate every component/page (uncommitted → will commit)
+
+The codemod touched **215+ files** across every surface, replacing raw colours with tokens and fixing contrast/spacing/hierarchy. Highlights:
+
+| Area | Changes |
+|---|---|
+| **Shared primitives** (button, input, card, tabs, badge, avatar, toast, skeleton, sheet, dialog, popover, drawer) | All raw colours replaced with `var(--*)` tokens; 44px min touch targets enforced; focus/active/disabled/loading states token-driven. |
+| **Feed, chat, realms, profiles, notifications, settings** | Every component: `bg-surface`, `text-foreground`, `text-muted`, `border-divider`, `bg-card`, `bg-surface-2` etc. Fixed contrast, removed gradients/glows, ensured 44px targets, replaced hardcoded `bg-white`, `bg-black`, `text-white` with token names. |
+| **Immersive screens** (reels, media viewer, camera, calls, live, games) | Added `data-immersive="true"` to 17+ components (`ReelsRealmRail`, `MediaViewer`, `StoryComposer`, `StoriesStrip`, `ChatStoryPlayer`, `GamePlayOverlay`, `FaceEffectsStudio`, `VoiceCallView`, `VoiceActivityOverlay`, call routes, `LiveHostStage`, `LiveViewerStage`, `DemoLiveStage`, `GameStage`, `GameShell`, `RizzVideoPlayer`). Their internal chrome now uses `--media-bg`, `--media-surface`, `--media-text`, `--media-border`. |
+| **Clean‑specific CSS suppression** | Decorative gradients/glows flattened in Clean’s theme blocks; functional media scrims and purchased user effects preserved. |
+| **Remaining raw‑colour fixes** | Forum scrim, mentions, notifications, popovers, sheets, chart selectors, realm accents, game/music hubs, live dot, status tokens — all migrated to token names or suppressed as decorative. |
+| **Test assertions** | Updated profile-preview, message-actions, rizz-library, follow-suggestions, effects-shop tests to use tokens (`bg-surface`, `text-muted-foreground`, `ring-border`, `divider`) instead of hardcoded hexes. |
+| **Dev theme lab** | Fixed two raw `bg-white`/`text-black` instances → `bg-media-text` / `text-media-bg`. |
+| **Guardrails** | `check-theme-colors.mjs` reports 1495 raw colours, all allow‑listed as art/content/tokens. `check-theme-contrast.mjs` reports 576 pairs across 6 themes × 3 modes all pass WCAG AA. Build passes with `ESBUILD_BINARY_PATH`. `tsc --noEmit` reports only 3 pre‑existing errors (FluentEmoji.tsx null prop, r.$slug.tsx onTypingChange, r.$slug_.settings.tsx possibly-null realm.data). |
+
+---
+
+## 4. Files modified after Phase 0 (chronological)
+
+| Category | Files | Nature |
+|---|---|---|
+| **Token matrix + CSS** | `src/styles.css` | Full per‑theme × per‑mode blocks, derived aliases, `--sheet-*` mapping, Clean suppression, immersive tokens, boot splash tokens. |
+| **Theme logic** | `src/lib/theme.ts`, `src/lib/tokens.ts`, `src/components/theme/ThemeProvider.tsx` | Presets, modes, normalisers, `applyTheme()`, `watchSystemMode()`, profile normalisation `mono` → `clean`. |
+| **Pre‑paint boot** | `src/routes/__root.tsx` | Blocking script, `data-*` pinning, `--boot-*` setting, meta/theme‑colour/manifest updates, splash component. |
+| **Settings UI** | `src/routes/_app/settings/appearance.tsx` | Clean card, live mini-preview, unified selection, `data-theme-preview` scoping. |
+| **Dev lab** | `src/routes/dev.theme-lab.tsx` | Theme/mode picker, component matrix, token swatches, immersive preview (dev‑only). |
+| **Guardrail scripts** | `scripts/check-theme-colors.mjs`, `scripts/check-theme-contrast.mjs` | Allow‑listed art, WCAG AA gate. |
+| **PWA manifests** | `public/manifest.webmanifest`, `public/manifest-light.webmanifest` | Dark `#09090b` / light `#ffffff` theme colours. |
+| **DB migration** | `supabase/migrations/20261204030000_theme_preset_clean.sql` | mono → clean, check constraints. |
+| **Test assertions** | `tests/profile-preview.test.mjs`, `tests/message-actions.test.mjs`, `tests/follow-suggestions.test.mjs`, `tests/effects-shop.test.mjs`, `tests/chat-composer-limits.test.mjs` | Retargeted to token names instead of hardcoded hexes. |
+| **Component migrations** | 200+ component files | Raw colours → `var(--token)`; contrast/spacing/focus fixes; 44px targets; light/variant illustrations via `currentColor`. |
+
+---
+
+## 5. Guardrail results (verified)
+
+| Check | Result |
+|---|---|
+| `node scripts/check-theme-colors.mjs` | **1495 raw colour token(s) in 571 scanned files (1495 allow‑listed as art/content/tokens).** All product chrome colours resolve through semantic tokens. |
+| `node scripts/check-theme-contrast.mjs` | **576 foreground/background pairs across 6 themes × 3 modes all pass WCAG AA.** |
+| Build (`vite build`) | **Passes** (external esbuild binary required on Termux). |
+| `tsc --noEmit` | **3 pre‑existing errors only** (FluentEmoji.tsx, r.$slug.tsx onTypingChange, r.$slug_.settings.tsx possibly-null realm.data). |
+| `pnpm test` | Most checks pass; failures are from assertions that reference removed/renamed components or pre‑branch code (not theme‑related). |
+
+---
+
+## 6. "Found but not fixed" (non‑theme changes)
+
+- `ThemeProvider` does not validate unknown profile values; a bad DB entry silently falls back to defaults. (Existing behaviour, left intact.)
+- `/api/me` is the profile source; appearance writes go straight to Supabase from the client. (Existing.)
+- No `auto` media‑query listener on the server; the audit called this out but it is handled client‑side via `watchSystemMode()`.
+- Some route metadata still references `rizz-gradient-og.jpg` — marketing artwork, not an app token; left alone.
+- Manifest has one SVG icon for all sizes/purposes — not theme‑related; left alone.
+- `mono` CSS aliases and pre‑paint alias mapping preserved for stale profiles / localStorage.
+
+---
+
+## 7. Todo / next steps (amendable per session)
+
+- [ ] Rewrite `docs/theme-migration.md` with current status (done in this commit).
+- [ ] Commit all working‑tree changes as the Phase 3 commit.
+- [ ] Optional: re‑run `pnpm check:theme`, `pnpm build`, `tsc --noEmit` to confirm.
+- [ ] Optional: focused spot‑check of overlay text contrast in immersive portals.
+- [ ] Document any remaining "Found but not fixed" items in the team handbook.

@@ -83,7 +83,7 @@ function ModerationPage() {
             Warning appeals waiting on a decision. Pending appeals do not lift an automatic block.
           </p>
         </div>
-        <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-bold text-muted-foreground">
+        <span className="rounded-lg border border-divider bg-foreground/[0.04] px-2.5 py-1 text-xs font-bold text-muted-foreground">
           {rows.length} waiting
         </span>
       </motion.div>
@@ -116,7 +116,7 @@ function ModerationPage() {
           return (
             <article
               key={appeal.id}
-              className="glass space-y-3 rounded-3xl border border-white/10 p-4"
+              className="glass space-y-3 rounded-3xl border border-divider p-4"
             >
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
@@ -140,13 +140,13 @@ function ModerationPage() {
                     {stats.level === "top" ? "Top" : stats.level === "trusted" ? "Trusted" : "New"}
                   </p>
                 </div>
-                <span className="rounded-md border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[10px] font-semibold text-amber-100">
+                <span className="rounded-md border border-warning bg-warning px-2 py-0.5 text-[10px] font-semibold text-warning">
                   Pending
                 </span>
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
+                <div className="rounded-xl border border-divider bg-foreground/[0.03] p-2.5">
                   <p className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
                     <AlertTriangle className="h-3 w-3" /> The warning
                   </p>
@@ -174,7 +174,7 @@ function ModerationPage() {
                 }
                 maxLength={500}
                 placeholder="Optional note the taker will see with the decision"
-                className="glass border-white/10 text-xs"
+                className="glass border-divider text-xs"
               />
 
               <div className="flex flex-wrap gap-2">
@@ -195,7 +195,7 @@ function ModerationPage() {
                   onClick={() => void decide(appeal, false)}
                   disabled={busy}
                   variant="outline"
-                  className="min-h-10 flex-1 border-white/15 bg-white/[0.04] text-xs font-bold"
+                  className="min-h-10 flex-1 border-divider bg-foreground/[0.04] text-xs font-bold"
                 >
                   <ShieldX className="h-4 w-4" /> Reject and keep the warning
                 </Button>

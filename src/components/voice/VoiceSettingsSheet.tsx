@@ -167,10 +167,10 @@ export function VoiceSettingsSheet({
             role="tab"
             aria-selected={selected}
             onClick={() => setTab(entry.id)}
-            className={`h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d] ${
+            className={`h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               selected
-                ? "border-[#c8ff3d] bg-[#c8ff3d]/15 text-[#c8ff3d]"
-                : "border-[#2a2a2e] text-muted-foreground hover:text-foreground"
+                ? "border-primary bg-primary/15 text-primary"
+                : "border-divider text-muted-foreground hover:text-foreground"
             }`}
           >
             {entry.label}
@@ -200,10 +200,10 @@ export function VoiceSettingsSheet({
               commitDraft();
             }}
           >
-            <SelectTrigger className="h-10 bg-white/[0.04] border-white/10 text-xs">
+            <SelectTrigger className="h-10 bg-foreground/[0.04] border-divider text-xs">
               <SelectValue placeholder="System Default" />
             </SelectTrigger>
-            <SelectContent className="bg-[#141416] border-[#2a2a2e] text-xs">
+            <SelectContent className="bg-surface-2 border-divider text-xs">
               <SelectItem value="default">System Default</SelectItem>
               {inputs.map((d, i) => (
                 <SelectItem key={d.deviceId || `input-${i}`} value={d.deviceId}>
@@ -229,10 +229,10 @@ export function VoiceSettingsSheet({
             }}
             disabled={!sinkSupported}
           >
-            <SelectTrigger className="h-10 bg-white/[0.04] border-white/10 text-xs disabled:opacity-50">
+            <SelectTrigger className="h-10 bg-foreground/[0.04] border-divider text-xs disabled:opacity-50">
               <SelectValue placeholder="System Default" />
             </SelectTrigger>
-            <SelectContent className="bg-[#141416] border-[#2a2a2e] text-xs">
+            <SelectContent className="bg-surface-2 border-divider text-xs">
               <SelectItem value="default">System Default</SelectItem>
               {outputs.map((d, i) => (
                 <SelectItem key={d.deviceId || `output-${i}`} value={d.deviceId}>
@@ -254,7 +254,7 @@ export function VoiceSettingsSheet({
         />
 
         {/* Mic Sensitivity Slider */}
-        <div className="space-y-2 pt-2 border-t border-white/10">
+        <div className="space-y-2 pt-2 border-t border-divider">
           <div className="flex justify-between font-medium">
             <span className="text-foreground">Mic Sensitivity</span>
             <span className="text-muted-foreground font-mono">
@@ -275,7 +275,7 @@ export function VoiceSettingsSheet({
         </div>
 
         {/* Toggles */}
-        <div className="space-y-3 pt-2 border-t border-white/10">
+        <div className="space-y-3 pt-2 border-t border-divider">
           <div className="flex items-center justify-between">
             <div>
               <Label className="text-xs font-semibold">Noise Suppression</Label>
@@ -322,7 +322,7 @@ export function VoiceSettingsSheet({
         </div>
 
         {/* Music Bot Volume */}
-        <div className="space-y-2 pt-2 border-t border-white/10">
+        <div className="space-y-2 pt-2 border-t border-divider">
           <div className="flex justify-between font-medium">
             <span className="text-foreground">Music Bot Volume</span>
             <span className="text-muted-foreground font-mono">{formatVolume(draft.music)}</span>
@@ -341,7 +341,7 @@ export function VoiceSettingsSheet({
       <div className="space-y-2.5 text-xs">
         {/* Participants Volume Management (when in call) */}
         {participants.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center text-muted-foreground">
+          <p className="rounded-2xl border border-divider bg-foreground/[0.03] p-4 text-center text-muted-foreground">
             Nobody else is here yet.
           </p>
         ) : (
@@ -355,7 +355,7 @@ export function VoiceSettingsSheet({
                 const peerVol = peerDraft[p.user_id] ?? peerVolumeOf(peerAudio, p.user_id);
 
                 return (
-                  <div key={p.user_id} className="flex items-center justify-between gap-3 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                  <div key={p.user_id} className="flex items-center justify-between gap-3 p-2 rounded-xl bg-foreground/[0.03] border border-divider">
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar className="h-7 w-7 shrink-0">
                         <AvatarImage src={p.user?.avatar_url ?? undefined} />
@@ -421,9 +421,9 @@ export function VoiceSettingsSheet({
         content
       ) : (
         <div className="space-y-3" aria-hidden>
-          <div className="h-12 animate-pulse rounded-xl bg-white/5" />
-          <div className="h-12 animate-pulse rounded-xl bg-white/5" />
-          <div className="h-24 animate-pulse rounded-xl bg-white/5" />
+          <div className="h-12 animate-pulse rounded-xl bg-foreground/5" />
+          <div className="h-12 animate-pulse rounded-xl bg-foreground/5" />
+          <div className="h-24 animate-pulse rounded-xl bg-foreground/5" />
         </div>
       )}
     </>
@@ -432,8 +432,8 @@ export function VoiceSettingsSheet({
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent hideClose side="bottom" className="glass-strong z-[140] rounded-t-3xl border-white/10 p-0 max-h-[85vh] flex flex-col overflow-hidden">
-          <SheetHeader className="flex flex-row items-center justify-between p-3.5 px-4 border-b border-white/10 text-left shrink-0">
+        <SheetContent hideClose side="bottom" className="glass-strong z-[140] rounded-t-3xl border-divider p-0 max-h-[85vh] flex flex-col overflow-hidden">
+          <SheetHeader className="flex flex-row items-center justify-between p-3.5 px-4 border-b border-divider text-left shrink-0">
             <SheetTitle className="font-display flex items-center gap-2 text-base">
               <Sliders className="h-4 w-4 text-primary" /> Voice & Audio Settings
             </SheetTitle>
@@ -449,8 +449,8 @@ export function VoiceSettingsSheet({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose className="glass-strong border-white/10 max-w-md w-full p-0 max-h-[85vh] flex flex-col overflow-hidden">
-        <DialogHeader className="flex flex-row items-center justify-between p-3.5 px-4 border-b border-white/10 shrink-0">
+      <DialogContent hideClose className="glass-strong border-divider max-w-md w-full p-0 max-h-[85vh] flex flex-col overflow-hidden">
+        <DialogHeader className="flex flex-row items-center justify-between p-3.5 px-4 border-b border-divider shrink-0">
           <DialogTitle className="font-display flex items-center gap-2">
             <Sliders className="h-5 w-5 text-primary" /> Voice & Audio Settings
           </DialogTitle>
@@ -498,7 +498,7 @@ function MicLiveMeter({
     }
     if (barRef.current) {
       barRef.current.style.width = "0%";
-      barRef.current.style.backgroundColor = "rgba(200, 255, 61, 0.5)";
+      barRef.current.style.backgroundColor = "color-mix(in srgb, var(--primary) 50%, transparent)";
     }
     setActive(false);
   }, []);
@@ -552,7 +552,7 @@ function MicLiveMeter({
           if (barRef.current) {
             barRef.current.style.width = `${normalized}%`;
             const above = normalized >= Math.round(sensitivityRef.current * 100);
-            barRef.current.style.backgroundColor = above ? "var(--primary, #c8ff3d)" : "rgba(200, 255, 61, 0.5)";
+            barRef.current.style.backgroundColor = above ? "var(--primary)" : "color-mix(in srgb, var(--primary) 50%, transparent)";
           }
         }
         animFrameRef.current = requestAnimationFrame(updateMeter);
@@ -566,7 +566,7 @@ function MicLiveMeter({
   };
 
   return (
-    <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 space-y-2">
+    <div className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <Activity className="h-3.5 w-3.5 text-primary" /> Live Mic Level
@@ -576,7 +576,7 @@ function MicLiveMeter({
           size="sm"
           variant={active ? "outline" : "default"}
           onClick={active ? stop : start}
-          className={`h-7 px-2.5 text-xs rounded-lg ${active ? "glass border-white/10 text-muted-foreground" : "bg-primary text-primary-foreground shadow-sm"}`}
+          className={`h-7 px-2.5 text-xs rounded-lg ${active ? "glass border-divider text-muted-foreground" : "bg-primary text-primary-foreground shadow-sm"}`}
         >
           {active ? "Stop test" : "Test mic"}
         </Button>
@@ -586,10 +586,10 @@ function MicLiveMeter({
         <div
           ref={barRef}
           className="h-full rounded-full transition-[width] duration-75"
-          style={{ width: "0%", backgroundColor: "rgba(200, 255, 61, 0.5)" }}
+          style={{ width: "0%", backgroundColor: "color-mix(in srgb, var(--primary) 50%, transparent)" }}
         />
         <div
-          className="absolute top-0 bottom-0 w-0.5 bg-white/70 shadow-sm"
+          className="absolute top-0 bottom-0 w-0.5 bg-surface/70 shadow-sm"
           style={{ left: `${Math.round(sensitivity * 100)}%` }}
           title={`Activation threshold: ${Math.round(sensitivity * 100)}%`}
         />

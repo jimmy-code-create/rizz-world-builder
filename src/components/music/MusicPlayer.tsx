@@ -382,7 +382,7 @@ export function MusicPlayer({
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-2 sm:flex-nowrap">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-divider bg-foreground/[0.04] p-2 sm:flex-nowrap">
         <button
           type="button"
           onClick={toggle}
@@ -394,7 +394,7 @@ export function MusicPlayer({
           ) : (
             <Music className="h-5 w-5" />
           )}
-          <span className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="absolute inset-0 grid place-items-center bg-overlay/45 opacity-0 transition-opacity group-hover:opacity-100">
             {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
           </span>
         </button>
@@ -402,7 +402,7 @@ export function MusicPlayer({
         <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-auto">
           <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
             {track?.title ?? "Nothing queued"}
-            <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="shrink-0 rounded-full border border-divider bg-foreground/5 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
               {provider.shortLabel}
             </span>
           </p>
@@ -422,9 +422,9 @@ export function MusicPlayer({
               onChange={(event) => seekTo(Number(event.target.value))}
               aria-label="Seek"
               disabled={duration <= 0}
-              className="order-last h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-primary disabled:opacity-40 sm:order-none sm:w-32"
+              className="order-last h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/15 accent-primary disabled:opacity-40 sm:order-none sm:w-32"
               style={{
-                background: `linear-gradient(to right, var(--brand-signal) ${progress}%, rgba(255,255,255,0.15) ${progress}%)`,
+                background: `linear-gradient(to right, var(--brand-signal) ${progress}%, var(--divider) ${progress}%)`,
               }}
             />
             <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
@@ -440,7 +440,7 @@ export function MusicPlayer({
             type="button"
             onClick={() => setMuted((value) => !value)}
             aria-label={muted ? "Unmute" : "Mute"}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
           >
             {effectiveVolume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>

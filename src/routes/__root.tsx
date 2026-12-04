@@ -219,6 +219,19 @@ function RootShell({ children }: { children: React.ReactNode }) {
               root.dataset.density = density;
               root.dataset.reducedMotion = reduced ? "true" : "false";
               root.style.colorScheme = mode === "light" ? "light" : "dark";
+              // Pin the first-frame splash to the resolved tokens. The splash is
+              // parsed before React and before any client theme effect, so it
+              // cannot rely on a later token lookup.
+              var styles = getComputedStyle(root);
+              var boot = {
+                "--boot-bg": styles.getPropertyValue("--bg").trim(),
+                "--boot-text": styles.getPropertyValue("--text").trim(),
+                "--boot-muted": styles.getPropertyValue("--text-muted").trim(),
+                "--boot-accent": styles.getPropertyValue("--accent").trim()
+              };
+              for (var key in boot) {
+                if (boot[key]) root.style.setProperty(key, boot[key]);
+              }
               setManifest();
               setMeta();
             }
@@ -279,8 +292,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: var(--boot-bg, #0b0b0c);
-            color: var(--boot-text, #f2efe6);
+            background: var(--boot-bg, Canvas);
+            color: var(--boot-text, CanvasText);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             transition: opacity 0.25s ease-out;
             user-select: none;
@@ -305,10 +318,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <body>
         <div id="boot-splash" role="status" aria-live="polite">
           <img src="/brand/rizz-cat-logo.svg" alt="" aria-hidden width="48" height="48" style={{ objectFit: "contain" }} />
-          <div aria-hidden style={{ marginTop: "16px", width: "128px", height: "4px", borderRadius: "9999px", background: "color-mix(in srgb, var(--boot-text, #f2efe6) 12%, transparent)", overflow: "hidden" }}>
-            <div className="boot-bar-fill" style={{ height: "100%", width: "33%", borderRadius: "9999px", background: "var(--boot-accent, #c8ff3d)" }} />
+          <div aria-hidden style={{ marginTop: "16px", width: "128px", height: "4px", borderRadius: "9999px", background: "color-mix(in srgb, var(--boot-text, CanvasText) 12%, transparent)", overflow: "hidden" }}>
+            <div className="boot-bar-fill" style={{ height: "100%", width: "33%", borderRadius: "9999px", background: "var(--boot-accent, ButtonText)" }} />
           </div>
-          <p id="boot-status-text" style={{ marginTop: "16px", fontSize: "13px", fontWeight: "600", color: "var(--boot-muted, #a1a1aa)", letterSpacing: "0.02em" }}>
+          <p id="boot-status-text" style={{ marginTop: "16px", fontSize: "13px", fontWeight: "600", color: "var(--boot-muted, GrayText)", letterSpacing: "0.02em" }}>
             Waking up the server…
           </p>
           <script
@@ -325,7 +338,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
             setTimeout(function() {
               var el = document.getElementById("boot-status-text");
               if (el) {
-                el.innerHTML = 'Still connecting… <a href="javascript:location.reload()" style="color:var(--boot-accent,#c8ff3d);text-decoration:underline;margin-left:6px;">Tap to retry</a>';
+                el.innerHTML = 'Still connecting… <a href="javascript:location.reload()" style="color:var(--boot-accent,ButtonText);text-decoration:underline;margin-left:6px;">Tap to retry</a>';
               }
             }, 12000);
           `,

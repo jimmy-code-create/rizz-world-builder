@@ -568,14 +568,14 @@ export function ChatComposer({
           >
             {recording ? (
               <div className="flex h-10 w-full items-center gap-2.5 px-2.5" aria-live="polite">
-                <span className="composer-record-dot h-2.5 w-2.5 shrink-0 rounded-full bg-[#ff5d68]" />
+                <span className="composer-record-dot h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />
                 <span className="text-[13px] font-semibold tabular-nums text-foreground">
                   {formatTimer(recordMs)}
                 </span>
                 <span
                   className={cn(
                     "ml-auto truncate text-[11px]",
-                    sliding ? "font-bold text-[#ff8a91]" : "text-muted-foreground",
+                    sliding ? "font-bold text-danger" : "text-muted-foreground",
                   )}
                 >
                   {sliding ? "Release to cancel" : "Slide to cancel"}

@@ -347,7 +347,7 @@ export function PixelRally({
   const rivalLabel = mode === "duo" ? "p2" : "cpu";
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#08080a]">
+    <div className="relative h-full w-full overflow-hidden bg-background">
       <canvas
         ref={canvasRef}
         {...pointerHandlers}
@@ -368,7 +368,7 @@ export function PixelRally({
         <button
           type="button"
           onClick={() => setMode((current) => (current === "solo" ? "duo" : "solo"))}
-          className="pointer-events-auto ml-auto flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur transition hover:text-white"
+          className="pointer-events-auto ml-auto flex items-center gap-1.5 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-foreground/70 backdrop-blur transition hover:text-foreground"
         >
           <Users className="h-3.5 w-3.5" />
           {mode === "solo" ? "Play vs CPU" : "2 players, one screen"}
@@ -378,27 +378,27 @@ export function PixelRally({
       <button
         type="button"
         onClick={() => setRound((value) => value + 1)}
-        className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur transition hover:text-white"
+        className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-foreground/70 backdrop-blur transition hover:text-foreground"
       >
         <RotateCcw className="h-3.5 w-3.5" /> {stats.over ? "Rematch" : "Restart"}
       </button>
 
       {!fullscreen && (
-        <p className="pointer-events-none absolute bottom-2 left-2 rounded-lg border border-white/10 bg-black/45 px-2 py-1 text-[10px] font-semibold text-white/55 backdrop-blur">
+        <p className="pointer-events-none absolute bottom-2 left-2 rounded-lg border border-divider bg-overlay/45 px-2 py-1 text-[10px] font-semibold text-foreground/55 backdrop-blur">
           {mode === "duo" ? "Bottom: drag or arrows · Top: A / D" : "Drag or arrows to move"}
         </p>
       )}
 
       {stats.over ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="rounded-2xl border border-[#c9ff3d]/40 bg-black/75 px-6 py-5 text-center backdrop-blur">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
+          <div className="rounded-2xl border border-primary/40 bg-overlay/75 px-6 py-5 text-center backdrop-blur">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/50">
               First to {TARGET}
             </p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#f4f1e7]">
+            <p className="mt-1 font-display text-2xl font-bold text-foreground">
               {String(stats.over)}
             </p>
-            <p className="mt-0.5 text-xs text-white/60">Tap rematch to run it back.</p>
+            <p className="mt-0.5 text-xs text-foreground/60">Tap rematch to run it back.</p>
           </div>
         </div>
       ) : null}

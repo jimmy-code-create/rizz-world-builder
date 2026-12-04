@@ -67,8 +67,8 @@ function NameRow({ dark, types, size }: { dark: boolean; types: BadgeType[]; siz
         size={size}
         className={
           dark
-            ? "border-white/10 bg-white/10"
-            : "border-black/10 bg-black/[0.04]"
+            ? "border-divider bg-foreground/10"
+            : "border-divider bg-foreground/[0.04]"
         }
       />
     </div>
@@ -176,7 +176,7 @@ function Surface({ dark, title, note }: { dark: boolean; title: string; note: st
             Worst case · five marks at 16px, 4px apart
           </p>
           <div className="mt-2">
-            <BadgePill types={[...BADGE_TYPES]} size={16} gap={4} className={dark ? "border-white/10 bg-white/10" : "border-black/10 bg-black/[0.04]"} />
+            <BadgePill types={[...BADGE_TYPES]} size={16} gap={4} className={dark ? "border-divider bg-foreground/10" : "border-divider bg-foreground/[0.04]"} />
           </div>
         </div>
       </div>
@@ -203,23 +203,23 @@ function ArcadeRanks() {
   ];
 
   return (
-    <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+    <section className="mt-6 rounded-3xl border border-divider bg-foreground/[0.03] p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className={hours >= 1 ? "" : "opacity-45 grayscale"}>
           <GameRankBadge size={32} />
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-foreground/45">
             Arcade ranks · this device
           </p>
           <p className="font-display text-sm font-bold">{current}</p>
-          <p className="text-xs text-white/55 tabular-nums">{formatPlaytime(ms)} played</p>
+          <p className="text-xs text-foreground/55 tabular-nums">{formatPlaytime(ms)} played</p>
         </div>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {rungs.map((rung) => (
-          <div key={rung.type} className="rounded-2xl border border-white/10 bg-black/25 p-3">
+          <div key={rung.type} className="rounded-2xl border border-divider bg-overlay/25 p-3">
             <div className="flex items-center gap-2">
               <Badge type={rung.type} size={28} progress={DEMO_PROGRESS[rung.type]} />
               <span className="min-w-0">
@@ -230,14 +230,14 @@ function ArcadeRanks() {
                       ? "Fiend"
                       : "Legend"}
                 </span>
-                <span className="block text-[10px] text-white/45">{rung.at}+ played</span>
+                <span className="block text-[10px] text-foreground/45">{rung.at}+ played</span>
               </span>
             </div>
-            <p className="mt-2 text-[11px] text-white/55">{rung.hint}</p>
+            <p className="mt-2 text-[11px] text-foreground/55">{rung.hint}</p>
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-white/50">
+      <p className="mt-3 text-xs text-foreground/50">
         The meter fills through the current band; the hint on the mark carries the exact time. Games
         keep their record on the device, so playtime badges do too — the same rule as Game Champ.
       </p>
@@ -247,13 +247,13 @@ function ArcadeRanks() {
 
 function BadgePreviewPage() {
   return (
-    <main className="min-h-screen w-full bg-[#0a0b14] px-4 py-10 text-[#f4f1e7] sm:px-6 lg:px-10">
+    <main className="min-h-screen w-full bg-[#0a0b14] px-4 py-10 text-foreground sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-5xl">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c8ff3d]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
           Badge set · applied
         </p>
         <h1 className="mt-2 font-display text-2xl font-black sm:text-3xl">Profile badges</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/60">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/60">
           Five profile marks and three arcade ranks, all cut from one sticker: the same die-cut
           rounded square, one flat body and one flat shade, an ink outline, a cream paper edge, and
           a lifted bottom-right corner. No gradients, no gloss, no glow. The arcade ranks add a
@@ -274,7 +274,7 @@ function BadgePreviewPage() {
           ].map((item) => (
             <span
               key={item}
-              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-white/70"
+              className="rounded-full border border-divider bg-foreground/[0.04] px-3 py-1 text-[11px] font-semibold text-foreground/70"
             >
               {item}
             </span>
@@ -296,15 +296,15 @@ function BadgePreviewPage() {
 
         <ArcadeRanks />
 
-        <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">
+        <div className="mt-6 rounded-3xl border border-divider bg-foreground/[0.03] p-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-foreground/45">
             Type reference
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {BADGE_TYPES.map((type) => (
               <div
                 key={type}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 p-3"
+                className="flex items-center gap-3 rounded-2xl border border-divider bg-overlay/25 p-3"
               >
                 <Badge type={type} size={28} />
                 <Badge type={type} size={20} noTooltip />
@@ -313,14 +313,14 @@ function BadgePreviewPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-white/50">
-            Export: <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">
+          <p className="mt-3 text-xs text-foreground/50">
+            Export: <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-[11px]">
               &lt;Badge type="verified" size={20} /&gt;
             </code>{" "}
-            — also available as <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">ProfileBadge</code>,
-            with <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">label</code>,
-            <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">hint</code> and
-            <code className="rounded bg-white/10 px-1.5 py-0.5 text-[11px]">noTooltip</code> overrides.
+            — also available as <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-[11px]">ProfileBadge</code>,
+            with <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-[11px]">label</code>,
+            <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-[11px]">hint</code> and
+            <code className="rounded bg-foreground/10 px-1.5 py-0.5 text-[11px]">noTooltip</code> overrides.
           </p>
         </div>
       </div>

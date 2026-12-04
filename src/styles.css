@@ -122,7 +122,7 @@
   --text-faint: #8b887f;
 
   /* Lines */
-  --border: #5f5f66;
+  --border: #66666d;
   --divider: #2a2a2e;
 
   /* Action + brand accent */
@@ -356,9 +356,9 @@
   --primary-contrast: #f4f1e7;
   --accent: #15151a;
   --accent-contrast: #f4f1e7;
-  --danger: #b8391f;
+  --danger: #b0331a;
   --danger-contrast: #fffdf7;
-  --success: #1d7a3e;
+  --success: #166534;
   --success-contrast: #fffdf7;
   --warning: #8a5a00;
   --warning-contrast: #fffdf7;
@@ -413,11 +413,11 @@
   --primary-contrast: #ffffff;
   --accent: #09090b;
   --accent-contrast: #ffffff;
-  --danger: #dc2626;
+  --danger: #c81e1e;
   --danger-contrast: #ffffff;
   --success: #15803d;
   --success-contrast: #ffffff;
-  --warning: #a16207;
+  --warning: #8a5306;
   --warning-contrast: #ffffff;
   --info: #0369a1;
 }
@@ -429,7 +429,7 @@
   --text: #fafafa;
   --text-muted: #a1a1aa;
   --text-faint: #71717a;
-  --border: #5f5f68;
+  --border: #66666f;
   --divider: #2a2a2e;
   --primary: #fafafa;
   --primary-contrast: #09090b;
@@ -505,7 +505,7 @@
   --accent-contrast: #ffffff;
   --danger: #b91c1c;
   --danger-contrast: #ffffff;
-  --success: #15803d;
+  --success: #166534;
   --success-contrast: #ffffff;
   --warning: #92400e;
   --warning-contrast: #ffffff;
@@ -543,7 +543,7 @@
   --text: #fdf3e8;
   --text-muted: #cbb39f;
   --text-faint: #9d826a;
-  --border: #7c5c44;
+  --border: #85644b;
   --divider: #3b291b;
   --primary: #f0793a;
   --primary-contrast: #1a0f07;
@@ -573,7 +573,7 @@
   --accent-contrast: #ffffff;
   --danger: #b8391f;
   --danger-contrast: #ffffff;
-  --success: #1d7a3e;
+  --success: #166534;
   --success-contrast: #ffffff;
   --warning: #8a5a00;
   --warning-contrast: #ffffff;
@@ -709,7 +709,7 @@
   --accent-contrast: #ffffff;
   --danger: #b8391f;
   --danger-contrast: #ffffff;
-  --success: #1d7a3e;
+  --success: #166534;
   --success-contrast: #ffffff;
   --warning: #8a5a00;
   --warning-contrast: #ffffff;
@@ -723,7 +723,7 @@
   --text: #fff8ee;
   --text-muted: #c8b59f;
   --text-faint: #927c65;
-  --border: #72563e;
+  --border: #7d5f45;
   --divider: #2d1f12;
   --primary: #e89a72;
   --primary-contrast: #1a0f07;
@@ -770,6 +770,27 @@
   --primary-contrast: #09090b;
   --accent: #fafafa;
   --accent-contrast: #09090b;
+}
+
+/* -------------------------------------------------------------------------
+ * CLEAN — the monochrome theme. Decorative gradients, glows and coloured
+ * shadows are flattened here; media scrims and purchased profile effects are
+ * user content and keep their own art.
+ * ---------------------------------------------------------------------- */
+[data-theme="clean"] {
+  --profile-banner-fallback: var(--surface-2);
+  --gradient-aurora: none;
+  --gradient-primary: var(--primary);
+  --gradient-text: var(--text);
+}
+
+[data-theme="clean"] .ring-glow,
+[data-theme="clean"] .official-check {
+  box-shadow: none;
+}
+
+[data-theme="clean"] .forum-hero-scrim {
+  background: color-mix(in srgb, var(--overlay) 72%, transparent);
 }
 
 /* -------------------------------------------------------------------------
@@ -832,6 +853,7 @@
      neutral grey. Per-page backgrounds are gone; every route inherits this. */
   html {
     background-color: var(--background);
+    accent-color: var(--focus-ring);
   }
 
   * {
@@ -869,9 +891,8 @@
     outline-offset: 2px;
   }
 
-  /* Text entry is the exception: a caret already marks focus, and the lime
-     rectangle around a composer was louder than the message being written.
-     This is the single rule that keeps it out of every field, on every screen. */
+  /* Text entry keeps the caret but moves focus to the field boundary, so a
+     keyboard user can see which control is active without a loud rectangle. */
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible,
@@ -879,18 +900,8 @@
   .composer-input:focus-visible {
     outline: none;
     outline-offset: 0;
-  }
-
-  /* Text entry is the exception: a caret already marks focus, and the lime
-     rectangle around a composer was louder than the message being written.
-     This is the single rule that keeps it out of every field, on every screen. */
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible,
-  [contenteditable="true"]:focus-visible,
-  .composer-input:focus-visible {
-    outline: none;
-    outline-offset: 0;
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 1px var(--focus-ring);
   }
 
   ::selection {
@@ -1156,7 +1167,7 @@
   color: var(--brand-paper);
 }
 .chat-header--dm .chat-header__action:active {
-  background: rgba(148, 148, 156, 0.12);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 .chat-header--dm .chat-header__action:disabled {
   cursor: not-allowed;
@@ -1200,13 +1211,13 @@
   pointer-events: none;
 }
 .dm-presence-dot--online {
-  background: #3ddc84;
+  background: var(--presence-online);
 }
 .dm-presence-dot--around {
-  background: #f5b932;
+  background: var(--presence-idle);
 }
 .dm-presence-dot--dnd {
-  background: #ef4444;
+  background: var(--presence-dnd);
 }
 /* The knock strip is 44px of overlay, not a row in the thread: appearing or
    leaving it can never shift the messages below it. */
@@ -1245,8 +1256,8 @@
   gap: 4px;
   border-radius: 8px;
   padding-inline: 10px;
-  background: rgba(200, 255, 61, 0.14);
-  color: #c8ff3d;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -1261,7 +1272,7 @@
   border-radius: inherit;
 }
 .dm-knock-strip__knock:hover {
-  background: rgba(200, 255, 61, 0.2);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 .dm-knock-strip__knock:disabled {
   cursor: default;
@@ -1497,14 +1508,12 @@
 }
 .chat-header__knock[data-live="true"] {
   background-color: var(--primary);
-  background-image: radial-gradient(100% 100% at 32% 18%, rgb(255 255 255 / 0.32), transparent 62%);
+  background-image: none;
   color: var(--primary-foreground);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--primary) 60%, transparent),
-    0 8px 22px -10px color-mix(in srgb, var(--primary) 80%, transparent);
+  box-shadow: var(--shadow-1);
 }
 .chat-header__knock[data-live="true"]:hover {
-  background-color: color-mix(in srgb, var(--primary) 88%, white);
+  background-color: color-mix(in srgb, var(--primary) 88%, var(--text));
   color: var(--primary-foreground);
 }
 /* The ring is decorative: it never participates in layout, and only a live
@@ -1606,7 +1615,7 @@
 .chat-header__search {
   background: var(--surface-bar);
   border-bottom: 1px solid color-mix(in srgb, var(--brand-paper) 8%, transparent);
-  box-shadow: 0 12px 28px -24px rgb(0 0 0 / 0.9);
+  box-shadow: var(--shadow-2);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -1772,7 +1781,7 @@
 .message-bubble--outgoing {
   background: var(--gradient-primary);
   color: var(--primary-foreground);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+  box-shadow: var(--shadow-1);
 }
 .message-bubble--incoming {
   border: 1px solid var(--brand-line);
@@ -1802,13 +1811,13 @@
    Scoped to .badges-page so nothing leaks into the rest of the app. Warm ink,
    cream type, vivid red accent — no lime on this page. */
 .badges-page {
-  --bz-bg: #0b0b0c;
-  --bz-surface: #141415;
-  --bz-surface-2: #1b1b1d;
-  --bz-border: rgba(255, 255, 255, 0.08);
-  --bz-text: #f4ecdd;
-  --bz-muted: #9b948a;
-  --bz-accent: #ff2d3f;
+  --bz-bg: var(--bg);
+  --bz-surface: var(--surface);
+  --bz-surface-2: var(--surface-2);
+  --bz-border: var(--divider);
+  --bz-text: var(--text);
+  --bz-muted: var(--text-muted);
+  --bz-accent: var(--accent);
   color: var(--bz-text);
   font-family: "DM Sans", var(--font-sans, system-ui), sans-serif;
 }
@@ -1829,7 +1838,7 @@
 }
 .badges-page .bg-primary {
   background: var(--bz-accent);
-  color: #fff;
+  color: var(--accent-contrast);
 }
 .badges-page .bg-primary\/10,
 .badges-page .bg-primary\/15 {
@@ -1846,7 +1855,7 @@
 }
 .badges-page ::selection {
   background: var(--bz-accent);
-  color: #fff;
+  color: var(--accent-contrast);
 }
 
 /* Sprite badges sit in the same flex slot as the inline glyphs, so the name
@@ -1894,8 +1903,8 @@
   display: inline;
   margin: 0 -1px;
   padding: 1px 4px;
-  color: color-mix(in srgb, var(--rizz-mention-color, #5865f2) 24%, #ffffff);
-  background-color: color-mix(in srgb, var(--rizz-mention-color, #5865f2) 72%, #0b0b0c);
+  color: color-mix(in srgb, var(--rizz-mention-color, var(--info)) 24%, var(--text));
+  background-color: color-mix(in srgb, var(--rizz-mention-color, var(--info)) 72%, var(--bg));
   border-radius: 4px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -2007,8 +2016,8 @@
   padding: 2px;
   border-radius: 0.5rem;
   border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-  background: #111214;
-  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.65);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
   transform: translateY(-38%);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -2023,7 +2032,7 @@
   width: 1.5rem;
   place-items: center;
   border-radius: 0.375rem;
-  color: #b5bac1;
+  color: var(--text-muted);
   transition:
     color 120ms ease,
     background-color 120ms ease;
@@ -2173,7 +2182,7 @@
   padding: 0.2rem 0.6rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--primary-foreground, #0b0b0c);
+  color: var(--primary-contrast);
   background: color-mix(in srgb, var(--primary) 85%, transparent);
 }
 .chat-media-failed button:hover {
@@ -3487,19 +3496,19 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
    rest of the app keeps its palette. */
 .account-sheet,
 .profile-sheet {
-  --s-bg: #0b0b0c;
-  --s-surface: #141415;
-  --s-surface-2: #1b1b1d;
-  --s-border: rgba(255, 255, 255, 0.08);
-  --s-text: #f4ecdd;
-  --s-muted: #9b948a;
-  --s-accent: #ff2d3f;
+  --s-bg: var(--bg);
+  --s-surface: var(--surface);
+  --s-surface-2: var(--surface-2);
+  --s-border: var(--divider);
+  --s-text: var(--text);
+  --s-muted: var(--text-muted);
+  --s-accent: var(--accent);
   color: var(--s-text);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
 }
 .account-sheet {
-  background: #000 !important;
+  background: var(--bg) !important;
 }
 .account-sheet h1,
 .account-sheet h2,
@@ -3519,7 +3528,7 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
 .account-sheet .bg-primary,
 .profile-sheet .bg-primary {
   background: var(--s-accent);
-  color: #fff;
+  color: var(--accent-contrast);
 }
 .account-sheet .border-primary\/25,
 .account-sheet .border-primary\/30,
@@ -3650,8 +3659,8 @@ body:has([role="dialog"][data-state="open"]) .overlay-hide {
   background:
     linear-gradient(
       180deg,
-      color-mix(in oklab, #0b0a12 18%, transparent) 0%,
-      color-mix(in oklab, #0b0a12 92%, transparent) 100%
+      color-mix(in oklab, var(--overlay) 18%, transparent) 0%,
+      color-mix(in oklab, var(--overlay) 92%, transparent) 100%
     ),
     radial-gradient(
       120% 90% at 12% 0%,
@@ -3792,14 +3801,14 @@ body:has([role="dialog"][data-state="open"]) .overlay-hide {
 a.mention-highlight:hover,
 button.mention-highlight:hover,
 .mention-highlight:hover {
-  background-color: var(--rizz-mention-color, #5865f2);
-  color: #0b0b0c;
+  background-color: var(--rizz-mention-color, var(--accent));
+  color: var(--accent-contrast);
   text-decoration: none;
 }
 /* message that mentions me: lime wash + 3px lime bar inside the row */
 .realm-message--mentions-me {
-  background: rgba(200, 255, 61, 0.07);
-  box-shadow: inset 3px 0 0 #c8ff3d;
+  background: color-mix(in srgb, var(--brand-signal) 7%, transparent);
+  box-shadow: inset 3px 0 0 var(--brand-signal);
   border-radius: 2px;
 }
 /* unread-mention count badge on channel chips */
@@ -3810,8 +3819,8 @@ button.mention-highlight:hover,
   height: 1.25rem;
   padding: 0 0.375rem;
   border-radius: 9999px;
-  background: #c8ff3d;
-  color: #0b0b0c;
+  background: var(--brand-signal);
+  color: var(--brand-signal-ink);
   font-size: 11px;
   font-weight: 700;
 }
@@ -3822,8 +3831,8 @@ button.mention-highlight:hover,
   height: 1.125rem;
   padding: 0 0.375rem;
   border-radius: 4px;
-  background: #1c1c1f;
-  color: #f2efe6;
+  background: var(--surface-3);
+  color: var(--text);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -3980,7 +3989,7 @@ button:active .motion-emoji--hover .motion-emoji__body {
   position: absolute;
   inset: -38%;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--brand-signal, #c8ff3d) 65%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--brand-signal) 65%, transparent);
   animation: emoji-burst 520ms ease-out both;
   pointer-events: none;
   z-index: -1;
@@ -4483,23 +4492,23 @@ button:active > .motion-icon {
   display: inline-block;
   flex: 0 0 auto;
   border-radius: 9999px;
-  background: #ff5d68;
-  box-shadow: 0 0 0 0 rgb(255 93 104 / 0.55);
+  background: var(--danger);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent);
   animation: live-dot-pulse 1.9s ease-out infinite;
 }
 @keyframes live-dot-pulse {
   0%,
   18% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgb(255 93 104 / 0.5);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 50%, transparent);
   }
   65% {
     opacity: 0.72;
-    box-shadow: 0 0 0 6px rgb(255 93 104 / 0);
+    box-shadow: 0 0 0 6px transparent;
   }
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgb(255 93 104 / 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 /* A static launch signal dot: lime when you can start a room, red while you
@@ -4508,18 +4517,18 @@ button:active > .motion-icon {
   display: inline-block;
   flex: 0 0 auto;
   border-radius: 9999px;
-  background: var(--brand-signal, #c9ff3d);
+  background: var(--brand-signal);
 }
 /* Accent roles, written down so a new surface cannot invent a fifth meaning:
    --accent-brand  logo and wordmark only
-   --accent-action primary buttons and "start" affordances (lime)
-   --accent-live   on air only — never a normal button (red)
-   --accent-focus  keyboard focus, deliberately neutral so it never competes */
+   --accent-action primary buttons and "start" affordances
+   --accent-live   on air only — never a normal button
+   --accent-focus  keyboard focus */
 :root {
-  --accent-brand: #c9ff3d;
-  --accent-action: #c9ff3d;
-  --accent-live: #ff5d68;
-  --accent-focus: #d9d9de;
+  --accent-brand: var(--accent);
+  --accent-action: var(--accent);
+  --accent-live: var(--danger);
+  --accent-focus: var(--focus-ring);
 }
 
 /* The live chip is the discovery surface: a small signal meter, the word LIVE,
@@ -4535,17 +4544,9 @@ button:active > .motion-icon {
   overflow: hidden;
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
-  background:
-    linear-gradient(
-      108deg,
-      color-mix(in srgb, var(--primary) 12%, transparent),
-      transparent 56%
-    ),
-    var(--card);
+  background: var(--card);
   padding-inline: 9px 7px;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.055),
-    0 8px 22px -20px color-mix(in srgb, var(--primary) 80%, transparent);
+  box-shadow: var(--shadow-1);
   transition:
     border-color 160ms ease,
     transform 160ms ease,
@@ -4556,20 +4557,12 @@ button:active > .motion-icon {
   position: absolute;
   inset: -70% -18%;
   z-index: 0;
-  background: radial-gradient(
-    circle at 18% 50%,
-    color-mix(in srgb, var(--primary) 22%, transparent),
-    transparent 46%
-  );
-  opacity: 0.75;
-  pointer-events: none;
+  display: none;
 }
 .live-chip:hover {
   border-color: color-mix(in srgb, var(--primary) 48%, transparent);
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 10px 26px -18px color-mix(in srgb, var(--primary) 90%, transparent);
+  box-shadow: var(--shadow-2);
 }
 .live-chip:active {
   transform: scale(0.97);
@@ -4650,7 +4643,7 @@ button:active > .motion-icon {
 /* The Live orb is deliberately plain: one solid ink disc, one rim, one icon. */
 .live-orb {
   isolation: isolate;
-  background-color: #0b0c0a;
+  background-color: var(--surface-2);
 }
 .live-orb--on-air .live-signal-dot {
   background: var(--accent-live);
@@ -4679,9 +4672,7 @@ button:active > .motion-icon {
   display: inline-block;
   flex: none;
   border-radius: 7px;
-  background:
-    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.1), transparent 56%),
-    color-mix(in srgb, var(--foreground) 7%, transparent);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
   opacity: 0.55;
 }
 .emoji-cell__glyph .fluent-emoji {
@@ -4762,7 +4753,7 @@ button:active > .motion-icon {
   stroke-width: 2.8;
 }
 .knock-door__handle {
-  stroke: var(--knock-accent, #35d6c4) !important;
+  stroke: var(--knock-accent, var(--accent)) !important;
   stroke-width: 3.8 !important;
 }
 .knock-door__leaf {
@@ -4777,7 +4768,7 @@ button:active > .motion-icon {
   transition: opacity 180ms ease;
 }
 .knock-door__rays path {
-  stroke: var(--knock-accent, #35d6c4);
+  stroke: var(--knock-accent, var(--accent));
   stroke-width: 2.7;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -4897,21 +4888,15 @@ button:active > .motion-icon {
 /* Discord's information density, RIZZ's ink surface: a quiet header card, an
    icon tile per action, a second line of explanation, and a red end zone. */
 .rizz-action-menu {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 32%),
-    linear-gradient(165deg, #17181c 0%, #101114 58%, #0d0e10 100%);
-  border-color: color-mix(in srgb, var(--brand-paper) 10%, transparent);
-  box-shadow:
-    0 22px 55px -24px rgb(0 0 0 / 0.95),
-    inset 0 1px 0 rgb(255 255 255 / 0.045);
+  background: var(--surface-2);
+  border-color: var(--divider);
+  box-shadow: var(--shadow-2);
 }
 .rizz-action-preview {
   margin: 2px 2px 5px;
-  border: 1px solid color-mix(in srgb, var(--brand-paper) 8%, transparent);
+  border: 1px solid var(--divider);
   border-radius: 11px;
-  background:
-    radial-gradient(120% 140% at 8% 0%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 62%),
-    rgb(255 255 255 / 0.025);
+  background: var(--surface);
 }
 .rizz-action-avatar {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-paper) 12%, transparent);
@@ -4936,18 +4921,12 @@ button:active > .motion-icon {
   border: 1px solid transparent;
 }
 .rizz-action-row--danger:hover {
-  border-color: color-mix(in srgb, #f23f43 40%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
 }
 .rizz-action-divider {
   height: 1px;
   margin-block: 7px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, #f23f43 26%, transparent) 18%,
-    color-mix(in srgb, #f23f43 26%, transparent) 82%,
-    transparent
-  );
+  background: var(--divider);
 }
 .rizz-action-icon {
   transition: background-color 110ms ease, color 110ms ease;
@@ -4989,21 +4968,21 @@ button:active > .motion-icon {
 
 /* Over-video chip: a quiet ink pill on the reel. No glow, no blur halo. */
 .live-chip--video {
-  background: rgba(0, 0, 0, 0.55);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay) 55%, transparent);
+  border-color: color-mix(in srgb, var(--media-text) 12%, transparent);
+  color: var(--media-text);
 }
 .live-chip--video .live-chip__label {
-  color: #ffffff;
+  color: var(--media-text);
 }
 .live-chip--video .live-chip__signal span {
-  background: #ffffff;
+  background: var(--media-text);
 }
 .live-chip--video .live-chip__count {
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in srgb, var(--media-text) 72%, transparent);
 }
 .live-chip--video .live-chip__avatar {
-  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 2px var(--overlay);
 }
 /* At 320px the row has no room for faces and a word; the dot + count still
    answer "is anything happening?" without pushing a control off screen. */
@@ -5080,16 +5059,14 @@ button:active > .motion-icon {
   --glass-fill-strong: color-mix(in srgb, var(--background) 74%, transparent);
   --glass-blur: blur(20px) saturate(140%);
   --glass-blur-heavy: blur(24px) saturate(150%);
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
-  --glass-shadow-lifted: 0 18px 48px rgb(0 0 0 / 0.55);
+  --glass-border: var(--divider);
+  --glass-highlight: var(--shadow-line);
+  --glass-shadow: var(--shadow-1);
+  --glass-shadow-lifted: var(--shadow-2);
 
   /* ---------- Soft inset (text fields, settings inputs) ---------- */
   --inset-fill: color-mix(in srgb, var(--background) 78%, transparent);
-  --inset-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.55),
-    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --inset-shadow: inset 0 1px 2px var(--shadow-soft);
 
   /* ---------- Ambient accent wash: something for the glass to blur ----------
      A screen sets --realm-accent inline from the realm's own colour; the lime
@@ -5426,7 +5403,7 @@ body {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border-top: 1px solid var(--glass-border);
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-2);
 }
 @supports not (backdrop-filter: blur(1px)) {
   .composer-bar {
@@ -5441,7 +5418,7 @@ body {
   backdrop-filter: var(--glass-blur-heavy);
   border-top: 1px solid var(--glass-border);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-2);
 }
 [data-side="bottom"][role="dialog"]::before {
   content: "";
@@ -5467,7 +5444,7 @@ body {
    channel sheet. The generic bottom-sheet glass let the feed show through the
    picker, which read as a broken, half-loaded panel. */
 [data-side="bottom"][role="dialog"].opaque-picker-sheet {
-  background: #0b0c0e;
+  background: var(--surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-top: 1px solid var(--glass-border);
@@ -6194,7 +6171,7 @@ body {
   gap: 5px;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
-  background: #141416;
+  background: var(--surface-2);
   color: var(--primary);
   font-size: 12px;
   font-weight: 700;
@@ -6239,7 +6216,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: #000;
+  background: var(--media-bg);
+  color: var(--media-text);
   padding: 16px;
 }
 
@@ -6361,7 +6339,7 @@ body {
 
 .composer-input[data-empty="true"]::before {
   content: attr(data-placeholder);
-  color: #8c8c8c;
+  color: var(--text-faint);
   pointer-events: none;
   user-select: none;
   /* In flow, but only rendered while the field is empty, so it can never end up
@@ -6399,13 +6377,7 @@ body {
   border: 1px solid color-mix(in srgb, var(--brand-signal) 26%, transparent);
   border-left: 2px solid var(--brand-signal);
   border-radius: 14px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--brand-signal) 8%, transparent),
-      transparent 62%
-    ),
-    rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--brand-signal) 5%, var(--surface));
   padding: 12px 14px;
 }
 
@@ -6524,7 +6496,7 @@ body {
   height: 16px;
   border-radius: 5px;
   background: var(--brand-signal);
-  color: #0b0b0c;
+  color: var(--brand-signal-ink);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-signal) 45%, transparent);
 }
 
@@ -6554,7 +6526,7 @@ body {
   height: 15px;
   border-radius: 50%;
   background: var(--brand-signal);
-  color: #0b0b0c;
+  color: var(--brand-signal-ink);
   border: 2px solid var(--background);
 }
 
@@ -6566,10 +6538,10 @@ body {
 
 .automod-notice {
   margin-bottom: 1rem;
-  border: 1px solid color-mix(in srgb, #ff5c5c 28%, transparent);
-  border-left: 2px solid #ff5c5c;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  border-left: 2px solid var(--danger);
   border-radius: 14px;
-  background: color-mix(in srgb, #ff5c5c 6%, transparent);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
   padding: 12px 14px;
 }
 
@@ -6586,8 +6558,8 @@ body {
   gap: 4px;
   border-radius: 4px;
   padding: 2px 6px;
-  background: color-mix(in srgb, #ff5c5c 18%, transparent);
-  color: #ff8f8f;
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.1em;

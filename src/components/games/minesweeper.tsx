@@ -23,8 +23,8 @@ const NUMBER_COLOR = [
   "text-[#ff8fab]",
   "text-[#ff6b9d]",
   "text-[#7dd3fc]",
-  "text-white",
-  "text-[#c9ff3d]",
+  "text-foreground",
+  "text-primary",
 ];
 
 /** MINESWEEPER — first click is always safe; flag mode for touch screens. */
@@ -95,7 +95,7 @@ export function MinesweeperGame() {
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold capitalize transition ${
                 difficulty === key
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-white/15 text-white/65 hover:text-white"
+                  : "border-divider text-foreground/65 hover:text-foreground"
               }`}
             >
               {key}
@@ -106,8 +106,8 @@ export function MinesweeperGame() {
             onClick={() => setFlagMode((value) => !value)}
             className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
               flagMode
-                ? "border-amber-400 bg-amber-400/15 text-amber-300"
-                : "border-white/15 text-white/65 hover:text-white"
+                ? "border-warning bg-warning text-warning"
+                : "border-divider text-foreground/65 hover:text-foreground"
             }`}
           >
             {flagMode ? (
@@ -120,7 +120,7 @@ export function MinesweeperGame() {
         </div>
 
         <div
-          className="grid w-full gap-[3px] rounded-xl border border-white/10 bg-[#141416] p-2"
+          className="grid w-full gap-[3px] rounded-xl border border-divider bg-surface-2 p-2"
           style={{ gridTemplateColumns: `repeat(${board.cols}, minmax(0, 1fr))` }}
         >
           {board.cells.map((cell, index) => {
@@ -138,9 +138,9 @@ export function MinesweeperGame() {
                 className={`grid aspect-square place-items-center rounded-[4px] text-[clamp(9px,2.4vw,15px)] font-bold transition ${
                   open
                     ? cell.mine
-                      ? "bg-[#ff5d5d]/30 text-[#ff5d5d]"
-                      : "bg-black/40 text-white/80"
-                    : "bg-white/[0.07] hover:bg-white/[0.13]"
+                      ? "bg-danger/30 text-danger"
+                      : "bg-overlay/40 text-foreground/80"
+                    : "bg-foreground/[0.07] hover:bg-foreground/[0.13]"
                 }`}
               >
                 {open ? (
@@ -152,7 +152,7 @@ export function MinesweeperGame() {
                     ""
                   )
                 ) : cell.flagged ? (
-                  <Flag className="h-[70%] w-[70%] text-amber-400" />
+                  <Flag className="h-[70%] w-[70%] text-warning" />
                 ) : (
                   ""
                 )}
@@ -161,7 +161,7 @@ export function MinesweeperGame() {
           })}
         </div>
         {finished && (
-          <p className="text-xs font-semibold text-white/70">
+          <p className="text-xs font-semibold text-foreground/70">
             {won ? "You cleared every safe cell." : "Mines revealed — hit New game to try again."}
           </p>
         )}

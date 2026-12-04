@@ -59,7 +59,7 @@ export function TagChip({
       aria-pressed={active}
       className={cn(
         "forum-chip transition-colors hover:brightness-110 active:scale-[0.97]",
-        active ? "text-white" : "text-foreground",
+        active ? "text-foreground" : "text-foreground",
         className,
       )}
       style={style}
@@ -133,7 +133,7 @@ export function AuthorLine({
   const text = size === "lg" ? "text-sm" : size === "md" ? "text-sm" : "text-[12px]";
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <Avatar className={cn(dim, "shrink-0 ring-1 ring-white/10")}>
+      <Avatar className={cn(dim, "shrink-0 ring-1 ring-border")}>
         <AvatarImage src={avatarUrl ?? undefined} alt="" loading="lazy" decoding="async" />
         <AvatarFallback className="bg-primary text-primary-foreground text-[10px] font-bold">
           {(name || "?").charAt(0).toUpperCase()}

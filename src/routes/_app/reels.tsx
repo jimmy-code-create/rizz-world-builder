@@ -503,12 +503,13 @@ function ReelsPage() {
   }
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-black">
+    <div data-immersive="true"
+    className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-media-bg text-media-text">
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="mx-auto flex h-11 w-full max-w-[1280px] items-center gap-2 px-3">
           <button
             onClick={() => setPartyOpen(true)}
-            className="pointer-events-auto relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-black/55 text-white transition-transform active:scale-95"
+            className="pointer-events-auto relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
             aria-label={party.code ? "Reel party controls" : "Start a reel party"}
             title="Reel party"
           >
@@ -533,7 +534,7 @@ function ReelsPage() {
             {!isExternal && !partyControlled && <button
               type="button"
               onClick={toggleReelPlayback}
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/55 text-white transition-transform active:scale-95"
+              className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
               aria-label={reelPaused ? "Play reel" : "Pause reel"}
               aria-pressed={!reelPaused}
             >
@@ -543,7 +544,7 @@ function ReelsPage() {
               type="button"
               onClick={() => setMuted((m) => !m)}
               disabled={isExternal}
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/55 text-white transition-transform active:scale-95 disabled:opacity-40"
+              className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95 disabled:opacity-40"
               aria-label={muted ? "Unmute reel" : "Mute reel"}
             >
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
@@ -551,13 +552,13 @@ function ReelsPage() {
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/55 text-white transition-transform active:scale-95"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
                   aria-label="Reel settings"
                 >
                   <MoreVertical className="h-5 w-5" />
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-60 p-3 glass-strong border-white/10">
+              <PopoverContent align="end" className="w-60 p-3 glass-strong border-divider">
                 <div className="space-y-3 text-foreground">
                   <section>
                     <button
@@ -566,22 +567,22 @@ function ReelsPage() {
                       aria-label="Autoplay uploaded videos"
                       aria-checked={autoplay}
                       onClick={() => setAutoplay((current) => !current)}
-                      className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-white/10"
+                      className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-foreground/10"
                     >
                       <span className="flex items-center gap-2">
                         <Play className="h-4 w-4 text-primary" /> Autoplay
                       </span>
                       <span
-                        className={`relative h-5 w-9 rounded-full transition-colors ${autoplay ? "bg-primary" : "bg-white/25"}`}
+                        className={`relative h-5 w-9 rounded-full transition-colors ${autoplay ? "bg-primary" : "bg-foreground/25"}`}
                       >
                         <span
-                          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${autoplay ? "translate-x-4" : "translate-x-0.5"}`}
+                          className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface transition-transform ${autoplay ? "translate-x-4" : "translate-x-0.5"}`}
                         />
                       </span>
                     </button>
                   </section>
                   {isExternal ? (
-                    <section className="border-t border-white/10 pt-3">
+                    <section className="border-t border-divider pt-3">
                       <button
                         type="button"
                         onClick={() => {
@@ -593,7 +594,7 @@ function ReelsPage() {
                             );
                           }
                         }}
-                        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium hover:bg-white/10"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium hover:bg-foreground/10"
                       >
                         <ExternalLink className="h-4 w-4 text-muted-foreground" />
                         View original
@@ -601,7 +602,7 @@ function ReelsPage() {
                     </section>
                   ) : (
                     <>
-                      <section className="border-t border-white/10 pt-3">
+                      <section className="border-t border-divider pt-3">
                         <h3 className="flex items-center gap-2 text-xs font-semibold mb-2">
                           <Gauge className="h-3.5 w-3.5 text-primary" /> Playback speed
                         </h3>
@@ -612,20 +613,20 @@ function ReelsPage() {
                               type="button"
                               aria-pressed={speed === value}
                               onClick={() => setSpeed(value)}
-                              className={`rounded-lg px-1.5 py-1.5 text-xs transition-colors ${speed === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-white/10 hover:text-foreground"}`}
+                              className={`rounded-lg px-1.5 py-1.5 text-xs transition-colors ${speed === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`}
                             >
                               {value}x
                             </button>
                           ))}
                         </div>
                       </section>
-                      <section className="border-t border-white/10 pt-3">
+                      <section className="border-t border-divider pt-3">
                         <button
                           type="button"
                           role="switch"
                           aria-checked={captions}
                           onClick={() => setCaptions((current) => !current)}
-                          className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-white/10"
+                          className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-foreground/10"
                         >
                           <span className="flex items-center gap-2">
                             <Captions className="h-4 w-4 text-primary" /> Captions
@@ -635,7 +636,7 @@ function ReelsPage() {
                           </span>
                         </button>
                       </section>
-                      <section className="border-t border-white/10 pt-3">
+                      <section className="border-t border-divider pt-3">
                         <h3 className="flex items-center gap-2 text-xs font-semibold mb-2">
                           <Palette className="h-3.5 w-3.5 text-muted-foreground" /> Visual filter
                         </h3>
@@ -646,7 +647,7 @@ function ReelsPage() {
                               type="button"
                               aria-pressed={filter === value}
                               onClick={() => setFilter(value)}
-                              className={`rounded-lg px-2 py-1.5 text-xs capitalize transition-colors ${filter === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-white/10 hover:text-foreground"}`}
+                              className={`rounded-lg px-2 py-1.5 text-xs capitalize transition-colors ${filter === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`}
                             >
                               {value === "none" ? "None" : value}
                             </button>
@@ -801,7 +802,7 @@ function CaptionText({ caption }: { caption: string }) {
                   to="/tag/$tag"
                   params={{ tag: part.tag }}
                   onClick={(event) => event.stopPropagation()}
-                  className="font-semibold text-white underline decoration-white/60 underline-offset-2"
+                  className="font-semibold text-foreground underline decoration-media-text/60 underline-offset-2"
                 >
                   {part.text}
                 </Link>
@@ -815,7 +816,7 @@ function CaptionText({ caption }: { caption: string }) {
                   target="_blank"
                   rel="noreferrer"
                   onClick={(event) => event.stopPropagation()}
-                  className="underline decoration-white/60 underline-offset-2"
+                  className="underline decoration-media-text/60 underline-offset-2"
                 >
                   {part.text}
                 </a>
@@ -1106,17 +1107,17 @@ function ReelItem({
   return (
     <section
       data-reel-index={reelIndex}
-      className={`relative h-full min-h-full w-full snap-start snap-always overflow-hidden bg-black ${isExternal ? "flex flex-col" : ""}`}
+      className={`relative h-full min-h-full w-full snap-start snap-always overflow-hidden bg-media-bg ${isExternal ? "flex flex-col" : ""}`}
     >
       {!isExternal && (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-36 bg-gradient-to-b from-black/45 via-black/15 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-36 bg-gradient-to-b from-overlay/45 via-overlay/15 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-overlay/55 via-overlay/20 to-transparent"
           />
         </>
       )}
@@ -1129,12 +1130,12 @@ function ReelItem({
             creator={post.author?.username}
             minimalControls
           />
-          <div className="shrink-0 px-4 py-3 text-white">
+          <div className="shrink-0 px-4 py-3 text-foreground">
             <ProfilePreviewTrigger
               username={post.author?.username}
               className="mb-2 flex items-center gap-2 text-left"
             >
-              <Avatar className="h-9 w-9 ring-2 ring-white/40">
+              <Avatar className="h-9 w-9 ring-2 ring-border">
                 <AvatarImage src={post.author?.avatar_url ?? undefined} />
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                   {(post.author?.username ?? "?").charAt(0).toUpperCase()}
@@ -1156,7 +1157,7 @@ function ReelItem({
                 onClick={() => setCommentsOpen(true)}
               />
               <ReelAction
-                icon={<Bookmark className={`h-6 w-6 ${saved ? "fill-white" : ""}`} />}
+                icon={<Bookmark className={`h-6 w-6 ${saved ? "fill-foreground" : ""}`} />}
                 label={saved ? "Saved" : "Save"}
                 onClick={doSave}
                 active={saved}
@@ -1170,7 +1171,7 @@ function ReelItem({
                 onClick={remix}
                 size="sm"
                 variant="outline"
-                className="rounded-full bg-white/10 border-white/30 text-white h-8 px-3 text-xs"
+                className="rounded-full bg-foreground/10 border-border text-foreground h-8 px-3 text-xs"
               >
                 Remix
               </Button>
@@ -1206,7 +1207,7 @@ function ReelItem({
           {stickerBurst && (
             <span
               key={stickerBurst.id}
-              className="pointer-events-none absolute z-[15] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/35 shadow-[0_8px_28px_rgba(0,0,0,0.35)] backdrop-blur-sm"
+              className="pointer-events-none absolute z-[15] grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-overlay/35 shadow-[var(--shadow-2)] backdrop-blur-sm"
               style={{
                 left: `${stickerBurst.x}%`,
                 top: `${stickerBurst.y}%`,
@@ -1231,7 +1232,7 @@ function ReelItem({
                     current?.id === stickerBurst.id ? { ...current, imageLoaded: true } : current,
                   )
                 }
-                className={`h-11 w-11 select-none object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)] transition-opacity duration-100 ${
+                className={`h-11 w-11 select-none object-contain drop-shadow-[0_4px_10px_var(--shadow-soft)] transition-opacity duration-100 ${
                   stickerBurst.imageLoaded ? "opacity-100" : "opacity-0"
                 }`}
               />
@@ -1239,7 +1240,7 @@ function ReelItem({
           )}
           {staticLikeFeedback && (
             <span className="pointer-events-none absolute inset-0 z-[15] grid place-items-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg backdrop-blur-md">
                 <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
                 Liked
               </span>
@@ -1250,7 +1251,7 @@ function ReelItem({
               className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
               aria-live="polite"
             >
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm animate-in fade-in zoom-in-95 duration-150">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-overlay/55 text-foreground backdrop-blur-sm animate-in fade-in zoom-in-95 duration-150">
                 {playCue === "play" ? (
                   <Play className="h-7 w-7 fill-current" />
                 ) : (
@@ -1261,19 +1262,19 @@ function ReelItem({
             </div>
           )}
           {!isExternal && (
-            <div className="absolute top-0 inset-x-0 h-0.5 bg-white/10">
+            <div className="absolute top-0 inset-x-0 h-0.5 bg-foreground/10">
               <div
                 className="h-full bg-primary text-primary-foreground shadow-md"
                 style={{ width: `${progress}%` }}
               />
             </div>
           )}
-          <div className="absolute left-3 right-[5.5rem] bottom-3 z-10 text-white drop-shadow md:left-6 md:bottom-5">
+          <div className="absolute left-3 right-[5.5rem] bottom-3 z-10 text-foreground drop-shadow md:left-6 md:bottom-5">
             <ProfilePreviewTrigger
               username={post.author?.username}
               className="mb-2 flex items-center gap-2 text-left"
             >
-              <Avatar className="h-9 w-9 ring-2 ring-white/40">
+              <Avatar className="h-9 w-9 ring-2 ring-border">
                 <AvatarImage src={post.author?.avatar_url ?? undefined} />
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                   {(post.author?.username ?? "?").charAt(0).toUpperCase()}
@@ -1283,7 +1284,7 @@ function ReelItem({
               {post.author?.verified_creator && <VerifiedCreatorTag />}
             </ProfilePreviewTrigger>
             {captions && post.caption && (
-              <p className="max-w-full text-[13px] leading-snug line-clamp-3 bg-black/55 backdrop-blur-sm rounded-lg px-2 py-1 inline-block break-words">
+              <p className="max-w-full text-[13px] leading-snug line-clamp-3 bg-overlay/55 backdrop-blur-sm rounded-lg px-2 py-1 inline-block break-words">
                 <CaptionText caption={post.caption} />
               </p>
             )}
@@ -1292,7 +1293,7 @@ function ReelItem({
               {isExternal ? "Linked video" : `Original audio · @${post.author?.username}`}
             </div>
           </div>
-          <div className="absolute right-2 bottom-3 md:right-4 md:bottom-5 flex flex-col items-center gap-2 text-white z-10">
+          <div className="absolute right-2 bottom-3 md:right-4 md:bottom-5 flex flex-col items-center gap-2 text-foreground z-10">
             <ReelAction
               icon={<Heart className={`h-6 w-6 ${liked ? "fill-primary text-primary" : ""}`} />}
               label={formatCount(likeCount)}
@@ -1305,7 +1306,7 @@ function ReelItem({
               onClick={() => setCommentsOpen(true)}
             />
             <ReelAction
-              icon={<Bookmark className={`h-6 w-6 ${saved ? "fill-white" : ""}`} />}
+              icon={<Bookmark className={`h-6 w-6 ${saved ? "fill-foreground" : ""}`} />}
               label={saved ? "Saved" : "Save"}
               onClick={doSave}
               active={saved}
@@ -1319,7 +1320,7 @@ function ReelItem({
               onClick={remix}
               size="sm"
               variant="outline"
-              className="rounded-full bg-white/10 border-white/30 text-white h-8 px-3 text-xs"
+              className="rounded-full bg-foreground/10 border-border text-foreground h-8 px-3 text-xs"
             >
               Remix
             </Button>
@@ -1369,7 +1370,7 @@ function ReelAction({
       className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
     >
       <span
-        className={`h-12 w-12 rounded-full glass-strong grid place-items-center ${active ? "ring-2 ring-white/50" : ""}`}
+        className={`h-12 w-12 rounded-full glass-strong grid place-items-center ${active ? "ring-2 ring-border" : ""}`}
       >
         {icon}
       </span>
@@ -1406,7 +1407,7 @@ function CommentsSheet({
       cardClassName="h-[80dvh] max-h-[85dvh]"
       bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
       header={
-        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-divider px-4 py-2.5">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-lg">Comments</h2>
             {readingWithHost && (
@@ -1561,12 +1562,12 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
       }}
     >
       <DialogContent
-        className="glass-strong border-white/10 md:max-w-3xl p-0 overflow-hidden flex flex-col
+        className="glass-strong border-divider md:max-w-3xl p-0 overflow-hidden flex flex-col
           max-md:top-0 max-md:left-0 max-md:right-0 max-md:bottom-0 max-md:translate-x-0 max-md:translate-y-0
           max-md:max-w-none max-md:w-screen max-md:h-[100dvh] max-md:rounded-none md:max-h-[90dvh]"
       >
         <div
-          className="flex items-center justify-between px-5 py-3 border-b border-white/10 shrink-0"
+          className="flex items-center justify-between px-5 py-3 border-b border-divider shrink-0"
           style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
           <DialogTitle className="text-base font-black">Create reel</DialogTitle>
@@ -1596,7 +1597,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <div className="grid md:grid-cols-2 gap-0 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
-          <div className="bg-black grid place-items-center min-h-[240px] md:min-h-[440px] relative">
+          <div className="bg-media-bg grid place-items-center min-h-[240px] md:min-h-[440px] relative">
             {sourceMode === "link" &&
             sourceLinkResult?.ok &&
             sourceLinkResult.value.platform === "youtube" ? (
@@ -1605,7 +1606,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                 className="h-full w-full"
               />
             ) : sourceMode === "link" && sourceLinkResult?.ok ? (
-              <div className="max-w-sm p-6 text-center text-sm text-white/75" role="status">
+              <div className="max-w-sm p-6 text-center text-sm text-foreground/75" role="status">
                 {sourceLinkResult.value.platform === "rednote"
                   ? "RedNote links aren’t supported in Reels."
                   : "This link can’t be shown here. Try a YouTube video link."}
@@ -1626,20 +1627,20 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                 />
                 {overlay && (
                   <div className="absolute inset-x-4 top-4 text-center pointer-events-none">
-                    <span className="inline-block bg-black/60 text-white px-3 py-1 rounded-lg text-sm font-bold backdrop-blur">
+                    <span className="inline-block bg-overlay/60 text-foreground px-3 py-1 rounded-lg text-sm font-bold backdrop-blur">
                       {overlay}
                     </span>
                   </div>
                 )}
                 {song && (
-                  <div className="absolute left-3 bottom-3 flex items-center gap-1.5 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full backdrop-blur">
+                  <div className="absolute left-3 bottom-3 flex items-center gap-1.5 bg-overlay/60 text-foreground text-xs px-2.5 py-1 rounded-full backdrop-blur">
                     <Music2 className="h-3 w-3" />
                     {SONG_LIBRARY.find((s) => s.id === song)?.title}
                   </div>
                 )}
               </>
             ) : (
-              <div className="flex flex-col items-center gap-3 text-white/70 px-6 py-10 text-center">
+              <div className="flex flex-col items-center gap-3 text-foreground/70 px-6 py-10 text-center">
                 {sourceMode === "upload" ? (
                   <label className="cursor-pointer flex flex-col items-center gap-3">
                     <input
@@ -1649,9 +1650,9 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                       onChange={(e) => pick(e.target.files?.[0] ?? null)}
                     />
                     <div className="h-16 w-16 rounded-full bg-primary text-primary-foreground grid place-items-center shadow-md">
-                      <Upload className="h-7 w-7 text-white" />
+                      <Upload className="h-7 w-7 text-foreground" />
                     </div>
-                    <p className="font-bold text-white">Tap to upload video</p>
+                    <p className="font-bold text-foreground">Tap to upload video</p>
                     <p className="text-xs">MP4, MOV · up to 50MB</p>
                   </label>
                 ) : (
@@ -1681,7 +1682,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                   value={sourceLink}
                   onChange={(e) => setSourceLink(e.target.value)}
                   placeholder="Paste a YouTube video link"
-                  className="glass border-white/10"
+                  className="glass border-divider"
                   aria-describedby="reel-source-help reel-source-status"
                 />
                 <p
@@ -1718,7 +1719,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
               </div>
             )}
             <Tabs key={sourceMode} defaultValue="caption">
-              <TabsList className="w-full glass border border-white/10">
+              <TabsList className="w-full glass border border-divider">
                 <TabsTrigger value="caption" className="flex-1">
                   <TypeIcon className="h-3.5 w-3.5 mr-1" /> Caption
                 </TabsTrigger>
@@ -1739,7 +1740,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                   value={caption}
                   onChange={(e) => setCaption(e.target.value.slice(0, 500))}
                   placeholder="Describe your reel… use #hashtags and @mentions"
-                  className="glass border-white/10 min-h-[110px] resize-none"
+                  className="glass border-divider min-h-[110px] resize-none"
                 />
                 <p className="text-xs text-muted-foreground text-right">
                   {500 - caption.length} left
@@ -1753,7 +1754,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                       value={overlay}
                       onChange={(e) => setOverlay(e.target.value.slice(0, 60))}
                       placeholder="POV: it's Friday"
-                      className="glass border-white/10"
+                      className="glass border-divider"
                     />
                   </div>
                 )}
@@ -1765,7 +1766,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                     value={songQuery}
                     onChange={(e) => setSongQuery(e.target.value)}
                     placeholder="Search songs, artists, moods…"
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                   <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                     <button
@@ -1773,10 +1774,10 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                       className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
                         song === null
                           ? "bg-primary text-primary-foreground shadow-md"
-                          : "hover:bg-white/5"
+                          : "hover:bg-foreground/5"
                       }`}
                     >
-                      <div className="h-10 w-10 rounded-lg bg-white/10 grid place-items-center">
+                      <div className="h-10 w-10 rounded-lg bg-foreground/10 grid place-items-center">
                         <Music2 className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -1792,7 +1793,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
                         className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
                           song === s.id
                             ? "bg-primary text-primary-foreground shadow-md"
-                            : "hover:bg-white/5"
+                            : "hover:bg-foreground/5"
                         }`}
                       >
                         <div className="h-10 w-10 rounded-lg bg-primary/20 grid place-items-center text-base">
@@ -1844,7 +1845,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <div
-          className="flex items-center justify-between gap-2 px-5 py-3 border-t border-white/10 shrink-0"
+          className="flex items-center justify-between gap-2 px-5 py-3 border-t border-divider shrink-0"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <Button

@@ -101,14 +101,14 @@ export function GameOverlayHost() {
     <>
       {overlay.minimized && (
         <div
-          className="fixed right-3 z-[150] flex items-center gap-2.5 rounded-2xl border border-primary/40 bg-[#0d0d10]/95 p-2.5 pr-3 shadow-2xl backdrop-blur"
+          className="fixed right-3 z-[150] flex items-center gap-2.5 rounded-2xl border border-primary/40 bg-media-surface/95 p-2.5 pr-3 shadow-2xl backdrop-blur"
           style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 5.5rem)" }}
         >
         <Logo icon={game.icon} emoji={game.emoji} size="h-8 w-8" />
         <span className="min-w-0">
           <span className="block max-w-[9rem] truncate font-display text-xs font-bold">{game.name}</span>
           <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <span className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-amber-300" : "bg-primary"}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-warning" : "bg-primary"}`} />
             {paused ? "Paused" : "Playing"} · GAME BOT
           </span>
         </span>
@@ -136,7 +136,7 @@ export function GameOverlayHost() {
           display:none, so a canvas game keeps its real size and its frames
           keep flowing while you browse the app. */}
       <div
-        className={`fixed inset-0 z-[150] bg-[#0b0714] ${
+        className={`fixed inset-0 z-[150] bg-surface-2 ${
           overlay.minimized ? "invisible pointer-events-none" : "flex flex-col"
         }`}
         aria-hidden={overlay.minimized}
@@ -145,11 +145,11 @@ export function GameOverlayHost() {
       <div className="flex shrink-0 items-center gap-2.5 border-b border-primary/20 px-3 py-2.5 sm:px-4">
         <Logo icon={game.icon} emoji={game.emoji} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-sm font-bold tracking-tight text-[#f2efe6]">
+          <p className="truncate font-display text-sm font-bold tracking-tight text-foreground">
             {game.name}
           </p>
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-amber-300" : "bg-primary"}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-warning" : "bg-primary"}`} />
             {isHost ? "YOUR GAME" : `${bot.hostName ?? "SOMEONE"}'S GAME`} ·{" "}
             {paused ? "Paused" : "Playing"} · {voice.call.channelName}
             <span className="inline-flex items-center gap-0.5">
@@ -166,7 +166,7 @@ export function GameOverlayHost() {
           className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors ${
             voice.muted
               ? "border-destructive/40 bg-destructive/15 text-destructive"
-              : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+              : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
           }`}
         >
           {voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -246,7 +246,7 @@ export function GameOverlayHost() {
           }}
           aria-label="Minimize game overlay"
           title="Minimize"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted-foreground transition-colors hover:text-foreground"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-divider bg-foreground/5 text-muted-foreground transition-colors hover:text-foreground"
         >
           <Minimize2 className="h-4 w-4" />
         </button>
@@ -262,7 +262,7 @@ export function GameOverlayHost() {
       </div>
 
       {(isHost || bot.roomCode) && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/5 bg-black/20 px-3 py-1.5 text-[11px]">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-divider bg-overlay/20 px-3 py-1.5 text-[11px]">
           <span className="text-muted-foreground">Team / room code</span>
           {isHost ? (
             <button
@@ -282,7 +282,7 @@ export function GameOverlayHost() {
               type="button"
               onClick={() => void copyRoomCode()}
               aria-label="Copy room code"
-              className="flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-1 rounded-lg border border-divider px-2 py-1 text-muted-foreground hover:text-foreground"
             >
               {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               {copied ? "Copied" : "Copy"}
@@ -312,7 +312,7 @@ export function GameOverlayHost() {
                 : "Team details cleared",
             );
           }}
-          className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/5 bg-black/30 px-3 py-2"
+          className="flex shrink-0 flex-wrap items-center gap-2 border-b border-divider bg-overlay/30 px-3 py-2"
         >
           <input
             autoFocus
@@ -320,7 +320,7 @@ export function GameOverlayHost() {
             onChange={(event) => setCodeDraft(event.target.value)}
             maxLength={24}
             placeholder="Room / team code"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-divider bg-overlay/40 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <input
             value={linkDraft}
@@ -328,7 +328,7 @@ export function GameOverlayHost() {
             maxLength={500}
             inputMode="url"
             placeholder="Invite link (optional) — joiners open it directly"
-            className="h-9 min-w-[220px] flex-1 rounded-lg border border-white/10 bg-black/40 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-9 min-w-[220px] flex-1 rounded-lg border border-divider bg-overlay/40 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <Button type="submit" size="sm" className="h-9 bg-primary font-bold text-primary-foreground">
             Share code

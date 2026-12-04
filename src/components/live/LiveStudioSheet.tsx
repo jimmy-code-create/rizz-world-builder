@@ -233,7 +233,7 @@ export function LiveStudioSheet({
     />
   ) : (
     <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-divider bg-foreground/[0.04]">
         <Camera className="h-6 w-6 text-muted-foreground" />
       </span>
       <p className="text-[11px] font-semibold text-muted-foreground">Your camera preview</p>
@@ -248,12 +248,12 @@ export function LiveStudioSheet({
       <SheetContent
         side="bottom"
         hideClose
-        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-lg"
+        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-divider pb-[max(1rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-lg"
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-foreground/20" />
         <div className="flex items-start justify-between gap-3">
           <SheetHeader className="min-w-0 text-left">
-            <SheetTitle className="flex items-center gap-2 font-display text-xl text-white">
+            <SheetTitle className="flex items-center gap-2 font-display text-xl text-foreground">
               <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
                 <RizzLiveIcon className="h-4 w-4" />
                 <span className="live-signal-dot absolute -right-0.5 -top-0.5 h-2 w-2" />
@@ -271,20 +271,20 @@ export function LiveStudioSheet({
 
         {live ? (
           <div className="mt-5 space-y-3">
-            <div className="relative overflow-hidden rounded-2xl border border-[#ff5d68]/25 bg-[#160f15] p-4">
+            <div className="relative overflow-hidden rounded-2xl border border-danger/25 bg-surface-2 p-4">
               <div className="flex items-start gap-3">
-                <Avatar className="h-11 w-11 ring-2 ring-[#ff5d68]/30">
+                <Avatar className="h-11 w-11 ring-2 ring-danger/30">
                   <AvatarImage src={profile?.avatar_url ?? undefined} />
-                  <AvatarFallback className="bg-[#ff5d68]/15 text-sm font-black text-[#ff9aa1]">
+                  <AvatarFallback className="bg-danger/15 text-sm font-black text-danger">
                     {(hostName || "?").charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#ff8a91]">
+                  <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-danger">
                     <span className="live-dot h-1.5 w-1.5" />
                     {hosting ? "You're live" : "You're watching"}
                   </p>
-                  <p className="mt-1 truncate font-display text-lg font-bold text-white">
+                  <p className="mt-1 truncate font-display text-lg font-bold text-foreground">
                     {live.channelName}
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -295,13 +295,13 @@ export function LiveStudioSheet({
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 p-2">
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-divider bg-overlay/25 p-2">
                 <Input
                   readOnly
                   value={roomLink}
                   onFocus={(event) => event.currentTarget.select()}
                   aria-label="Live invite link"
-                  className="h-9 min-w-0 flex-1 border-white/10 bg-white/5 font-mono text-[11px] text-white/70"
+                  className="h-9 min-w-0 flex-1 border-divider bg-foreground/5 font-mono text-[11px] text-foreground/70"
                 />
                 <Button
                   type="button"
@@ -330,7 +330,7 @@ export function LiveStudioSheet({
                   type="button"
                   variant="outline"
                   onClick={endLive}
-                  className="h-11 border-white/10 bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
+                  className="h-11 border-divider bg-foreground/[0.03] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
                 >
                   <LogOut className="h-4 w-4" />
                   {hosting ? "End live" : "Leave room"}
@@ -349,7 +349,7 @@ export function LiveStudioSheet({
             </div>
 
             {hosting && (
-              <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="rounded-xl border border-divider bg-foreground/[0.02] px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
                 The room ends when you leave. Camera stays off until you turn it on; the
                 audience joins muted. Change the sound bed, chat or requests from Live chat in
                 the studio.
@@ -357,8 +357,8 @@ export function LiveStudioSheet({
             )}
           </div>
         ) : call ? (
-          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <p className="text-sm font-bold text-white">You're already in a call</p>
+          <div className="mt-5 rounded-2xl border border-divider bg-foreground/[0.03] p-4">
+            <p className="text-sm font-bold text-foreground">You're already in a call</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Leave the current call before starting or joining a live room.
             </p>
@@ -386,7 +386,7 @@ export function LiveStudioSheet({
         ) : (
           <div className="mt-5 space-y-5">
             {/* ---------- Pre-live: the host sees the room before anyone else ---------- */}
-            <section className="rounded-2xl border border-white/10 bg-[#110e17] p-3.5">
+            <section className="rounded-2xl border border-divider bg-surface-2 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/[0.08] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-primary">
                   <Sparkles className="h-3 w-3" />
@@ -396,9 +396,9 @@ export function LiveStudioSheet({
                   Only you see this
                 </span>
               </div>
-              <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div className="mt-3 overflow-hidden rounded-xl border border-divider bg-overlay/30">
                 <div className="relative aspect-[16/9]">{previewBody}</div>
-                <div className="flex items-center gap-2 border-t border-white/10 bg-black/25 px-2.5 py-2">
+                <div className="flex items-center gap-2 border-t border-divider bg-overlay/25 px-2.5 py-2">
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[10px] text-muted-foreground">
                     <span className="live-dot h-1.5 w-1.5" />
                     {liveModeLabel(mode)}
@@ -413,7 +413,7 @@ export function LiveStudioSheet({
                     size="sm"
                     variant="outline"
                     onClick={() => void testCamera()}
-                    className="h-7 border-white/10 bg-white/[0.03] px-2 text-[10px] text-foreground hover:bg-white/[0.08]"
+                    className="h-7 border-divider bg-foreground/[0.03] px-2 text-[10px] text-foreground hover:bg-foreground/[0.08]"
                   >
                     {previewLoading ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -434,7 +434,7 @@ export function LiveStudioSheet({
                   placeholder={`${hostName} is live`}
                   maxLength={80}
                   aria-label="Live room title"
-                  className="glass mt-1.5 h-11 border-white/10 text-sm"
+                  className="glass mt-1.5 h-11 border-divider text-sm"
                 />
               </label>
             </section>
@@ -459,12 +459,12 @@ export function LiveStudioSheet({
                       className={`rounded-xl border p-3 text-left transition-colors ${
                         selected
                           ? "border-primary/50 bg-primary/[0.08]"
-                          : "border-white/10 bg-white/[0.02] hover:bg-white/[0.05]"
+                          : "border-divider bg-foreground/[0.02] hover:bg-foreground/[0.05]"
                       }`}
                     >
                       <span
                         className={`grid h-8 w-8 place-items-center rounded-lg ${
-                          selected ? "bg-primary text-primary-foreground" : "bg-white/[0.05] text-muted-foreground"
+                          selected ? "bg-primary text-primary-foreground" : "bg-foreground/[0.05] text-muted-foreground"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -486,11 +486,11 @@ export function LiveStudioSheet({
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+            <section className="rounded-2xl border border-divider bg-foreground/[0.02] p-3.5">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 The room
               </p>
-              <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-white/8 bg-black/20 px-3 py-2.5">
+              <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-divider bg-overlay/20 px-3 py-2.5">
                 <Eye className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold text-foreground">Anyone with the link</p>
@@ -508,10 +508,10 @@ export function LiveStudioSheet({
                   className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                     requests
                       ? "border-primary/35 bg-primary/[0.06]"
-                      : "border-white/10 bg-white/[0.02]"
+                      : "border-divider bg-foreground/[0.02]"
                   }`}
                 >
-                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${requests ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground"}`}>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${requests ? "bg-primary/15 text-primary" : "bg-foreground/[0.04] text-muted-foreground"}`}>
                     <Users className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -525,7 +525,7 @@ export function LiveStudioSheet({
                   </span>
                 </button>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
+                <div className="rounded-xl border border-divider bg-foreground/[0.02] px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
                       <MessageCircle className="h-3.5 w-3.5 text-muted-foreground" />
@@ -546,7 +546,7 @@ export function LiveStudioSheet({
                         className={`rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-colors ${
                           chatAudience === option.id
                             ? "border-primary/40 bg-primary/10 text-primary"
-                            : "border-white/8 text-muted-foreground hover:text-foreground"
+                            : "border-divider text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {option.label}
@@ -576,10 +576,10 @@ export function LiveStudioSheet({
                       className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
                         selected
                           ? "border-primary/45 bg-primary/[0.07]"
-                          : "border-white/10 bg-white/[0.02] hover:bg-white/[0.05]"
+                          : "border-divider bg-foreground/[0.02] hover:bg-foreground/[0.05]"
                       }`}
                     >
-                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${selected ? "bg-primary text-primary-foreground" : "bg-white/[0.05] text-muted-foreground"}`}>
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${selected ? "bg-primary text-primary-foreground" : "bg-foreground/[0.05] text-muted-foreground"}`}>
                         {bed.id === "off" ? <MicOff className="h-3.5 w-3.5" /> : <Music2 className="h-3.5 w-3.5" />}
                       </span>
                       <span className="min-w-0">
@@ -594,7 +594,7 @@ export function LiveStudioSheet({
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+            <section className="rounded-2xl border border-divider bg-foreground/[0.02] p-3.5">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
                 Pre-live check
               </p>
@@ -602,9 +602,9 @@ export function LiveStudioSheet({
                 type="button"
                 onClick={() => setStartMuted((value) => !value)}
                 aria-pressed={startMuted}
-                className="mt-2 flex w-full items-center gap-2.5 rounded-xl border border-white/8 px-2.5 py-2 text-left transition-colors hover:bg-white/[0.04]"
+                className="mt-2 flex w-full items-center gap-2.5 rounded-xl border border-divider px-2.5 py-2 text-left transition-colors hover:bg-foreground/[0.04]"
               >
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${startMuted ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground"}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${startMuted ? "bg-primary/15 text-primary" : "bg-foreground/[0.04] text-muted-foreground"}`}>
                   {startMuted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -652,10 +652,10 @@ export function LiveStudioSheet({
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-white/10" />
+                <span className="w-full border-t border-divider" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-background px-3 text-[9px] font-black uppercase tracking-[0.22em] text-white/35">
+                <span className="bg-background px-3 text-[9px] font-black uppercase tracking-[0.22em] text-foreground/35">
                   or join a room
                 </span>
               </div>
@@ -675,12 +675,12 @@ export function LiveStudioSheet({
                 aria-label="Live room link or room ID"
                 autoComplete="off"
                 spellCheck={false}
-                className="glass h-11 border-white/10 text-sm"
+                className="glass h-11 border-divider text-sm"
               />
               <Button
                 type="submit"
                 disabled={!joinInput.trim() || busy || !user}
-                className="h-11 shrink-0 border-0 bg-white/10 px-5 text-white hover:bg-white/15"
+                className="h-11 shrink-0 border-0 bg-foreground/10 px-5 text-foreground hover:bg-foreground/15"
               >
                 Join
                 <ArrowRight className="h-4 w-4" />
@@ -704,7 +704,7 @@ export function LiveStudioSheet({
 
 function LiveStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2">
+    <div className="rounded-xl border border-divider bg-foreground/[0.02] px-3 py-2">
       <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
         {label}
       </p>

@@ -40,7 +40,7 @@ export function TrackCard({ card }: { card: TrackCardPayload }) {
 
   if (!card.preview && !card.url) {
     return (
-      <div className="mt-1 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="mt-1 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.04] p-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
           <Music className="h-5 w-5" />
         </span>
@@ -53,7 +53,7 @@ export function TrackCard({ card }: { card: TrackCardPayload }) {
   }
 
   return (
-    <div className="mt-1 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+    <div className="mt-1 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.04] p-3">
       <button
         type="button"
         onClick={() => setExpanded(true)}
@@ -65,7 +65,7 @@ export function TrackCard({ card }: { card: TrackCardPayload }) {
         ) : (
           <Music className="h-5 w-5" />
         )}
-        <span className="absolute inset-0 grid place-items-center bg-black/50">
+        <span className="absolute inset-0 grid place-items-center bg-overlay/50">
           <Play className="h-5 w-5" />
         </span>
       </button>
@@ -73,11 +73,11 @@ export function TrackCard({ card }: { card: TrackCardPayload }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-sm font-semibold">{card.title}</span>
-          <span className="shrink-0 rounded-full border border-white/10 px-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          <span className="shrink-0 rounded-full border border-divider px-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
             {provider.shortLabel}
           </span>
           {card.position ? (
-            <span className="shrink-0 rounded-full border border-white/10 px-1.5 text-[10px] font-bold text-muted-foreground">
+            <span className="shrink-0 rounded-full border border-divider px-1.5 text-[10px] font-bold text-muted-foreground">
               #{card.position}
             </span>
           ) : null}
@@ -94,7 +94,7 @@ export function TrackCard({ card }: { card: TrackCardPayload }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${card.title}`}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-divider text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
         >
           <ExternalLink className="h-4 w-4" />
         </a>

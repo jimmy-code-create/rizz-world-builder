@@ -655,7 +655,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
             <span className="truncate">@{post.author?.username} · {timeAgo(post.created_at)}</span>
             {(post as any).edited_at && <span className="text-[10px] italic">· edited</span>}
             {post.visibility === "close_friends" && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-400/15 px-1.5 text-[9px] font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success">
                 <Lock className="h-2.5 w-2.5" /> Close friends
               </span>
             )}
@@ -684,7 +684,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="glass-strong border-white/10">
+            <DropdownMenuContent align="end" className="glass-strong border-divider">
               {buildPostActions().map((item) => (
                 <Fragment key={item.id}>
                   {item.separator ? <DropdownMenuSeparator /> : null}
@@ -707,7 +707,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           <div className="px-1 pb-1">
             {buildPostActions().map((item) => (
               <Fragment key={item.id}>
-                {item.separator ? <div aria-hidden className="my-1 h-px bg-white/[0.06]" /> : null}
+                {item.separator ? <div aria-hidden className="my-1 h-px bg-foreground/[0.06]" /> : null}
                 <button
                   type="button"
                   onClick={() => {
@@ -717,16 +717,16 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                   className={cn(
                     "flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-medium transition-colors",
                     item.destructive
-                      ? "text-[#f23f43] hover:bg-[#da373c] hover:text-white"
-                      : "text-[#dbdee1] hover:bg-white/[0.08] hover:text-white",
+                      ? "text-danger hover:bg-danger hover:text-danger-contrast"
+                      : "text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground",
                   )}
                 >
                   <span
                     className={cn(
                       "grid h-8 w-8 shrink-0 place-items-center rounded-[10px]",
                       item.destructive
-                        ? "bg-[#f23f43]/10 text-[#f23f43]"
-                        : "bg-white/[0.055] text-[#b5bac1]",
+                        ? "bg-danger/10 text-danger"
+                        : "bg-foreground/[0.055] text-muted-foreground",
                     )}
                   >
                     <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -826,7 +826,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       {post.media_type !== "video" && postImages(post).length > 0 && <PostGallery urls={postImages(post)} />}
       {post.media_type === "video" && post.media_url && !mediaFailed && (
         <div
-          className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-black/50"
+          className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-overlay/50"
           onClick={
             externalVideo?.ok
               ? undefined
@@ -845,7 +845,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
               <RizzVideoPlayer src={post.media_url} label={`Video by @${post.author?.username ?? "creator"}`} />
             )
           ) : (
-            <div className="relative w-full overflow-hidden flex items-center justify-center bg-white/[0.02]">
+            <div className="relative w-full overflow-hidden flex items-center justify-center bg-foreground/[0.02]">
               {!imageLoaded && (
                 <div
                   className="absolute inset-0 skeleton-shimmer animate-shimmer-sweep min-h-[180px] motion-reduce:animate-none"
@@ -875,7 +875,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                 transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
                 className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
               >
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-overlay/65 px-3 py-1.5 text-xs font-semibold text-media-text shadow-lg backdrop-blur-md">
                   <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
                   Liked
                 </span>
@@ -900,7 +900,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
         </div>
       )}
 
-      <footer className="flex h-11 items-center gap-1 px-3.5 border-t border-white/5 mt-1">
+      <footer className="flex h-11 items-center gap-1 px-3.5 border-t border-divider mt-1">
         <Button
           variant="ghost"
           size="sm"
@@ -965,7 +965,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       </AnimatePresence>
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="glass-strong border-white/10">
+        <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display">Report this post</DialogTitle>
           <DialogDescription>Tell us what's wrong. Our team will review.</DialogDescription>
           <div className="grid grid-cols-2 gap-2 pt-2">
@@ -973,7 +973,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
               <button
                 key={r}
                 onClick={() => setReportReason(r)}
-                className={`text-sm rounded-xl px-3 py-2 border transition-colors ${reportReason === r ? "border-primary bg-primary/15" : "border-white/10 hover:bg-white/5"}`}
+                className={`text-sm rounded-xl px-3 py-2 border transition-colors ${reportReason === r ? "border-primary bg-primary/15" : "border-divider hover:bg-foreground/5"}`}
               >
                 {r}
               </button>
@@ -987,10 +987,10 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       </Dialog>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="glass-strong border-white/10">
+        <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display">Edit caption</DialogTitle>
           <DialogDescription>Refine your post. The original media stays the same.</DialogDescription>
-          <Textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 2000))} rows={5} className="bg-transparent border-white/10" />
+          <Textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 2000))} rows={5} className="bg-transparent border-divider" />
           <p className="text-[10px] text-muted-foreground text-right">{caption.length}/2000</p>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
@@ -1044,8 +1044,9 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
               className={cn(
                 "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 superMode && purify.allowed
-                  ? "border-[var(--super-violet-soft)] bg-[linear-gradient(120deg,rgba(180,124,255,0.3),rgba(124,77,255,0.18)_60%,rgba(236,72,153,0.2))] shadow-[0_0_18px_rgba(180,124,255,0.28)] ring-1 ring-inset ring-white/10"
-                  : "border-white/10 bg-white/[0.04] hover:bg-white/[0.07]",
+                  ? // theme-allow: purchased super-reaction artwork
+                    "border-[var(--super-violet-soft)] bg-[linear-gradient(120deg,rgba(180,124,255,0.3),rgba(124,77,255,0.18)_60%,rgba(236,72,153,0.2))] shadow-[0_0_18px_rgba(180,124,255,0.28)] ring-1 ring-inset ring-border"
+                  : "border-divider bg-foreground/[0.04] hover:bg-foreground/[0.07]",
                 !purify.allowed && "opacity-60",
               )}
             >
@@ -1069,12 +1070,12 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                   "h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors",
                   superMode && purify.allowed
                     ? "bg-[var(--super-violet-soft)]"
-                    : "bg-white/15",
+                    : "bg-foreground/15",
                 )}
               >
                 <span
                   className={cn(
-                    "block h-4 w-4 rounded-full bg-white shadow transition-transform",
+                    "block h-4 w-4 rounded-full bg-surface shadow transition-transform",
                     superMode && purify.allowed && "translate-x-4",
                   )}
                 />
@@ -1109,7 +1110,7 @@ function CommentsThread({ postId }: { postId: string }) {
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden border-t border-white/5 bg-black/20"
+      className="overflow-hidden border-t border-divider bg-overlay/20"
     >
       <CommentSection postId={postId} compact showToolbar={false} />
     </motion.div>

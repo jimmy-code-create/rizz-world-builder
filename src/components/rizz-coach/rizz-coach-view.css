@@ -1,6 +1,6 @@
 .rizz-coach {
-  --coach-color: #ffc18b;
-  --cat-shadow: rgba(255, 193, 139, 0.22);
+  --coach-color: var(--warning);
+  --cat-shadow: var(--shadow-soft);
   position: relative;
   display: grid;
   min-height: 100dvh;
@@ -8,40 +8,34 @@
   isolation: isolate;
   grid-template-rows: auto 1fr auto;
   padding: max(2.35rem, env(safe-area-inset-top)) 1.5rem max(2rem, env(safe-area-inset-bottom));
-  color: #f7edf4;
-  background: #100d17;
+  color: var(--text);
+  background: var(--bg);
   font-family: var(--font-sans, system-ui, sans-serif);
   text-align: center;
 }
 
 .rizz-coach[data-emotion="warm"] {
-  --coach-color: #ffc18b;
-  --cat-shadow: rgba(255, 193, 139, 0.22);
+  --coach-color: var(--warning);
 }
 
 .rizz-coach[data-emotion="excited"] {
-  --coach-color: #ff80a9;
-  --cat-shadow: rgba(255, 128, 169, 0.24);
+  --coach-color: var(--danger);
 }
 
 .rizz-coach[data-emotion="teasing"] {
-  --coach-color: #d39cff;
-  --cat-shadow: rgba(211, 156, 255, 0.22);
+  --coach-color: var(--accent);
 }
 
 .rizz-coach[data-emotion="calm"] {
-  --coach-color: #93dce0;
-  --cat-shadow: rgba(147, 220, 224, 0.2);
+  --coach-color: var(--info);
 }
 
 .rizz-coach[data-emotion="surprised"] {
-  --coach-color: #ffbd72;
-  --cat-shadow: rgba(255, 189, 114, 0.24);
+  --coach-color: var(--warning);
 }
 
 .rizz-coach[data-emotion="playful"] {
-  --coach-color: #ff74b9;
-  --cat-shadow: rgba(255, 116, 185, 0.22);
+  --coach-color: var(--danger);
 }
 
 .rizz-coach__heading {
@@ -50,7 +44,7 @@
 
 .rizz-coach__eyebrow {
   margin: 0;
-  color: rgba(255, 232, 246, 0.78);
+  color: var(--text-muted);
   font-family: var(--font-display, system-ui, sans-serif);
   font-size: 0.76rem;
   font-weight: 700;
@@ -59,7 +53,7 @@
 
 .rizz-coach__intro {
   margin: 0.58rem 0 0;
-  color: rgba(227, 211, 226, 0.56);
+  color: var(--text-faint);
   font-size: 0.84rem;
   letter-spacing: 0.015em;
 }
@@ -76,7 +70,7 @@
 .rizz-coach__status {
   min-height: 1.35rem;
   margin: 0 0 2.1rem;
-  color: rgba(244, 226, 241, 0.68);
+  color: var(--text-muted);
   font-family: var(--font-display, system-ui, sans-serif);
   font-size: 0.88rem;
   font-weight: 500;
@@ -99,7 +93,7 @@
 }
 
 .rizz-coach__cat-button:focus-visible {
-  outline: 1px solid rgba(255, 232, 246, 0.86);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 0.5rem;
 }
 
@@ -114,7 +108,7 @@
 
 .rizz-coach__private-note {
   margin-top: 2.25rem;
-  color: rgba(222, 198, 218, 0.37);
+  color: var(--text-faint);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -153,11 +147,11 @@
 }
 
 .rizz-coach__caption--heard {
-  color: rgba(221, 205, 221, 0.48);
+  color: var(--text-faint);
 }
 
 .rizz-coach__caption--reply {
-  color: rgba(255, 241, 250, 0.89);
+  color: var(--text);
 }
 
 .rizz-coach__caption-label {

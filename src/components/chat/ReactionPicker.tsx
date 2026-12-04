@@ -31,21 +31,21 @@ export function ReactionPicker({
           type="button"
           onClick={onBack}
           aria-label="Back to message actions"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded text-[#b5bac1] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p className="text-[13px] font-semibold text-white">React to message</p>
+        <p className="text-[13px] font-semibold text-foreground">React to message</p>
       </div>
 
-      <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-lg border border-white/[0.06] bg-[#2b2d31] p-1">
+      <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto rounded-lg border border-divider bg-surface-2 p-1">
         {QUICK_REACTIONS.map((emoji) => (
           <button
             key={emoji}
             type="button"
             aria-label={`React with ${emoji}`}
             onClick={() => onPick(emoji)}
-            className="grid h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-md transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+            className="grid h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-md transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
           >
             <AnimatedEmoji emoji={emoji} size={22} motion="hover" />
           </button>
@@ -55,7 +55,7 @@ export function ReactionPicker({
           aria-label={showMore ? "Hide more emoji" : "More emoji"}
           aria-expanded={showMore}
           onClick={() => setShowMore((open) => !open)}
-          className="grid h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-md text-[#b5bac1] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+          className="grid h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
         >
           <Plus
             className={cn("h-5 w-5 transition-transform", showMore && "rotate-45")}
@@ -65,14 +65,14 @@ export function ReactionPicker({
       </div>
 
       {showMore && (
-        <div className="mt-1.5 grid max-h-40 grid-cols-8 gap-0.5 overflow-y-auto rounded-lg border border-white/[0.06] bg-[#2b2d31] p-1">
+        <div className="mt-1.5 grid max-h-40 grid-cols-8 gap-0.5 overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1">
           {MORE_REACTIONS.map((emoji) => (
             <button
               key={emoji}
               type="button"
               aria-label={`React with ${emoji}`}
               onClick={() => onPick(emoji)}
-              className="grid h-9 w-9 min-h-[36px] min-w-[36px] place-items-center rounded transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="grid h-9 w-9 min-h-[36px] min-w-[36px] place-items-center rounded transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
             >
               <AnimatedEmoji emoji={emoji} size={18} motion="hover" />
             </button>
@@ -84,13 +84,13 @@ export function ReactionPicker({
           one search field, one recents list, twelve cat faces that travel as
           shortcodes so they render in every surface. */}
       <div
-        className="mt-1.5 rounded-lg border border-white/[0.06] bg-[#2b2d31] p-2"
+        className="mt-1.5 rounded-lg border border-divider bg-surface-2 p-2"
         aria-label="RIZZ emoji"
       >
         <RizzEmojiPanel compact onPick={onPick} columns={6} />
       </div>
 
-      <p className="mt-1.5 px-1 text-[10px] leading-snug text-[#949ba4]">
+      <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground">
         Tap an emoji to react — up to {MAX_REACTIONS_PER_MESSAGE} reactions per message.
       </p>
     </div>

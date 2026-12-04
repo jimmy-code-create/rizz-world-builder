@@ -92,7 +92,7 @@ export function BadgeInfoPopover({
         align="start"
         sideOffset={6}
         collisionPadding={10}
-        className="w-56 rounded-xl border-white/10 bg-[#16171b] p-3 text-foreground shadow-xl"
+        className="w-56 rounded-xl border-divider bg-surface-2 p-3 text-foreground shadow-xl"
       >
         {details}
       </PopoverContent>
@@ -125,7 +125,7 @@ export function BadgeLine({
       className={cn(
         "inline-flex w-max max-w-full shrink-0 flex-nowrap items-center whitespace-nowrap",
         tray
-          ? "gap-1 rounded-full border border-white/[0.07] bg-white/[0.055] px-1.5 py-0.5"
+          ? "gap-1 rounded-full border border-divider bg-foreground/[0.055] px-1.5 py-0.5"
           : "gap-1",
       )}
       role="group"

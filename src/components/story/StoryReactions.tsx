@@ -82,7 +82,7 @@ export function StoryFooter({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative shrink-0 border-t border-white/10 bg-[#090710]/95 px-3 pb-2 pt-1.5">
+      <div className="relative shrink-0 border-t border-divider bg-surface-2/95 px-3 pb-2 pt-1.5">
         {/* Quick reactions */}
         <div
           role="group"
@@ -99,7 +99,7 @@ export function StoryFooter({
                 aria-pressed={selected}
                 onClick={() => react(emoji)}
                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[24px] leading-none transition-[transform,background-color] duration-150 active:scale-[0.88] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                  selected ? "bg-primary/15 ring-1 ring-primary/50" : "hover:bg-white/10"
+                  selected ? "bg-primary/15 ring-1 ring-primary/50" : "hover:bg-foreground/10"
                 }`}
               >
                 {emoji}
@@ -119,7 +119,7 @@ export function StoryFooter({
             enterKeyHint="send"
             aria-label="Reply to this story"
             placeholder="Send message"
-            className="h-11 min-w-0 flex-1 rounded-full border border-white/[0.18] bg-white/[0.06] px-4 text-[16px] text-white placeholder:text-white/45 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="h-11 min-w-0 flex-1 rounded-full border border-divider bg-foreground/[0.06] px-4 text-[16px] text-foreground placeholder:text-foreground/45 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
 
           <button
@@ -130,7 +130,7 @@ export function StoryFooter({
               hapticButton();
               void onToggleLike();
             }}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white/85 transition-[transform,background-color,color] duration-150 hover:bg-white/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-[transform,background-color,color] duration-150 hover:bg-foreground/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <motion.span
               animate={isLiked ? { scale: [1, 1.35, 1] } : { scale: 1 }}
@@ -145,7 +145,7 @@ export function StoryFooter({
             type="submit"
             aria-label="Send reply"
             disabled={!body.trim() || sending}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-[#0b0b0c] transition-[transform,opacity] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-contrast transition-[transform,opacity] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           </button>

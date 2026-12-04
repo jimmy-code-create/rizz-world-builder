@@ -65,10 +65,10 @@ export function KnockDoorbell() {
           aria-label={`${name} is knocking`}
           className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+0.6rem)] z-[95] mx-auto flex max-w-md justify-center px-3"
         >
-          <div className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-[var(--brand-line,#2a2a2e)] bg-[var(--brand-ink-2,#131315)]/95 p-3 shadow-2xl backdrop-blur-xl">
+          <div className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-divider bg-surface/95 p-3 shadow-2xl backdrop-blur-xl">
             <div className="flex items-start gap-3">
               <span className="relative shrink-0">
-                <Avatar className="h-11 w-11 ring-2 ring-[var(--brand-signal,#c9ff3d)]/50">
+                <Avatar className="h-11 w-11 ring-2 ring-[var(--brand-signal)]/50">
                   <AvatarImage src={knock.from?.avatar_url ?? undefined} />
                   <AvatarFallback className="bg-primary font-bold text-primary-foreground">
                     {name.charAt(0).toUpperCase()}
@@ -78,7 +78,7 @@ export function KnockDoorbell() {
                 <motion.span
                   animate={{ scale: [1, 1.25, 1], rotate: [0, -12, 0] }}
                   transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                  className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-signal,#c9ff3d)] text-[10px] text-[var(--brand-signal-ink,#0a0a0b)]"
+                  className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] text-primary-contrast"
                   aria-hidden="true"
                 >
                   <DoorOpen className="h-3 w-3" />
@@ -102,7 +102,7 @@ export function KnockDoorbell() {
                   dismiss(knock.id);
                 }}
                 aria-label="Not now"
-                className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>

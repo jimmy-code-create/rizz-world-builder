@@ -277,8 +277,8 @@ export function ArcadeChip({
   accent?: string;
 }) {
   return (
-    <span className="flex items-baseline gap-1.5 rounded-lg border border-white/10 bg-black/45 px-2 py-1 backdrop-blur">
-      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/50">
+    <span className="flex items-baseline gap-1.5 rounded-lg border border-divider bg-overlay/45 px-2 py-1 backdrop-blur">
+      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-foreground/50">
         {label}
       </span>
       <span

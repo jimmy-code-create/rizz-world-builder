@@ -217,7 +217,7 @@ export function MessageActionMenu({
       onClick={() => setView("reactions")}
       aria-label="Add reaction"
       title="Add reaction"
-      className="grid h-7 w-7 shrink-0 place-items-center rounded text-[#b5bac1] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+      className="grid h-7 w-7 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
     >
       <SmilePlus className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -234,13 +234,13 @@ export function MessageActionMenu({
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
-        <p className="flex items-baseline gap-1.5 text-[13px] font-semibold leading-[18px] text-white">
+        <p className="flex items-baseline gap-1.5 text-[13px] font-semibold leading-[18px] text-foreground">
           <span className="truncate">{preview.author}</span>
           {preview.time && (
-            <span className="shrink-0 text-[11px] font-normal text-[#949ba4]">{preview.time}</span>
+            <span className="shrink-0 text-[11px] font-normal text-muted-foreground">{preview.time}</span>
           )}
         </p>
-        <p className="rizz-action-quote mt-0.5 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-[18px] text-[#dbdee1]">
+        <p className="rizz-action-quote mt-0.5 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-[18px] text-muted-foreground">
           {preview.body?.trim() ? (
             <EmojiText text={preview.body} />
           ) : (
@@ -256,7 +256,7 @@ export function MessageActionMenu({
       type="button"
       onClick={() => onOpenChange(false)}
       aria-label="Close message actions"
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#b5bac1] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
     >
       <X className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -269,7 +269,7 @@ export function MessageActionMenu({
    */
   const menuTopBar = (withClose: boolean) => (
     <div className="flex h-9 items-center justify-between gap-2 pl-2 pr-0.5">
-      <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#949ba4]">
+      <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         Message actions
       </span>
       <div className="flex shrink-0 items-center gap-0.5">
@@ -303,7 +303,7 @@ export function MessageActionMenu({
         return (
           <Fragment key={`${action.label}-${index}`}>
             {startsDanger && index > 0 && (
-              <div aria-hidden className="rizz-action-divider my-1 h-px bg-white/[0.06]" />
+              <div aria-hidden className="rizz-action-divider my-1 h-px bg-foreground/[0.06]" />
             )}
             <button
               ref={index === 0 ? firstActionRef : undefined}
@@ -313,15 +313,15 @@ export function MessageActionMenu({
                 dense ? "min-h-9" : "min-h-12"
               } ${
                 action.destructive
-                  ? "rizz-action-row--danger text-[#f23f43] hover:bg-[#da373c] hover:text-white"
-                  : "text-[#dbdee1] hover:bg-white/[0.08] hover:text-white"
+                  ? "rizz-action-row--danger text-danger hover:bg-danger hover:text-danger-contrast"
+                  : "text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground"
               }`}
             >
               <span
                 className={`rizz-action-icon grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
                   action.destructive
-                    ? "bg-[#f23f43]/10 text-[#f23f43] group-hover:bg-white/15 group-hover:text-white"
-                    : "bg-white/[0.055] text-[#b5bac1] group-hover:bg-white/10 group-hover:text-white"
+                    ? "bg-danger/10 text-danger group-hover:bg-foreground/15 group-hover:text-primary-contrast"
+                    : "bg-foreground/[0.055] text-muted-foreground group-hover:bg-foreground/10 group-hover:text-foreground"
                 }`}
               >
                 <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -332,7 +332,7 @@ export function MessageActionMenu({
         );
       })}
       {actions.length === 0 && (
-        <p className="px-2 py-3 text-[13px] text-[#949ba4]">No actions available</p>
+        <p className="px-2 py-3 text-[13px] text-muted-foreground">No actions available</p>
       )}
     </div>
   );
@@ -398,7 +398,7 @@ export function MessageActionMenu({
           ) : (
             <>
               {previewHeader}
-              {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-white/[0.06]" />}
+              {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
               {renderActions(false)}
             </>
           )}
@@ -428,7 +428,7 @@ export function MessageActionMenu({
           event.preventDefault();
           firstActionRef.current?.focus();
         }}
-        className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-black/50 bg-[#111214] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.55)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95`}
+        className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1.5 shadow-[var(--shadow-2)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95`}
       >
         {menuTopBar(false)}
         {showingReactions ? (
@@ -436,7 +436,7 @@ export function MessageActionMenu({
         ) : (
           <>
             {previewHeader}
-            {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-white/[0.06]" />}
+            {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
             {renderActions(true)}
           </>
         )}

@@ -121,7 +121,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
   );
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/10 bg-black/20 p-3">
+    <div className="mt-3 rounded-2xl border border-divider bg-overlay/20 p-3">
       <div className="flex items-center gap-2">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
           <Music className="h-4 w-4" />
@@ -148,7 +148,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
             type="button"
             variant="outline"
             size="sm"
-            className="min-h-11 shrink-0 gap-1.5 border-white/10 bg-white/5 text-xs"
+            className="min-h-11 shrink-0 gap-1.5 border-divider bg-foreground/5 text-xs"
             onClick={() => setSheetOpen(true)}
           >
             <ListMusic className="h-3.5 w-3.5" /> Queue
@@ -188,7 +188,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
               size="sm"
               disabled={busy !== null}
               onClick={() => void run("skip")}
-              className="h-9 shrink-0 gap-1.5 border-white/10 bg-white/5 text-xs"
+              className="h-9 shrink-0 gap-1.5 border-divider bg-foreground/5 text-xs"
             >
               {busy === "skip" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <SkipForward className="h-3.5 w-3.5" />}
               Skip
@@ -234,7 +234,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
             </Button>
             <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
               {singingHere ? (
-                <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-success">
                   {botInCall.singing ? "Singing in call" : botInCall.note ? "In call — see note" : "In call"}
                 </span>
               ) : (
@@ -244,7 +244,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
           </div>
 
           {botInCall.note && singingHere && (
-            <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/5 px-2.5 py-1.5 text-[11px] text-amber-100">
+            <p className="mt-2 rounded-xl border border-warning bg-warning px-2.5 py-1.5 text-[11px] text-warning">
               {botInCall.note}
             </p>
           )}
@@ -254,7 +254,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
               {orderedUpcoming.slice(0, 5).map((track, index) => (
                 <li
                   key={track.id}
-                  className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-2 py-1.5"
+                  className="flex items-center gap-2 rounded-xl border border-divider bg-foreground/[0.02] px-2 py-1.5"
                 >
                   <span className="w-4 shrink-0 text-center text-[11px] font-bold tabular-nums text-muted-foreground">
                     {index + 2}
@@ -262,7 +262,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
                   {track.artwork_url ? (
                     <img src={track.artwork_url} alt="" loading="lazy" className="h-7 w-7 shrink-0 rounded-md object-cover" />
                   ) : (
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/5">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-foreground/5">
                       <Music className="h-3.5 w-3.5 text-muted-foreground" />
                     </span>
                   )}
@@ -292,7 +292,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
             aria-label="Queue a song with the music bot"
             maxLength={200}
             disabled={busy === "play"}
-            className="glass h-11 border-white/10"
+            className="glass h-11 border-divider"
           />
           <Button
             type="submit"

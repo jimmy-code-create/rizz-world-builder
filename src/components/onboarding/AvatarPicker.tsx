@@ -98,7 +98,7 @@ export function AvatarPicker({
               >
                 <img src={avatar.url} alt="" className="h-full w-full object-cover" loading="lazy" />
                 {selected && (
-                  <span className="absolute inset-0 grid place-items-center rounded-full bg-black/30 text-white">
+                  <span className="absolute inset-0 grid place-items-center rounded-full bg-overlay/30 text-foreground">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 )}

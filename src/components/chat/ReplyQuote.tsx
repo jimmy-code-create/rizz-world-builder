@@ -39,8 +39,8 @@ export function ReplyQuote({
       className={cn(
         "mb-1 flex w-full max-w-full items-center gap-1.5 overflow-hidden rounded-md border-l-2 px-2 py-1 text-left",
         deleted
-          ? "border-white/20 bg-white/[0.03]"
-          : "border-primary/70 bg-white/[0.04] hover:bg-white/[0.07]",
+          ? "border-border bg-foreground/[0.03]"
+          : "border-primary/70 bg-foreground/[0.04] hover:bg-foreground/[0.07]",
         className,
       )}
     >

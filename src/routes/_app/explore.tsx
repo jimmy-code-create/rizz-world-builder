@@ -199,8 +199,8 @@ function ExplorePage() {
                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                   />
                 )}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                  <span className="text-xs font-medium text-white">
+                <div className="absolute inset-0 bg-overlay/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                  <span className="text-xs font-medium text-foreground">
                     ❤ {formatNumber(p.like_count)}
                   </span>
                 </div>

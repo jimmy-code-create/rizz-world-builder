@@ -88,7 +88,7 @@ export function ForumSortMenu({
           <span className="hidden sm:inline">{current.label}</span>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="glass-strong w-52 border-white/10">
+      <DropdownMenuContent align="end" className="glass-strong w-52 border-divider">
         <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
           Sort threads
         </DropdownMenuLabel>
@@ -196,7 +196,7 @@ export function ForumViewOptions({
           <SlidersHorizontal className="h-4 w-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="glass-strong max-h-[70dvh] w-72 overflow-y-auto border-white/10 p-3">
+      <PopoverContent align="end" className="glass-strong max-h-[70dvh] w-72 overflow-y-auto border-divider p-3">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           How you read this forum
         </p>

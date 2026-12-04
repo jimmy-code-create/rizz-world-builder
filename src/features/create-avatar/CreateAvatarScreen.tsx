@@ -85,14 +85,14 @@ export function CreateAvatarScreen() {
           type="button"
           onClick={() => nav({ to: "/settings" })}
           aria-label="Back"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-2 text-muted-foreground hover:text-foreground"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-divider bg-surface-2 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold">Create Avatar</h1>
       </div>
 
-      <div className="mt-3 flex gap-1 rounded-2xl border border-white/[0.07] bg-surface-2 p-1">
+      <div className="mt-3 flex gap-1 rounded-2xl border border-divider bg-surface-2 p-1">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -121,7 +121,7 @@ export function CreateAvatarScreen() {
           {/* The stage: the person, arms down and full length, with their cat at
               their feet — the same scene the Flexes card shows, so what is built
               here is what shows on the profile. */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(120%_90%_at_50%_12%,#24261b_0%,#151518_55%,#101012_100%)]">
+          <div className="relative overflow-hidden rounded-2xl border border-divider bg-[radial-gradient(120%_90%_at_50%_12%,#24261b_0%,#151518_55%,#101012_100%)]">
             <div className="h-[58dvh] min-h-[360px] w-full">
               <AvatarModel3D
                 config={config}
@@ -134,7 +134,7 @@ export function CreateAvatarScreen() {
               <button
                 type="button"
                 onClick={() => setTab("pets")}
-                className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-white/12 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground backdrop-blur"
+                className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground backdrop-blur"
               >
                 No pet yet — make one
               </button>
@@ -200,7 +200,7 @@ export function CreateAvatarScreen() {
           )}
 
           {!capabilities.outfit && capabilities.skin && !bodyFor(config.body).wardrobe && (
-            <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+            <section className="rounded-2xl border border-divider bg-surface-2 p-3">
               <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                 Clothes
               </p>
@@ -212,7 +212,7 @@ export function CreateAvatarScreen() {
           )}
 
           {capabilities.glasses && (
-            <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+            <section className="rounded-2xl border border-divider bg-surface-2 p-3">
               <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                 Glasses
               </p>
@@ -223,8 +223,8 @@ export function CreateAvatarScreen() {
                 className={cn(
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.glasses
-                    ? "border-primary/60 bg-primary/10 text-foreground"
-                    : "border-white/10 bg-[#141416] text-muted-foreground hover:border-white/25",
+                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    : "border-divider bg-surface-2 text-muted-foreground hover:border-border",
                 )}
               >
                 {config.glasses ? "Wearing glasses" : "No glasses"}
@@ -259,7 +259,7 @@ export function CreateAvatarScreen() {
           )}
 
           {canBeard && (
-            <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+            <section className="rounded-2xl border border-divider bg-surface-2 p-3">
               <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                 Facial hair
               </p>
@@ -270,8 +270,8 @@ export function CreateAvatarScreen() {
                 className={cn(
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.beard
-                    ? "border-primary/60 bg-primary/10 text-foreground"
-                    : "border-white/10 bg-[#141416] text-muted-foreground hover:border-white/25",
+                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    : "border-divider bg-surface-2 text-muted-foreground hover:border-border",
                 )}
               >
                 {config.beard ? "Beard on" : "Clean shave"}
@@ -290,7 +290,7 @@ export function CreateAvatarScreen() {
           <button
             type="button"
             onClick={() => setConfig(DEFAULT_AVATAR)}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-surface-2 text-[12.5px] font-semibold text-muted-foreground hover:text-foreground"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-divider bg-surface-2 text-[12.5px] font-semibold text-muted-foreground hover:text-foreground"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset
@@ -313,7 +313,7 @@ function ChoiceRow({
   onPick: (id: string) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+    <section className="rounded-2xl border border-divider bg-surface-2 p-3">
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
         {title}
       </p>
@@ -330,13 +330,13 @@ function ChoiceRow({
                 "flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors",
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
-                  : "border-white/12 text-muted-foreground hover:border-white/25 hover:text-foreground",
+                  : "border-divider text-muted-foreground hover:border-border hover:text-foreground",
               )}
             >
               {entry.swatch && (
                 <span
                   aria-hidden="true"
-                  className="h-3 w-3 rounded-full border border-white/20"
+                  className="h-3 w-3 rounded-full border border-border"
                   style={{ background: entry.swatch }}
                 />
               )}
@@ -361,7 +361,7 @@ function SwatchRow({
   onPick: (colour: string) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+    <section className="rounded-2xl border border-divider bg-surface-2 p-3">
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
         {title}
       </p>
@@ -377,7 +377,7 @@ function SwatchRow({
               aria-pressed={active}
               className={cn(
                 "h-8 w-8 rounded-full ring-offset-2 ring-offset-surface-2 transition",
-                active ? "ring-2 ring-primary" : "ring-1 ring-white/15",
+                active ? "ring-2 ring-primary" : "ring-1 ring-border",
               )}
               style={{ backgroundColor: colour }}
             />
@@ -400,7 +400,7 @@ function SliderGroup({
   onChange: (key: string, value: number) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-surface-2 p-3">
+    <section className="rounded-2xl border border-divider bg-surface-2 p-3">
       <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
         {title}
       </p>
@@ -419,7 +419,7 @@ function SliderGroup({
                 max={100}
                 value={Math.round(value * 100)}
                 onChange={(event) => onChange(target.key, Number(event.target.value) / 100)}
-                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#c9ff3d]"
+                className="mt-1 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#c9ff3d]"
               />
             </label>
           );

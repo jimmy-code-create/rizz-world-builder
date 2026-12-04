@@ -151,8 +151,8 @@ export function LiveAudienceDock({
 
   const panel = (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-center gap-2 border-b border-white/10 px-3.5 py-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff5d68]/35 bg-[#ff5d68]/10 px-2 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#ff8a91]">
+      <header className="flex shrink-0 items-center gap-2 border-b border-divider px-3.5 py-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/35 bg-danger/10 px-2 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-danger">
           <span className="live-dot h-1.5 w-1.5" />
           Live chat
         </span>
@@ -166,7 +166,7 @@ export function LiveAudienceDock({
             onClick={copyLink}
             aria-label="Copy live invite link"
             title="Copy live invite link"
-            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-divider text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
@@ -189,7 +189,7 @@ export function LiveAudienceDock({
       </header>
 
       {live.isHost ? (
-        <div className="shrink-0 border-b border-white/8 px-3.5 py-2.5">
+        <div className="shrink-0 border-b border-divider px-3.5 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -197,7 +197,7 @@ export function LiveAudienceDock({
               className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[10px] font-semibold transition-colors ${
                 live.settings.requests
                   ? "border-primary/35 bg-primary/10 text-primary"
-                  : "border-white/10 bg-white/[0.03] text-muted-foreground"
+                  : "border-divider bg-foreground/[0.03] text-muted-foreground"
               }`}
             >
               <UserPlus className="h-3 w-3" />
@@ -210,7 +210,7 @@ export function LiveAudienceDock({
                   chatAudience: live.settings.chatAudience === "everyone" ? "stage" : "everyone",
                 })
               }
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-divider bg-foreground/[0.03] px-2.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <MessageCircle className="h-3 w-3" />
               {live.settings.chatAudience === "everyone" ? "Chat: everyone" : "Chat: stage"}
@@ -218,7 +218,7 @@ export function LiveAudienceDock({
             <button
               type="button"
               onClick={() => live.updateSettings({ soundBed: nextSound.id })}
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-divider bg-foreground/[0.03] px-2.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <Music2 className="h-3 w-3" />
               {liveSoundBedLabel(live.settings.soundBed)}
@@ -230,7 +230,7 @@ export function LiveAudienceDock({
               className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[10px] font-semibold transition-colors ${
                 live.pinnedBounty
                   ? "border-primary/45 bg-primary/10 text-primary"
-                  : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                  : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
               }`}
             >
               <PawPrint className="h-3 w-3" />
@@ -240,7 +240,7 @@ export function LiveAudienceDock({
               type="button"
               onClick={live.toggleAmbience}
               aria-label={live.ambienceMuted ? "Turn sound bed back on" : "Mute the sound bed"}
-              className="grid h-7 w-7 place-items-center rounded-full border border-white/10 text-muted-foreground transition-colors hover:text-foreground"
+              className="grid h-7 w-7 place-items-center rounded-full border border-divider text-muted-foreground transition-colors hover:text-foreground"
             >
               {live.ambienceMuted ? (
                 <VolumeX className="h-3 w-3" />
@@ -251,7 +251,7 @@ export function LiveAudienceDock({
           </div>
         </div>
       ) : (
-        <div className="shrink-0 border-b border-white/8 px-3.5 py-2.5">
+        <div className="shrink-0 border-b border-divider px-3.5 py-2.5">
           {live.isOnStage ? (
             <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.08] px-2.5 py-2">
               <Sparkles className="h-4 w-4 shrink-0 text-primary" />
@@ -293,7 +293,7 @@ export function LiveAudienceDock({
               Wanna come on live?
             </button>
           ) : (
-            <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-center text-[10px] text-muted-foreground">
+            <p className="rounded-xl border border-divider bg-foreground/[0.02] px-3 py-2 text-center text-[10px] text-muted-foreground">
               The host has requests off right now.
             </p>
           )}
@@ -308,7 +308,7 @@ export function LiveAudienceDock({
           {live.requests.map((request) => (
             <div
               key={request.userId}
-              className="rounded-xl border border-white/10 bg-[#17131f] p-2.5"
+              className="rounded-xl border border-divider bg-surface-3 p-2.5"
             >
               <div className="flex items-center gap-2">
                 <Avatar className="h-8 w-8 ring-1 ring-primary/35">
@@ -323,7 +323,7 @@ export function LiveAudienceDock({
                 </div>
               </div>
               {request.note && (
-                <p className="mt-1.5 rounded-lg bg-black/25 px-2 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 rounded-lg bg-overlay/25 px-2 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
                   “{request.note}”
                 </p>
               )}
@@ -341,7 +341,7 @@ export function LiveAudienceDock({
                   size="sm"
                   variant="outline"
                   onClick={() => live.decline(request)}
-                  className="h-7 border-white/10 bg-transparent px-2 text-[10px] text-muted-foreground hover:text-foreground"
+                  className="h-7 border-divider bg-transparent px-2 text-[10px] text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3 w-3" /> Not yet
                 </Button>
@@ -352,7 +352,7 @@ export function LiveAudienceDock({
       )}
 
       {stagePeople.length > 0 && (
-        <div className="shrink-0 border-b border-white/8 px-3.5 py-2">
+        <div className="shrink-0 border-b border-divider px-3.5 py-2">
           <div className="flex items-center gap-1.5">
             <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
               On stage
@@ -361,7 +361,7 @@ export function LiveAudienceDock({
               {stagePeople.slice(0, 5).map((participant) => (
                 <Avatar
                   key={participant.user_id}
-                  className="h-5 w-5 ring-2 ring-[#141019]"
+                  className="h-5 w-5 ring-2 ring-surface"
                 >
                   <AvatarImage src={participant.user?.avatar_url ?? undefined} />
                   <AvatarFallback className="bg-primary/20 text-[8px] font-black text-primary">
@@ -407,7 +407,7 @@ export function LiveAudienceDock({
                 <div key={message.id} className="flex items-start gap-2">
                   <Avatar className="mt-0.5 h-6 w-6 shrink-0">
                     <AvatarImage src={message.avatarUrl ?? undefined} />
-                    <AvatarFallback className="bg-white/10 text-[9px] font-bold">
+                    <AvatarFallback className="bg-foreground/10 text-[9px] font-bold">
                       {initial(message.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -440,7 +440,7 @@ export function LiveAudienceDock({
           event.preventDefault();
           submitChat();
         }}
-        className="shrink-0 border-t border-white/10 bg-black/20 p-2.5"
+        className="shrink-0 border-t border-divider bg-overlay/20 p-2.5"
       >
         {live.canChat ? (
           <div className="flex items-center gap-2">
@@ -451,7 +451,7 @@ export function LiveAudienceDock({
               maxLength={500}
               enterKeyHint="send"
               aria-label="Live chat message"
-              className="h-10 min-w-0 flex-1 rounded-full border border-white/10 bg-black/40 px-3.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="h-10 min-w-0 flex-1 rounded-full border border-divider bg-overlay/40 px-3.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <button
               type="submit"
@@ -463,7 +463,7 @@ export function LiveAudienceDock({
             </button>
           </div>
         ) : (
-          <p className="rounded-full border border-white/8 px-3 py-2 text-center text-[10px] text-muted-foreground">
+          <p className="rounded-full border border-divider px-3 py-2 text-center text-[10px] text-muted-foreground">
             The host opened chat to the stage only.
           </p>
         )}
@@ -477,7 +477,7 @@ export function LiveAudienceDock({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="relative flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#15121d]/95 px-4 text-[11px] font-bold text-foreground shadow-lg backdrop-blur-md transition active:scale-[0.99]"
+          className="relative flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full border border-divider bg-surface-2/95 px-4 text-[11px] font-bold text-foreground shadow-lg backdrop-blur-md transition active:scale-[0.99]"
         >
           <MessageCircle className="h-4 w-4 text-primary" />
           Live chat
@@ -487,7 +487,7 @@ export function LiveAudienceDock({
             </span>
           )}
           {live.isHost && live.requests.length > 0 && (
-            <span className="grid min-w-4 place-items-center rounded-full bg-[#ff5d68] px-1 text-[9px] font-black leading-4 text-white">
+            <span className="grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-black leading-4 text-primary-contrast">
               {live.requests.length}
             </span>
           )}
@@ -508,9 +508,9 @@ export function LiveAudienceDock({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
-          className="z-[150] flex h-[78dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 bg-[#100d17] p-0"
+          className="z-[150] flex h-[78dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-divider bg-surface-2 p-0"
         >
-          <SheetHeader className="shrink-0 border-b border-white/10 px-4 py-3 text-left">
+          <SheetHeader className="shrink-0 border-b border-divider px-4 py-3 text-left">
             <SheetTitle className="flex items-center gap-2 font-display text-base">
               <span className="live-dot h-2 w-2" />
               Live room
@@ -526,7 +526,7 @@ export function LiveAudienceDock({
   );
 
   const rail = (
-    <aside className="sticky top-0 flex w-[300px] shrink-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#100d17] shadow-[0_20px_60px_-30px_rgba(0,0,0,.9)]">
+    <aside className="sticky top-0 flex w-[300px] shrink-0 flex-col overflow-hidden rounded-3xl border border-divider bg-surface-2 shadow-[var(--shadow-2)]">
       <div className="flex max-h-[calc(100dvh-10.5rem)] min-h-[360px] flex-col">
         {panel}
       </div>
@@ -539,9 +539,9 @@ export function LiveAudienceDock({
       <Sheet open={pinOpen} onOpenChange={setPinOpen}>
         <SheetContent
           side="bottom"
-          className="z-[160] max-h-[80dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#100d17] pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="z-[160] max-h-[80dvh] overflow-y-auto rounded-t-3xl border-divider bg-surface-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-foreground/20" aria-hidden="true" />
           <SheetHeader className="text-left">
             <SheetTitle className="font-display text-xl">Pin a bounty</SheetTitle>
             <SheetDescription>
@@ -556,7 +556,7 @@ export function LiveAudienceDock({
                   live.pinBounty(null);
                   setPinOpen(false);
                 }}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] text-[12px] font-semibold text-muted-foreground hover:text-foreground"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-divider bg-foreground/[0.03] text-[12px] font-semibold text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" /> Clear the pinned bounty
               </button>
@@ -565,7 +565,7 @@ export function LiveAudienceDock({
               <p className="py-6 text-center text-xs text-muted-foreground">Loading your bounties…</p>
             ) : null}
             {!pinLoading && pinRows.length === 0 ? (
-              <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-6 text-center text-xs text-muted-foreground">
+              <p className="rounded-xl border border-divider bg-foreground/[0.02] px-3 py-6 text-center text-xs text-muted-foreground">
                 No open bounties right now. Post one from Drops, then pin it here.
               </p>
             ) : null}
@@ -584,7 +584,7 @@ export function LiveAudienceDock({
                   setPinOpen(false);
                   toast.success("Pinned to your stream");
                 }}
-                className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-left transition-colors hover:border-primary/35 hover:bg-primary/[0.06]"
+                className="flex w-full items-center gap-3 rounded-xl border border-divider bg-foreground/[0.03] px-3 py-3 text-left transition-colors hover:border-primary/35 hover:bg-primary/[0.06]"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
                   <PawPrint className="h-4 w-4" />
@@ -603,9 +603,9 @@ export function LiveAudienceDock({
       <Sheet open={requestOpen} onOpenChange={setRequestOpen}>
         <SheetContent
           side="bottom"
-          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#100d17] pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-divider bg-surface-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-foreground/20" />
           <SheetHeader className="text-left">
             <span className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-primary">
               <Sparkles className="h-3 w-3" />
@@ -620,16 +620,16 @@ export function LiveAudienceDock({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <div className="flex -space-x-2">
-              <Avatar className="h-10 w-10 ring-2 ring-[#100d17]">
+              <Avatar className="h-10 w-10 ring-2 ring-surface">
                 <AvatarImage src={profileAvatarFromParticipants(participants, liveCall?.hostId)} />
                 <AvatarFallback className="bg-primary/20 text-[11px] font-black text-primary">
                   {initial(hostNameFromParticipants(participants, liveCall?.hostId))}
                 </AvatarFallback>
               </Avatar>
-              <Avatar className="h-10 w-10 ring-2 ring-[#100d17]">
-                <AvatarFallback className="bg-white/10 text-[11px] font-black text-foreground">
+              <Avatar className="h-10 w-10 ring-2 ring-surface">
+                <AvatarFallback className="bg-foreground/10 text-[11px] font-black text-foreground">
                   you
                 </AvatarFallback>
               </Avatar>
@@ -657,7 +657,7 @@ export function LiveAudienceDock({
                   className={`rounded-full border px-2.5 py-1.5 text-[10px] font-semibold transition-colors ${
                     note === quick
                       ? "border-primary/50 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                      : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {quick}
@@ -669,7 +669,7 @@ export function LiveAudienceDock({
               onChange={(event) => setNote(event.target.value.slice(0, 140))}
               rows={3}
               placeholder="I’ve got a hot take / a question / a cat…"
-              className="composer-input mt-2 w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-[12px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="composer-input mt-2 w-full resize-none rounded-xl border border-divider bg-overlay/30 px-3 py-2.5 text-[12px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             <div className="mt-1 flex items-center justify-between text-[9px] text-muted-foreground">
               <span>The host can see who asked and why.</span>

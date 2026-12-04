@@ -119,8 +119,8 @@ await check("the scene sits over the banner but under the identity row", async (
   assert.ok(effectAt > 0, "ProfileHeader renders inline effects");
   assert.ok(identityAt > effectAt, "the effect paints before the name/avatar block");
   assert.ok(
-    header.includes('height: "calc(100cqw / 3)"'),
-    "the scene is anchored to the 3:1 banner box, not the whole header",
+    header.includes('compact ? "calc(100cqw / 4)" : "calc(100cqw / 3)"'),
+    "the scene is anchored to the banner box, including the compact 4:1 variant",
   );
 });
 

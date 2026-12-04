@@ -128,11 +128,11 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
           side="bottom"
           // z-[160] clears the full-screen voice call (z-[130]); at the sheet's
           // default layer this menu opened invisibly behind the call.
-          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#0b0714] px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-divider bg-surface-2 px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
         >
           <SheetHeader className="pb-3 pt-2 text-left">
             <SheetTitle className="flex items-center gap-2 font-display text-2xl">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-400/15 text-emerald-200">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-success text-success">
                 <Music className="h-5 w-5" />
               </span>
               Music
@@ -149,7 +149,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
           </SheetHeader>
 
           {!canUse && open && (
-            <div className="mb-4 rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm">
+            <div className="mb-4 rounded-2xl border border-warning bg-warning p-4 text-sm">
               <p className="font-bold">MUSIC BOT isn&apos;t enabled here</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {bot
@@ -160,7 +160,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
           )}
 
           {!inThisCall && canUse && (
-            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.07] p-3">
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-success bg-success p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">Hear it together</p>
                 <p className="text-xs text-muted-foreground">
@@ -174,7 +174,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                 onClick={() =>
                   voice?.joinChannel({ id: roomId, realmId, name: roomName ?? "Voice channel" })
                 }
-                className="h-10 shrink-0 gap-2 bg-emerald-400 px-4 text-black hover:bg-emerald-300"
+                className="h-10 shrink-0 gap-2 bg-success px-4 text-primary-contrast hover:bg-success"
               >
                 <Mic className="h-4 w-4" /> {joining ? "Joining…" : "Join VC"}
               </Button>
@@ -182,8 +182,8 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
           )}
 
           {canUse && current && (
-            <div className="mb-4 rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-400/[0.12] to-emerald-400/[0.05] p-4">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+            <div className="mb-4 rounded-2xl border border-success/40 bg-success/10 p-4">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-success">
                 Now playing
               </p>
               <MusicPlayer
@@ -215,7 +215,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                   size="sm"
                   disabled={busy !== null}
                   onClick={() => void run("skip")}
-                  className="h-10 shrink-0 gap-1.5 border-white/10 bg-white/5 text-xs"
+                  className="h-10 shrink-0 gap-1.5 border-divider bg-foreground/5 text-xs"
                 >
                   {busy === "skip" ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -271,7 +271,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                   variant="outline"
                   size="sm"
                   onClick={() => setQueueOpen(true)}
-                  className="ml-auto h-10 shrink-0 gap-1.5 border-white/10 bg-white/5 text-xs"
+                  className="ml-auto h-10 shrink-0 gap-1.5 border-divider bg-foreground/5 text-xs"
                 >
                   <ListMusic className="h-3.5 w-3.5" /> Queue ({tracks.length})
                 </Button>
@@ -289,7 +289,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
           )}
 
           {canUse && !current && (
-            <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center">
+            <div className="mb-4 rounded-2xl border border-divider bg-foreground/[0.02] p-6 text-center">
               <Music className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
               <p className="text-sm font-bold">Nothing queued</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -307,7 +307,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                 {orderedUpcoming.slice(0, 5).map((track, index) => (
                   <li
                     key={track.id}
-                    className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-2 py-1.5"
+                    className="flex items-center gap-2 rounded-xl border border-divider bg-foreground/[0.02] px-2 py-1.5"
                   >
                     <span className="w-4 shrink-0 text-center text-[11px] font-bold tabular-nums text-muted-foreground">
                       {index + 2}
@@ -320,7 +320,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                         className="h-8 w-8 shrink-0 rounded-md object-cover"
                       />
                     ) : (
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white/5">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-foreground/5">
                         <Music className="h-3.5 w-3.5 text-muted-foreground" />
                       </span>
                     )}
@@ -357,7 +357,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
                 aria-label="Queue a song with the music bot"
                 maxLength={200}
                 disabled={busy === "play"}
-                className="glass h-11 border-white/10"
+                className="glass h-11 border-divider"
               />
               <Button
                 type="submit"

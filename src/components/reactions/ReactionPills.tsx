@@ -206,7 +206,7 @@ export function ReactionPills({
                 ? "font-bold super-reaction-in"
                 : group.mine
                   ? "border-primary/45 bg-primary/[0.10] font-semibold text-primary hover:bg-primary/[0.16]"
-                  : "border-white/[0.10] bg-white/[0.05] font-semibold text-[#e6e6e6] hover:border-white/20 hover:bg-white/[0.08]",
+                  : "border-divider bg-foreground/[0.05] font-semibold text-[#e6e6e6] hover:border-border hover:bg-foreground/[0.08]",
             )}
           >
             {id ? (
@@ -284,7 +284,7 @@ export function ReactionTray({
   return (
     <>
       {open ? (
-        <div className="flex items-center gap-1 rounded-full border border-white/10 bg-card px-1.5 py-1 shadow-xl backdrop-blur">
+        <div className="flex items-center gap-1 rounded-full border border-divider bg-card px-1.5 py-1 shadow-xl backdrop-blur">
           {quick.map((glyph) => (
             <button
               key={glyph}
@@ -303,7 +303,7 @@ export function ReactionTray({
             type="button"
             onClick={openPicker}
             aria-label="More reactions"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-muted-foreground hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground/[0.08] text-muted-foreground hover:text-foreground"
           >
             <Plus className="h-4 w-4" />
           </button>

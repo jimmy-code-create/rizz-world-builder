@@ -87,7 +87,7 @@ export function PollDialog({ open, onOpenChange, realmId, roomId, dmUserId, grou
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10">
+      <DialogContent className="glass-strong border-divider">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <BarChart3 className="h-5 w-5 text-primary" /> New poll
@@ -101,7 +101,7 @@ export function PollDialog({ open, onOpenChange, realmId, roomId, dmUserId, grou
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="Pizza tonight?"
             maxLength={200}
-            className="glass mt-1.5 border-white/10"
+            className="glass mt-1.5 border-divider"
           />
         </label>
 
@@ -113,7 +113,7 @@ export function PollDialog({ open, onOpenChange, realmId, roomId, dmUserId, grou
             rows={4}
             maxLength={400}
             placeholder={"Yes\nNo\nOnly if it is free"}
-            className="glass mt-1.5 w-full resize-none rounded-xl border border-white/10 px-3 py-2 text-sm text-foreground"
+            className="glass mt-1.5 w-full resize-none rounded-xl border border-divider px-3 py-2 text-sm text-foreground"
           />
         </label>
 
@@ -127,7 +127,7 @@ export function PollDialog({ open, onOpenChange, realmId, roomId, dmUserId, grou
             <select
               value={minutes}
               onChange={(event) => setMinutes(Number(event.target.value))}
-              className="glass ml-1 rounded-lg border border-white/10 px-2 py-1 text-sm text-foreground"
+              className="glass ml-1 rounded-lg border border-divider px-2 py-1 text-sm text-foreground"
             >
               {CLOSES_OPTIONS.map((option) => (
                 <option key={option.minutes} value={option.minutes}>{option.label}</option>

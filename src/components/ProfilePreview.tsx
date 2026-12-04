@@ -367,16 +367,16 @@ export function ProfilePreviewDialog({
         // the sheet keeps one height while the row arrives instead of growing
         // upward under the thumb.
         <div className="animate-pulse" aria-hidden="true">
-          <div className="aspect-[3/1] w-full bg-white/[0.06]" />
+          <div className="aspect-[3/1] w-full bg-foreground/[0.06]" />
           <div className="px-3.5 pb-4 pt-2.5">
-            <div className="-mt-9 ml-1 h-16 w-16 rounded-full bg-white/10 ring-[5px] ring-[#111214]" />
-            <div className="mt-2 h-5 w-32 rounded bg-white/[0.06]" />
-            <div className="mt-2 h-3.5 w-24 rounded bg-white/[0.06]" />
-            <div className="mt-3 h-11 w-full rounded-xl bg-white/[0.05]" />
-            <div className="mt-2 h-11 w-full rounded-xl bg-white/[0.05]" />
-            <div className="mt-2 h-24 w-full rounded-2xl bg-white/[0.04]" />
-            <div className="mt-2 h-10 w-full rounded-2xl bg-white/[0.03]" />
-            <div className="mt-2 h-24 w-full rounded-2xl bg-white/[0.04]" />
+            <div className="-mt-9 ml-1 h-16 w-16 rounded-full bg-foreground/10 ring-[5px] ring-surface-2" />
+            <div className="mt-2 h-5 w-32 rounded bg-foreground/[0.06]" />
+            <div className="mt-2 h-3.5 w-24 rounded bg-foreground/[0.06]" />
+            <div className="mt-3 h-11 w-full rounded-xl bg-foreground/[0.05]" />
+            <div className="mt-2 h-11 w-full rounded-xl bg-foreground/[0.05]" />
+            <div className="mt-2 h-24 w-full rounded-2xl bg-foreground/[0.04]" />
+            <div className="mt-2 h-10 w-full rounded-2xl bg-foreground/[0.03]" />
+            <div className="mt-2 h-24 w-full rounded-2xl bg-foreground/[0.04]" />
           </div>
         </div>
       )}
@@ -453,7 +453,7 @@ export function ProfilePreviewDialog({
                       <button
                         type="button"
                         aria-label="Profile options"
-                        className="grid h-11 w-11 place-items-center rounded-full bg-black/50 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="grid h-11 w-11 place-items-center rounded-full bg-overlay/50 text-media-text/90 backdrop-blur-sm transition-colors hover:bg-overlay/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <MoreHorizontal className="h-5 w-5" />
                       </button>
@@ -480,7 +480,7 @@ export function ProfilePreviewDialog({
                   type="button"
                   aria-label="Close profile preview"
                   onClick={() => onOpenChange(false)}
-                  className="grid h-11 w-11 place-items-center rounded-full bg-black/50 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="grid h-11 w-11 place-items-center rounded-full bg-overlay/50 text-media-text/90 backdrop-blur-sm transition-colors hover:bg-overlay/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -490,7 +490,7 @@ export function ProfilePreviewDialog({
             avatarDecoration={wornEffects.data?.avatar_decoration?.slug ?? null}
             profileEffect={wornEffects.data?.profile_effect?.slug ?? null}
             effectOnce
-            surface={previewBanner?.profileBackground ? previewBanner.surface : "#111214"}
+            surface={previewBanner?.profileBackground ? previewBanner.surface : "var(--surface-2)"}
             gutter="14px"
             compact
             onBannerPointerDown={beginSheetDrag}
@@ -518,7 +518,7 @@ export function ProfilePreviewDialog({
                     variant="outline"
                     aria-label={following.data ? "Unfollow" : "Follow"}
                     title={following.data ? "Unfollow" : "Follow"}
-                    className={`h-11 shrink-0 gap-1.5 border-white/15 px-3 text-[13px] font-bold transition-colors active:bg-white/[0.1] ${following.data ? "bg-white/[0.06] text-foreground" : "text-foreground hover:bg-white/[0.06]"}`}
+                    className={`h-11 shrink-0 gap-1.5 border-divider px-3 text-[13px] font-bold transition-colors active:bg-foreground/[0.1] ${following.data ? "bg-foreground/[0.06] text-foreground" : "text-foreground hover:bg-foreground/[0.06]"}`}
                   >
                     {following.data ? (
                       <UserCheck className="h-4 w-4" />
@@ -537,7 +537,7 @@ export function ProfilePreviewDialog({
                     mood={knockMood}
                     variant="button"
                     label="Knock"
-                    className="h-11 shrink-0 gap-1.5 border-white/15 px-3 text-[13px] font-bold text-foreground hover:bg-white/[0.06]"
+                    className="h-11 shrink-0 gap-1.5 border-divider px-3 text-[13px] font-bold text-foreground hover:bg-foreground/[0.06]"
                   />
                 )}
               </div>
@@ -546,12 +546,12 @@ export function ProfilePreviewDialog({
             <Button
               onClick={handleViewProfile}
               variant="outline"
-              className="h-11 w-full border-white/15 bg-white/[0.02] text-[13px] font-bold text-foreground transition-colors hover:bg-white/[0.06] active:bg-white/[0.1]"
+              className="h-11 w-full border-divider bg-foreground/[0.02] text-[13px] font-bold text-foreground transition-colors hover:bg-foreground/[0.06] active:bg-foreground/[0.1]"
             >
               View Full Profile
             </Button>
 
-            <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+            <section className="rounded-2xl border border-divider bg-foreground/[0.03] p-3.5">
               <div className="flex items-center gap-1.5">
                 <UserRound
                   className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
@@ -573,7 +573,7 @@ export function ProfilePreviewDialog({
             </section>
 
             {/* Member since: one compact, clearly separate row. */}
-            <div className="flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.02] px-3.5 py-2.5">
               <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <p className="min-w-0 truncate text-[12px] text-muted-foreground">
                 Member since{" "}
@@ -589,7 +589,7 @@ export function ProfilePreviewDialog({
                 </h4>
                 <span className="text-[10px] text-muted-foreground">Lifetime</span>
               </div>
-              <div className="grid grid-cols-4 divide-x divide-white/[0.06] rounded-2xl border border-white/10 bg-white/[0.035] py-2.5 text-center">
+              <div className="grid grid-cols-4 divide-x divide-divider rounded-2xl border border-divider bg-foreground/[0.035] py-2.5 text-center">
                 {(
                   [
                     { id: "posts", label: "Posts", value: p.post_count, Icon: Hash, accent: false },
@@ -620,7 +620,7 @@ export function ProfilePreviewDialog({
                     <Icon
                       className={
                         accent
-                          ? "mx-auto h-3 w-3 text-[#ff2d3f]"
+                          ? "mx-auto h-3 w-3 text-danger"
                           : "mx-auto h-3 w-3 text-muted-foreground/80"
                       }
                       aria-hidden="true"
@@ -628,7 +628,7 @@ export function ProfilePreviewDialog({
                     <p
                       className={
                         accent
-                          ? "mt-1 truncate font-display text-[15px] font-bold leading-none tabular-nums text-[#ff2d3f]"
+                          ? "mt-1 truncate font-display text-[15px] font-bold leading-none tabular-nums text-danger"
                           : "mt-1 truncate font-display text-[15px] font-bold leading-none tabular-nums text-foreground"
                       }
                     >
@@ -685,7 +685,7 @@ export function ProfilePreviewDialog({
               else settleSheet();
             }}
             animate={sheet}
-            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-[#0b0b0c] pb-[max(env(safe-area-inset-bottom),0.5rem)]"
+            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-background pb-[max(env(safe-area-inset-bottom),0.5rem)]"
             style={
               previewBanner?.profileBackground
                 ? { background: previewBanner.profileBackground }
@@ -700,10 +700,10 @@ export function ProfilePreviewDialog({
               className="absolute left-1/2 top-0 z-50 -translate-x-1/2 cursor-grab touch-none select-none px-4 pb-4 pt-2 active:cursor-grabbing"
             >
               <span
-                className="flex h-4 w-10 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm"
+                className="flex h-4 w-10 items-center justify-center rounded-full bg-overlay/40 backdrop-blur-sm"
                 aria-hidden="true"
               >
-                <span className="block h-1 w-6 rounded-full bg-white/80" />
+                <span className="block h-1 w-6 rounded-full bg-surface/80" />
               </span>
               <span className="sr-only">Drag down to close</span>
             </div>
@@ -731,7 +731,7 @@ export function ProfilePreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         hideClose
-        className="popout-card gap-0 overflow-hidden rounded-2xl border-white/[0.06] bg-[#111214] p-0 shadow-2xl sm:w-[400px] sm:max-w-[400px]"
+        className="popout-card gap-0 overflow-hidden rounded-2xl border-divider bg-surface p-0 shadow-2xl sm:w-[400px] sm:max-w-[400px]"
         style={
           previewBanner?.profileBackground
             ? { background: previewBanner.profileBackground }

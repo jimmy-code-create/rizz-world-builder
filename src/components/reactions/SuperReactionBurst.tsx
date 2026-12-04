@@ -99,7 +99,7 @@ export function SuperReactionBurst({
               className="h-24 w-24 select-none object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
             />
           ) : (
-            <span className="grid h-24 w-24 place-items-center rounded-[2rem] border border-white/15 bg-[#111113]/95 text-6xl shadow-[0_10px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm">
+            <span className="grid h-24 w-24 place-items-center rounded-[2rem] border border-divider bg-[#111113]/95 text-6xl shadow-[0_10px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm">
               <ReactionKeyGlyph reactionKey={burst.key} />
             </span>
           )}

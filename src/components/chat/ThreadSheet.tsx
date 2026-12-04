@@ -105,9 +105,9 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="glass-strong flex w-full flex-col gap-0 border-white/10 p-0 sm:max-w-md"
+        className="glass-strong flex w-full flex-col gap-0 border-divider p-0 sm:max-w-md"
       >
-        <SheetHeader className="shrink-0 border-b border-white/10 px-4 py-3 text-left">
+        <SheetHeader className="shrink-0 border-b border-divider px-4 py-3 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-base">
             <MessagesSquare className="h-4 w-4 text-primary" /> Thread
           </SheetTitle>
@@ -116,7 +116,7 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <div
             id="thread-root"
-            className={`rounded-2xl border border-white/10 bg-white/[0.04] p-3 ${
+            className={`rounded-2xl border border-divider bg-foreground/[0.04] p-3 ${
               highlighted === root.id ? "chat-jump-highlight" : ""
             }`}
           >
@@ -185,7 +185,7 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
                       });
                       inputRef.current?.focus();
                     }}
-                    className="absolute right-1.5 top-1.5 hidden h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground group-hover:grid"
+                    className="absolute right-1.5 top-1.5 hidden h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground group-hover:grid"
                   >
                     <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -226,7 +226,7 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
         </div>
 
         {replyTo && (
-          <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-3 py-2">
+          <div className="flex shrink-0 items-center gap-2 border-t border-divider px-3 py-2">
             <CornerUpLeft className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -251,7 +251,7 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
         )}
 
         <form
-          className="flex shrink-0 items-center gap-2 border-t border-white/10 px-3 py-3"
+          className="flex shrink-0 items-center gap-2 border-t border-divider px-3 py-3"
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -263,7 +263,7 @@ export function ThreadSheet({ open, onOpenChange, root, realmId, roomId }: Threa
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Reply in thread"
             maxLength={500}
-            className="glass border-white/10"
+            className="glass border-divider"
           />
           <Button
             type="submit"

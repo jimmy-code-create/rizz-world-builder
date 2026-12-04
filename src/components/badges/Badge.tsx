@@ -330,7 +330,7 @@ export function Badge({
             {art}
           </span>
         </TooltipTrigger>
-        <TooltipContent side="top" className="glass-strong border-white/10">
+        <TooltipContent side="top" className="glass-strong border-divider">
           {labelNode}
         </TooltipContent>
       </Tooltip>
@@ -441,7 +441,7 @@ export function BadgePill({
       aria-label="Badges"
       className={cn(
         "inline-flex max-w-full shrink-0 items-center whitespace-nowrap rounded-full",
-        "border border-white/[0.07] bg-white/[0.055] px-2 py-1",
+        "border border-divider bg-foreground/[0.055] px-2 py-1",
         className,
       )}
       style={{ gap: `${gap}px` }}

@@ -111,10 +111,12 @@ function setManifest(mode: ResolvedThemeMode) {
 }
 
 function resolvedBackground(): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const computed = getComputedStyle(document.documentElement);
+  const value = computed.getPropertyValue("--bg").trim();
   // A token scope that is still settling (or an old browser) should never blank
-  // the status bar. These are the two true end-points of the system.
-  return value || (document.documentElement.dataset.mode === "light" ? "#ffffff" : "#09090b");
+  // the status bar. The body background is painted from the same theme, so it
+  // is the safest concrete fallback.
+  return value || computed.backgroundColor || "Canvas";
 }
 
 export function applyTheme(

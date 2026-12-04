@@ -143,9 +143,9 @@ export function GiftOverlayPlayer() {
           onPointerDown={handlePause}
           onPointerUp={handleResume}
           onPointerCancel={handleResume}
-          className="pointer-events-auto absolute inset-0 overflow-hidden bg-[#07030d]"
+          className="pointer-events-auto absolute inset-0 overflow-hidden bg-overlay"
         >
-          <Suspense fallback={<div className="absolute inset-0 bg-[#07030d]" />}>
+          <Suspense fallback={<div className="absolute inset-0 bg-overlay" />}>
             <RocketLaunch
               gift={gift}
               sender={sender}

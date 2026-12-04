@@ -347,7 +347,7 @@ export function GameLauncher({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="z-[170] h-[90dvh] max-h-[900px] border-t border-white/10 bg-[#0f0f12] p-0"
+        className="z-[170] h-[90dvh] max-h-[900px] border-t border-divider bg-surface p-0"
       >
         <div className="flex flex-col h-full">
           {/* Header */}
@@ -363,14 +363,14 @@ export function GameLauncher({
                 <>
                   <button
                     onClick={shareGameInvite}
-                    className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors flex items-center gap-1.5"
+                    className="h-9 px-3 rounded-full hover:bg-foreground/10 text-sm font-medium transition-colors flex items-center gap-1.5"
                   >
                     <Share2 className="h-4 w-4" />
                     Invite
                   </button>
                   <button
                     onClick={handleBackToList}
-                    className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors"
+                    className="h-9 px-3 rounded-full hover:bg-foreground/10 text-sm font-medium transition-colors"
                   >
                     Back
                   </button>
@@ -378,14 +378,14 @@ export function GameLauncher({
               ) : (
                 <button
                   onClick={() => setShowSearch(!showSearch)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                  className="h-9 w-9 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                 >
                   <SearchIcon className="h-5 w-5" />
                 </button>
               )}
               <button
                 onClick={() => onOpenChange(false)}
-                className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                className="h-9 w-9 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -404,7 +404,7 @@ export function GameLauncher({
                 placeholder="Search games..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-white/5 border-white/10"
+                className="bg-foreground/5 border-divider"
               />
             </motion.div>
           )}
@@ -420,7 +420,7 @@ export function GameLauncher({
                     className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                       selectedCategory === cat
                         ? "bg-primary text-primary-foreground"
-                        : "bg-white/5 hover:bg-white/10"
+                        : "bg-foreground/5 hover:bg-foreground/10"
                     }`}
                   >
                     {cat}
@@ -534,7 +534,7 @@ export function GameLauncher({
                 )}
 
                 {/* Coming Soon Section */}
-                <div className="mt-8 p-6 rounded-2xl bg-surface-2 border border-white/10 text-center">
+                <div className="mt-8 p-6 rounded-2xl bg-surface-2 border border-divider text-center">
                   <Trophy className="h-12 w-12 mx-auto mb-3 text-primary/60" />
                   <h3 className="font-semibold mb-2">Want More Games?</h3>
                   <p className="text-sm text-muted-foreground mb-4">
@@ -560,7 +560,7 @@ function GameCard({ game, onPlay }: { game: Game; onPlay: (game: Game) => void }
       onClick={() => onPlay(game)}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className="group relative overflow-hidden rounded-2xl bg-surface-2 border border-white/10 hover:border-primary/40 transition-all p-4 text-left"
+      className="group relative overflow-hidden rounded-2xl bg-surface-2 border border-divider hover:border-primary/40 transition-all p-4 text-left"
     >
       {/* Game Thumbnail */}
       <div className="flex items-start gap-4 mb-3">
@@ -597,7 +597,7 @@ function GameCard({ game, onPlay }: { game: Game; onPlay: (game: Game) => void }
       </div>
 
       {/* Play Button Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity grid place-items-center">
+      <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity grid place-items-center">
         <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center shadow-lg">
           <ExternalLink className="h-5 w-5" />
         </div>

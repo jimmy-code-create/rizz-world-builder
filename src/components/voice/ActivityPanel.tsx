@@ -61,7 +61,7 @@ export function ActivityPanel({
           <button
             type="button"
             onClick={onReopen}
-            className="min-h-[44px] min-w-0 flex-1 truncate rounded-xl px-2 text-left text-sm font-semibold hover:bg-white/5"
+            className="min-h-[44px] min-w-0 flex-1 truncate rounded-xl px-2 text-left text-sm font-semibold hover:bg-foreground/5"
           >
             {activity.gameName} — reopen
           </button>
@@ -69,7 +69,7 @@ export function ActivityPanel({
             type="button"
             onClick={onLeave}
             aria-label="Leave game"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -79,11 +79,11 @@ export function ActivityPanel({
   }
 
   const helper = builtin ? (
-    <div className="shrink-0 border-t border-white/[0.06] px-3 py-2 text-[11px] leading-snug text-muted-foreground">
+    <div className="shrink-0 border-t border-divider px-3 py-2 text-[11px] leading-snug text-muted-foreground">
       Runs inside RIZZ — no sign-up, no lobby. Everyone in the call can join from the banner.
     </div>
   ) : entry && entry.type !== "embed" ? (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-white/[0.06] px-3 py-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-divider px-3 py-2">
       {activity.roomCode ? (
         <>
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -117,7 +117,7 @@ export function ActivityPanel({
           width={96}
           height={96}
           loading="lazy"
-          className="ml-auto h-24 w-24 rounded-xl border border-white/10 bg-white"
+          className="ml-auto h-24 w-24 rounded-xl border border-divider bg-surface"
         />
       )}
     </div>
@@ -125,8 +125,8 @@ export function ActivityPanel({
 
   return (
     <div className="hidden w-[380px] shrink-0 md:block">
-      <div className="sticky top-2 flex h-[68dvh] flex-col overflow-hidden rounded-3xl border border-white/10 bg-card">
-        <div className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] px-3 py-2">
+      <div className="sticky top-2 flex h-[68dvh] flex-col overflow-hidden rounded-3xl border border-divider bg-card">
+        <div className="flex shrink-0 items-center gap-2 border-b border-divider px-3 py-2">
           <GameIcon icon={activity.gameIcon} size={22} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold">{activity.gameName}</span>
@@ -140,7 +140,7 @@ export function ActivityPanel({
             onClick={onExpand}
             aria-label="Play full screen over the call"
             title="Full screen with voice on top"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
           >
             <Expand className="h-4 w-4" />
           </button>
@@ -161,7 +161,7 @@ export function ActivityPanel({
               rel="noopener noreferrer"
               aria-label={`Open ${activity.gameName} in a new tab`}
               title="Open in a new tab"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ExternalLink className="h-4 w-4" />
             </a>
@@ -170,7 +170,7 @@ export function ActivityPanel({
             type="button"
             onClick={onMinimize}
             aria-label="Minimize game"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
           >
             <Minimize2 className="h-4 w-4" />
           </button>
@@ -237,7 +237,7 @@ export function JoinGameBanner({
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/10"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10"
       >
         <X className="h-4 w-4" />
       </button>

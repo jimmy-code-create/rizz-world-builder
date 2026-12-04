@@ -91,11 +91,14 @@ await check("Discord anatomy: shared banner, avatar, presence dot, sections", as
     !card.includes("dragConstraints={{ top: 0, bottom: 0 }}"),
     "a 0px origin cannot spring the release back before the close",
   );
-  assert.ok(card.includes("bg-[#111214]"), "the card uses Discord's popout colour");
+  assert.ok(
+    card.includes("rounded-2xl border-divider bg-surface p-0"),
+    "the card uses the theme surface token instead of a fixed popout colour",
+  );
 
   assert.ok(
-    profileHeader.includes('aspectRatio: "3 / 1"'),
-    "the banner keeps one wide ratio on every surface",
+    profileHeader.includes('compact ? "4 / 1" : "3 / 1"'),
+    "the banner keeps a wide ratio, flatter in the compact sheet",
   );
   assert.ok(profileHeader.includes("overflow-hidden"), "banner art is clipped");
   assert.ok(profileHeader.includes("<AvatarImage src={avatarSrc}"), "the header owns the avatar");
@@ -167,7 +170,7 @@ await check("the sheet drags as one surface, so no bare theme strip can open up"
     "the Radix box paints nothing of its own",
   );
   const dragged = card.slice(card.indexOf("if (isMobile)"), card.indexOf("<Dialog open={open}"));
-  assert.ok(dragged.includes("rounded-t-3xl bg-[#0b0b0c]"), "the dragged layer owns the radius");
+  assert.ok(dragged.includes("rounded-t-3xl bg-background"), "the dragged layer owns the radius and theme surface");
   assert.ok(dragged.includes("safe-area-inset-bottom"), "and the safe-area padding");
   assert.ok(
     dragged.includes("background: previewBanner.profileBackground"),
@@ -206,7 +209,7 @@ await check("the skeleton reserves the finished height", async () => {
   const skeleton = card.slice(card.indexOf("profile.isLoading"), card.indexOf("profile.isError"));
   assert.ok(skeleton.includes("h-11"), "action rows are reserved");
   assert.ok(skeleton.includes("h-24"), "bio and activity blocks are reserved");
-  assert.ok(skeleton.includes("ring-[#111214]"), "the avatar overlaps its cover here too");
+  assert.ok(skeleton.includes("ring-surface-2"), "the avatar overlaps its cover here too");
 });
 
 await check("a cover is never transparent while its photo decodes", async () => {
@@ -227,8 +230,13 @@ await check("a nested avatar never opens a second preview sheet", async () => {
 await check("the cover carries an edge vignette so it stops reading as a flat plate", async () => {
   assert.match(
     profileHeader,
-    /radial-gradient\(95% 115% at 50% 6%, rgba\(4,4,6,0\) 40%, rgba\(4,4,6,0\.6\) 100%\)/,
+    /linear-gradient\(180deg, color-mix\(in srgb, var\(--overlay\) 34%, transparent\) 0%, transparent 26%\)/,
     "the vignette rolls the corners into the theme",
+  );
+  assert.match(
+    profileHeader,
+    /color-mix\(in srgb, var\(--overlay\) 60%, transparent\) 100%/,
+    "the vignette uses the theme overlay token, not a fixed black",
   );
   assert.match(
     profileHeader,
@@ -242,10 +250,13 @@ await check("the cover carries an edge vignette so it stops reading as a flat pl
   );
   assert.match(
     profileHeader,
-    /inset 0 0 0 1px rgba\(255,255,255,0\.06\)/,
-    "a faint rim keeps the edge crisp on a dark photo",
+    /inset 0 0 0 1px color-mix\(in srgb, var\(--media-text\) 6%, transparent\)/,
+    "a faint themed rim keeps the edge crisp on a dark photo",
   );
-  assert.ok(profileHeader.includes('aspectRatio: "3 / 1"'), "the box height never moves");
+  assert.ok(
+    profileHeader.includes('compact ? "4 / 1" : "3 / 1"'),
+    "the box height never moves",
+  );
 });
 
 await check("an empty cover invites its owner to add a banner", async () => {

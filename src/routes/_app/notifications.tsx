@@ -428,14 +428,14 @@ function NotificationsPage() {
     <div className="mx-auto w-full max-w-2xl pb-6">
       <header className="mb-3 flex items-start justify-between gap-3 px-1 sm:px-0">
         <div className="min-w-0">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-foreground">
             Inbox
           </p>
-          <h1 className="mt-1 flex items-center gap-2 font-display text-[24px] font-bold tracking-[-0.03em] text-zinc-100 sm:text-[28px]">
-            <Bell className="h-6 w-6 text-[#c9ff3d]" strokeWidth={1.75} />
+          <h1 className="mt-1 flex items-center gap-2 font-display text-[24px] font-bold tracking-[-0.03em] text-muted-foreground sm:text-[28px]">
+            <Bell className="h-6 w-6 text-primary" strokeWidth={1.75} />
             {t("notifications")}
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#c9ff3d] px-2 py-0.5 font-mono text-[10px] font-bold text-black">
+              <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-bold text-foreground">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -445,7 +445,7 @@ function NotificationsPage() {
           <button
             type="button"
             onClick={() => void markAll()}
-            className="mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-zinc-400 transition-colors hover:border-[#c9ff3d]/35 hover:text-[#c9ff3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9ff3d]/60"
+            className="mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-divider px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-primary/35 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
           >
             <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
             {t("mark_all_read")}
@@ -453,7 +453,7 @@ function NotificationsPage() {
         )}
       </header>
 
-      <div className="sticky top-0 z-20 -mx-3 border-b border-white/5 bg-black/80 px-3 py-2 backdrop-blur-md sm:-mx-0 sm:px-0">
+      <div className="sticky top-0 z-20 -mx-3 border-b border-divider bg-overlay/80 px-3 py-2 backdrop-blur-md sm:-mx-0 sm:px-0">
         <div role="tablist" aria-label="Notification filters" className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {TABS.map((item) => {
             const active = tab === item.id;
@@ -466,8 +466,8 @@ function NotificationsPage() {
                 onClick={() => setTab(item.id)}
                 className={
                   active
-                    ? "shrink-0 rounded-full bg-[#c9ff3d] px-3 py-1.5 text-[11px] font-bold text-black"
-                    : "shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-200"
+                    ? "shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-foreground"
+                    : "shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-border hover:text-muted-foreground"
                 }
               >
                 {item.label}
@@ -484,10 +484,10 @@ function NotificationsPage() {
                 key={index}
                 className="flex items-center gap-3 rounded-xl border border-transparent p-3.5"
               >
-                <div className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-zinc-800" />
+                <div className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-surface-2" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-800" />
-                  <div className="h-2.5 w-1/3 animate-pulse rounded bg-zinc-800/70" />
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-surface-2" />
+                  <div className="h-2.5 w-1/3 animate-pulse rounded bg-surface" />
                 </div>
               </div>
             ))
@@ -502,9 +502,9 @@ function NotificationsPage() {
       </div>
 
       {!loading && cards.length === 0 && (
-        <div className="mt-8 rounded-[18px] border border-white/[0.08] bg-[#0e0e11] p-8 text-center">
+        <div className="mt-8 rounded-[18px] border border-divider bg-surface p-8 text-center">
           <RizzCat mood="sleepy" size={104} className="mx-auto mb-1" />
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-foreground">
             {tab === "all" ? t("empty_all") : t("empty_tab")}
           </p>
         </div>

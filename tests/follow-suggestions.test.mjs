@@ -50,7 +50,7 @@ await check("the suggestions are one small bordered rectangle", () => {
 });
 
 await check("faces are circular and the handle line prints rizz", () => {
-  assert.ok(source.includes("rounded-full ring-1 ring-white/10"), "the avatar is a circle");
+  assert.ok(source.includes("rounded-full ring-1 ring-border"), "the avatar is a circle");
   assert.ok(source.includes("formatNumber(p.rizz_score)"), "the score is the shared formatter");
   assert.ok(source.includes(" rizz"), "the handle line names the score");
   assert.ok(source.includes('shared.join(" / ")'), "shared interests still explain the pick");

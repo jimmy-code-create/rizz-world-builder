@@ -172,8 +172,8 @@ export function ChannelPermissionsBody({
               onClick={() => setChannelKey(entry.key)}
               className={`flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 activeChannel
-                  ? "border-primary/50 bg-primary/15 text-foreground"
-                  : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+                  ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                  : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -188,17 +188,17 @@ export function ChannelPermissionsBody({
       {loadFailed ? (
         <div
           role="alert"
-          className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100"
+          className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning"
         >
           <p className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4" />
             Couldn&apos;t load channel permissions
           </p>
-          <p className="mt-1 text-amber-100/85">{describePermissionError(loadError)}</p>
+          <p className="mt-1 text-warning">{describePermissionError(loadError)}</p>
           <Button
             type="button"
             variant="outline"
-            className="mt-3 h-12 w-full border-amber-300/40 bg-transparent text-amber-100 hover:bg-amber-300/10"
+            className="mt-3 h-12 w-full border-warning bg-transparent text-warning hover:bg-warning"
             onClick={() => {
               void permissions.refetch();
               void members.refetch();
@@ -212,13 +212,13 @@ export function ChannelPermissionsBody({
         <div className="mt-5 space-y-2" aria-busy="true" aria-live="polite">
           <span className="sr-only">Loading channel permissions…</span>
           {[0, 1, 2, 3].map((row) => (
-            <div key={row} className="h-12 animate-pulse rounded-2xl bg-white/5" />
+            <div key={row} className="h-12 animate-pulse rounded-2xl bg-foreground/5" />
           ))}
         </div>
       ) : (
         <>
           {!canModerate && (
-            <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+            <p className="mt-5 rounded-2xl border border-divider bg-foreground/5 p-3 text-xs text-muted-foreground">
               You can see these settings, but only realm owners and moderators can change them.
             </p>
           )}
@@ -241,8 +241,8 @@ export function ChannelPermissionsBody({
                     onClick={() => void changeReactionsMode(mode)}
                     className={`min-h-12 rounded-2xl border px-3 text-sm font-medium transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isActive
-                        ? "border-primary/50 bg-primary/15 text-foreground"
-                        : "border-white/10 bg-white/5 text-muted-foreground"
+                        ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                        : "border-divider bg-foreground/5 text-muted-foreground"
                     }`}
                   >
                     {mode === "everyone" ? "Everyone" : "Owner & mods"}
@@ -265,7 +265,7 @@ export function ChannelPermissionsBody({
             </h3>
             <div className="mt-2 space-y-2">
               {rows.length === 0 && (
-                <p className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+                <p className="rounded-2xl border border-divider bg-foreground/5 p-3 text-xs text-muted-foreground">
                   No members to set permissions for yet.
                 </p>
               )}
@@ -278,7 +278,7 @@ export function ChannelPermissionsBody({
                 return (
                   <div
                     key={member.user_id}
-                    className="flex min-h-12 items-center gap-3 rounded-2xl border border-white/10 glass px-3 py-2"
+                    className="flex min-h-12 items-center gap-3 rounded-2xl border border-divider glass px-3 py-2"
                   >
                     <Avatar className="h-9 w-9 shrink-0">
                       <AvatarImage src={member.profile?.avatar_url ?? undefined} />
@@ -343,10 +343,10 @@ export function ChannelPermissionsSheet({
           underneath the sheet (which made the whole thing feel frozen). */}
       <SheetContent
         side="bottom"
-        className="glass-strong z-[110] flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10"
+        className="glass-strong z-[110] flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-divider"
       >
         <SheetHeader
-          className="shrink-0 border-b border-white/10 bg-background/60 px-6 pb-4 pt-5 text-left backdrop-blur-md"
+          className="shrink-0 border-b border-divider bg-background/60 px-6 pb-4 pt-5 text-left backdrop-blur-md"
         >
           <SheetTitle className="font-display text-xl break-words">
             <span className="flex items-center gap-2">
@@ -392,7 +392,7 @@ export function ChannelPermissionsPanel({
   realmReactionsMode = "everyone",
 }: Omit<ChannelPermissionsBodyProps, "active">) {
   return (
-    <section className="rounded-3xl border border-white/10 glass p-4 sm:p-5">
+    <section className="rounded-3xl border border-divider glass p-4 sm:p-5">
       <header className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">

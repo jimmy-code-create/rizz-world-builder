@@ -74,8 +74,8 @@ export function LiveBrowserSheet({
           hideClose
           className="live-browser-sheet flex h-[100dvh] max-h-[100dvh] flex-col gap-0 border-0 p-0"
         >
-          <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#ff5d68]/30 bg-[#ff5d68]/10 text-[#ff8a91]">
+          <header className="flex shrink-0 items-center gap-3 border-b border-divider px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-danger/30 bg-danger/10 text-danger">
               <RizzLiveIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ export function LiveBrowserSheet({
                     type="button"
                     onClick={() => requestJoin(stream)}
                     aria-label={`Join ${stream.host.name}'s live: ${stream.title}`}
-                    className="live-row group flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:border-[#ff5d68]/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+                    className="live-row group flex w-full items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:border-danger/40 hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
                   >
                     <span className="relative shrink-0">
                       <UserAvatar
@@ -142,7 +142,7 @@ export function LiveBrowserSheet({
                       />
                       <span
                         aria-hidden="true"
-                        className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-background bg-[#ff5d68] text-white"
+                        className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-background bg-danger text-primary-contrast"
                       >
                         <RizzLiveIcon className="h-2.5 w-2.5" />
                       </span>
@@ -167,7 +167,7 @@ export function LiveBrowserSheet({
                           <Eye className="h-3 w-3" aria-hidden="true" />
                           {stream.viewers} watching
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[#ff8a91]">
+                        <span className="inline-flex items-center gap-1 text-danger">
                           <span className="live-dot h-1.5 w-1.5" aria-hidden="true" />
                           Live
                         </span>

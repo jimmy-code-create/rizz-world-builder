@@ -211,7 +211,7 @@ export function ForumComposer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong max-h-[92dvh] w-[min(46rem,95vw)] overflow-y-auto border-white/10">
+      <DialogContent className="glass-strong max-h-[92dvh] w-[min(46rem,95vw)] overflow-y-auto border-divider">
         <DialogHeader>
           <DialogTitle className="font-display text-left">
             {editing ? "Edit thread" : "New thread"}
@@ -446,7 +446,7 @@ export function ForumComposer({
                           coverUrl: current.coverUrl === url ? null : current.coverUrl,
                         }))
                       }
-                      className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white"
+                      className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-overlay/70 text-media-text"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -456,7 +456,7 @@ export function ForumComposer({
                         onClick={() => patch({ coverUrl: state.coverUrl === url ? null : url })}
                         className={cn(
                           "absolute inset-x-0 bottom-0 truncate px-1 py-0.5 text-[10px] font-bold",
-                          state.coverUrl === url ? "bg-[var(--forum-accent)] text-white" : "bg-black/70 text-white/80",
+                          state.coverUrl === url ? "bg-[var(--forum-accent)] text-foreground" : "bg-overlay/70 text-media-text/80",
                         )}
                       >
                         {state.coverUrl === url ? "Cover" : "Set cover"}

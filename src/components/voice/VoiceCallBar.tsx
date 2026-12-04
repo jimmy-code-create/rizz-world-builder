@@ -17,19 +17,19 @@ export function VoiceCallBar() {
 
   return (
     <div className="z-30 shrink-0 px-3 pb-2 md:mx-auto md:w-full md:max-w-3xl md:px-4">
-      <div className="flex items-center gap-2 rounded-2xl border border-white/10 glass-strong p-2 shadow-2xl backdrop-blur-xl">
+      <div className="flex items-center gap-2 rounded-2xl border border-divider glass-strong p-2 shadow-2xl backdrop-blur-xl">
         <button
           type="button"
           onClick={openView}
           aria-label={`Return to the ${call.channelName} voice call`}
-          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1 text-left transition-colors hover:bg-white/5 group"
+          className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1 text-left transition-colors hover:bg-foreground/5 group"
         >
           <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <Volume2 className="h-5 w-5" />
             <motion.span
               animate={muted ? {} : { scale: [1, 1.35, 1], opacity: [0.8, 1, 0.8] }}
               transition={{ repeat: Infinity, duration: 1.6 }}
-              className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${muted ? "bg-amber-400" : "bg-emerald-400"}`}
+              className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${muted ? "bg-warning" : "bg-success"}`}
             />
           </span>
           <span className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ export function VoiceCallBar() {
               {call.channelName}
             </span>
             <span className={`block truncate text-[11px] flex items-center gap-1.5 ${error ? "text-destructive" : "text-muted-foreground"}`}>
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-success shrink-0" />
               {count} connected · {error ?? (muted ? "Muted" : "Live")}
             </span>
           </span>
@@ -67,7 +67,7 @@ export function VoiceCallBar() {
             aria-pressed={!muted}
             onClick={toggleMute}
             className={`h-11 w-11 shrink-0 rounded-xl transition-all ${
-              muted ? "glass border-white/10 text-muted-foreground hover:text-foreground" : "border-0 bg-primary text-primary-foreground shadow-md hover:brightness-105"
+              muted ? "glass border-divider text-muted-foreground hover:text-foreground" : "border-0 bg-primary text-primary-foreground shadow-md hover:brightness-105"
             }`}
           >
             {muted ? <MicOff className="h-4.5 w-4.5" /> : <Mic className="h-4.5 w-4.5" />}
@@ -79,7 +79,7 @@ export function VoiceCallBar() {
           size="icon"
           aria-label="Expand voice call"
           onClick={openView}
-          className="h-11 w-11 shrink-0 rounded-xl glass border-white/10 text-muted-foreground hover:text-foreground transition-colors"
+          className="h-11 w-11 shrink-0 rounded-xl glass border-divider text-muted-foreground hover:text-foreground transition-colors"
         >
           <Maximize2 className="h-4.5 w-4.5" />
         </Button>

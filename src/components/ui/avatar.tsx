@@ -11,15 +11,20 @@ import { ProfilePreviewDialog } from "@/components/ProfilePreview";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
+/*
+ * Initials fallbacks are generated art, but they still belong to the theme:
+ * every swatch is mixed from semantic tokens so the same seed keeps the same
+ * slot in light, dark and AMOLED without carrying a raw palette around.
+ */
 export const AVATAR_FALLBACK_PALETTE = [
-  { bg: "#2c2d35", text: "#f2efe6" }, // Slate
-  { bg: "#363024", text: "#f2efe6" }, // Warm bronze/amber
-  { bg: "#223328", text: "#f2efe6" }, // Pine
-  { bg: "#362629", text: "#f2efe6" }, // Rust umber
-  { bg: "#2d2636", text: "#f2efe6" }, // Heather
-  { bg: "#203036", text: "#f2efe6" }, // Spruce
-  { bg: "#362c20", text: "#f2efe6" }, // Espresso
-  { bg: "#27272b", text: "#f2efe6" }, // Asphalt
+  { bg: "color-mix(in srgb, var(--text) 14%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--primary) 18%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--info) 18%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--success) 16%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--warning) 16%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--danger) 16%, var(--surface-2))", text: "var(--text)" },
+  { bg: "color-mix(in srgb, var(--accent) 16%, var(--surface-2))", text: "var(--text)" },
+  { bg: "var(--surface-3)", text: "var(--text)" },
 ];
 
 export function getAvatarPalette(seed: string = "") {
@@ -54,7 +59,7 @@ export interface UserAvatarProps {
 /**
  * Standard User Avatar
  * - Unified size scale
- * - Initials on surface-2 (bg-[#1c1c1f], text cream #f4f1e7, not lime)
+ * - Initials on surface-2 (bg-surface-2, foreground text, not brand signal)
  * - Presence dot positioned from avatar box with 2px cut-out ring, never clipped
  * - Instagram-style story ring when user has an active story
  */
@@ -100,16 +105,16 @@ export function UserAvatar({
         className={cn(
           "relative flex h-full w-full shrink-0 overflow-hidden rounded-full",
           storyStatus === "unseen"
-            ? "p-[2.5px] bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] shadow-[0_0_10px_rgba(220,39,67,0.3)]"
+            ? "p-[2.5px] bg-primary"
             : storyStatus === "seen"
-              ? "p-[2px] border border-white/20"
+              ? "p-[2px] border border-border"
               : ""
         )}
       >
         <AvatarPrimitive.Root
           className={cn(
-            "relative flex h-full w-full shrink-0 overflow-hidden rounded-full bg-[var(--brand-ink-3,#1c1c1f)]",
-            src ? "border border-[#2a2a2e]" : "border-0 shadow-none ring-0",
+            "relative flex h-full w-full shrink-0 overflow-hidden rounded-full bg-surface-2",
+            src ? "border border-divider" : "border-0 shadow-none ring-0",
             storyStatus !== "none" && "ring-2 ring-background",
           )}
         >
@@ -135,7 +140,7 @@ export function UserAvatar({
       {/* Presence dot: positioned from avatar outer box, 2px cut-out ring, not clipped */}
       {presence && (
         <span
-          className="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-[var(--brand-ink,#0a0a0b)] pointer-events-none"
+          className="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-[var(--bg)] pointer-events-none"
           style={{
             width: dotSize,
             height: dotSize,
@@ -172,7 +177,7 @@ const Avatar = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Root
     ref={ref}
-    className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#2a2a2e] bg-[var(--brand-ink-3,#1c1c1f)] shadow-none ring-0", className)}
+    className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-divider bg-surface-2 shadow-none ring-0", className)}
     {...props}
   />
 ));

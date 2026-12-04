@@ -45,7 +45,7 @@ export function BadgeChip({
             <span className="inline-flex shrink-0 items-center justify-center">{mark}</span>
           )}
         </TooltipTrigger>
-        <TooltipContent side="top" className="glass-strong border-white/10">
+        <TooltipContent side="top" className="glass-strong border-divider">
           <div className="flex max-w-[200px] flex-col items-start gap-0.5">
             <div className="flex items-center gap-1.5">
               <span className="font-display text-sm font-bold">{name}</span>
@@ -94,7 +94,7 @@ export function BadgeRow({
       className={cn(
         "inline-flex max-w-full shrink-0 items-center gap-1",
         tray
-          ? "w-max flex-nowrap whitespace-nowrap rounded-full border border-white/[0.07] bg-white/[0.055] px-1.5 py-0.5"
+          ? "w-max flex-nowrap whitespace-nowrap rounded-full border border-divider bg-foreground/[0.055] px-1.5 py-0.5"
           : "flex-wrap",
       )}
       role={tray ? "group" : undefined}
@@ -107,7 +107,7 @@ export function BadgeRow({
         <span
           title={`${extra} more badge${extra === 1 ? "" : "s"}`}
           aria-label={`${extra} more badges`}
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] px-1 text-[10px] font-semibold tabular-nums text-muted-foreground"
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-divider bg-foreground/[0.06] px-1 text-[10px] font-semibold tabular-nums text-muted-foreground"
         >
           +{extra}
         </span>

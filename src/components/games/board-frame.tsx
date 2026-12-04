@@ -25,14 +25,15 @@ export function GameShell({
   scroll?: boolean;
 }) {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#08080a] text-white">
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-white/[0.06] bg-black/50 px-2 py-2">
-        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-white/80">{status}</p>
+    <div data-immersive="true"
+      className="flex h-full w-full flex-col overflow-hidden bg-background text-media-text">
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-divider bg-overlay/50 px-2 py-2">
+        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground/80">{status}</p>
         {chips}
         <button
           type="button"
           onClick={onRestart}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:text-white"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-divider px-3 text-[11px] font-bold text-foreground/75 transition hover:text-foreground"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           {restartLabel}
@@ -46,7 +47,7 @@ export function GameShell({
       </div>
 
       {footer && (
-        <div className="shrink-0 border-t border-white/[0.06] px-2 py-1.5 text-center text-[10px] text-white/45">
+        <div className="shrink-0 border-t border-divider px-2 py-1.5 text-center text-[10px] text-foreground/45">
           {footer}
         </div>
       )}
@@ -65,8 +66,8 @@ export function GameChip({
   accent?: string;
 }) {
   return (
-    <span className="flex items-baseline gap-1.5 rounded-lg border border-white/10 bg-black/40 px-2 py-1">
-      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/45">
+    <span className="flex items-baseline gap-1.5 rounded-lg border border-divider bg-overlay/40 px-2 py-1">
+      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-foreground/45">
         {label}
       </span>
       <span

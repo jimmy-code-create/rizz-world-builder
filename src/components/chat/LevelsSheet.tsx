@@ -21,8 +21,8 @@ export function LevelsSheet({ open, onOpenChange, realmId }: LevelsSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent hideClose side="right" className="glass-strong flex w-full flex-col gap-0 border-white/10 p-0 sm:max-w-md">
-        <SheetHeader className="flex flex-row items-center justify-between shrink-0 border-b border-white/10 px-4 py-2.5 text-left">
+      <SheetContent hideClose side="right" className="glass-strong flex w-full flex-col gap-0 border-divider p-0 sm:max-w-md">
+        <SheetHeader className="flex flex-row items-center justify-between shrink-0 border-b border-divider px-4 py-2.5 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-base">
             <Trophy className="h-4 w-4 text-primary" /> Levels
           </SheetTitle>
@@ -40,7 +40,7 @@ export function LevelsSheet({ open, onOpenChange, realmId }: LevelsSheetProps) {
                 {mine.data?.xp ?? 0} XP{mine.data?.rank ? ` · rank #${mine.data.rank}` : ""}
               </p>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/30">
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-overlay/30">
               <div
                 className="h-full rounded-full bg-primary text-primary-foreground transition-all"
                 style={{ width: `${Math.min(100, Math.round((progress.intoLevel / progress.needed) * 100))}%` }}
@@ -71,7 +71,7 @@ export function LevelsSheet({ open, onOpenChange, realmId }: LevelsSheetProps) {
               <li
                 key={row.user_id}
                 className={`flex items-center gap-3 rounded-2xl border p-2.5 ${
-                  row.is_me ? "border-primary/50 bg-primary/10" : "border-white/10 bg-white/[0.03]"
+                  row.is_me ? "border-primary/50 bg-primary/10" : "border-divider bg-foreground/[0.03]"
                 }`}
               >
                 <span className="w-7 shrink-0 text-center text-sm font-bold text-muted-foreground">
@@ -87,7 +87,7 @@ export function LevelsSheet({ open, onOpenChange, realmId }: LevelsSheetProps) {
                   <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                     {row.display_name || row.username || "Member"}
                     {row.is_me && <span className="text-[10px] text-muted-foreground">(you)</span>}
-                    {index === 0 && <Crown className="h-3.5 w-3.5 shrink-0 text-amber-300" />}
+                    {index === 0 && <Crown className="h-3.5 w-3.5 shrink-0 text-warning" />}
                   </span>
                   <span className="block text-xs text-muted-foreground">{row.messages} messages</span>
                 </span>

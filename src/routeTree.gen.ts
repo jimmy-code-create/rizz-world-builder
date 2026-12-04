@@ -44,6 +44,7 @@ import { Route as ApiLinkPreviewRouteImport } from './routes/api.link-preview'
 import { Route as ApiMeRouteImport } from './routes/api.me'
 import { Route as ApiRizzCoachRouteImport } from './routes/api.rizz-coach'
 import { Route as ApiTurnCredentialsRouteImport } from './routes/api.turn-credentials'
+import { Route as DevThemeLabRouteImport } from './routes/dev.theme-lab'
 import { Route as EmbedDrawPartyRouteImport } from './routes/embed.draw-party'
 import { Route as JoinRealmCodeRouteImport } from './routes/join-realm.$code'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
@@ -249,6 +250,11 @@ const ApiTurnCredentialsRoute = ApiTurnCredentialsRouteImport.update({
   path: '/api/turn-credentials',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevThemeLabRoute = DevThemeLabRouteImport.update({
+  id: '/dev/theme-lab',
+  path: '/dev/theme-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmbedDrawPartyRoute = EmbedDrawPartyRouteImport.update({
   id: '/embed/draw-party',
   path: '/embed/draw-party',
@@ -437,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
   '/api/turn-credentials': typeof ApiTurnCredentialsRoute
+  '/dev/theme-lab': typeof DevThemeLabRoute
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
@@ -502,6 +509,7 @@ export interface FileRoutesByTo {
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
   '/api/turn-credentials': typeof ApiTurnCredentialsRoute
+  '/dev/theme-lab': typeof DevThemeLabRoute
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
@@ -570,6 +578,7 @@ export interface FileRoutesById {
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
   '/api/turn-credentials': typeof ApiTurnCredentialsRoute
+  '/dev/theme-lab': typeof DevThemeLabRoute
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
@@ -638,6 +647,7 @@ export interface FileRouteTypes {
     | '/api/me'
     | '/api/rizz-coach'
     | '/api/turn-credentials'
+    | '/dev/theme-lab'
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
@@ -703,6 +713,7 @@ export interface FileRouteTypes {
     | '/api/me'
     | '/api/rizz-coach'
     | '/api/turn-credentials'
+    | '/dev/theme-lab'
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
@@ -770,6 +781,7 @@ export interface FileRouteTypes {
     | '/api/me'
     | '/api/rizz-coach'
     | '/api/turn-credentials'
+    | '/dev/theme-lab'
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
@@ -818,6 +830,7 @@ export interface RootRouteChildren {
   ApiMeRoute: typeof ApiMeRoute
   ApiRizzCoachRoute: typeof ApiRizzCoachRoute
   ApiTurnCredentialsRoute: typeof ApiTurnCredentialsRoute
+  DevThemeLabRoute: typeof DevThemeLabRoute
   EmbedDrawPartyRoute: typeof EmbedDrawPartyRoute
   JoinRealmCodeRoute: typeof JoinRealmCodeRoute
   JoinCodeRoute: typeof JoinCodeRoute
@@ -1073,6 +1086,13 @@ declare module '@tanstack/react-router' {
       path: '/api/turn-credentials'
       fullPath: '/api/turn-credentials'
       preLoaderRoute: typeof ApiTurnCredentialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/theme-lab': {
+      id: '/dev/theme-lab'
+      path: '/dev/theme-lab'
+      fullPath: '/dev/theme-lab'
+      preLoaderRoute: typeof DevThemeLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/embed/draw-party': {
@@ -1434,6 +1454,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMeRoute: ApiMeRoute,
   ApiRizzCoachRoute: ApiRizzCoachRoute,
   ApiTurnCredentialsRoute: ApiTurnCredentialsRoute,
+  DevThemeLabRoute: DevThemeLabRoute,
   EmbedDrawPartyRoute: EmbedDrawPartyRoute,
   JoinRealmCodeRoute: JoinRealmCodeRoute,
   JoinCodeRoute: JoinCodeRoute,

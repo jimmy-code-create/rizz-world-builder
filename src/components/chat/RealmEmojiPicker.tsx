@@ -116,21 +116,21 @@ export function RealmEmojiPicker({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="opaque-picker-sheet max-h-[78dvh] rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:mx-auto sm:max-w-md"
+        className="opaque-picker-sheet max-h-[78dvh] rounded-t-3xl border-divider pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:mx-auto sm:max-w-md"
       >
         <SheetHeader className="px-1 text-left">
           <SheetTitle className="flex items-center justify-between font-display text-base">
             <span className="flex items-center gap-2">
               <Smile className="h-4 w-4 text-primary" /> Emojis
             </span>
-            <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.06] p-1">
+            <div className="flex gap-1 rounded-xl border border-divider bg-foreground/[0.06] p-1">
               <button
                 type="button"
                 onClick={() => setTab("standard")}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                   tab === "standard"
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-white"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Standard
@@ -141,7 +141,7 @@ export function RealmEmojiPicker({
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                   tab === "custom"
                     ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-white"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Sticker className="h-3 w-3" /> Custom ({rows.length})
@@ -195,7 +195,7 @@ export function RealmEmojiPicker({
                         onPick(`<:${entry.name}:${entry.id}>`);
                         onOpenChange(false);
                       }}
-                      className="grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-all hover:scale-105 hover:bg-white/10"
+                      className="grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border border-divider bg-foreground/[0.04] transition-all hover:scale-105 hover:bg-foreground/10"
                       title={`:${entry.name}:`}
                       aria-label={`:${entry.name}:`}
                     >
@@ -214,7 +214,7 @@ export function RealmEmojiPicker({
                         }}
                       />
                       {pending ? (
-                        <span className="absolute inset-0 grid place-items-center bg-black/40 text-[10px] font-semibold">
+                        <span className="absolute inset-0 grid place-items-center bg-overlay/40 text-[10px] font-semibold">
                           <Loader2 className="h-4 w-4 animate-spin" />
                         </span>
                       ) : null}
@@ -224,7 +224,7 @@ export function RealmEmojiPicker({
                         type="button"
                         onClick={() => void remove(entry.id, entry.name)}
                         aria-label={`Remove :${entry.name}:`}
-                        className="absolute -right-1.5 -top-1.5 hidden h-5 w-5 place-items-center rounded-full border border-white/10 bg-background text-destructive group-hover:grid"
+                        className="absolute -right-1.5 -top-1.5 hidden h-5 w-5 place-items-center rounded-full border border-divider bg-background text-destructive group-hover:grid"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -238,7 +238,7 @@ export function RealmEmojiPicker({
               <Button
                 variant="outline"
                 size="sm"
-                className="glass mt-2 border-white/10"
+                className="glass mt-2 border-divider"
                 onClick={() => setAdding(true)}
               >
                 <Plus className="mr-1.5 h-3.5 w-3.5" /> Add custom emoji
@@ -246,7 +246,7 @@ export function RealmEmojiPicker({
             )}
 
             {canManage && adding && (
-              <div className="mt-2 space-y-2 rounded-2xl border border-white/10 bg-black/20 p-3">
+              <div className="mt-2 space-y-2 rounded-2xl border border-divider bg-overlay/20 p-3">
                 <div className="flex gap-2">
                   <Input
                     value={name}
@@ -255,7 +255,7 @@ export function RealmEmojiPicker({
                     }
                     placeholder="name (a-z, 0-9, _)"
                     maxLength={32}
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                   <input
                     ref={fileRef}

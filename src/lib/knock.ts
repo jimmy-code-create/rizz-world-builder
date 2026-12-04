@@ -118,10 +118,10 @@ export function knockMood(
 }
 
 export function knockMoodColor(verdict: KnockVerdict): string {
-  if (verdict === "live") return "#a3e635";
-  if (verdict === "away") return "#facc15";
-  if (verdict === "dnd") return "#f87171";
-  return "#64748b";
+  if (verdict === "live") return "var(--success)";
+  if (verdict === "away") return "var(--warning)";
+  if (verdict === "dnd") return "var(--danger)";
+  return "var(--text-faint)";
 }
 
 /** The recipient's answer, in their words. */

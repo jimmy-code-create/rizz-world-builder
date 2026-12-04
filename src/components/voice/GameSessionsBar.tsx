@@ -49,7 +49,7 @@ export function GameSessionsBar({
               className={`flex min-w-[240px] shrink-0 items-center gap-2 rounded-2xl border p-2 ${
                 joined || mine
                   ? "border-primary/50 bg-primary/10"
-                  : "border-white/10 bg-card/80"
+                  : "border-divider bg-card/80"
               }`}
             >
               <SessionLogo session={session} />
@@ -71,7 +71,7 @@ export function GameSessionsBar({
                       <Radio className="h-3 w-3" /> live
                     </span>
                   )}
-                  {session.paused && <span className="text-amber-300">paused</span>}
+                  {session.paused && <span className="text-warning">paused</span>}
                 </span>
               </button>
 
@@ -95,7 +95,7 @@ export function GameSessionsBar({
                   onClick={() => onLeave(session)}
                   aria-label={`Leave ${session.hostName}'s game`}
                   title="Leave this game (the host keeps playing)"
-                  className="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-white/10 px-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground"
+                  className="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-divider px-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground"
                 >
                   <LogOut className="h-3.5 w-3.5" /> Leave
                 </button>

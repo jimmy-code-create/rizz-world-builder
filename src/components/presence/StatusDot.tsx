@@ -46,7 +46,7 @@ export function StatusIcon({
     case "online":
       return (
         <svg {...svgProps} aria-label="Online">
-          <circle cx="8" cy="8" r="8" fill="#23a55a" />
+          <circle cx="8" cy="8" r="8" style={{ fill: "var(--presence-online)" }} />
         </svg>
       );
     case "idle":
@@ -57,7 +57,7 @@ export function StatusIcon({
             <rect width="16" height="16" fill="#ffffff" />
             <path d="M13.6 10.35A5.4 5.4 0 0 1 6.1 2.9a6.3 6.3 0 1 0 7.5 7.45Z" fill="#000000" />
           </mask>
-          <circle cx="8" cy="8" r="8" fill="#f0b232" mask={`url(#${cutoutId})`} />
+          <circle cx="8" cy="8" r="8" style={{ fill: "var(--presence-idle)" }} mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "dnd":
@@ -68,7 +68,7 @@ export function StatusIcon({
             <rect width="16" height="16" fill="#ffffff" />
             <rect x="3" y="7" width="10" height="2" rx="1" fill="#000000" />
           </mask>
-          <circle cx="8" cy="8" r="8" fill="#f23f43" mask={`url(#${cutoutId})`} />
+          <circle cx="8" cy="8" r="8" style={{ fill: "var(--presence-dnd)" }} mask={`url(#${cutoutId})`} />
         </svg>
       );
     case "invisible":
@@ -76,7 +76,7 @@ export function StatusIcon({
     default:
       return (
         <svg {...svgProps} aria-label="Offline">
-          <circle cx="8" cy="8" r="7" stroke="#80848e" strokeWidth="2" fill="none" />
+          <circle cx="8" cy="8" r="7" style={{ stroke: "var(--presence-offline)" }} strokeWidth="2" fill="none" />
         </svg>
       );
   }
@@ -159,7 +159,7 @@ export function StatusDotButton({
           aria-label={`${who} is ${statusLabel(status)}. Show status`}
           aria-expanded={open}
           onClick={(event) => event.stopPropagation()}
-          className={`grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d] ${className}`}
+          className={`grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
         >
           <StatusIcon status={status} size={size} />
         </button>
@@ -167,9 +167,9 @@ export function StatusDotButton({
       <PopoverContent
         side="top"
         align="center"
-        className="w-60 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3"
+        className="w-60 rounded-2xl border-divider bg-surface-2 p-3"
       >
-        <p className="flex items-center gap-2 text-sm font-semibold text-[#f2efe6]">
+        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <StatusIcon status={status} size={14} />
           {who} · {statusLabel(status)}
         </p>
@@ -236,7 +236,7 @@ export function StatusPill({
         type="button"
         onClick={onActivate}
         aria-label={emptyLabel}
-        className={`status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-dashed border-white/25 bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-[#c8ff3d]/60 hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d] ${className}`}
+        className={`status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-dashed border-border bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
       >
         <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="truncate">{emptyLabel}</span>
@@ -247,18 +247,18 @@ export function StatusPill({
     <>
       {emoji && <PillEmoji emoji={emoji} />}
       {text && (
-        <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>
+        <span className="min-w-0 truncate text-[13px] leading-tight text-foreground">{text}</span>
       )}
     </>
   );
-  const pillCls = `status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-[#2a2a2e] bg-[#1c1c1f] px-2.5 py-1.5 text-left ${className}`;
+  const pillCls = `status-bubble-in inline-flex max-w-[min(70vw,20rem)] items-center gap-1.5 rounded-full border border-divider bg-surface-2 px-2.5 py-1.5 text-left ${className}`;
   if (onActivate) {
     return (
       <button
         type="button"
         onClick={onActivate}
         aria-label={text ? `Edit status: ${text}` : "Edit status"}
-        className={`${pillCls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]`}
+        className={`${pillCls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
       >
         {inner}
       </button>
@@ -271,7 +271,7 @@ export function StatusPill({
           type="button"
           aria-label={text ? `Show full status: ${text}` : "Show full status"}
           aria-expanded={open}
-          className={`${pillCls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]`}
+          className={`${pillCls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
         >
           {inner}
         </button>
@@ -279,12 +279,12 @@ export function StatusPill({
       <PopoverContent
         side="top"
         align="start"
-        className="w-64 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3"
+        className="w-64 rounded-2xl border-divider bg-surface-2 p-3"
       >
         <span className="flex items-start gap-2 text-sm">
           {emoji && <PillEmoji emoji={emoji} size={20} />}
           {text && (
-            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug text-[#f2efe6]">
+            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-snug text-foreground">
               {text}
             </span>
           )}
@@ -306,7 +306,7 @@ export function AvatarStatusBadge({ emoji, size = 16 }: { emoji?: string | null;
   return (
     <span
       aria-hidden
-      className="absolute -bottom-0.5 -left-0.5 z-[2] grid place-items-center rounded-full border border-[#2a2a2e] bg-[#1c1c1f] p-1"
+      className="absolute -bottom-0.5 -left-0.5 z-[2] grid place-items-center rounded-full border border-divider bg-surface-2 p-1"
     >
       <PillEmoji emoji={emoji} size={size} />
     </span>
@@ -444,7 +444,7 @@ export function StatusBubble({
           type="button"
           onClick={onActivate}
           aria-label={emptyLabel}
-          className="status-bubble-in inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-dashed border-white/25 bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-[#c8ff3d]/60 hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+          className="status-bubble-in inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-dashed border-border bg-transparent px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           style={{ borderRadius: 16 }}
         >
           <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -454,10 +454,10 @@ export function StatusBubble({
     );
   }
   const pill = (
-    <span className="status-bubble-float inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-[#2a2a2e] bg-[#1c1c1f] px-2.5 py-1.5 text-left">
+    <span className="status-bubble-float inline-flex max-w-[min(60vw,20rem)] items-center gap-1.5 rounded-2xl border border-divider bg-surface-2 px-2.5 py-1.5 text-left">
       {emoji && <StatusBubbleEmoji emoji={emoji} />}
       {text && (
-        <span className="min-w-0 truncate text-[13px] leading-tight text-[#f2efe6]">{text}</span>
+        <span className="min-w-0 truncate text-[13px] leading-tight text-foreground">{text}</span>
       )}
     </span>
   );
@@ -466,11 +466,11 @@ export function StatusBubble({
       {/* two trailing circles leading to the avatar */}
       <span
         aria-hidden
-        className="absolute -bottom-1.5 left-4 h-2 w-2 rounded-full border border-[#2a2a2e] bg-[#1c1c1f]"
+        className="absolute -bottom-1.5 left-4 h-2 w-2 rounded-full border border-divider bg-surface-2"
       />
       <span
         aria-hidden
-        className="absolute -bottom-3 left-2.5 h-[5px] w-[5px] rounded-full border border-[#2a2a2e] bg-[#1c1c1f]"
+        className="absolute -bottom-3 left-2.5 h-[5px] w-[5px] rounded-full border border-divider bg-surface-2"
       />
     </>
   );
@@ -483,7 +483,7 @@ export function StatusBubble({
           onClick={onActivate}
           aria-label={label}
           title={text ?? undefined}
-          className="status-bubble-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+          className="status-bubble-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           style={{ borderRadius: 16 }}
         >
           {pill}
@@ -500,7 +500,7 @@ export function StatusBubble({
             type="button"
             aria-label={text ? `Show full status: ${text}` : "Show full status"}
             aria-expanded={open}
-            className="status-bubble-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+            className="status-bubble-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             style={{ borderRadius: 16 }}
           >
             {pill}
@@ -509,7 +509,7 @@ export function StatusBubble({
         <PopoverContent
           side="top"
           align="start"
-          className="w-64 rounded-2xl border-[#2a2a2e] bg-[#1c1c1f] p-3 text-[#f2efe6]"
+          className="w-64 rounded-2xl border-divider bg-surface-2 p-3 text-foreground"
         >
           <span className="flex items-start gap-2 text-sm">
             {emoji && <StatusBubbleEmoji emoji={emoji} />}

@@ -90,7 +90,7 @@ export function SudokuGame() {
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold capitalize transition ${
                 difficulty === key
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-white/15 text-white/65 hover:text-white"
+                  : "border-divider text-foreground/65 hover:text-foreground"
               }`}
             >
               {key}
@@ -100,13 +100,13 @@ export function SudokuGame() {
             type="button"
             onClick={hint}
             disabled={complete}
-            className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white/65 transition hover:text-white disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-full border border-divider px-3 py-1.5 text-[11px] font-bold text-foreground/65 transition hover:text-foreground disabled:opacity-40"
           >
             <Lightbulb className="h-3.5 w-3.5" /> Hint
           </button>
         </div>
 
-        <div className="grid w-full grid-cols-9 gap-[2px] rounded-xl border border-white/10 bg-[#141416] p-2">
+        <div className="grid w-full grid-cols-9 gap-[2px] rounded-xl border border-divider bg-surface-2 p-2">
           {grid.map((value, index) => {
             const row = Math.floor(index / 9);
             const col = index % 9;
@@ -122,8 +122,8 @@ export function SudokuGame() {
                 onClick={() => setSelected(index)}
                 aria-label={`row ${row + 1} column ${col + 1}`}
                 className={`grid aspect-square place-items-center rounded-[4px] font-mono text-[clamp(12px,3.4vw,22px)] font-bold transition ${
-                  fixed ? "bg-white/[0.09] text-white/85" : "bg-black/35 text-primary"
-                } ${bad ? "bg-[#ff5d5d]/25 text-[#ff5d5d]" : ""} ${
+                  fixed ? "bg-foreground/[0.09] text-foreground/85" : "bg-overlay/35 text-primary"
+                } ${bad ? "bg-danger/25 text-danger" : ""} ${
                   selected === index
                     ? "ring-2 ring-inset ring-primary"
                     : sameValue
@@ -144,7 +144,7 @@ export function SudokuGame() {
               key={digit}
               type="button"
               onClick={() => place(digit)}
-              className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-black/40 font-mono text-base font-bold text-white transition hover:border-primary hover:text-primary"
+              className="grid h-11 w-11 place-items-center rounded-xl border border-divider bg-overlay/40 font-mono text-base font-bold text-foreground transition hover:border-primary hover:text-primary"
             >
               {digit}
             </button>
@@ -153,7 +153,7 @@ export function SudokuGame() {
             type="button"
             onClick={() => place(0)}
             aria-label="Clear the cell"
-            className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-black/40 text-white/70 transition hover:text-white"
+            className="grid h-11 w-11 place-items-center rounded-xl border border-divider bg-overlay/40 text-foreground/70 transition hover:text-foreground"
           >
             <Eraser className="h-4 w-4" />
           </button>

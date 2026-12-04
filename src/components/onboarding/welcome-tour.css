@@ -7,14 +7,14 @@
   inset: 0;
   z-index: 130;
   pointer-events: none;
-  color: #f4f1e7;
+  color: var(--text);
   font-family: inherit;
 }
 
 .wt-dim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 90% at 50% 40%, rgba(8, 9, 6, 0.62), rgba(4, 5, 3, 0.82));
+  background: color-mix(in srgb, var(--overlay) 55%, transparent);
   pointer-events: none;
 }
 
@@ -22,12 +22,12 @@
 .wt-spot {
   position: fixed;
   z-index: 0;
-  border: 1px solid rgba(201, 255, 61, 0.55);
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
   border-radius: 16px;
   box-shadow:
-    0 0 0 9999px rgba(4, 5, 3, 0.76),
-    0 0 0 4px rgba(201, 255, 61, 0.08),
-    0 18px 50px -18px rgba(0, 0, 0, 0.9);
+    0 0 0 9999px color-mix(in srgb, var(--overlay) 76%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--primary) 8%, transparent),
+    var(--shadow-2);
   transition:
     left 280ms cubic-bezier(0.22, 0.9, 0.24, 1),
     top 280ms cubic-bezier(0.22, 0.9, 0.24, 1),
@@ -53,9 +53,9 @@
   align-items: center;
   gap: 5px;
   margin-right: auto;
-  border: 1px solid rgba(244, 241, 231, 0.12);
+  border: 1px solid var(--divider);
   border-radius: 9999px;
-  background: rgba(9, 10, 7, 0.6);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   padding: 7px 10px;
   backdrop-filter: blur(10px);
 }
@@ -64,24 +64,24 @@
   height: 4px;
   width: 12px;
   border-radius: 9999px;
-  background: rgba(244, 241, 231, 0.2);
+  background: color-mix(in srgb, var(--text) 20%, transparent);
   transition: width 200ms ease, background-color 200ms ease;
 }
 
 .wt-dot--done {
-  background: rgba(201, 255, 61, 0.55);
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
 .wt-dot--current {
   width: 22px;
-  background: #c9ff3d;
+  background: var(--primary);
 }
 
 .wt-count {
   border-radius: 9999px;
-  background: rgba(9, 10, 7, 0.6);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   padding: 6px 9px;
-  color: rgba(244, 241, 231, 0.7);
+  color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   font-weight: 700;
@@ -91,12 +91,12 @@
 
 .wt-skip {
   pointer-events: auto;
-  min-height: 36px;
-  border: 1px solid rgba(244, 241, 231, 0.14);
+  min-height: 44px;
+  border: 1px solid var(--divider);
   border-radius: 9999px;
-  background: rgba(9, 10, 7, 0.66);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   padding: 0 13px;
-  color: #f4f1e7;
+  color: var(--text);
   font-size: 12px;
   font-weight: 650;
   backdrop-filter: blur(10px);
@@ -104,8 +104,8 @@
 }
 
 .wt-skip:hover {
-  border-color: rgba(201, 255, 61, 0.35);
-  background: rgba(201, 255, 61, 0.12);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 /* Speech bubble */
@@ -116,15 +116,11 @@
   gap: 12px;
   max-height: min(72dvh, 420px);
   overflow: visible;
-  border: 1px solid rgba(201, 255, 61, 0.22);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
   border-radius: 22px;
-  background:
-    radial-gradient(120% 100% at 100% 0%, rgba(201, 255, 61, 0.12), transparent 58%),
-    rgba(14, 16, 11, 0.97);
+  background: var(--surface);
   padding: 16px 16px 14px;
-  box-shadow:
-    0 30px 80px -24px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--shadow-2);
   backdrop-filter: blur(18px);
   pointer-events: auto;
   animation: wt-bubble-in 220ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
@@ -153,9 +149,9 @@
   height: 12px;
   width: 12px;
   transform: rotate(45deg);
-  border-top: 1px solid rgba(201, 255, 61, 0.22);
-  border-left: 1px solid rgba(201, 255, 61, 0.22);
-  background: #10120c;
+  border-top: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  background: var(--surface);
   content: "";
 }
 
@@ -163,8 +159,8 @@
   top: auto;
   bottom: -6px;
   border: 0;
-  border-right: 1px solid rgba(201, 255, 61, 0.22);
-  border-bottom: 1px solid rgba(201, 255, 61, 0.22);
+  border-right: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .wt-bubble--center::before {
@@ -180,7 +176,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #c9ff3d;
+  color: var(--primary);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -194,12 +190,12 @@
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: #f7f5ec;
+  color: var(--text);
 }
 
 .wt-text {
   margin-top: 7px;
-  color: rgba(244, 241, 231, 0.75);
+  color: var(--text-muted);
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -214,7 +210,7 @@
 
 .wt-btn {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -239,40 +235,40 @@
 }
 
 .wt-btn--ghost {
-  border: 1px solid rgba(244, 241, 231, 0.14);
-  color: rgba(244, 241, 231, 0.72);
+  border: 1px solid var(--divider);
+  color: var(--text-muted);
 }
 
 .wt-btn--ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  color: #f4f1e7;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
 }
 
 .wt-btn--try {
-  border: 1px dashed rgba(201, 255, 61, 0.4);
-  background: rgba(201, 255, 61, 0.07);
-  color: #d8ff7a;
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  color: var(--primary);
 }
 
 .wt-btn--try:hover {
-  background: rgba(201, 255, 61, 0.14);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 .wt-btn--tried {
   border-style: solid;
-  border-color: rgba(201, 255, 61, 0.5);
-  color: #c9ff3d;
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  color: var(--primary);
 }
 
 .wt-btn--next {
   margin-left: auto;
-  background: #c9ff3d;
-  color: #0b0d06;
-  box-shadow: 0 10px 26px -12px rgba(201, 255, 61, 0.5);
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: var(--shadow-1);
 }
 
 .wt-btn--next:hover:not(:disabled) {
-  background: #d8ff72;
+  background: color-mix(in srgb, var(--primary) 88%, var(--text));
 }
 
 /* The transparent mascot sitting on the bubble's edge. No card, no backdrop. */
@@ -281,7 +277,7 @@
   bottom: calc(100% - 14px);
   right: 6px;
   width: clamp(92px, 22vw, 126px);
-  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 16px 18px var(--shadow-soft));
   pointer-events: none;
   animation: wt-float 5s ease-in-out infinite;
 }

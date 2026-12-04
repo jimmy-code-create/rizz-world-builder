@@ -37,9 +37,9 @@ export function GameStage({
   if (!entry) {
     return (
       <div
-        className={`grid h-full w-full place-items-center bg-[#08080a] p-6 text-center ${className}`}
+        className={`grid h-full w-full place-items-center bg-background p-6 text-center ${className}`}
       >
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
+        <div className="rounded-2xl border border-divider bg-foreground/[0.03] px-5 py-4">
           <Gamepad2 className="mx-auto h-6 w-6 text-primary" />
           <p className="mt-2 text-sm font-semibold text-foreground">
             That game is no longer in the library
@@ -54,7 +54,8 @@ export function GameStage({
 
   if (entry.source === "builtin") {
     return (
-      <div className={`h-full w-full ${className}`}>
+      <div data-immersive="true"
+        className={`h-full w-full text-media-text ${className}`}>
         <BuiltinSurface id={entry.id} players={players} fullscreen={fullscreen} />
       </div>
     );
@@ -63,9 +64,9 @@ export function GameStage({
   if (!isValidGameUrl(entry.url)) {
     return (
       <div
-        className={`grid h-full w-full place-items-center bg-[#08080a] p-6 text-center ${className}`}
+        className={`grid h-full w-full place-items-center bg-background p-6 text-center ${className}`}
       >
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
+        <div className="rounded-2xl border border-divider bg-foreground/[0.03] px-5 py-4">
           <p className="text-sm font-bold text-foreground">{entry.name} has no link yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Paste its URL into <span className="font-mono">src/data/games.json</span> — one line,
@@ -83,7 +84,7 @@ export function GameStage({
       sandbox={IFRAME_SANDBOX}
       allow={IFRAME_ALLOW}
       allowFullScreen
-      className={`h-full w-full border-0 bg-black ${className}`}
+      className={`h-full w-full border-0 bg-media-bg ${className}`}
     />
   );
 }

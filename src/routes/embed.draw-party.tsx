@@ -14,7 +14,7 @@ export const Route = createFileRoute("/embed/draw-party")({
 
 function DrawPartyEmbed() {
   return (
-    <div className="min-h-dvh bg-[#0a0a0b]">
+    <div className="min-h-dvh bg-background">
       <DrawPartyGame compact />
     </div>
   );

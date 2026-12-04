@@ -36,17 +36,17 @@ export function UploadDebugPanel() {
       ) : (
         <div className="space-y-2 max-h-[40dvh] overflow-y-auto">
           {traces.map((t) => (
-            <div key={t.id + t.startedAt} className="rounded-xl glass border border-white/10 p-2.5">
+            <div key={t.id + t.startedAt} className="rounded-xl glass border border-divider p-2.5">
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-mono font-bold">{t.id}</span>
                 <span className="uppercase text-[10px] tracking-wider text-muted-foreground">{t.kind}</span>
                 <span
                   className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     t.ok === true
-                      ? "bg-emerald-500/20 text-emerald-300"
+                      ? "bg-success text-success"
                       : t.ok === false
                         ? "bg-destructive/20 text-destructive"
-                        : "bg-white/10 text-muted-foreground"
+                        : "bg-foreground/10 text-muted-foreground"
                   }`}
                 >
                   {t.ok === true ? "success" : t.ok === false ? `failed · ${t.failedStep}` : "running"}

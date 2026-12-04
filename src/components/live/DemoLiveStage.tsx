@@ -119,21 +119,22 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
       role="dialog"
       aria-modal="true"
       aria-label={`${live.name} is live — ${live.title}`}
-      className="fixed inset-0 z-[140] flex flex-col bg-[#07070a]/97 backdrop-blur-xl"
+      data-immersive="true"
+      className="fixed inset-0 z-[140] flex flex-col bg-media-bg/97 backdrop-blur-xl text-media-text"
     >
       {/* Header: who is on air, for how long, and how many are watching. */}
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-white/10 px-3 py-2.5 sm:px-5">
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-divider px-3 py-2.5 sm:px-5">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close live"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
           autoFocus
         >
           <X className="h-5 w-5" />
         </button>
         <span
-          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[14px] text-sm font-bold text-[#08080a] ring-1 ring-white/15"
+          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[14px] text-sm font-bold text-primary-contrast ring-1 ring-border"
           style={{ background: live.avatarTint }}
           aria-hidden="true"
         >
@@ -144,7 +145,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
             {live.name} <span className="font-medium text-muted-foreground">@{live.handle}</span>
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
-            <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-foreground/80">
+            <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-foreground/80">
               Demo
             </span>
             <span className="inline-flex items-center gap-1">
@@ -152,8 +153,8 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
             </span>
           </p>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#ff5d68]/40 bg-[#ff5d68]/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#ff5d68]">
-          <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#ff5d68]" />
+        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-danger/40 bg-danger/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-danger">
+          <span className="live-dot h-1.5 w-1.5 rounded-full bg-danger" />
           Live {formatLiveClock(elapsed)}
         </span>
       </header>
@@ -161,7 +162,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-3 py-3 lg:flex-row lg:px-5">
         {/* Screen share. */}
         <section className="flex shrink-0 flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          <div className="relative aspect-video w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#0b0b10]">
+          <div className="relative aspect-video w-full overflow-hidden rounded-[20px] border border-divider bg-[#0b0b10]">
             <div
               aria-hidden="true"
               className="absolute inset-0"
@@ -191,7 +192,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
                 playsInline
                 preload="metadata"
                 onError={() => setMediaError(true)}
-                className="absolute inset-0 h-full w-full bg-black object-cover"
+                className="absolute inset-0 h-full w-full bg-media-bg object-cover"
               />
             ) : (
               <div className="relative flex h-full w-full items-center justify-center">
@@ -204,15 +205,15 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
               </div>
             )}
 
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white/85 backdrop-blur">
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-foreground/85 backdrop-blur">
               <Signal className="h-3 w-3 text-primary" />
               {live.gameLabel} · screen share
             </span>
-            <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white/80 backdrop-blur">
+            <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-2.5 py-1 text-[10px] font-semibold text-foreground/80 backdrop-blur">
               <Eye className="h-3 w-3" /> {formatViewers(viewers)}
             </span>
-            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent px-3 py-2.5">
-              <span className="truncate text-[12px] font-semibold text-white/90">{live.title}</span>
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-overlay/70 to-transparent px-3 py-2.5">
+              <span className="truncate text-[12px] font-semibold text-foreground/90">{live.title}</span>
               <span className="shrink-0 rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] text-primary">
                 1080p demo
               </span>
@@ -223,7 +224,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
             {live.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-white/10 bg-surface-1 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                className="rounded-full border border-divider bg-surface-1 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
               >
                 #{tag}
               </span>
@@ -233,7 +234,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
           {/* Where the picture comes from, and a way to drop in a real one. */}
           {screenFormOpen ? (
             <form
-              className="flex flex-col gap-2 rounded-[16px] border border-white/10 bg-surface-1 p-2.5 sm:flex-row sm:items-center"
+              className="flex flex-col gap-2 rounded-[16px] border border-divider bg-surface-1 p-2.5 sm:flex-row sm:items-center"
               onSubmit={(event) => {
                 event.preventDefault();
                 const next = screenDraft.trim();
@@ -253,7 +254,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
                 onChange={(event) => setScreenDraft(event.target.value)}
                 placeholder="Paste an .mp4 / .webm link or a YouTube live URL"
                 aria-label="Screen share source"
-                className="h-9 min-w-0 flex-1 rounded-full border border-white/10 bg-black/30 px-3 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary/50"
+                className="h-9 min-w-0 flex-1 rounded-full border border-divider bg-overlay/30 px-3 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary/50"
               />
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
@@ -265,14 +266,14 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
                 <button
                   type="button"
                   onClick={() => setScreenFormOpen(false)}
-                  className="h-9 rounded-full border border-white/10 px-3 text-[12px] font-semibold text-muted-foreground"
+                  className="h-9 rounded-full border border-divider px-3 text-[12px] font-semibold text-muted-foreground"
                 >
                   Cancel
                 </button>
               </div>
             </form>
           ) : (
-            <div className="flex items-center gap-2 rounded-[14px] border border-white/10 bg-surface-1 px-3 py-2">
+            <div className="flex items-center gap-2 rounded-[14px] border border-divider bg-surface-1 px-3 py-2">
               <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
                 {screenUrl
                   ? live.screen?.credit ?? (screenYoutubeId ? "Your YouTube live" : "Your clip")
@@ -301,14 +302,14 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
                   setScreenDraft(screenUrl);
                   setScreenFormOpen(true);
                 }}
-                className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                className="shrink-0 rounded-full border border-divider px-2.5 py-1 text-[11px] font-semibold text-foreground"
               >
                 {screenUrl ? "Change" : "Add real screen"}
               </button>
             </div>
           )}
 
-          <div className="flex items-center gap-2 rounded-[16px] border border-white/10 bg-surface-1 p-2.5">
+          <div className="flex items-center gap-2 rounded-[16px] border border-divider bg-surface-1 p-2.5">
             <button
               type="button"
               onClick={() => {
@@ -324,14 +325,14 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
             </button>
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="grid h-10 w-10 place-items-center rounded-full border border-divider text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
               aria-label="Share this live"
             >
               <Share2 className="h-4 w-4" />
             </button>
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+              className="grid h-10 w-10 place-items-center rounded-full border border-divider text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
               aria-label="Report this live"
             >
               <Flag className="h-4 w-4" />
@@ -347,8 +348,8 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
         </section>
 
         {/* Chat. */}
-        <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-white/10 bg-surface-1 lg:w-[300px] lg:flex-none">
-          <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2.5">
+        <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-divider bg-surface-1 lg:w-[300px] lg:flex-none">
+          <div className="flex items-center gap-2 border-b border-divider px-3 py-2.5">
             <RizzLiveIcon className="h-3.5 w-3.5 text-primary" />
             <span className="text-[12px] font-bold">Live chat</span>
             <span className="ml-auto text-[10px] font-semibold text-muted-foreground">
@@ -370,7 +371,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
             ))}
           </div>
           <form
-            className="flex items-center gap-1.5 border-t border-white/10 p-2"
+            className="flex items-center gap-1.5 border-t border-divider p-2"
             onSubmit={(event) => {
               event.preventDefault();
               send();
@@ -382,7 +383,7 @@ export function DemoLiveStage({ live, onClose }: { live: DemoLive; onClose: () =
               placeholder="Say something…"
               maxLength={140}
               aria-label="Chat message"
-              className="h-9 min-w-0 flex-1 rounded-full border border-white/10 bg-black/30 px-3 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary/50"
+              className="h-9 min-w-0 flex-1 rounded-full border border-divider bg-overlay/30 px-3 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary/50"
             />
             <button
               type="submit"

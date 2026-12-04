@@ -1296,13 +1296,13 @@ function RealmPage() {
             else void nav({ to: "/realms" });
           }}
           aria-label={activeRoomId ? "Back to channels" : "Back to realms"}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-white/5"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] ring-1 ring-primary/45"
-          style={{ background: `linear-gradient(135deg, ${c.accent_color || "#38bdf8"}, #2563eb)` }}
+          style={{ background: c.accent_color || "var(--accent)" }}
         >
           {c.icon_url ? (
             <img
@@ -1313,7 +1313,7 @@ function RealmPage() {
               className="h-full w-full object-cover"
             />
           ) : (
-            <Icon className="h-5 w-5 text-white" />
+            <Icon className="h-5 w-5 text-foreground" />
           )}
         </div>
         <div className="flex min-w-0 flex-1 justify-center">
@@ -1323,7 +1323,7 @@ function RealmPage() {
             aria-expanded={channelHubOpen}
             aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "general"}`}
             onClick={openChannelHub}
-            className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-left transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+            className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-3 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
           >
             <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="truncate text-sm font-semibold text-foreground">
@@ -1346,7 +1346,7 @@ function RealmPage() {
           <MoreHorizontal className="h-5 w-5" />
         </Button>
         <Dialog open={membersOpen} onOpenChange={setMembersOpen}>
-          <DialogContent className="glass-strong border-white/10">
+          <DialogContent className="glass-strong border-divider">
             <DialogHeader>
               <DialogTitle className="font-display">Realm members</DialogTitle>
             </DialogHeader>
@@ -1360,7 +1360,7 @@ function RealmPage() {
               {(members.data ?? []).slice(0, visibleMembers).map((m: RealmMemberRow) => (
                 <div
                   key={m.user_id}
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 glass p-3"
+                  className="flex items-center gap-3 rounded-2xl border border-divider glass p-3"
                 >
                   <AvatarWithStatus status={presence.statusOf(m.user_id)} dotSize={11}>
                     <Avatar className="h-9 w-9">
@@ -1428,7 +1428,7 @@ function RealmPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 px-2 text-rose-300"
+                        className="h-8 px-2 text-danger"
                         onClick={async () => {
                           try {
                             await banRealmMember(c.id, m.user_id);
@@ -1453,7 +1453,7 @@ function RealmPage() {
                 <button
                   type="button"
                   onClick={() => setVisibleMembers((v) => v + MEMBER_PAGE_SIZE)}
-                  className="w-full min-h-12 rounded-2xl glass border border-white/10 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-white/20 transition-colors"
+                  className="w-full min-h-12 rounded-2xl glass border border-divider text-sm font-medium text-muted-foreground hover:text-foreground hover:border-border transition-colors"
                 >
                   Show more members
                 </button>
@@ -1511,7 +1511,7 @@ function RealmPage() {
           if (!open) setViewingMessage(null);
         }}
       >
-        <DialogContent className="glass-strong max-h-[85dvh] overflow-y-auto border-white/10">
+        <DialogContent className="glass-strong max-h-[85dvh] overflow-y-auto border-divider">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 text-left font-display text-base">
               <Avatar className="h-9 w-9 shrink-0">
@@ -1601,7 +1601,7 @@ function RealmPage() {
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-full gap-2 border-white/10 bg-white/5"
+              className="h-11 w-full gap-2 border-divider bg-foreground/5"
               onClick={() => {
                 void navigator.clipboard.writeText(viewingMessage.body).then(
                   () => toast.success("Copied"),
@@ -1616,7 +1616,7 @@ function RealmPage() {
       </Dialog>
 
       <AlertDialog open={leaveOpen} onOpenChange={setLeaveOpen}>
-        <AlertDialogContent className="glass-strong border-white/10">
+        <AlertDialogContent className="glass-strong border-divider">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display">Leave “{c.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -1748,7 +1748,7 @@ function RealmPage() {
             <div className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
               <Mic className="h-5 w-5" />
               {activeChannelPeople.length > 0 && (
-                <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" />
+                <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-background bg-success" />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -1780,7 +1780,7 @@ function RealmPage() {
               size="icon"
               variant="outline"
               onClick={() => setRealmGamesOpen(true)}
-              className="glass h-11 w-11 shrink-0 border-white/10"
+              className="glass h-11 w-11 shrink-0 border-divider"
               title="Games"
             >
               <Gamepad2 className="h-5 w-5" />
@@ -1790,7 +1790,7 @@ function RealmPage() {
               size="icon"
               variant="outline"
               onClick={() => setRealmMusicOpen(true)}
-              className="glass h-11 w-11 shrink-0 border-white/10"
+              className="glass h-11 w-11 shrink-0 border-divider"
               title="Music"
             >
               <MusicIcon className="h-5 w-5" />
@@ -1799,7 +1799,7 @@ function RealmPage() {
               <Button
                 type="button"
                 disabled
-                className="min-h-11 shrink-0 gap-2 glass border-white/10"
+                className="min-h-11 shrink-0 gap-2 glass border-divider"
               >
                 <Lock className="h-4 w-4" /> Mods only
               </Button>
@@ -1880,7 +1880,7 @@ function RealmPage() {
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none">
           <div className="relative mb-5">
             <div className="absolute -inset-4 rounded-full bg-primary/20 blur-xl animate-pulse" />
-            <div className="relative h-20 w-20 rounded-3xl bg-primary/10 border-2 border-primary/40 grid place-items-center text-primary shadow-[0_0_24px_rgba(200,255,61,0.2)]">
+            <div className="relative h-20 w-20 rounded-3xl bg-primary/10 border-2 border-primary/40 grid place-items-center text-primary">
               <Mic className="h-9 w-9" />
             </div>
           </div>
@@ -1901,7 +1901,7 @@ function RealmPage() {
               size="lg"
               variant="outline"
               onClick={() => setShowVoiceChat(true)}
-              className="h-11 px-4 gap-2 glass border-white/10 hover:bg-white/10"
+              className="h-11 px-4 gap-2 glass border-divider hover:bg-foreground/10"
             >
               <MessageSquare className="h-4 w-4" /> Open text chat
             </Button>
@@ -1919,7 +1919,7 @@ function RealmPage() {
         >
           {media.viewer}
           {activeRoom?.kind === "voice" && showVoiceChat && (
-            <div className="mb-3 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-2.5">
+            <div className="mb-3 flex items-center justify-between rounded-2xl border border-divider bg-foreground/[0.03] p-2.5">
               <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <MessageSquare className="h-4 w-4 text-primary" /> VC Text Chat · {activeRoom.name}
               </span>
@@ -1945,7 +1945,7 @@ function RealmPage() {
                 <button
                   type="button"
                   onClick={() => setMessageLimit((limit) => limit + MESSAGE_PAGE_SIZE)}
-                  className="min-h-[44px] rounded-full border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+                  className="min-h-[44px] rounded-full border border-divider bg-foreground/[0.04] px-4 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Show earlier messages ({hiddenCount} hidden)
                 </button>
@@ -2203,7 +2203,7 @@ function RealmPage() {
                         <Avatar className="h-9 w-9 shrink-0 cursor-pointer hover:opacity-90">
                           <AvatarImage src={authorAvatar ?? undefined} />
                           <AvatarFallback
-                            className={`text-xs font-bold ${isBot ? "bg-muted-foreground text-white" : "bg-primary text-primary-foreground"}`}
+                            className={`text-xs font-bold ${isBot ? "bg-muted-foreground text-foreground" : "bg-primary text-primary-foreground"}`}
                           >
                             {authorInitial}
                           </AvatarFallback>
@@ -2474,7 +2474,7 @@ function RealmPage() {
                                   return (
                                     <span
                                       key={`${si}-${xi}`}
-                                      className="inline-flex max-w-[9em] items-center truncate rounded bg-white/[0.06] px-1 font-mono text-[0.85em] leading-tight text-muted-foreground"
+                                      className="inline-flex max-w-[9em] items-center truncate rounded bg-foreground/[0.06] px-1 font-mono text-[0.85em] leading-tight text-muted-foreground"
                                       title={part.name ? `:${part.name}:` : undefined}
                                     >
                                       {part.name ? `:${part.name}:` : ":emoji:"}
@@ -2636,7 +2636,7 @@ function RealmPage() {
                               author: isBot ? (botRow?.name ?? "Bot") : authorName,
                             })
                           }
-                          className="mt-1 flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                          className="mt-1 flex w-fit items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
                         >
                           <MessagesSquare className="h-3 w-3" /> {threadLabel(m.reply_count)}
                         </button>
@@ -2778,7 +2778,7 @@ function RealmPage() {
       />
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent className="glass-strong border-white/10">
+        <AlertDialogContent className="glass-strong border-divider">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display flex items-center gap-2">
               <Trash2 className="h-5 w-5 text-destructive" /> Delete “{c.name}”?
@@ -2883,7 +2883,7 @@ function SheetRowButton({
       className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
         destructive
           ? "border-destructive/30 text-destructive hover:bg-destructive/10"
-          : "glass border-white/10 hover:bg-white/5"
+          : "glass border-divider hover:bg-foreground/5"
       }`}
     >
       {children}

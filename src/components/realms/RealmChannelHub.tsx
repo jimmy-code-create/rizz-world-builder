@@ -171,13 +171,13 @@ export function RealmChannelHub({
     onOpenChange(false);
   };
 
-  const accent = realmAccent || "#5865F2";
+  const accent = realmAccent || "var(--accent)";
   const initial = (realmName || "?").charAt(0).toUpperCase();
 
   const rowToneFor = (room: RealmRoom) =>
     room.id === activeRoomId
-      ? "bg-white/[0.09] font-semibold text-foreground"
-      : "text-muted-foreground hover:bg-white/[0.045] hover:text-foreground";
+      ? "bg-foreground/[0.09] font-semibold text-foreground"
+      : "text-muted-foreground hover:bg-foreground/[0.045] hover:text-foreground";
 
   /** One channel row; text rooms are a button, voice rooms carry a Join split. */
   const renderRoom = (room: RealmRoom) => {
@@ -219,7 +219,7 @@ export function RealmChannelHub({
               className={`h-8 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-40 ${
                 inThisCall
                   ? "bg-primary/20 text-primary"
-                  : "bg-white/[0.07] text-foreground/85 hover:bg-white/[0.12]"
+                  : "bg-foreground/[0.07] text-foreground/85 hover:bg-foreground/[0.12]"
               }`}
             >
               {inThisCall ? "Open" : "Join"}
@@ -235,8 +235,8 @@ export function RealmChannelHub({
                     key={person.user_id}
                     className={`relative rounded-full transition-[box-shadow] ${
                       speaking
-                        ? "ring-2 ring-emerald-500 ring-offset-1 ring-offset-background"
-                        : "ring-1 ring-white/10"
+                        ? "ring-2 ring-success ring-offset-1 ring-offset-background"
+                        : "ring-1 ring-border"
                     }`}
                     title={memberLabel(person)}
                   >
@@ -307,25 +307,25 @@ export function RealmChannelHub({
       aria-label={`${realmName} channels`}
       aria-hidden={!open}
       className={cn(
-        "realm-channels-page realm-fullpage fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col bg-black",
+        "realm-channels-page realm-fullpage fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col bg-background",
         open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >
       <div
-        className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] px-2 pb-2.5"
+        className="flex shrink-0 items-center gap-2 border-b border-divider px-2 pb-2.5"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to realms"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <span
-          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-[16px] font-bold text-white ring-1 ring-white/10"
-          style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}
+          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-[16px] font-bold text-foreground ring-1 ring-border"
+          style={{ background: accent }}
         >
           {realmIconUrl ? (
             <img src={realmIconUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -337,7 +337,7 @@ export function RealmChannelHub({
           <h1 className="truncate font-display text-[17px] font-bold leading-tight">{realmName}</h1>
           <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
             <span className="inline-flex shrink-0 items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
               <span className="tabular-nums">{onlineCount ?? 0} Online</span>
             </span>
             <span aria-hidden className="text-muted-foreground/50">
@@ -350,7 +350,7 @@ export function RealmChannelHub({
           type="button"
           onClick={onSearch}
           aria-label={`Search ${realmName}`}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
         >
           <Search className="h-[19px] w-[19px]" aria-hidden="true" />
         </button>
@@ -364,9 +364,9 @@ export function RealmChannelHub({
             <div className="space-y-1.5 px-2 py-2" aria-hidden="true">
               {Array.from({ length: 7 }, (_, index) => (
                 <div key={index} className="flex items-center gap-2.5 py-1.5">
-                  <span className="h-[18px] w-[18px] shrink-0 rounded-md bg-white/[0.07]" />
+                  <span className="h-[18px] w-[18px] shrink-0 rounded-md bg-foreground/[0.07]" />
                   <span
-                    className="h-3 rounded-full bg-white/[0.07]"
+                    className="h-3 rounded-full bg-foreground/[0.07]"
                     style={{ width: `${52 + ((index * 13) % 34)}%` }}
                   />
                 </div>

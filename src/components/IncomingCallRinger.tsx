@@ -118,10 +118,10 @@ export function IncomingCallRinger() {
           transition={{ type: "spring", stiffness: 260, damping: 22 }}
           className="fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md"
         >
-          <div className="glass-strong rounded-3xl border border-white/10 p-3 flex items-center gap-3 shadow-2xl">
+          <div className="glass-strong rounded-3xl border border-divider p-3 flex items-center gap-3 shadow-2xl">
             <Avatar className="h-12 w-12 shrink-0">
               <AvatarImage src={call.fromAvatar ?? undefined} />
-              <AvatarFallback className="bg-[var(--brand-ink-3,#1c1c1f)] font-semibold text-[var(--brand-paper,#f4f1e7)]">
+              <AvatarFallback className="bg-surface-2 font-semibold text-foreground">
                 {(call.fromUsername ?? "?").charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -136,16 +136,16 @@ export function IncomingCallRinger() {
             <button
               onClick={decline}
               aria-label="Decline"
-              className="h-11 w-11 rounded-full bg-red-500 hover:bg-red-600 grid place-items-center shadow-lg"
+              className="h-11 w-11 rounded-full bg-danger hover:bg-danger grid place-items-center shadow-lg"
             >
-              <PhoneOff className="h-5 w-5 text-white" />
+              <PhoneOff className="h-5 w-5 text-foreground" />
             </button>
             <button
               onClick={accept}
               aria-label="Accept"
-              className="h-11 w-11 rounded-full bg-emerald-500 hover:bg-emerald-600 grid place-items-center shadow-lg animate-pulse"
+              className="h-11 w-11 rounded-full bg-success hover:bg-success grid place-items-center shadow-lg animate-pulse"
             >
-              {call.video ? <VideoIcon className="h-5 w-5 text-white" /> : <Phone className="h-5 w-5 text-white" />}
+              {call.video ? <VideoIcon className="h-5 w-5 text-foreground" /> : <Phone className="h-5 w-5 text-foreground" />}
             </button>
           </div>
         </motion.div>

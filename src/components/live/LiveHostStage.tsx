@@ -130,18 +130,19 @@ export function LiveHostStage({
   };
 
   const control =
-    "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition active:scale-95 disabled:opacity-40";
+    "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground backdrop-blur-md transition active:scale-95 disabled:opacity-40";
 
   return (
-    <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-black text-white">
+    <div data-immersive="true"
+    className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-media-bg text-media-text">
       <div className="absolute inset-0">
         {background ? (
           <VideoTile
             stream={background}
-            className={sharingScreen ? "object-contain! bg-black" : "scale-x-[-1]"}
+            className={sharingScreen ? "object-contain! bg-media-bg" : "scale-x-[-1]"}
           />
         ) : (
-          <div className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_0%,rgba(201,255,61,0.14),transparent_55%),radial-gradient(90%_80%_at_90%_100%,rgba(139,124,246,0.2),transparent_60%)]">
+          <div className="grid h-full w-full place-items-center bg-surface-2">
             <Avatar className="h-24 w-24 ring-2 ring-primary/60">
               <AvatarImage src={host.avatarUrl ?? undefined} />
               <AvatarFallback className="bg-primary text-3xl font-black text-primary-foreground">
@@ -150,12 +151,12 @@ export function LiveHostStage({
             </Avatar>
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/85" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-overlay/65 via-transparent to-overlay/85" />
       </div>
 
       {/* ---------- top row ---------- */}
       <div className="relative z-20 flex items-start justify-between gap-2 px-3 pt-3">
-        <div className="flex min-w-0 items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-1.5 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2 rounded-full bg-overlay/55 py-1 pl-1 pr-1.5 backdrop-blur-md">
           <Avatar className="h-9 w-9 ring-2 ring-primary">
             <AvatarImage src={host.avatarUrl ?? undefined} />
             <AvatarFallback className="bg-primary text-sm font-black text-primary-foreground">
@@ -164,12 +165,12 @@ export function LiveHostStage({
           </Avatar>
           <div className="min-w-0">
             <p className="max-w-[7.5rem] truncate text-[12px] font-bold leading-tight">{host.name}</p>
-            <p className="flex items-center gap-1 text-[10px] leading-tight text-white/70">
-              <Heart className="h-2.5 w-2.5 fill-[#ff5d8f] text-[#ff5d8f]" />
+            <p className="flex items-center gap-1 text-[10px] leading-tight text-foreground/70">
+              <Heart className="h-2.5 w-2.5 fill-danger text-danger" />
               <span className="tabular-nums">{compact(live.heartCount)}</span>
             </p>
           </div>
-          <span className="ml-1 inline-flex h-7 items-center rounded-full border border-white/20 bg-white/10 px-2 text-[10px] font-black uppercase tracking-[0.1em] text-white/80">
+          <span className="ml-1 inline-flex h-7 items-center rounded-full border border-border bg-foreground/10 px-2 text-[10px] font-black uppercase tracking-[0.1em] text-foreground/80">
             Host
           </span>
         </div>
@@ -180,18 +181,18 @@ export function LiveHostStage({
               {viewers.slice(0, 3).map((person, index) => (
                 <Avatar
                   key={person.id}
-                  className="h-7 w-7 border-2 border-black"
+                  className="h-7 w-7 border-2 border-divider"
                   style={{ marginLeft: index === 0 ? 0 : -10, zIndex: 3 - index }}
                 >
                   <AvatarImage src={person.avatarUrl ?? undefined} />
-                  <AvatarFallback className="bg-[#2a2a2a] text-[9px] font-bold text-white">
+                  <AvatarFallback className="bg-surface-2 text-[9px] font-bold text-foreground">
                     {initial(person.name)}
                   </AvatarFallback>
                 </Avatar>
               ))}
             </div>
           ) : null}
-          <span className="inline-flex h-7 items-center gap-1 rounded-full bg-black/55 px-2.5 text-[11px] font-semibold backdrop-blur-md">
+          <span className="inline-flex h-7 items-center gap-1 rounded-full bg-overlay/55 px-2.5 text-[11px] font-semibold backdrop-blur-md">
             <Users className="h-3 w-3" />
             <span className="tabular-nums">{compact(live.viewerCount)}</span>
           </span>
@@ -199,7 +200,7 @@ export function LiveHostStage({
             type="button"
             onClick={onMinimize}
             aria-label="Minimize live"
-            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+            className="grid h-9 w-9 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/10 hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -208,11 +209,11 @@ export function LiveHostStage({
 
       {/* ---------- live badge + title ---------- */}
       <div className="relative z-20 mt-2 flex min-w-0 items-center gap-2 px-3">
-        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-[#ff2d55] px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-white">
-          <span className="live-dot h-1.5 w-1.5 bg-white" />
+        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-danger-contrast">
+          <span className="live-dot h-1.5 w-1.5 bg-surface" />
           Live
         </span>
-        <h1 className="truncate text-[12px] font-semibold text-white/90">{title}</h1>
+        <h1 className="truncate text-[12px] font-semibold text-foreground/90">{title}</h1>
       </div>
 
       {guests.length > 0 ? (
@@ -220,20 +221,20 @@ export function LiveHostStage({
           {guests.map((guest) => (
             <div
               key={guest.id}
-              className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black/50"
+              className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-xl border border-divider bg-overlay/50"
             >
               {guest.stream ? (
                 <VideoTile stream={guest.stream} className="h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full place-items-center">
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-[#2a2a2a] text-[10px] font-bold text-white">
+                    <AvatarFallback className="bg-surface-2 text-[10px] font-bold text-foreground">
                       {initial(guest.name)}
                     </AvatarFallback>
                   </Avatar>
                 </div>
               )}
-              <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1 py-0.5 text-[9px] font-semibold text-white">
+              <span className="absolute inset-x-0 bottom-0 truncate bg-overlay/55 px-1 py-0.5 text-[9px] font-semibold text-foreground">
                 {guest.name}
               </span>
             </div>
@@ -249,7 +250,7 @@ export function LiveHostStage({
             className="live-heart-float absolute bottom-0 right-2"
             style={{ marginRight: heart.drift }}
           >
-            <Heart className="h-6 w-6 fill-[#ff4d6d] text-[#ff4d6d] drop-shadow-[0_2px_8px_rgba(255,77,109,0.5)]" />
+            <Heart className="h-6 w-6 fill-danger text-danger" />
           </span>
         ))}
       </div>
@@ -259,19 +260,19 @@ export function LiveHostStage({
         {live.requests.slice(0, 2).map((request) => (
           <div
             key={request.userId}
-            className="flex items-center gap-2 rounded-2xl border border-primary/40 bg-black/65 p-2 backdrop-blur-md"
+            className="flex items-center gap-2 rounded-2xl border border-primary/40 bg-overlay/65 p-2 backdrop-blur-md"
           >
             <Avatar className="h-8 w-8 shrink-0">
               <AvatarImage src={request.avatarUrl ?? undefined} />
-              <AvatarFallback className="bg-[#2a2a2a] text-[10px] font-bold text-white">
+              <AvatarFallback className="bg-surface-2 text-[10px] font-bold text-foreground">
                 {initial(request.name)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-bold text-white">
+              <p className="truncate text-[11px] font-bold text-foreground">
                 {request.name} wants to come on
               </p>
-              <p className="truncate text-[10px] text-white/60">{request.note || "Tap to bring them up"}</p>
+              <p className="truncate text-[10px] text-foreground/60">{request.note || "Tap to bring them up"}</p>
             </div>
             <button
               type="button"
@@ -285,7 +286,7 @@ export function LiveHostStage({
               type="button"
               onClick={() => live.decline(request)}
               aria-label={`Decline ${request.name}`}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 text-white/75"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-foreground/75"
             >
               <X className="h-4 w-4" />
             </button>
@@ -293,18 +294,18 @@ export function LiveHostStage({
         ))}
 
         {live.pinnedBounty ? (
-          <div className="rounded-2xl border border-primary/70 bg-black/55 p-2.5 backdrop-blur-md">
+          <div className="rounded-2xl border border-primary/70 bg-overlay/55 p-2.5 backdrop-blur-md">
             <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
               <PawPrint className="h-3 w-3" />
               Pinned
             </p>
             <div className="mt-1 flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 text-[15px] font-black leading-tight text-white">
+                <p className="flex items-center gap-1 text-[15px] font-black leading-tight text-foreground">
                   <PawPrint className="h-4 w-4 text-primary" />
                   <span className="tabular-nums">{compact(live.pinnedBounty.paws)}</span>
                 </p>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-white/75">
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-foreground/75">
                   {live.pinnedBounty.title}
                 </p>
               </div>
@@ -329,17 +330,17 @@ export function LiveHostStage({
               ) : (
                 <div
                   key={message.id}
-                  className="live-comment-in flex w-fit max-w-full items-center gap-1.5 rounded-full bg-black/55 py-1 pl-1 pr-2.5 text-[11px] backdrop-blur-md"
+                  className="live-comment-in flex w-fit max-w-full items-center gap-1.5 rounded-full bg-overlay/55 py-1 pl-1 pr-2.5 text-[11px] backdrop-blur-md"
                   style={{ animationDelay: `${index * 20}ms` }}
                 >
                   <Avatar className="h-5 w-5 shrink-0">
                     <AvatarImage src={message.avatarUrl ?? undefined} />
-                    <AvatarFallback className="bg-[#2a2a2a] text-[8px] font-bold text-white">
+                    <AvatarFallback className="bg-surface-2 text-[8px] font-bold text-foreground">
                       {initial(message.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="shrink-0 font-bold text-white/80">{message.name}</span>
-                  <span className="truncate text-white">
+                  <span className="shrink-0 font-bold text-foreground/80">{message.name}</span>
+                  <span className="truncate text-foreground">
                     <EmojiText text={message.body} className="truncate" />
                   </span>
                 </div>
@@ -413,7 +414,7 @@ export function LiveHostStage({
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent
           side="right"
-          className="z-[150] w-full border-white/10 bg-[#0b0714] p-0 sm:max-w-[340px]"
+          className="z-[150] w-full border-divider bg-surface-2 p-0 sm:max-w-[340px]"
         >
           <SheetTitle className="sr-only">Live room</SheetTitle>
           <div className="flex h-full flex-col overflow-y-auto p-2">
@@ -423,7 +424,7 @@ export function LiveHostStage({
       </Sheet>
 
       <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
-        <AlertDialogContent className="glass-strong z-[170] max-w-sm border-white/10">
+        <AlertDialogContent className="glass-strong z-[170] max-w-sm border-divider">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display">End Live?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -431,7 +432,7 @@ export function LiveHostStage({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="glass border-white/10">Stay</AlertDialogCancel>
+            <AlertDialogCancel className="glass border-divider">Stay</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setConfirmEnd(false);
@@ -457,7 +458,7 @@ export function LiveHostStage({
             placeholder="Say something..."
             enterKeyHint="send"
             aria-label="Say something in live chat"
-            className="h-11 w-full rounded-full border border-white/[0.14] bg-black/55 px-3.5 text-[13px] text-white placeholder:text-white/55 backdrop-blur-md focus:border-primary/70 focus:outline-none"
+            className="h-11 w-full rounded-full border border-divider bg-overlay/55 px-3.5 text-[13px] text-foreground placeholder:text-foreground/55 backdrop-blur-md focus:border-primary/70 focus:outline-none"
           />
         </form>
         <button
@@ -472,7 +473,7 @@ export function LiveHostStage({
           type="button"
           onClick={tapHeart}
           aria-label="Send a heart"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#ff4d6d] text-white transition active:scale-90"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-danger-contrast transition active:scale-90"
         >
           <Heart className="h-5 w-5 fill-current" />
         </button>

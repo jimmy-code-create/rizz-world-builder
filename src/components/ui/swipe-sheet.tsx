@@ -116,7 +116,7 @@ export function SwipeSheet({
           }}
           animate={sheet}
           className={cn(
-            "flex flex-col overflow-hidden rounded-t-[26px] bg-black",
+            "flex flex-col overflow-hidden rounded-t-[26px] bg-surface",
             fullHeight ? "h-[92dvh]" : "max-h-[inherit]",
             cardClassName,
           )}
@@ -145,7 +145,7 @@ export function SwipeSheet({
               className={cn(
                 "flex justify-center",
                 floatingHandle
-                  ? "w-11 rounded-full bg-black/40 px-1.5 py-1 backdrop-blur-sm"
+                  ? "w-11 rounded-full bg-overlay/40 px-1.5 py-1 backdrop-blur-sm"
                   : "w-16",
               )}
             >
@@ -154,8 +154,8 @@ export function SwipeSheet({
                 className={cn(
                   "rounded-full",
                   floatingHandle
-                    ? "h-[3px] w-6 bg-white/80 shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
-                    : "h-1 w-9 bg-white/45",
+                    ? "h-[3px] w-6 bg-surface/80 shadow-[var(--shadow-1)]"
+                    : "h-1 w-9 bg-foreground/45",
                 )}
               />
               <span className="sr-only">Drag down to close</span>
@@ -166,9 +166,9 @@ export function SwipeSheet({
                 onClick={() => changeOpen(false)}
                 aria-label="Close sheet"
                 className={cn(
-                  "absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  "absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-foreground/55 transition-colors hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
                   floatingHandle &&
-                    "h-8 w-8 bg-black/30 text-white/85 backdrop-blur-sm hover:bg-black/50",
+                    "h-8 w-8 bg-overlay/30 text-foreground/85 backdrop-blur-sm hover:bg-overlay/50",
                 )}
               >
                 <X className="h-4 w-4" aria-hidden="true" />

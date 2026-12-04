@@ -63,7 +63,7 @@ export function LiveNowChip({
             className="live-chip__avatar -ml-1.5 h-5 w-5 border-0 first:ml-0"
           >
             <AvatarImage src={person.avatarUrl ?? undefined} alt="" />
-            <AvatarFallback className="bg-[#2c2d35] text-[8px] font-semibold text-[#f2efe6]">
+            <AvatarFallback className="bg-surface-2 text-[8px] font-semibold text-foreground">
               {initials(person)}
             </AvatarFallback>
           </Avatar>

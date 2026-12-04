@@ -57,7 +57,7 @@ function ActionDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10 sm:max-w-lg">
+      <DialogContent className="glass-strong border-divider sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display">{title}</DialogTitle>
         </DialogHeader>
@@ -156,7 +156,7 @@ export function SubmitProofDialog({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={2000}
-          className="glass min-h-24 border-white/10"
+          className="glass min-h-24 border-divider"
         />
         <div>
           <label className="text-xs text-muted-foreground" htmlFor="proof-links">
@@ -167,10 +167,10 @@ export function SubmitProofDialog({
             placeholder={"https://…\nhttps://…"}
             value={links}
             onChange={(event) => setLinks(event.target.value)}
-            className="glass mt-1 min-h-16 border-white/10 font-mono text-xs"
+            className="glass mt-1 min-h-16 border-divider font-mono text-xs"
           />
         </div>
-        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-foreground transition-colors hover:bg-white/[0.07]">
+        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-divider bg-foreground/[0.03] text-xs font-semibold text-foreground transition-colors hover:bg-foreground/[0.07]">
           <Upload className="h-4 w-4" />
           Attach proof ({files.length}/{rules?.maxMedia ?? 4})
           <input
@@ -191,7 +191,7 @@ export function SubmitProofDialog({
             {files.map((file) => (
               <span
                 key={file.name}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px]"
+                className="inline-flex items-center gap-1 rounded-lg border border-divider bg-foreground/[0.04] px-2 py-1 text-[11px]"
               >
                 {file.name}
                 <button
@@ -281,18 +281,18 @@ export function ReviewSubmissionDialog({
       subtitle={bounty.title}
     >
       <div className="space-y-3">
-        <div className="space-y-1 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div className="space-y-1 rounded-xl border border-divider bg-foreground/[0.03] p-3">
           <p className="text-[11px] text-muted-foreground">The taker's record</p>
           <TrustLine stats={workerTrust} />
           {workerTrust && workerTrust.warnings > 0 && (
-            <p className="text-[11px] text-amber-200">
+            <p className="text-[11px] text-warning">
               {workerTrust.warnings} active warning
               {workerTrust.warnings === 1 ? "" : "s"}. Warn or block from the bounty card.
             </p>
           )}
         </div>
 
-        <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div className="space-y-2 rounded-xl border border-divider bg-foreground/[0.03] p-3">
           {submission?.note ? (
             <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground/90">
               {submission.note}
@@ -334,7 +334,7 @@ export function ReviewSubmissionDialog({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block overflow-hidden rounded-lg border border-white/10"
+                    className="block overflow-hidden rounded-lg border border-divider"
                   >
                     <img
                       src={href}
@@ -349,7 +349,7 @@ export function ReviewSubmissionDialog({
             </div>
           )}
           {overdue && (
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-200">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-warning">
               <AlertTriangle className="h-3.5 w-3.5" />
               The review window has passed. This pays out on its own very soon.
             </p>
@@ -361,7 +361,7 @@ export function ReviewSubmissionDialog({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={400}
-          className="glass border-white/10"
+          className="glass border-divider"
         />
 
         <div className="flex gap-2">
@@ -369,7 +369,7 @@ export function ReviewSubmissionDialog({
             variant="outline"
             onClick={() => void decide(false)}
             disabled={busy !== null || rejectionsLeft === 0}
-            className="h-11 flex-1 border-white/10 bg-white/[0.03] text-xs font-bold"
+            className="h-11 flex-1 border-divider bg-foreground/[0.03] text-xs font-bold"
           >
             {busy === "reject" ? (
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -473,14 +473,14 @@ export function CancelBountyDialog({
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           maxLength={280}
-          className="glass border-white/10"
+          className="glass border-divider"
         />
 
         <div className="flex gap-2">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-11 flex-1 border-white/10 bg-white/[0.03] text-xs font-bold"
+            className="h-11 flex-1 border-divider bg-foreground/[0.03] text-xs font-bold"
           >
             Keep it live
           </Button>

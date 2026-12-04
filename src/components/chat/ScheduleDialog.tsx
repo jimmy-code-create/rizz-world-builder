@@ -59,14 +59,14 @@ export function ScheduleDialog({ open, onOpenChange, realmId, roomId, body, onSc
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10">
+      <DialogContent className="glass-strong border-divider">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <CalendarClock className="h-5 w-5 text-primary" /> Schedule message
           </DialogTitle>
         </DialogHeader>
 
-        <p className="line-clamp-3 whitespace-pre-wrap rounded-2xl border border-white/10 bg-black/20 p-3 text-sm text-muted-foreground">
+        <p className="line-clamp-3 whitespace-pre-wrap rounded-2xl border border-divider bg-overlay/20 p-3 text-sm text-muted-foreground">
           {body.trim() || "Nothing to send yet."}
         </p>
 
@@ -77,12 +77,12 @@ export function ScheduleDialog({ open, onOpenChange, realmId, roomId, body, onSc
             value={when}
             min={defaultStamp()}
             onChange={(event) => setWhen(event.target.value)}
-            className="glass mt-1.5 w-full rounded-xl border border-white/10 px-3 py-2.5 text-sm text-foreground [color-scheme:dark]"
+            className="glass mt-1.5 w-full rounded-xl border border-divider px-3 py-2.5 text-sm text-foreground [color-scheme:dark]"
           />
         </label>
 
         <div className="flex gap-2">
-          <Button variant="outline" className="glass border-white/10 flex-1" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" className="glass border-divider flex-1" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button className="flex-1 bg-primary text-primary-foreground border-0 shadow-md" disabled={busy || !body.trim()} onClick={() => void submit()}>

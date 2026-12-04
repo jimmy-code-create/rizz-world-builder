@@ -136,8 +136,8 @@ export function TakeBountyDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong flex h-[94dvh] w-[min(100vw-0.75rem,40rem)] max-w-none flex-col gap-0 overflow-y-auto rounded-3xl border-white/10 p-0 sm:h-[88dvh]">
-        <DialogHeader className="space-y-1 border-b border-white/10 px-5 py-4 text-left">
+      <DialogContent className="glass-strong flex h-[94dvh] w-[min(100vw-0.75rem,40rem)] max-w-none flex-col gap-0 overflow-y-auto rounded-3xl border-divider p-0 sm:h-[88dvh]">
+        <DialogHeader className="space-y-1 border-b border-divider px-5 py-4 text-left">
           <DialogTitle className="font-display text-lg">Take this bounty</DialogTitle>
           <DialogDescription>
             {isEscrowBounty(bounty)
@@ -163,7 +163,7 @@ export function TakeBountyDialog({
                 {formatNumber(prize)} Paws
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
               <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Timer className="h-3.5 w-3.5" /> Deadline
               </p>
@@ -172,16 +172,16 @@ export function TakeBountyDialog({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-divider bg-foreground/[0.03] px-2 py-1 text-muted-foreground">
               <Lock className="h-3 w-3" />
               {bounty.escrow_state === "held" ? "Held in escrow" : "No escrow"}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-divider bg-foreground/[0.03] px-2 py-1 text-muted-foreground">
               by @{bounty.creator?.username ?? "someone"}
             </span>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[11px] text-muted-foreground">The poster's record</p>
             <p className="mt-0.5 text-sm font-semibold">
               {stats ? trustLine(stats) : "Loading…"}
@@ -193,8 +193,8 @@ export function TakeBountyDialog({
             </p>
           </div>
 
-          <div className="space-y-2 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-3 text-[12px] leading-relaxed">
-            <p className="flex items-center gap-1.5 font-bold text-amber-100">
+          <div className="space-y-2 rounded-2xl border border-warning bg-warning p-3 text-[12px] leading-relaxed">
+            <p className="flex items-center gap-1.5 font-bold text-warning">
               <ShieldAlert className="h-4 w-4" />
               What you are agreeing to
             </p>
@@ -207,7 +207,7 @@ export function TakeBountyDialog({
               succeeds. Warnings are counted on your profile.
             </p>
             {!affordable && (
-              <p className="font-semibold text-amber-100">
+              <p className="font-semibold text-warning">
                 You need {formatNumber(fee)} Paws to cover the fee. You have {formatNumber(balance)}
                 .
               </p>
@@ -226,12 +226,12 @@ export function TakeBountyDialog({
           )}
 
           {!meetsTrust && bounty.min_trust && (
-            <p className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-3 text-[12px] font-semibold text-amber-100">
+            <p className="rounded-2xl border border-warning bg-warning p-3 text-[12px] font-semibold text-warning">
               {MIN_TRUST_LABEL[bounty.min_trust]} or better is required to take this bounty.
             </p>
           )}
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-bold">
                 <BellRing className="h-4 w-4" /> Deadline reminders
@@ -252,10 +252,10 @@ export function TakeBountyDialog({
             onChange={(event) => setMessage(event.target.value)}
             maxLength={280}
             placeholder="Optional message to the poster — what's your plan?"
-            className="glass min-h-20 border-white/10"
+            className="glass min-h-20 border-divider"
           />
 
-          <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <label className="flex items-start gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <Checkbox
               checked={understood}
               onCheckedChange={(value) => setUnderstood(value === true)}
@@ -275,7 +275,7 @@ export function TakeBountyDialog({
           )}
         </div>
 
-        <div className="sticky bottom-0 mt-auto border-t border-white/10 bg-card/95 px-5 py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur">
+        <div className="sticky bottom-0 mt-auto border-t border-divider bg-card/95 px-5 py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur">
           <Button
             onClick={() => void confirm()}
             disabled={!ready}

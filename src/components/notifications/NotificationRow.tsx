@@ -55,8 +55,8 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
       className={cn(
         "group relative flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all duration-150",
         card.unread
-          ? "border-lime-500/20 bg-zinc-900/60"
-          : "border-transparent bg-transparent hover:bg-zinc-900/30",
+          ? "border-primary bg-surface"
+          : "border-transparent bg-transparent hover:bg-surface",
         target_url ? "cursor-pointer" : "",
       )}
       onClick={handleTap}
@@ -72,7 +72,7 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
       {card.unread && (
         <span
           aria-hidden="true"
-          className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-lime-400 shadow-[0_0_8px_rgba(163,230,53,0.55)]"
+          className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-primary shadow-[var(--shadow-1)]"
         />
       )}
 
@@ -83,17 +83,17 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
           return (
             <Avatar
               key={actor ?? `unknown-${index}`}
-              className="h-8 w-8 ring-2 ring-[#0e0e11]"
+              className="h-8 w-8 ring-2 ring-background"
             >
               <AvatarImage src={src ?? undefined} alt="" />
-              <AvatarFallback className="bg-zinc-800 text-[10px] font-bold text-zinc-200">
+              <AvatarFallback className="bg-surface-2 text-[10px] font-bold text-muted-foreground">
                 {name.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
           );
         })}
         {extraActors > 0 && (
-          <span className="relative grid h-8 w-8 place-items-center rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-300 ring-2 ring-[#0e0e11]">
+          <span className="relative grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-[10px] font-bold text-muted-foreground ring-2 ring-background">
             +{extraActors}
           </span>
         )}
@@ -103,22 +103,22 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
         <p
           className={cn(
             "text-[13px] font-medium leading-snug",
-            card.unread ? "text-zinc-100" : "text-zinc-300",
+            card.unread ? "text-muted-foreground" : "text-muted-foreground",
           )}
         >
           {card.summary}
         </p>
         {showBody && card.body && (
-          <p className="mt-0.5 truncate text-[11px] leading-snug text-zinc-400">
+          <p className="mt-0.5 truncate text-[11px] leading-snug text-muted-foreground">
             <EmojiText text={card.body} className="truncate" />
           </p>
         )}
-        <p className="mt-1 font-mono text-[10px] text-zinc-500">
+        <p className="mt-1 font-mono text-[10px] text-foreground">
           {formatRelativeTime(card.newestAt)}
         </p>
       </div>
 
-      <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-zinc-400 transition-colors group-hover:border-lime-400/30 group-hover:text-lime-300">
+      <span className="shrink-0 rounded-full border border-divider px-2.5 py-1 text-[10px] font-semibold text-muted-foreground transition-colors group-hover:border-primary group-hover:text-primary">
         {cta}
       </span>
     </div>

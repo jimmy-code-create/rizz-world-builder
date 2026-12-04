@@ -35,14 +35,14 @@ export type GlassToastAction = { label: string; onClick: () => void };
 type TypeStyle = { accent: string; icon: ReactNode | null };
 
 const TYPE_STYLES: Record<GlassToastType, TypeStyle> = {
-  success: { accent: "#c8ff3d", icon: null },
+  success: { accent: "var(--success)", icon: null },
   // The one type that keeps a glyph: a failed action needs an unmistakable mark.
-  error: { accent: "#ff6a55", icon: <XCircle aria-hidden="true" className="h-3 w-3" strokeWidth={2.4} /> },
+  error: { accent: "var(--danger)", icon: <XCircle aria-hidden="true" className="h-3 w-3" strokeWidth={2.4} /> },
   // Info is used for gates and reminders, so it wears the app's own lime
   // rather than a system blue that made the pill look pasted on.
-  info: { accent: "#c8ff3d", icon: null },
-  warning: { accent: "#ffc457", icon: null },
-  loading: { accent: "#c8ff3d", icon: <LoaderCircle aria-hidden="true" className="h-3 w-3 animate-spin" strokeWidth={2.4} /> },
+  info: { accent: "var(--info)", icon: null },
+  warning: { accent: "var(--warning)", icon: null },
+  loading: { accent: "var(--primary)", icon: <LoaderCircle aria-hidden="true" className="h-3 w-3 animate-spin" strokeWidth={2.4} /> },
 };
 
 export function GlassToast({
@@ -92,7 +92,7 @@ export function GlassToast({
       role={type === "error" ? "alert" : "status"}
       aria-live={type === "error" ? "assertive" : "polite"}
       data-toast-type={type}
-      className="pointer-events-auto relative mx-auto flex w-fit max-w-[min(20.5rem,calc(100vw-2rem))] cursor-default touch-pan-y flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl border border-white/[0.08] bg-[#101012]/95 py-1.5 pl-2.5 pr-3 shadow-[0_8px_22px_-14px_rgba(0,0,0,0.85)] backdrop-blur-md"
+      className="pointer-events-auto relative mx-auto flex w-fit max-w-[min(20.5rem,calc(100vw-2rem))] cursor-default touch-pan-y flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl border border-divider bg-surface-2/95 py-1.5 pl-2.5 pr-3 shadow-[var(--shadow-2)] backdrop-blur-md"
       onPointerDown={pause}
       onPointerUp={resume}
       onPointerCancel={resume}
@@ -118,13 +118,13 @@ export function GlassToast({
           style={{ backgroundColor: style.accent, boxShadow: `0 0 6px ${style.accent}66` }}
         />
       )}
-      <span className="min-w-0 text-[12px] font-semibold leading-snug text-[#f2efe6] [overflow-wrap:anywhere]">
+      <span className="min-w-0 text-[12px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
         {title}
       </span>
       {message ? (
         // `flex-1` lets the sentence take the rest of the line it lands on; when
         // it cannot share the title's line it wraps below, indented past the dot.
-        <span className="min-w-0 flex-1 basis-40 text-[11px] font-medium leading-snug text-white/50 [overflow-wrap:anywhere]">
+        <span className="min-w-0 flex-1 basis-40 text-[11px] font-medium leading-snug text-foreground/50 [overflow-wrap:anywhere]">
           {message}
         </span>
       ) : null}
@@ -136,7 +136,7 @@ export function GlassToast({
             action.onClick();
             onCloseRef.current();
           }}
-          className="ml-0.5 min-h-6 shrink-0 rounded-full bg-[#c8ff3d] px-2.5 text-[11px] font-bold text-[#0b0b0c] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8ff3d]"
+          className="ml-0.5 min-h-6 shrink-0 rounded-full bg-primary px-2.5 text-[11px] font-bold text-primary-contrast transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {action.label}
         </button>

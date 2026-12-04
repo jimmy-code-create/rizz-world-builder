@@ -77,11 +77,11 @@ function timeText(minutes: number): string {
 
 const STATE_TONE: Record<string, string> = {
   open: "border-primary/35 bg-primary/[0.12] text-primary",
-  taken: "border-sky-300/30 bg-sky-300/[0.12] text-sky-200",
-  submitted: "border-amber-300/35 bg-amber-300/[0.12] text-amber-100",
-  paid: "border-emerald-300/35 bg-emerald-300/[0.12] text-emerald-200",
-  cancelled: "border-white/10 bg-white/[0.04] text-muted-foreground",
-  expired: "border-white/10 bg-white/[0.04] text-muted-foreground",
+  taken: "border-info bg-info text-info",
+  submitted: "border-warning bg-warning text-warning",
+  paid: "border-success bg-success text-success",
+  cancelled: "border-divider bg-foreground/[0.04] text-muted-foreground",
+  expired: "border-divider bg-foreground/[0.04] text-muted-foreground",
 };
 
 /**
@@ -226,11 +226,11 @@ export function BountyCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className={`glass overflow-hidden rounded-3xl border ${
-        ending && state === "open" ? "border-amber-300/30" : "border-white/5"
+        ending && state === "open" ? "border-warning" : "border-divider"
       }`}
     >
       {bounty.media_url && (
-        <div className="aspect-video overflow-hidden bg-black">
+        <div className="aspect-video overflow-hidden bg-media-bg">
           <img
             src={bounty.media_url}
             alt=""
@@ -257,8 +257,8 @@ export function BountyCard({
                 <span
                   className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${
                     state === "paid"
-                      ? "border-emerald-300/30 bg-emerald-300/10 text-emerald-200"
-                      : "border-white/10 bg-white/[0.04] text-muted-foreground"
+                      ? "border-success bg-success text-success"
+                      : "border-divider bg-foreground/[0.04] text-muted-foreground"
                   }`}
                 >
                   {state === "paid" ? (
@@ -288,7 +288,7 @@ export function BountyCard({
                   const className = `inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
                     selected
                       ? "border-primary/45 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/[0.04] text-muted-foreground hover:border-primary/30 hover:text-primary"
+                      : "border-divider bg-foreground/[0.04] text-muted-foreground hover:border-primary/30 hover:text-primary"
                   }`;
                   const label = (
                     <>
@@ -325,7 +325,7 @@ export function BountyCard({
           <div
             className={`flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold ${
               ending && state === "open"
-                ? "border-amber-300/40 bg-amber-300/10 text-amber-100"
+                ? "border-warning bg-warning text-warning"
                 : "border-border bg-card"
             }`}
           >
@@ -335,7 +335,7 @@ export function BountyCard({
         </div>
 
         {bounty.requirements && (
-          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+          <div className="rounded-2xl border border-divider bg-foreground/[0.025] p-3">
             <p className="text-[11px] font-semibold text-muted-foreground">What the poster wants</p>
             <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground/90">
               {fixCommonTypos(bounty.requirements)}
@@ -377,13 +377,13 @@ export function BountyCard({
               </span>
             )}
             {state === "submitted" && (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-100">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-warning">
                 <AlarmClock className="h-3.5 w-3.5" />
                 {overdue ? "Review window passed" : `Auto-pays in ${timeText(reviewLeft)}`}
               </span>
             )}{" "}
             {state === "paid" && (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-200">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-success">
                 <CircleCheck className="h-3.5 w-3.5" />
                 Paid {formatNumber(prize)} Paws to {workerLabel}
               </span>
@@ -413,7 +413,7 @@ export function BountyCard({
                 {Math.round(claimPct)}%
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/5">
+            <div className="h-2 overflow-hidden rounded-full bg-foreground/5">
               <div
                 className="h-full w-full origin-left bg-primary transition-transform motion-reduce:transition-none"
                 style={{ transform: `scaleX(${claimPct / 100})` }}
@@ -434,7 +434,7 @@ export function BountyCard({
               disabled={claimed || soldOut || bounty.creator_id === user?.id || !user}
               className={`min-h-10 flex-1 ${
                 claimed || soldOut || bounty.creator_id === user?.id
-                  ? "glass border border-white/10"
+                  ? "glass border border-divider"
                   : "border-0 bg-primary text-primary-foreground shadow-md"
               }`}
               variant={claimed || soldOut || bounty.creator_id === user?.id ? "outline" : "default"}
@@ -463,7 +463,7 @@ export function BountyCard({
                   <Button
                     disabled
                     variant="outline"
-                    className="min-h-10 flex-1 border-white/10 bg-white/[0.03] text-xs font-bold"
+                    className="min-h-10 flex-1 border-divider bg-foreground/[0.03] text-xs font-bold"
                   >
                     Sign in to take
                   </Button>
@@ -479,7 +479,7 @@ export function BountyCard({
                   <Button
                     disabled
                     variant="outline"
-                    className="min-h-10 flex-1 border-white/10 bg-white/[0.03] text-xs font-bold"
+                    className="min-h-10 flex-1 border-divider bg-foreground/[0.03] text-xs font-bold"
                   >
                     <PawPrint className="h-4 w-4" />
                     Keep {formatNumber(rules?.cancelFee ?? CANCEL_FEE)} Paws to take
@@ -513,7 +513,7 @@ export function BountyCard({
                   <Button
                     variant="outline"
                     onClick={() => setReleaseAsk(true)}
-                    className="min-h-10 gap-1.5 border-white/10 bg-white/[0.03] text-xs font-bold"
+                    className="min-h-10 gap-1.5 border-divider bg-foreground/[0.03] text-xs font-bold"
                   >
                     <Undo2 className="h-3.5 w-3.5" />
                     Hand it back
@@ -523,7 +523,7 @@ export function BountyCard({
 
               {role === "worker" && state === "submitted" && (
                 <>
-                  <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 text-xs font-bold text-amber-100">
+                  <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning bg-warning px-3 text-xs font-bold text-warning">
                     <AlarmClock className="h-3.5 w-3.5" />
                     {overdue ? "They missed the window" : `Waiting · ${timeText(reviewLeft)}`}
                   </span>
@@ -554,7 +554,7 @@ export function BountyCard({
                 <Button
                   variant="outline"
                   onClick={() => setCancelOpen(true)}
-                  className="min-h-10 gap-1.5 border-white/10 bg-white/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
+                  className="min-h-10 gap-1.5 border-divider bg-foreground/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
                 >
                   Cancel · {formatNumber(fee)} Paws fee
                 </Button>
@@ -564,11 +564,11 @@ export function BountyCard({
         </div>
 
         {role === "creator" && bounty.assigned_to && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-3">
             <Button
               variant="outline"
               onClick={() => setWarnOpen(true)}
-              className="min-h-9 gap-1.5 border-white/10 bg-white/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
+              className="min-h-9 gap-1.5 border-divider bg-foreground/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
             >
               <Flag className="h-3.5 w-3.5" />
               Warn taker
@@ -576,7 +576,7 @@ export function BountyCard({
             <Button
               variant="outline"
               onClick={() => setBlockAsk(true)}
-              className="min-h-9 gap-1.5 border-white/10 bg-white/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
+              className="min-h-9 gap-1.5 border-divider bg-foreground/[0.03] text-xs font-bold text-muted-foreground hover:text-foreground"
             >
               <Ban className="h-3.5 w-3.5" />
               {blockedHere ? "Unblock user" : "Block user"}

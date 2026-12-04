@@ -207,12 +207,12 @@ export function RizzLibrarySheet({
       >
         <span
           aria-hidden="true"
-          className="h-1 w-10 rounded-full bg-white/20"
+          className="h-1 w-10 rounded-full bg-foreground/20"
           style={{ marginTop: Math.max(0, COLLAPSED_TAB - 28) / 6 }}
         />
       </button>
 
-      <div className="mx-2.5 mb-2 flex shrink-0 items-center rounded-full border border-white/10 bg-[#1c1c1f] p-1">
+      <div className="mx-2.5 mb-2 flex shrink-0 items-center rounded-full border border-divider bg-surface-2 p-1">
         {TABS.map((entry) => (
           <button
             key={entry.id}
@@ -320,13 +320,13 @@ export function RizzLibrarySheet({
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
-          className="mx-2 mb-1 flex items-center justify-between gap-2 rounded-[10px] border border-red-400/30 bg-red-500/10 px-3 py-2 text-[11.5px] text-red-200"
+          className="mx-2 mb-1 flex items-center justify-between gap-2 rounded-[10px] border border-danger bg-danger px-3 py-2 text-[11.5px] text-danger"
         >
           <span className="truncate">{failure}</span>
           {(() => {
             const retry = { label: "Retry" };
             return (
-              <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 font-semibold">
+              <span className="shrink-0 rounded-full bg-foreground/10 px-2 py-0.5 font-semibold">
                 {retry.label}
               </span>
             );
@@ -417,7 +417,7 @@ function ActionPill({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="h-9 rounded-full border border-white/12 px-3 text-[11.5px] font-semibold text-foreground disabled:opacity-40"
+      className="h-9 rounded-full border border-divider px-3 text-[11.5px] font-semibold text-foreground disabled:opacity-40"
     >
       {label}
     </button>

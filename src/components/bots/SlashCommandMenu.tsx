@@ -49,9 +49,9 @@ export function SlashCommandMenu({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 6 }}
       transition={{ duration: 0.14, ease: "easeOut" }}
-      className={`relative z-50 w-full overflow-hidden rounded-2xl border border-white/5 bg-[#1e1f22] shadow-[0_18px_48px_-20px_rgba(0,0,0,0.95)] ${className}`}
+      className={`relative z-50 w-full overflow-hidden rounded-2xl border border-divider bg-surface-2 shadow-[var(--shadow-2)] ${className}`}
     >
-      <div className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.06em] text-[#b5bac1]">
+      <div className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
         {commands.length ? "Frequently used" : "Bot commands"}
       </div>
@@ -84,7 +84,7 @@ export function SlashCommandMenu({
                 }}
                 onMouseEnter={() => onHover(index)}
                 className={`flex w-full min-h-[3.25rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${
-                  active ? "bg-white/[0.08]" : "hover:bg-white/[0.05]"
+                  active ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.05]"
                 }`}
               >
                 <Avatar className="h-9 w-9 shrink-0">
@@ -97,15 +97,15 @@ export function SlashCommandMenu({
                 {/* Discord layout: command name over its description on the left,
                     the owning app pushed to the right edge. */}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-white">/{command.name}</p>
-                  <p className="truncate text-[13px] text-[#b5bac1]">{command.description}</p>
+                  <p className="truncate text-[15px] font-medium text-foreground">/{command.name}</p>
+                  <p className="truncate text-[13px] text-muted-foreground">{command.description}</p>
                 </div>
 
                 <span className="hidden shrink-0 font-mono text-[10px] text-muted-foreground sm:block">
                   {describeOptions(command)}
                 </span>
 
-                <span className="shrink-0 truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-[#b5bac1]">
+                <span className="shrink-0 truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                   {command.bot_name}
                 </span>
               </button>
@@ -116,7 +116,7 @@ export function SlashCommandMenu({
 
       {/* Footer: how to drive it with a keyboard, plus the app icons — the two
           things Discord puts under the list. */}
-      <div className="flex items-center gap-1 border-t border-white/5 bg-black/20 px-2 py-1.5">
+      <div className="flex items-center gap-1 border-t border-divider bg-overlay/20 px-2 py-1.5">
         <div className="flex min-w-0 flex-1 items-center gap-1">
           {commands.slice(0, 6).map((command, index) => (
             <button
@@ -129,10 +129,10 @@ export function SlashCommandMenu({
                 onSelect(command);
               }}
               onMouseEnter={() => onHover(index)}
-              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 text-[11px] font-bold transition-colors ${
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-divider text-[11px] font-bold transition-colors ${
                 index === activeIndex
-                  ? "bg-primary/25 text-foreground"
-                  : "bg-white/[0.04] text-muted-foreground hover:text-foreground"
+                  ? "bg-primary/25 text-primary-contrast"
+                  : "bg-foreground/[0.04] text-muted-foreground hover:text-foreground"
               }`}
             >
               {command.is_builtin ? (
@@ -152,8 +152,8 @@ export function SlashCommandMenu({
         </div>
         {commands.length > 0 && (
           <p className="hidden shrink-0 items-center gap-1.5 pl-2 text-[10px] text-muted-foreground sm:flex">
-            <kbd className="rounded border border-white/10 bg-white/5 px-1 font-sans">↑↓</kbd> browse
-            <kbd className="rounded border border-white/10 bg-white/5 px-1 font-sans">↵</kbd> insert
+            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">↑↓</kbd> browse
+            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">↵</kbd> insert
           </p>
         )}
       </div>
