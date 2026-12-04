@@ -32,7 +32,7 @@ export const OFFICIAL_UPDATE_KINDS: Record<
   update: { label: "UPDATE", note: "Something in the app changed" },
   drop: { label: "DROP", note: "New thing, live now" },
   safety: { label: "SAFETY", note: "Read this once" },
-  review: { label: "REVIEW", note: "About one of your posts" },
+  review: { label: "AUTOMOD", note: "AutoMod reviewed your post" },
   event: { label: "EVENT", note: "Happening on RIZZ" },
 };
 
@@ -50,6 +50,14 @@ function isKind(value: unknown): value is OfficialUpdateKind {
 }
 
 /** Reads an update card off a DM row, ignoring anything malformed. */
+/** One-line inbox preview for a broadcast, so a column of cards never reads
+ *  as raw DM text. */
+export function officialPreviewText(card: unknown): string | null {
+  const update = asOfficialUpdateCard(card);
+  if (!update) return null;
+  return `${OFFICIAL_UPDATE_KINDS[update.kind].label} · ${update.title}`;
+}
+
 export function asOfficialUpdateCard(card: unknown): OfficialUpdateCard | null {
   if (!card || typeof card !== "object") return null;
   const raw = card as Record<string, unknown>;

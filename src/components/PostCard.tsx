@@ -6,6 +6,7 @@ import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { BadgeRow } from "@/components/BadgeChip";
+import { AutoModNotice } from "@/components/automod/AutoModNotice";
 import { ReactionPills, groupReactions } from "@/components/reactions/ReactionPills";
 import { AnimatedCount } from "@/components/ui/animated-count";
 import { SuperReactionBurst, type SuperBurst } from "@/components/reactions/SuperReactionBurst";
@@ -629,7 +630,9 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
   };
 
   if (hidden) return null;
-  if (post.moderation_status === "removed") return <article className="mb-4 border border-border p-4"><h3 className="font-semibold">Post removed · RIZZ Official</h3><p className="mt-2 text-sm text-muted-foreground">{post.moderation_reason}</p><Button asChild variant="link"><Link to="/dm/$userId" params={{ userId: "dacc9709-7123-4ce2-af4f-ea0101c9ffc7" }}>View official alerts</Link></Button></article>;
+  // Reddit-style: the post was live first, then AutoMod took it down. The
+  // owner still sees what they wrote, stamped, with the reason attached.
+  if (post.moderation_status === "removed") return <AutoModNotice post={post} />;
 
   return (
     <motion.article

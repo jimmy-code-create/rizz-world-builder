@@ -31,7 +31,7 @@ import { usePresenceMap } from "@/lib/presence";
 import { RizzCat } from "@/components/RizzCat";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
-import { OFFICIAL_HQ } from "@/lib/official";
+import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
 
 export const Route = createFileRoute("/_app/dms")({
   head: () => ({ meta: [{ title: "Messages · RIZZ" }] }),
@@ -759,7 +759,9 @@ function DMsPage() {
                           unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"
                         }`}
                       >
-                        {previewText(last.body)}
+                        {previewText(
+                          officialPreviewText((last as { card?: unknown }).card) ?? last.body,
+                        )}
                       </p>
                       {unread > 0 && (
                         <span

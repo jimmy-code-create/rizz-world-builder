@@ -115,6 +115,7 @@ import { useMentionLabels } from "@/lib/mention-tokens";
 import { scrollChatToLatest } from "@/lib/chat-scroll";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
+import { BadgeCheck } from "lucide-react";
 import { OFFICIAL_HQ, asOfficialUpdateCard } from "@/lib/official";
 import { OfficialUpdateCard } from "@/components/official/OfficialUpdateCard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -1636,12 +1637,16 @@ function DMPage() {
                       {(other.data?.username ?? "?").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  {doorState !== "offline" && (
+                  {isOfficial ? (
+                    <span className="official-avatar-check" aria-hidden="true">
+                      <BadgeCheck />
+                    </span>
+                  ) : doorState !== "offline" ? (
                     <span
                       aria-hidden="true"
                       className={`dm-presence-dot dm-presence-dot--${doorState}`}
                     />
-                  )}
+                  ) : null}
                 </span>
               </Link>
 

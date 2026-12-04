@@ -71,6 +71,7 @@ import { useI18n } from "@/lib/i18n";
 import { useUnreadCounts } from "@/lib/use-unread-counts";
 import { useBadgeSync } from "@/lib/badge-earning";
 import { loadPins, loadRecents, recordRecent, togglePin } from "@/lib/nav-shortcuts";
+import { sweepAutomod } from "@/lib/automod";
 
 // Secondary UI and the decorative background are split out of the initial shell
 // bundle: they load in their own chunks when first used instead of before paint.
@@ -257,6 +258,14 @@ export function AppShell() {
   // Knock Knock's heartbeat: while this tab is open, last_seen_at stays current,
   // which is how someone else can tell "app open but away" from "app closed".
   usePresenceHeartbeat(!!user?.id);
+  // AutoMod takes a post down a few seconds after it goes up; the database
+  // schedules that sweep, and this only tightens the window while the app is open.
+  useEffect(() => {
+    if (!user?.id) return;
+    void sweepAutomod();
+    const timer = window.setInterval(() => void sweepAutomod(), 60_000);
+    return () => window.clearInterval(timer);
+  }, [user?.id]);
 
   const isConversation =
     /^\/(?:_app\/)?(?:dm\/|g\/|c\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
