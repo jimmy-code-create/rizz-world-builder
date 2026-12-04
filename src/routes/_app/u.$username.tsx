@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { formatNumber, relativeTime } from "@/lib/formatters";
+import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { Button } from "@/components/ui/button";
 import { PostCard } from "@/components/PostCard";
 import { fetchUserPosts } from "@/lib/posts";
@@ -476,7 +477,7 @@ function ProfilePage() {
           >
             {isFollowing ? "Following" : "Follow"}
           </Button>
-          {!blockStatus.data && profile && (
+          {!blockStatus.data && profile && profile.id !== RIZZ_OFFICIAL_ID && (
             <KnockButton
               to={profile.id}
               username={profile.username ?? ""}

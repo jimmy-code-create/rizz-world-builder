@@ -46,6 +46,7 @@ import { useWornEffects } from "@/lib/effects";
 import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import { toast } from "@/lib/toast";
+import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { motion, useAnimationControls, useDragControls } from "framer-motion";
 
 type PreviewProfile = {
@@ -527,7 +528,8 @@ export function ProfilePreviewDialog({
                     {following.data ? "Following" : "Follow"}
                   </Button>
                 )}
-                {!blocked.data && p && (
+                {/* RIZZ HQ has no door: knocking the house account is not a thing. */}
+                {!blocked.data && p && p.id !== RIZZ_OFFICIAL_ID && (
                   <KnockButton
                     to={p.id}
                     username={p.username}

@@ -115,6 +115,8 @@ import { useMentionLabels } from "@/lib/mention-tokens";
 import { scrollChatToLatest } from "@/lib/chat-scroll";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
+import { OFFICIAL_HQ, asOfficialUpdateCard } from "@/lib/official";
+import { OfficialUpdateCard } from "@/components/official/OfficialUpdateCard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // Quick and extended reaction sets live in @/lib/reactions so DMs, realm chat
@@ -1250,7 +1252,7 @@ function DMPage() {
   const lastSeenFull = canShowLastSeen
     ? new Date(peerPresence!.last_seen_at!).toLocaleString()
     : null;
-  const showKnocks = !searchQ;
+  const showKnocks = !searchQ && !isOfficial;
 
   const knockTimeline = useMemo(() => {
     const byMessage = new Map<string, Knock[]>();
@@ -1563,7 +1565,8 @@ function DMPage() {
 
   const stripState =
     !isSelfChat && !isDeleted && !peerBlocked && doorState !== "online" ? doorState : null;
-  const showStrip = stripState !== null && dismissedStripKey !== stripState;
+  // RIZZ HQ has no door and no presence, so the knock strip never exists there.
+  const showStrip = !isOfficial && stripState !== null && dismissedStripKey !== stripState;
 
   // Dismissal lasts until the door state itself changes, not until the next
   // heartbeat bumps last_seen.
@@ -1648,14 +1651,16 @@ function DMPage() {
                   params={{ username: other.data?.username ?? "" }}
                   className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <p className="dm-header__name flex items-center gap-2 truncate font-semibold">{isOfficial ? "RIZZ" : headerName}{isOfficial && <OfficialRizzBadge />}</p>
+                  <p className="dm-header__name flex items-center gap-2 truncate font-semibold">{isOfficial ? OFFICIAL_HQ.name : headerName}{isOfficial && <OfficialRizzBadge />}</p>
                 </Link>
                 {!peerBlocked && !isDeleted && (
                   <div
                     className="dm-header__status chat-header__status"
                     aria-live={peerTyping ? "polite" : undefined}
                   >
-                    {peerTyping ? (
+                    {isOfficial ? (
+                      <span className="truncate text-primary/80">{OFFICIAL_HQ.blurb}</span>
+                    ) : peerTyping ? (
                       <span className="chat-header__typing">
                         <TypingMascot size={12} className="typing-mascot--header" />
                         typing
@@ -1801,14 +1806,20 @@ function DMPage() {
                     <BellOff className="h-5 w-5" aria-hidden="true" />
                     <span>Mute conversation</span>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="my-1" />
-                  <DropdownMenuItem
-                    onSelect={() => setConfirmBlockOpen(true)}
-                    className="gap-3 rounded-xl px-4 py-3 text-destructive focus:text-destructive"
-                  >
-                    <X className="h-5 w-5" aria-hidden="true" />
-                    <span>{blockStatus.data ? "Unblock user" : "Block user"}</span>
-                  </DropdownMenuItem>
+                  {/* Blocking the house account would silence the only channel
+                      that carries removals and safety notices, so it is not offered. */}
+                  {!isOfficial && (
+                    <>
+                      <DropdownMenuSeparator className="my-1" />
+                      <DropdownMenuItem
+                        onSelect={() => setConfirmBlockOpen(true)}
+                        className="gap-3 rounded-xl px-4 py-3 text-destructive focus:text-destructive"
+                      >
+                        <X className="h-5 w-5" aria-hidden="true" />
+                        <span>{blockStatus.data ? "Unblock user" : "Block user"}</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -2028,6 +2039,8 @@ function DMPage() {
                 // older clients; the card is the real message, so the text is not
                 // repeated above it.
                 const pollCard = asChatPollCard((m as { card?: unknown }).card);
+                // A house broadcast draws as a notice, not as chat text.
+                const updateCard = asOfficialUpdateCard((m as { card?: unknown }).card);
                 // Old image-only messages stored the literal words “📷 Image” as
                 // their body. A photo should stand on its own, not repeat itself in
                 // a caption, so that placeholder is not text.
@@ -2357,11 +2370,14 @@ function DMPage() {
                                 className={hasText ? "mb-1" : ""}
                               />
                             ) : null}
+                            {updateCard && !deletedAt ? (
+                              <OfficialUpdateCard card={updateCard} />
+                            ) : null}
                             {deletedAt ? (
                               <span className="text-[13px] italic text-muted-foreground">
                                 This message was unsent
                               </span>
-                            ) : !hasText ? null : (
+                            ) : !hasText || updateCard ? null : (
                               <div
                                 className={
                                   m.attachment_url || fileCard || mediaOnly
@@ -2508,7 +2524,21 @@ function DMPage() {
           </button>
         )}
 
-        {isOfficial ? <div className="border-t border-border bg-background px-4 py-5 text-center"><span className="text-xs font-bold text-primary">RIZZ · OFFICIAL</span><p className="mt-1 text-sm text-muted-foreground">Official alerts only. Replies and calls are unavailable.</p></div> : <ChatComposer
+        {isOfficial ? (
+          <div className="official-hq-footer">
+            <div className="official-hq-footer__head">
+              <span className="official-hq-footer__mark">RIZZ HQ</span>
+              <span className="official-hq-footer__tag">{OFFICIAL_HQ.tagline}</span>
+            </div>
+            <p className="official-hq-footer__blurb">{OFFICIAL_HQ.blurb}</p>
+            <ul className="official-hq-footer__channels" aria-label="What arrives here">
+              {OFFICIAL_HQ.channels.map((channel) => (
+                <li key={channel}>{channel}</li>
+              ))}
+            </ul>
+            <p className="official-hq-footer__lock">Replies · calls · knocks — off</p>
+          </div>
+        ) : <ChatComposer
           value={body}
           onChange={(next, nextCaret) => {
             // The contenteditable paints the character itself, so the field is
