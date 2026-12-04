@@ -124,7 +124,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "keywords", content: "RIZZ, rizzup, Gen Z social app, realms, voice rooms, chat stories, reels, creators, social network" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "application-name", content: "RIZZ" },
-      { name: "theme-color", content: "#0a0a0b" },
+      // Updated before paint and on every theme change by applyTheme().
+      { name: "theme-color", content: "#09090b" },
       { property: "og:title", content: "RIZZ — Your feed. Your server. Your world." },
       { property: "og:description", content: "RIZZ is the social app for Gen Z creators: live feeds, realms, voice rooms, drops and badges. Post, chat and build your world in real time." },
       { property: "og:type", content: "website" },
@@ -177,9 +178,63 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/**
+         * Blocking pre-paint theme resolution. It runs after the stylesheet link
+         * emitted by HeadContent and before <body> is parsed, so the shell,
+         * splash and status bar are already in the selected theme on the first
+         * frame. The theme effect in ThemeProvider repeats this after hydration
+         * (and validates DB values); the attributes it writes live on <html>,
+         * which React does not own, so there is no hydration mismatch.
+         */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+          (function () {
+            var root = document.documentElement;
+            function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+            var theme = safeGet("rizz.theme") || "nightclub";
+            if (theme === "mono") theme = "clean";
+            var modeSetting = safeGet("rizz.mode") || "dark";
+            var density = safeGet("rizz.density") || "comfy";
+            var reduced = safeGet("rizz.reduced") === "1";
+            var light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+            var mode = modeSetting === "auto" ? (light ? "light" : "dark") : modeSetting;
+            function setMeta() {
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (!meta) return;
+              var value = getComputedStyle(root).getPropertyValue("--bg").trim();
+              if (value) meta.setAttribute("content", value);
+            }
+            function setManifest() {
+              var link = document.querySelector('link[rel="manifest"]');
+              if (link) link.setAttribute("href", mode === "light" ? "/manifest-light.webmanifest" : "/manifest.webmanifest");
+            }
+            function paint() {
+              root.dataset.theme = theme;
+              root.dataset.mode = mode;
+              root.dataset.modeSetting = modeSetting;
+              root.dataset.density = density;
+              root.dataset.reducedMotion = reduced ? "true" : "false";
+              root.style.colorScheme = mode === "light" ? "light" : "dark";
+              setManifest();
+              setMeta();
+            }
+            paint();
+            if (modeSetting === "auto" && window.matchMedia) {
+              try {
+                window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function (event) {
+                  mode = event.matches ? "light" : "dark";
+                  paint();
+                });
+              } catch (e) {}
+            }
+          })();
+        `,
+          }}
+        />
         {/**
          * Before the splash is parsed, decide whether this load is a quick
          * return (under ten minutes away) and hide it. The stamp is refreshed
@@ -224,8 +279,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #0b0b0c;
-            color: #f2efe6;
+            background: var(--boot-bg, #0b0b0c);
+            color: var(--boot-text, #f2efe6);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             transition: opacity 0.25s ease-out;
             user-select: none;
@@ -250,10 +305,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <body>
         <div id="boot-splash" role="status" aria-live="polite">
           <img src="/brand/rizz-cat-logo.svg" alt="" aria-hidden width="48" height="48" style={{ objectFit: "contain" }} />
-          <div aria-hidden style={{ marginTop: "16px", width: "128px", height: "4px", borderRadius: "9999px", background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
-            <div className="boot-bar-fill" style={{ height: "100%", width: "33%", borderRadius: "9999px", background: "#c8ff3d" }} />
+          <div aria-hidden style={{ marginTop: "16px", width: "128px", height: "4px", borderRadius: "9999px", background: "color-mix(in srgb, var(--boot-text, #f2efe6) 12%, transparent)", overflow: "hidden" }}>
+            <div className="boot-bar-fill" style={{ height: "100%", width: "33%", borderRadius: "9999px", background: "var(--boot-accent, #c8ff3d)" }} />
           </div>
-          <p id="boot-status-text" style={{ marginTop: "16px", fontSize: "13px", fontWeight: "600", color: "#a1a1aa", letterSpacing: "0.02em" }}>
+          <p id="boot-status-text" style={{ marginTop: "16px", fontSize: "13px", fontWeight: "600", color: "var(--boot-muted, #a1a1aa)", letterSpacing: "0.02em" }}>
             Waking up the server…
           </p>
           <script
@@ -270,7 +325,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
             setTimeout(function() {
               var el = document.getElementById("boot-status-text");
               if (el) {
-                el.innerHTML = 'Still connecting… <a href="javascript:location.reload()" style="color:#c8ff3d;text-decoration:underline;margin-left:6px;">Tap to retry</a>';
+                el.innerHTML = 'Still connecting… <a href="javascript:location.reload()" style="color:var(--boot-accent,#c8ff3d);text-decoration:underline;margin-left:6px;">Tap to retry</a>';
               }
             }, 12000);
           `,

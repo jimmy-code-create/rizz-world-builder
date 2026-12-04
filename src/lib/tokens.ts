@@ -1,35 +1,35 @@
 /**
  * RIZZ Design Tokens — Single Source of Truth
  *
- * Theme: Lime accent (#c8ff3d) on near-black (#0a0a0b), cream text (#f4f1e7).
+ * Theme values live in src/styles.css; this file only exposes semantic names
  * Flat hierarchy. No purple/teal gradients or glow blooms.
  */
 
 export const TOKENS = {
   colors: {
-    bg: "#0a0a0b",
-    surface: "#131315",
-    surface2: "#1c1c1f",
-    border: "rgba(244, 241, 231, 0.13)",
-    text: "#f4f1e7",
-    textMuted: "#a9a69c",
-    accent: "#c8ff3d",
-    onAccent: "#0a0a0b",
-    danger: "#ff6a55",
+    bg: "var(--bg)",
+    surface: "var(--surface)",
+    surface2: "var(--surface-2)",
+    border: "var(--border)",
+    text: "var(--text)",
+    textMuted: "var(--text-muted)",
+    accent: "var(--accent)",
+    onAccent: "var(--accent-contrast)",
+    danger: "var(--danger)",
   },
   presence: {
-    online: "#22c55e",
-    idle: "#f59e0b",
-    dnd: "#ef4444",
-    invisible: "#52525b",
-    offline: "#71717a",
+    online: "var(--presence-online)",
+    idle: "var(--presence-idle)",
+    dnd: "var(--presence-dnd)",
+    invisible: "var(--text-faint)",
+    offline: "var(--presence-offline)",
   },
   rarities: {
-    common: "#94a3b8",
-    rare: "#06b6d4",
-    epic: "#a855f7",
-    legendary: "#facc15",
-    mythic: "#ec4899",
+    common: "var(--rarity-common)",
+    rare: "var(--rarity-rare)",
+    epic: "var(--rarity-epic)",
+    legendary: "var(--rarity-legendary)",
+    mythic: "var(--rarity-mythic)",
   },
   space: {
     4: "4px",
