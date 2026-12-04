@@ -179,7 +179,7 @@ function Index() {
       </section>
 
       {/* ---- The one loud section: full-bleed lime voice-room band ---- */}
-      <section className="bg-primary text-primary-contrast">
+      <section className="landing-band">
         {/* The loud section also mirrors the page: on desktop the room sits left
             and the copy right, opposite the hero and the pull quote. Padding is
             its own scale (tighter on a phone, roomier on a desktop) instead of
@@ -187,7 +187,7 @@ function Index() {
         <div className="shell-gutter mx-auto grid max-w-[1400px] gap-12 py-14 md:py-28 lg:grid-cols-12 lg:items-center lg:gap-16">
           <div className="lg:order-2 lg:col-span-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] opacity-70">Voice rooms</p>
-            <h2 className="type-title mt-5 max-w-xl text-primary-contrast">
+            <h2 className="type-title mt-5 max-w-xl">
               The feed is better with you in it.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed opacity-80">
@@ -198,7 +198,7 @@ function Index() {
               <Link to="/signup">
                 <Button
                   size="lg"
-                  className="h-12 rounded-[6px] border-0 bg-[var(--brand-signal-ink)] px-7 text-base font-semibold text-primary hover:bg-[var(--brand-signal-ink)]/90"
+                  className="h-12 rounded-[6px] border-0 bg-foreground px-7 text-base font-semibold text-background hover:bg-foreground/90"
                 >
                   Claim your @
                 </Button>

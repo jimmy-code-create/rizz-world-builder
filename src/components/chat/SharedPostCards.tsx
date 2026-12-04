@@ -69,7 +69,7 @@ function SharedPostCardView({ post }: { post: FeedPost }) {
       </div>
 
       {post.media_url && (
-        <div className={`relative mt-2 w-full bg-media-bg ${isVideo ? "aspect-video" : "aspect-[4/3]"}`}>
+        <div className={`relative mt-2 w-full bg-surface-2 ${isVideo ? "aspect-video" : "aspect-[4/3]"}`}>
           {isVideo ? (
             <>
               <video

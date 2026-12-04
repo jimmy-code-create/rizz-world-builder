@@ -45,7 +45,7 @@ export function QuoteEmbed({ postId }: { postId: string }) {
       )}
       {p.media_url && p.media_type === "video" && (
         parseExternalReelLink(p.media_url).ok ? (
-          <ExternalVideoEmbed sourceUrl={p.media_url} className="mt-2 h-[220px] min-h-[200px] w-full rounded-xl" />
+          <ExternalVideoEmbed sourceUrl={p.media_url} className="mt-2 aspect-video w-full rounded-xl border border-divider" />
         ) : (
           <video src={p.media_url} preload="metadata" muted playsInline className="mt-2 max-h-48 w-full rounded-xl object-cover" />
         )

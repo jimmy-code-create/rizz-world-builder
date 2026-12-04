@@ -230,7 +230,7 @@ export function BountyCard({
       }`}
     >
       {bounty.media_url && (
-        <div className="aspect-video overflow-hidden bg-media-bg">
+        <div className="aspect-video overflow-hidden bg-surface-2">
           <img
             src={bounty.media_url}
             alt=""

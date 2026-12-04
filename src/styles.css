@@ -827,6 +827,34 @@
   color-scheme: dark;
 }
 
+/* The landing page's full-bleed band. In dark themes it is the brand accent;
+   in light themes `--primary` is ink, which painted a black slab across a white
+   page. Light themes get a quiet paper block with a divider instead. */
+.landing-band {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+[data-mode="light"] .landing-band {
+  background: var(--surface-2);
+  color: var(--text);
+  border-block: 1px solid var(--divider);
+}
+
+/* Paging a gallery in the full-screen viewer fades the next photo in. */
+@keyframes media-viewer-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.media-viewer-image {
+  animation: media-viewer-fade 160ms ease-out both;
+}
+
 [data-density="compact"] {
   --radius: 0.75rem;
   --forum-radius: 12px;

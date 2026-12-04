@@ -1597,7 +1597,7 @@ function ReelEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <div className="grid md:grid-cols-2 gap-0 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
-          <div className="bg-media-bg grid place-items-center min-h-[240px] md:min-h-[440px] relative">
+          <div className="bg-surface-2 grid place-items-center min-h-[240px] md:min-h-[440px] relative">
             {sourceMode === "link" &&
             sourceLinkResult?.ok &&
             sourceLinkResult.value.platform === "youtube" ? (

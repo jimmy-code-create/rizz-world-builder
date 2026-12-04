@@ -826,7 +826,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       {post.media_type !== "video" && postImages(post).length > 0 && <PostGallery urls={postImages(post)} />}
       {post.media_type === "video" && post.media_url && !mediaFailed && (
         <div
-          className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-overlay/50"
+          className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-surface-2"
           onClick={
             externalVideo?.ok
               ? undefined
@@ -840,7 +840,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           {media.viewer}
           {post.media_type === "video" ? (
             externalVideo?.ok ? (
-              <ExternalVideoEmbed sourceUrl={post.media_url} className="mx-auto h-[min(48dvh,390px)] w-full max-w-[390px]" />
+              <ExternalVideoEmbed sourceUrl={post.media_url} className="aspect-video w-full rounded-xl border border-border" />
             ) : (
               <RizzVideoPlayer src={post.media_url} label={`Video by @${post.author?.username ?? "creator"}`} />
             )
