@@ -106,7 +106,7 @@ export function MinesweeperGame() {
             onClick={() => setFlagMode((value) => !value)}
             className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
               flagMode
-                ? "border-warning bg-warning text-warning"
+                ? "border-warning bg-warning text-warning-contrast"
                 : "border-divider text-foreground/65 hover:text-foreground"
             }`}
           >

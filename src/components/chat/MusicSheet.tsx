@@ -99,7 +99,7 @@ export function MusicSheet({ open, onOpenChange, realmId, roomId, nowPlaying, on
                     className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-border"
                   />
                 ) : (
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-success text-success">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-success text-success-contrast">
                     <Music className="h-5 w-5" aria-hidden="true" />
                   </span>
                 )}
@@ -159,7 +159,7 @@ export function MusicSheet({ open, onOpenChange, realmId, roomId, nowPlaying, on
               disabled={adding || !addTitle.trim()}
               onClick={() => void addSong()}
               aria-label="Queue song"
-              className="h-11 w-11 shrink-0 rounded-full bg-primary !px-0 text-primary-contrast hover:bg-primary/90 disabled:opacity-50"
+              className="h-11 w-11 shrink-0 rounded-full bg-primary !px-0 text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             </Button>

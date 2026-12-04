@@ -209,7 +209,7 @@ export function LiveHostStage({
 
       {/* ---------- live badge + title ---------- */}
       <div className="relative z-20 mt-2 flex min-w-0 items-center gap-2 px-3">
-        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-danger-contrast">
+        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-danger-contrast-contrast">
           <span className="live-dot h-1.5 w-1.5 bg-surface" />
           Live
         </span>
@@ -473,7 +473,7 @@ export function LiveHostStage({
           type="button"
           onClick={tapHeart}
           aria-label="Send a heart"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-danger-contrast transition active:scale-90"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-danger-contrast-contrast transition active:scale-90"
         >
           <Heart className="h-5 w-5 fill-current" />
         </button>

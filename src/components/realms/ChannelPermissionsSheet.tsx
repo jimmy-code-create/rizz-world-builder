@@ -172,7 +172,7 @@ export function ChannelPermissionsBody({
               onClick={() => setChannelKey(entry.key)}
               className={`flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 activeChannel
-                  ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                  ? "border-primary/50 bg-primary/15 text-foreground"
                   : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -188,7 +188,7 @@ export function ChannelPermissionsBody({
       {loadFailed ? (
         <div
           role="alert"
-          className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning"
+          className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning-contrast"
         >
           <p className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4" />
@@ -241,7 +241,7 @@ export function ChannelPermissionsBody({
                     onClick={() => void changeReactionsMode(mode)}
                     className={`min-h-12 rounded-2xl border px-3 text-sm font-medium transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isActive
-                        ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                        ? "border-primary/50 bg-primary/15 text-foreground"
                         : "border-divider bg-foreground/5 text-muted-foreground"
                     }`}
                   >

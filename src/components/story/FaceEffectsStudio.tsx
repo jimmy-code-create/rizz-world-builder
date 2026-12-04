@@ -308,7 +308,7 @@ export function FaceEffectsStudio({
               {!stillSource && tracking.fps > 0 && (
                 <span
                   className={`rounded-full px-2 py-1 text-[10px] font-bold ${
-                    tracking.quality === "high" ? "bg-success text-success" : "bg-warning text-warning"
+                    tracking.quality === "high" ? "bg-success text-success-contrast" : "bg-warning text-warning-contrast"
                   }`}
                   title={tracking.quality === "low" ? "Lowering the render quality to hold the frame rate" : undefined}
                 >

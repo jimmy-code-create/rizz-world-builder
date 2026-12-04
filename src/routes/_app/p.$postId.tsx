@@ -129,7 +129,7 @@ function PostPermalinkPage() {
           box was itself a scroller, dragging over it never moved the page. */}
       <section
         aria-label="Comments"
-        className="glass mt-3 flex max-h-[62dvh] flex-col overflow-hidden rounded-3xl border border-divider"
+        className="mt-2 flex max-h-[62dvh] flex-col overflow-hidden border-t border-divider"
       >
         <CommentSection postId={p.id} className="min-h-0 flex-1" />
       </section>

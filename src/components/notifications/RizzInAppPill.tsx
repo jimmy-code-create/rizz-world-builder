@@ -34,7 +34,7 @@ type PillMeta = {
 const TYPE_META: Record<InAppNotification["type"], PillMeta> = {
   dm: { icon: MessageSquare, badge: "bg-success text-primary-contrast", tag: "DM" },
   mention: { icon: AtSign, badge: "bg-accent text-foreground", tag: "MENTION" },
-  reaction: { icon: Flame, badge: "bg-danger text-danger-contrast", tag: "REACTION" },
+  reaction: { icon: Flame, badge: "bg-danger text-danger-contrast-contrast", tag: "REACTION" },
   paws_gift: { icon: Coins, badge: "bg-warning text-primary-contrast", tag: "GIFT" },
   voice_room: { icon: Radio, badge: "bg-primary text-primary-contrast", tag: "LIVE" },
 };

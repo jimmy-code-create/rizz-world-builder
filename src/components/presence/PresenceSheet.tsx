@@ -408,7 +408,7 @@ export function PresenceSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   type="button"
                   disabled={saving}
                   onClick={() => void doSave()}
-                  className="h-11 flex-1 bg-primary text-primary-contrast hover:bg-primary/90"
+                  className="h-11 flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {savedTick ? (
                     <span className="flex items-center gap-1.5">

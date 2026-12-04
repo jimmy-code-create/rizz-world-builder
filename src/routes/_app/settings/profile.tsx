@@ -528,7 +528,7 @@ function ProfileSettingsPage() {
                   onClick={() => toggleInterest(id)}
                   className={`flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 ${
                     active
-                      ? "border-primary bg-primary/10 text-primary-contrast"
+                      ? "border-primary bg-primary/10 text-foreground"
                       : "border-divider bg-transparent hover:bg-foreground/5"
                   }`}
                 >

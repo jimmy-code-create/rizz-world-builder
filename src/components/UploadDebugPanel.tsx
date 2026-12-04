@@ -43,7 +43,7 @@ export function UploadDebugPanel() {
                 <span
                   className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     t.ok === true
-                      ? "bg-success text-success"
+                      ? "bg-success text-success-contrast"
                       : t.ok === false
                         ? "bg-destructive/20 text-destructive"
                         : "bg-foreground/10 text-muted-foreground"

@@ -320,7 +320,7 @@ export function RizzLibrarySheet({
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
-          className="mx-2 mb-1 flex items-center justify-between gap-2 rounded-[10px] border border-danger bg-danger px-3 py-2 text-[11.5px] text-danger"
+          className="mx-2 mb-1 flex items-center justify-between gap-2 rounded-[10px] border border-danger bg-danger px-3 py-2 text-[11.5px] text-danger-contrast"
         >
           <span className="truncate">{failure}</span>
           {(() => {

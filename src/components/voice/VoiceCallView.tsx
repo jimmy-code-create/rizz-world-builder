@@ -1332,7 +1332,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                       aria-label="Open music controls"
                       className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-success bg-success p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-success">
+                      <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-success-contrast">
                         {!musicBot.track
                           ? "In call"
                           : musicBot.blocked
@@ -1345,7 +1345,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                         className={`h-16 w-16 ${musicBot.singing ? "ring-2 ring-success" : ""}`}
                       >
                         <AvatarImage src={musicBot.track?.artwork_url ?? undefined} alt="" />
-                        <AvatarFallback className="bg-success text-success">
+                        <AvatarFallback className="bg-success text-success-contrast">
                           <Music className="h-6 w-6" aria-hidden="true" />
                         </AvatarFallback>
                       </Avatar>

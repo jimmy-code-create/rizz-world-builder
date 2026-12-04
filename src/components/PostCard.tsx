@@ -645,7 +645,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
         superFlash && "super-card-flash",
       )}
     >
-      <header className="flex items-center gap-2.5 p-3 pb-2">
+      <header className="flex items-center gap-2.5 px-3 pt-2.5 pb-1.5">
         <AuthorAvatarLink post={post} initial={initial} />
         <div className="flex-1 min-w-0">
           <AuthorNameLink post={post} />
@@ -653,7 +653,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
             <span className="truncate">@{post.author?.username} · {timeAgo(post.created_at)}</span>
             {(post as any).edited_at && <span className="text-[10px] italic">· edited</span>}
             {post.visibility === "close_friends" && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success-contrast">
                 <Lock className="h-2.5 w-2.5" /> Close friends
               </span>
             )}
@@ -715,7 +715,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                   className={cn(
                     "flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-left text-[14px] font-medium transition-colors",
                     item.destructive
-                      ? "text-danger hover:bg-danger hover:text-danger-contrast"
+                      ? "text-danger-contrast hover:bg-danger hover:text-danger-contrast-contrast"
                       : "text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground",
                   )}
                 >
@@ -738,8 +738,8 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       </header>
 
       {post.caption && (
-        <div className="px-3 pb-2">
-          <div className={cn("text-sm leading-relaxed", emojiTextClass(showTranslated && translatedCaption ? translatedCaption : post.caption))}>
+        <div className="px-3 pb-1.5">
+          <div className={cn("text-[15px] leading-snug", emojiTextClass(showTranslated && translatedCaption ? translatedCaption : post.caption))}>
             {renderGifSegments(showTranslated && translatedCaption ? translatedCaption : post.caption).map((segment, segmentIndex) => segment.isGif || segment.isSticker
               ? <GifContent key={`media-${segmentIndex}`}>{segment.marker ?? ""}</GifContent>
               : <MarkdownText
@@ -898,13 +898,13 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
         </div>
       )}
 
-      <footer className="flex h-11 items-center gap-1 px-3.5 border-t border-divider mt-1">
+      <footer className="flex h-10 items-center gap-0.5 px-3">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => likeMut.mutate()}
           data-tour="post-like"
-          className={`h-8 px-2.5 relative gap-1.5 rounded-full touch-manipulation before:absolute before:-inset-y-1.5 before:inset-x-0 ${liked ? "text-primary" : "text-muted-foreground"}`}
+          className={`h-8 px-2 relative gap-1.5 rounded-full touch-manipulation before:absolute before:-inset-y-1.5 before:inset-x-0 ${liked ? "text-primary" : "text-muted-foreground"}`}
         >
           <motion.span animate={liked ? { scale: [1, 1.4, 1] } : {}}>
             <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
@@ -916,7 +916,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           size="sm"
           onClick={() => goToPost()}
           aria-label="Open the post and its comments"
-          className="h-8 px-2.5 relative gap-1.5 rounded-full text-muted-foreground touch-manipulation before:absolute before:-inset-y-1.5 before:inset-x-0"
+          className="h-8 px-2 relative gap-1.5 rounded-full text-muted-foreground touch-manipulation before:absolute before:-inset-y-1.5 before:inset-x-0"
         >
           <MessageCircle className="h-4 w-4" />
           <AnimatedCount

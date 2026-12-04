@@ -189,7 +189,7 @@ export function BuiltinBotEmbeds({
           ))}
         </div>
       ) : templates.data === null ? (
-        <p className="mt-2 flex items-start gap-2 rounded-2xl border border-warning bg-warning p-3 text-[11px] text-warning">
+        <p className="mt-2 flex items-start gap-2 rounded-2xl border border-warning bg-warning p-3 text-[11px] text-warning-contrast">
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Embeds for existing bots need the latest Supabase migration (bot_templates), then this
           section comes alive.

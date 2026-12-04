@@ -435,7 +435,7 @@ function NotificationsPage() {
             <Bell className="h-6 w-6 text-primary" strokeWidth={1.75} />
             {t("notifications")}
             {unreadCount > 0 && (
-              <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-bold text-foreground">
+              <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-bold text-primary-foreground">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -466,7 +466,7 @@ function NotificationsPage() {
                 onClick={() => setTab(item.id)}
                 className={
                   active
-                    ? "shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-foreground"
+                    ? "shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground"
                     : "shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-divider hover:text-muted-foreground"
                 }
               >

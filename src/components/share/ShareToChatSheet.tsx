@@ -218,7 +218,7 @@ export function ShareToChatSheet({
                 onClick={() => setCategory(item.id)}
                 className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
                   active
-                    ? "border-primary/60 bg-primary/12 text-primary-contrast"
+                    ? "border-primary/60 bg-primary/12 text-foreground"
                     : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >

@@ -248,7 +248,7 @@ export function RizzBrowserView({
         {blocked && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-background p-6 text-center">
             <div className="flex max-w-xs flex-col items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-warning text-warning">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-warning text-warning-contrast">
                 <AlertTriangle className="h-5 w-5" />
               </span>
               <p className="font-display text-sm font-bold">{title} blocks embedding</p>

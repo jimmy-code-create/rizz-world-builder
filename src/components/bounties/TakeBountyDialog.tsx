@@ -226,7 +226,7 @@ export function TakeBountyDialog({
           )}
 
           {!meetsTrust && bounty.min_trust && (
-            <p className="rounded-2xl border border-warning bg-warning p-3 text-[12px] font-semibold text-warning">
+            <p className="rounded-2xl border border-warning bg-warning p-3 text-[12px] font-semibold text-warning-contrast">
               {MIN_TRUST_LABEL[bounty.min_trust]} or better is required to take this bounty.
             </p>
           )}

@@ -30,7 +30,7 @@ const TILE_STYLES: Record<number, string> = {
   256: "bg-[#ff6b9d] text-primary-contrast",
   512: "bg-[#5ad8ff] text-primary-contrast",
   1024: "bg-[#7dd3fc] text-primary-contrast",
-  2048: "bg-surface text-primary-contrast",
+  2048: "bg-surface text-foreground",
 };
 
 export function Twenty48Game() {
@@ -123,7 +123,7 @@ export function Twenty48Game() {
             <div key={index} className="grid place-items-center rounded-xl bg-overlay/35">
               <span
                 className={`grid h-full w-full place-items-center rounded-xl font-display text-[clamp(16px,5.4vw,38px)] font-bold ${
-                  value ? (TILE_STYLES[Math.min(value, 2048)] ?? "bg-surface text-primary-contrast") : ""
+                  value ? (TILE_STYLES[Math.min(value, 2048)] ?? "bg-surface text-foreground") : ""
                 }`}
               >
                 {value || ""}

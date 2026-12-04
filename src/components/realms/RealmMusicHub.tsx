@@ -132,7 +132,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
         >
           <SheetHeader className="pb-3 pt-2 text-left">
             <SheetTitle className="flex items-center gap-2 font-display text-2xl">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-success text-success">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-success text-success-contrast">
                 <Music className="h-5 w-5" />
               </span>
               Music

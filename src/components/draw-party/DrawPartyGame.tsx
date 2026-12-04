@@ -920,7 +920,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     key={w}
                     type="button"
                     onClick={() => beginRound(w, durationS)}
-                    className="min-h-[44px] rounded-full bg-primary px-5 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95"
+                    className="min-h-[44px] rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95"
                   >
                     {w}
                   </button>
@@ -1017,7 +1017,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   <button
                     type="button"
                     onClick={mode === "sandbox" ? beginSandbox : openPicker}
-                    className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95 sm:flex-none sm:px-6"
+                    className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95 sm:flex-none sm:px-6"
                   >
                     <Play className="h-4 w-4" />
                     {mode === "sandbox" ? "Open sandbox" : round === 0 ? "Start drawing" : `Round ${round + 1}`}
@@ -1056,7 +1056,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95"
               >
                 <Play className="h-4 w-4" /> Next round
               </button>

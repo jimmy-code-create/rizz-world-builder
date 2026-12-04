@@ -118,7 +118,7 @@ export function RealmBotsSheet({
             ))}
           </div>
         ) : bots.isError ? (
-          <div role="alert" className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
+          <div role="alert" className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning-contrast">
             <p className="flex items-center gap-2 font-semibold">
               <ShieldAlert className="h-4 w-4" /> Couldn&apos;t load this realm&apos;s bots
             </p>
@@ -312,7 +312,7 @@ export function RealmBotsSheet({
                         onClick={() => setChannelKey(entry.key)}
                         className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
                           active
-                            ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                            ? "border-primary/50 bg-primary/15 text-foreground"
                             : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
                         }`}
                       >

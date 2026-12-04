@@ -694,7 +694,7 @@ function CallPage() {
         {status === "connected" && (reconnecting || poorConnection) && (
           <span
             role="status"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-warning px-3 py-1 text-[11px] font-semibold text-warning"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-warning px-3 py-1 text-[11px] font-semibold text-warning-contrast"
           >
             <WifiOff className="h-3.5 w-3.5" />
             {reconnecting ? "Reconnecting…" : "Poor connection — audio may drop out"}

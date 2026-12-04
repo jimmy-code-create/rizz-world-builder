@@ -2203,7 +2203,7 @@ function RealmPage() {
                         <Avatar className="h-9 w-9 shrink-0 cursor-pointer hover:opacity-90">
                           <AvatarImage src={authorAvatar ?? undefined} />
                           <AvatarFallback
-                            className={`text-xs font-bold ${isBot ? "bg-muted-foreground text-foreground" : "bg-primary text-primary-foreground"}`}
+                            className={`text-xs font-bold ${isBot ? "bg-muted-foreground text-primary-foreground" : "bg-primary text-primary-foreground"}`}
                           >
                             {authorInitial}
                           </AvatarFallback>

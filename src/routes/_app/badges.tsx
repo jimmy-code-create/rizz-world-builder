@@ -341,7 +341,7 @@ export function BadgesPage() {
       {user && mine.isError && (
         <div
           role="status"
-          className="rounded-2xl border border-warning bg-warning px-4 py-3 text-xs text-warning"
+          className="rounded-2xl border border-warning bg-warning px-4 py-3 text-xs text-warning-contrast"
         >
           Your badge catalog is ready, but earned badges could not be loaded right now. Try again in
           a moment.

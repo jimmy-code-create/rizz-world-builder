@@ -140,7 +140,7 @@ function ModerationPage() {
                     {stats.level === "top" ? "Top" : stats.level === "trusted" ? "Trusted" : "New"}
                   </p>
                 </div>
-                <span className="rounded-md border border-warning bg-warning px-2 py-0.5 text-[10px] font-semibold text-warning">
+                <span className="rounded-md border border-warning bg-warning px-2 py-0.5 text-[10px] font-semibold text-warning-contrast">
                   Pending
                 </span>
               </div>

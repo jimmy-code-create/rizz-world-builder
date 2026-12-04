@@ -283,7 +283,7 @@ function PreviewCard({
         {/* The real domain, always shown, so lookalike links are easier to spot. */}
         <span className="truncate">{preview.domain}</span>
         {risky && (
-          <span className="ml-0.5 flex shrink-0 items-center gap-1 rounded-full bg-warning px-1.5 py-0.5 font-medium text-warning">
+          <span className="ml-0.5 flex shrink-0 items-center gap-1 rounded-full bg-warning px-1.5 py-0.5 font-medium text-warning-contrast">
             <ShieldAlert className="h-3 w-3" /> Unusual link
           </span>
         )}

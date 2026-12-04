@@ -143,7 +143,7 @@ function BotDirectoryPage() {
       )}
 
       {directory.isError && (
-        <div role="alert" className="rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
+        <div role="alert" className="rounded-2xl border border-warning bg-warning p-4 text-sm text-warning-contrast">
           <p className="font-semibold">Couldn&apos;t load the bot directory</p>
           <p className="mt-1 text-warning">
             {(directory.error instanceof Error && directory.error.message) ||

@@ -67,7 +67,7 @@ export function VoiceCallBar() {
             aria-pressed={!muted}
             onClick={toggleMute}
             className={`h-11 w-11 shrink-0 rounded-xl transition-all ${
-              muted ? "glass border-divider text-muted-foreground hover:text-foreground" : "border-0 bg-primary text-primary-foreground shadow-md hover:brightness-105"
+              muted ? "glass border-divider text-muted-foreground hover:text-primary-foreground" : "border-0 bg-primary text-primary-foreground shadow-md hover:brightness-105"
             }`}
           >
             {muted ? <MicOff className="h-4.5 w-4.5" /> : <Mic className="h-4.5 w-4.5" />}

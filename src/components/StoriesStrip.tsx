@@ -599,17 +599,17 @@ function StoryViewer({
                 @{story.author?.username}
               </Link>
               {story.visibility === "close_friends" && (
-                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-success">
+                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-success-contrast">
                   Close friends
                 </span>
               )}
               {story.visibility === "followers" && (
-                <span className="rounded-full bg-info px-2 py-0.5 text-[10px] font-bold text-info">
+                <span className="rounded-full bg-info px-2 py-0.5 text-[10px] font-bold text-info-contrast">
                   Followers
                 </span>
               )}
               {story.visibility === "following" && (
-                <span className="rounded-full bg-warning px-2 py-0.5 text-[10px] font-bold text-warning">
+                <span className="rounded-full bg-warning px-2 py-0.5 text-[10px] font-bold text-warning-contrast">
                   Following only
                 </span>
               )}

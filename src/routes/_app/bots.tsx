@@ -43,7 +43,7 @@ function BotsShell() {
               aria-current={active ? "page" : undefined}
               className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${
                 active
-                  ? "bg-primary/15 text-primary-contrast ring-1 ring-primary/40"
+                  ? "bg-primary/15 text-foreground ring-1 ring-primary/40"
                   : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
               }`}
             >

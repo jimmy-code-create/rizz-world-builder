@@ -264,7 +264,7 @@ const CommentNodeView = memo(function CommentNodeView({
                   className={cn(
                     "flex h-6 items-center gap-1 rounded-full border px-1.5 text-[11px] leading-none transition",
                     group.mine
-                      ? "border-primary/45 bg-primary/15 text-primary-contrast"
+                      ? "border-primary/45 bg-primary/15 text-foreground"
                       : "border-divider bg-foreground/[0.05] text-muted-foreground hover:border-divider hover:text-foreground",
                     !signedIn && "cursor-default",
                   )}

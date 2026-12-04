@@ -855,7 +855,7 @@ export function ProfileCard({
                   <Button
                     type="button"
                     onClick={() => { close(); void nav({ to: "/dm/$userId", params: { userId } }); }}
-                    className="h-11 flex-1 bg-primary text-primary-contrast hover:bg-primary/90"
+                    className="h-11 flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     <MessageCircle className="h-4 w-4" /> Message
                   </Button>

@@ -313,7 +313,7 @@ export function MessageActionMenu({
                 dense ? "min-h-9" : "min-h-12"
               } ${
                 action.destructive
-                  ? "rizz-action-row--danger text-danger hover:bg-danger hover:text-danger-contrast"
+                  ? "rizz-action-row--danger text-danger-contrast hover:bg-danger hover:text-danger-contrast-contrast"
                   : "text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground"
               }`}
             >

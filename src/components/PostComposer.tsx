@@ -141,7 +141,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
     <motion.div
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass mb-6 rounded-3xl border border-divider p-4 transition-colors focus-within:border-divider md:p-5"
+      className="mb-3 border-b border-divider px-1 pb-3"
     >
       <div className="flex gap-3">
         <UserAvatar src={profile?.avatar_url} fallback={initial} size="md" className="shrink-0" />
@@ -158,7 +158,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
             resolveEmoji={(parts) => emojiUrlById.get(parts.id) ?? null}
             ariaLabel={t("drop_placeholder")}
             placeholder={t("drop_placeholder")}
-            className="min-h-[60px] border-0 px-0 text-base placeholder:text-muted-foreground/60 focus-visible:ring-0"
+            className="min-h-[52px] border-0 px-0 text-[15px] placeholder:text-muted-foreground/60 focus-visible:ring-0"
           />
           <MentionAutocomplete
             value={caption}
@@ -245,7 +245,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
               </div>
             </div>
           )}
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider">
+          <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-1">
               <input
                 ref={fileRef}
@@ -313,7 +313,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
               size="sm"
               onClick={() => mut.mutate()}
                disabled={mut.isPending || (!caption.trim() && !quoteId && !pollOn && !images.length)}
-              className="bg-primary text-primary-foreground border-0 shadow-md hover:opacity-90 px-5"
+              className="h-9 rounded-full border-0 bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:opacity-90"
             >
               {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Send className="h-4 w-4 mr-1" /> {t("post")}</>}
             </Button>

@@ -77,9 +77,9 @@ function timeText(minutes: number): string {
 
 const STATE_TONE: Record<string, string> = {
   open: "border-primary/35 bg-primary/[0.12] text-primary",
-  taken: "border-info bg-info text-info",
-  submitted: "border-warning bg-warning text-warning",
-  paid: "border-success bg-success text-success",
+  taken: "border-info bg-info text-info-contrast",
+  submitted: "border-warning bg-warning text-warning-contrast",
+  paid: "border-success bg-success text-success-contrast",
   cancelled: "border-divider bg-foreground/[0.04] text-muted-foreground",
   expired: "border-divider bg-foreground/[0.04] text-muted-foreground",
 };
@@ -257,7 +257,7 @@ export function BountyCard({
                 <span
                   className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${
                     state === "paid"
-                      ? "border-success bg-success text-success"
+                      ? "border-success bg-success text-success-contrast"
                       : "border-divider bg-foreground/[0.04] text-muted-foreground"
                   }`}
                 >
@@ -325,7 +325,7 @@ export function BountyCard({
           <div
             className={`flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold ${
               ending && state === "open"
-                ? "border-warning bg-warning text-warning"
+                ? "border-warning bg-warning text-warning-contrast"
                 : "border-divider bg-card"
             }`}
           >
@@ -523,7 +523,7 @@ export function BountyCard({
 
               {role === "worker" && state === "submitted" && (
                 <>
-                  <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning bg-warning px-3 text-xs font-bold text-warning">
+                  <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-warning bg-warning px-3 text-xs font-bold text-warning-contrast">
                     <AlarmClock className="h-3.5 w-3.5" />
                     {overdue ? "They missed the window" : `Waiting · ${timeText(reviewLeft)}`}
                   </span>

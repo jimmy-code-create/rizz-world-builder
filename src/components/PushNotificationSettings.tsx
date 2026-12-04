@@ -139,7 +139,7 @@ export function PushNotificationSettings() {
       )}
 
       {setupMissing && (
-        <p className="rounded-xl border border-warning bg-warning p-3 text-xs text-warning">
+        <p className="rounded-xl border border-warning bg-warning p-3 text-xs text-warning-contrast">
           Notification tables are not available yet. Apply <code>10_push.sql</code> in Lovable and configure the Worker before enabling push.
         </p>
       )}

@@ -89,7 +89,7 @@ export function WarnTakerDialog({
                 aria-pressed={reason === value}
                 className={`min-h-10 rounded-lg border px-2 text-xs font-bold transition-colors ${
                   reason === value
-                    ? "border-warning bg-warning text-warning"
+                    ? "border-warning bg-warning text-warning-contrast"
                     : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >

@@ -113,7 +113,7 @@ function PreferencesSettingsPage() {
                 aria-pressed={active}
                 className={`flex min-h-9 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
                   active
-                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    ? "border-primary/60 bg-primary/10 text-foreground"
                     : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >

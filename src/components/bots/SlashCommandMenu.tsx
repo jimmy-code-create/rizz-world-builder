@@ -131,7 +131,7 @@ export function SlashCommandMenu({
               onMouseEnter={() => onHover(index)}
               className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-divider text-[11px] font-bold transition-colors ${
                 index === activeIndex
-                  ? "bg-primary/25 text-primary-contrast"
+                  ? "bg-primary/25 text-foreground"
                   : "bg-foreground/[0.04] text-muted-foreground hover:text-foreground"
               }`}
             >

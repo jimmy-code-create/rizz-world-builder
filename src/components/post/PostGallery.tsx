@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, ImageOff, Images } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { MediaViewer } from "@/components/media/MediaViewer";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +77,7 @@ function SinglePhoto({ url, onOpen }: { url: string; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label="Open photo"
-      className="group relative block w-full max-h-[min(40dvh,340px)] overflow-hidden rounded-xl bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="group relative block w-full max-h-[min(48dvh,420px)] overflow-hidden rounded-lg bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       style={{ aspectRatio: ratio }}
     >
       {state === "loading" ? (
@@ -141,7 +141,7 @@ function PhotoCarousel({
           {urls.map((url, i) => (
             <div
               key={`${url}-${i}`}
-              className="relative aspect-[4/5] max-h-[380px] min-w-0 flex-[0_0_100%] overflow-hidden rounded-xl bg-surface-2"
+              className="relative aspect-[4/5] max-h-[min(56dvh,520px)] min-w-0 flex-[0_0_100%] overflow-hidden rounded-lg bg-surface-2"
             >
               <GalleryTile
                 url={url}
@@ -203,65 +203,13 @@ export function PostGallery({ urls }: { urls: string[] }) {
   const openAt = (index: number) => setViewing(index);
   let body: ReactNode;
 
-  if (total === 1) {
-    body = <SinglePhoto url={urls[0]} onOpen={() => openAt(0)} />;
-  } else if (total === 2) {
-    body = (
-      <div className="grid grid-cols-2 gap-0.5">
-        {urls.map((url, i) => (
-          <GalleryTile
-            key={`${url}-${i}`}
-            url={url}
-            index={i}
-            total={total}
-            onOpen={openAt}
-            className="aspect-[3/4]"
-          />
-        ))}
-      </div>
-    );
-  } else if (total === 3) {
-    body = (
-      <div className="grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-0.5">
-        <GalleryTile
-          url={urls[0]}
-          index={0}
-          total={total}
-          onOpen={openAt}
-          className="row-span-2 h-full"
-        />
-        <GalleryTile url={urls[1]} index={1} total={total} onOpen={openAt} className="h-full" />
-        <GalleryTile url={urls[2]} index={2} total={total} onOpen={openAt} className="h-full" />
-      </div>
-    );
-  } else if (total === 4) {
-    body = (
-      <div className="grid aspect-square grid-cols-2 grid-rows-2 gap-0.5">
-        {urls.map((url, i) => (
-          <GalleryTile
-            key={`${url}-${i}`}
-            url={url}
-            index={i}
-            total={total}
-            onOpen={openAt}
-            className="h-full"
-          />
-        ))}
-      </div>
-    );
-  } else {
-    body = <PhotoCarousel urls={urls} onOpen={openAt} />;
-  }
+  // Threads shows one full-width photo at a time with a page counter, never a
+  // shrunken collage, so anything past the first photo becomes a carousel.
+  body = total === 1 ? <SinglePhoto url={urls[0]} onOpen={() => openAt(0)} /> : <PhotoCarousel urls={urls} onOpen={openAt} />;
 
   return (
-    <div data-no-post-open className="relative mb-2 mx-3 overflow-hidden rounded-xl bg-surface-2">
+    <div data-no-post-open className="relative mx-3 mb-1.5 overflow-hidden rounded-lg bg-surface-2">
       {body}
-      {total > 1 && total <= 4 ? (
-        <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-overlay/55 px-2 py-1 text-[11px] font-semibold text-media-text backdrop-blur-sm">
-          <Images aria-hidden className="h-3 w-3" />
-          {total}
-        </span>
-      ) : null}
       <MediaViewer
         open={viewing !== null}
         src={urls[viewing ?? 0] ?? ""}

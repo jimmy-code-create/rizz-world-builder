@@ -224,7 +224,7 @@ export function VoiceActivityOverlay({
                     ) : (
                       <Avatar className="h-full w-full rounded-none">
                         <AvatarImage src={participant.user?.avatar_url ?? undefined} />
-                        <AvatarFallback className="rounded-none bg-primary/25 text-xs font-bold text-primary-contrast">
+                        <AvatarFallback className="rounded-none bg-primary/25 text-xs font-bold text-foreground">
                           {initials}
                         </AvatarFallback>
                       </Avatar>

@@ -999,7 +999,7 @@ export function ChatStoryPlayer({
                       ) : (
                         <div
                           style={{ textShadow: "0 1px 7px rgba(0,0,0,.9)" }}
-                          className={`chat-bubble max-w-[88%] rounded-2xl px-4 py-3 text-[18px] font-medium leading-snug text-foreground whitespace-pre-wrap break-words ${line.speaker === "me" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-divider bg-[var(--surface-bubble)]"}`}
+                          className={`chat-bubble max-w-[88%] rounded-2xl px-4 py-3 text-[18px] font-medium leading-snug text-primary-foreground whitespace-pre-wrap break-words ${line.speaker === "me" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-divider bg-[var(--surface-bubble)]"}`}
                         >
                           {line.speaker !== "me" && (
                             <p className="mb-1 text-[10px] font-bold uppercase tracking-wide opacity-70">

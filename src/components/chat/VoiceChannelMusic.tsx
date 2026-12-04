@@ -234,7 +234,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
             </Button>
             <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
               {singingHere ? (
-                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-success">
+                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-success-contrast">
                   {botInCall.singing ? "Singing in call" : botInCall.note ? "In call — see note" : "In call"}
                 </span>
               ) : (
@@ -244,7 +244,7 @@ export function VoiceChannelMusic({ realmId, roomId }: { realmId: string; roomId
           </div>
 
           {botInCall.note && singingHere && (
-            <p className="mt-2 rounded-xl border border-warning bg-warning px-2.5 py-1.5 text-[11px] text-warning">
+            <p className="mt-2 rounded-xl border border-warning bg-warning px-2.5 py-1.5 text-[11px] text-warning-contrast">
               {botInCall.note}
             </p>
           )}

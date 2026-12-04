@@ -198,7 +198,7 @@ function BotDeveloperPage() {
       )}
 
       {bots.isError && (
-        <div role="alert" className="rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
+        <div role="alert" className="rounded-2xl border border-warning bg-warning p-4 text-sm text-warning-contrast">
           <p className="font-semibold">Couldn&apos;t load your bots</p>
           <p className="mt-1 text-warning">
             {(bots.error instanceof Error && bots.error.message) ||
@@ -246,7 +246,7 @@ function BotDeveloperPage() {
                 <p className="flex flex-wrap items-center gap-2 font-display font-bold">
                   {bot.name}
                   {bot.is_public && (
-                    <span className="rounded-md border border-success bg-success px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wider text-success">
+                    <span className="rounded-md border border-success bg-success px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wider text-success-contrast">
                       Listed
                     </span>
                   )}
@@ -850,7 +850,7 @@ function ApiDocsCard() {
             onClick={() => setAction(entry.action)}
             className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors ${
               action === entry.action
-                ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                ? "border-primary/50 bg-primary/15 text-foreground"
                 : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
             }`}
           >

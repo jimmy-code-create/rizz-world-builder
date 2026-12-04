@@ -570,7 +570,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genCategory === genre}
                       onClick={() => setGenCategory(genre)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-foreground" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {genre}
                     </button>
@@ -586,7 +586,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genLang === language}
                       onClick={() => setGenLang(language)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-foreground" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {language === "hi" ? "हिंदी" : "English"}
                     </button>
@@ -612,7 +612,7 @@ function ChatStoriesPage() {
                       aria-pressed={genLength === length}
                       title={`${plan.targetLines[0]}–${plan.targetLines[1]} messages, takes ${plan.eta}`}
                       onClick={() => setGenLength(length)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-foreground" : "border-divider/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {label}
                     </button>

@@ -613,7 +613,7 @@ function ReelsPage() {
                               type="button"
                               aria-pressed={speed === value}
                               onClick={() => setSpeed(value)}
-                              className={`rounded-lg px-1.5 py-1.5 text-xs transition-colors ${speed === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`}
+                              className={`rounded-lg px-1.5 py-1.5 text-xs transition-colors ${speed === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-primary-foreground"}`}
                             >
                               {value}x
                             </button>
@@ -647,7 +647,7 @@ function ReelsPage() {
                               type="button"
                               aria-pressed={filter === value}
                               onClick={() => setFilter(value)}
-                              className={`rounded-lg px-2 py-1.5 text-xs capitalize transition-colors ${filter === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`}
+                              className={`rounded-lg px-2 py-1.5 text-xs capitalize transition-colors ${filter === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-primary-foreground"}`}
                             >
                               {value === "none" ? "None" : value}
                             </button>

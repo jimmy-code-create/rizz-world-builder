@@ -223,7 +223,7 @@ export function CreateAvatarScreen() {
                 className={cn(
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.glasses
-                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    ? "border-primary/60 bg-primary/10 text-foreground"
                     : "border-divider bg-surface-2 text-muted-foreground hover:border-divider",
                 )}
               >
@@ -270,7 +270,7 @@ export function CreateAvatarScreen() {
                 className={cn(
                   "mt-2 flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-colors",
                   config.beard
-                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    ? "border-primary/60 bg-primary/10 text-foreground"
                     : "border-divider bg-surface-2 text-muted-foreground hover:border-divider",
                 )}
               >

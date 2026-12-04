@@ -181,7 +181,7 @@ function RealmSettingsPage() {
       </header>
 
       {settings.isError && (
-        <div role="alert" className="mb-4 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
+        <div role="alert" className="mb-4 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning-contrast">
           <p className="font-semibold">Couldn&apos;t load these settings</p>
           <p className="mt-1 text-warning">
             {(settings.error instanceof Error && settings.error.message) || "Try again in a moment."}
