@@ -37,6 +37,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CloseButton } from "@/components/ui/close-button";
+import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
@@ -1398,15 +1399,16 @@ function CommentsSheet({
   readingWithHost?: boolean;
 }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        hideClose
-        className="glass-strong border-white/10 rounded-t-3xl h-[80dvh] max-h-[85dvh] flex flex-col p-0 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
-      >
+    <SwipeSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Comments"
+      cardClassName="h-[80dvh] max-h-[85dvh]"
+      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
+      header={
         <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <SheetTitle className="font-display text-lg">Comments</SheetTitle>
+            <h2 className="font-display text-lg">Comments</h2>
             {readingWithHost && (
               <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/12 px-2 py-0.5 text-[10px] font-bold text-primary">
                 <span
@@ -1417,19 +1419,18 @@ function CommentsSheet({
               </span>
             )}
           </div>
-          <SheetClose asChild>
-            <CloseButton />
-          </SheetClose>
+          <CloseButton onClick={() => onOpenChange(false)} />
         </div>
-        {open && (
-          <CommentSection
-            postId={postId}
-            maxLength={REEL_COMMENT_MAX_LENGTH}
-            className="min-h-0 flex-1"
-          />
-        )}
-      </SheetContent>
-    </Sheet>
+      }
+    >
+      {open && (
+        <CommentSection
+          postId={postId}
+          maxLength={REEL_COMMENT_MAX_LENGTH}
+          className="min-h-0 flex-1"
+        />
+      )}
+    </SwipeSheet>
   );
 }
 

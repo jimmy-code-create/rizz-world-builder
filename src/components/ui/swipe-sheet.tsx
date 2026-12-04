@@ -27,6 +27,7 @@ export function SwipeSheet({
   children,
   className,
   bodyClassName,
+  cardClassName,
   showClose = false,
   floatingHandle = false,
   fullHeight = false,
@@ -44,6 +45,8 @@ export function SwipeSheet({
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
+  /** Classes on the moving card itself, for sheets that need a fixed height. */
+  cardClassName?: string;
   /** Draws an explicit X beside the grab handle; sheets with their own close
    *  button leave this off so the header never carries two of them. */
   showClose?: boolean;
@@ -115,6 +118,7 @@ export function SwipeSheet({
           className={cn(
             "flex flex-col overflow-hidden rounded-t-[26px] bg-black",
             fullHeight ? "h-[92dvh]" : "max-h-[inherit]",
+            cardClassName,
           )}
         >
           {/* The whole strip is the grab surface, not just the pill: one thumb
