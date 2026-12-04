@@ -62,7 +62,7 @@ export function CommentComposer({
   return (
     <div
       className={cn(
-        "shrink-0 border-t border-divider bg-foreground/15",
+        "shrink-0 border-t border-divider bg-surface",
         compact ? "px-3 py-2" : "p-3",
       )}
     >
@@ -94,7 +94,7 @@ export function CommentComposer({
                 onChange(`${value}${value ? " " : ""}${marker}`.slice(0, maxLength))
               }
             />
-            <div className="flex min-w-0 flex-1 items-end gap-1 rounded-xl border border-divider bg-surface-2 pl-1.5 pr-1">
+            <div className="flex min-w-0 flex-1 items-end gap-1 rounded-xl border border-divider bg-transparent pl-1.5 pr-1">
               <Avatar className="my-1.5 h-6 w-6 shrink-0 ring-1 ring-border">
                 <AvatarImage src={avatarSrc} alt="" />
                 <AvatarFallback className="bg-primary/20 text-[10px] font-bold text-primary">
