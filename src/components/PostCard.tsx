@@ -2,7 +2,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
+import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, Link2, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { BadgeRow } from "@/components/BadgeChip";
@@ -654,6 +654,11 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
             <span className="truncate">@{post.author?.username} · {timeAgo(post.created_at)}</span>
             {(post as any).edited_at && <span className="text-[10px] italic">· edited</span>}
+            {post.thread_id ? (
+              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-primary/40 px-1.5 text-[9px] font-semibold text-primary">
+                <Link2 className="h-2.5 w-2.5" /> thread
+              </span>
+            ) : null}
             {post.visibility === "close_friends" && (
               <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success">
                 <Lock className="h-2.5 w-2.5" /> Close friends

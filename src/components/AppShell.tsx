@@ -19,7 +19,7 @@ import {
   Search,
   Palette,
   Film,
-  MoreHorizontal,
+  Menu,
   MessageSquareText,
   Gamepad2,
   ChevronRight,
@@ -631,17 +631,23 @@ export function AppShell() {
             paddingTop: "max(var(--safe-top), 0.5rem)",
           }}
         >
-          <Link
-            to="/feed"
-            aria-label="RIZZ home"
-            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl p-1.5 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          {/* The logo used to sit here. The menu took its place, so every
+              destination that used to hide behind the bottom-bar More tab is
+              now one tap away from the top-left corner. */}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            data-tour="mobile-more"
+            aria-label={t("everything_on_rizz")}
+            aria-haspopup="dialog"
+            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-divider bg-surface-2 text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <img
-              src="/brand/rizz-cat-logo.svg"
-              alt="RIZZ"
-              className="h-full w-full object-contain"
+            <Menu className="h-[19px] w-[19px]" strokeWidth={2.2} />
+            <span
+              aria-hidden="true"
+              className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary"
             />
-          </Link>
+          </button>
 
           <Link
             to="/explore"
@@ -743,17 +749,19 @@ export function AppShell() {
                 />
               );
             })}
+            {/* More lives in the top-left menu now; the fifth slot belongs
+                to Search, one tap from anywhere in the app. */}
             <button
-              onClick={() => setMoreOpen(true)}
-              data-tour="mobile-more"
+              type="button"
+              onClick={openSearch}
               className="flex min-h-[48px] flex-1 flex-col items-center justify-start gap-[2px] pt-0.5 focus-visible:outline-none"
-              aria-label={t("more")}
+              aria-label="Search"
             >
               <span className="grid h-10 w-10 place-items-center rounded-xl">
-                <MoreHorizontal className="h-5 w-5 text-muted-foreground" strokeWidth={1.8} />
+                <Search className="h-5 w-5 text-muted-foreground" strokeWidth={1.8} />
               </span>
               <span className="text-[11px] font-medium leading-none text-muted-foreground">
-                {t("more")}
+                Search
               </span>
             </button>
           </div>

@@ -2680,6 +2680,7 @@ export type Database = {
           remix_count: number
           remix_of: string | null
           source_platform: string | null
+          thread_id: string | null
           updated_at: string
           visibility: Database["public"]["Enums"]["post_visibility"]
         }
@@ -2705,6 +2706,7 @@ export type Database = {
           remix_count?: number
           remix_of?: string | null
           source_platform?: string | null
+          thread_id?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["post_visibility"]
         }
@@ -2729,6 +2731,7 @@ export type Database = {
           remix_count?: number
           remix_of?: string | null
           source_platform?: string | null
+          thread_id?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["post_visibility"]
         }

@@ -3,7 +3,6 @@ import { CloseButton } from "@/components/ui/close-button";
 import { InteractiveAvatar } from "@/components/ui/avatar";
 import { useI18n } from "@/lib/i18n";
 import type { FeedPost } from "@/lib/posts";
-import { FollowSuggestions } from "@/components/FollowSuggestions";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { EmojiText } from "@/components/emoji/EmojiText";
 
@@ -40,8 +39,6 @@ export function FeedSideDiscussion({
             without losing your place in the feed.
           </p>
         </div>
-
-        <FollowSuggestions />
 
         {/* Gen Z Creator Tip */}
         <div className="glass rounded-3xl p-5 border border-divider">

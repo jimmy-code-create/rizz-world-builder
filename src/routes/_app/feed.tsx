@@ -14,7 +14,6 @@ import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Compass, Film, Flame, Loader2, Plus, RefreshCw } from "lucide-react";
 import { TrendingTagsRail } from "@/components/TrendingTagsRail";
-import { FollowSuggestions } from "@/components/FollowSuggestions";
 import { FeedSideDiscussion } from "@/components/FeedSideDiscussion";
 import { RizzCat } from "@/components/RizzCat";
 import { SafeSection } from "@/components/SafeSection";
@@ -238,13 +237,6 @@ function FeedPage() {
               style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
             >
               <PostCard post={p} liked={likes.data?.has(p.id)} />
-              {i === 2 && (
-                <div className="xl:hidden">
-                  <SafeSection name="Suggested for you">
-                    <FollowSuggestions />
-                  </SafeSection>
-                </div>
-              )}
             </div>
           ))}
         </div>
