@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, Bell, Play, Volume2, Vibrate, Phone, ShieldAlert, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetFooter } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
@@ -333,25 +333,27 @@ export function TestNotificationsPanel() {
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
-          variant="full"
-          title="Test notifications"
-          actions={
-            <button
-              type="button"
-              onClick={() => setExpanded((prev) => !prev)}
-              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-            >
-              {expanded ? "Collapse" : "Expand"}
-            </button>
-          }
-          description={
-            <>
+          side="bottom"
+          className="border-border bg-card rounded-t-3xl max-h-[90dvh] overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        >
+          <SheetHeader className="text-left pt-2 pr-8">
+            <div className="flex items-center justify-between gap-3">
+              <SheetTitle className="font-display text-xl">Test notifications</SheetTitle>
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+              >
+                {expanded ? "Collapse" : "Expand"}
+              </button>
+            </div>
+            <SheetDescription>
               Dev-only safety panel. Everything here carries <code>is_test</code>: nothing is written to the
               database, nothing counts toward the unread badge, nothing reaches other users. Rate-limited to 1 per second.
-            </>
-          }
-        >
-          <div className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="space-y-4 pt-2">
             {/* 1. Status readout */}
             <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Status readout</h3>

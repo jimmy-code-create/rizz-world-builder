@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Eye, RefreshCw } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { CloseButton } from "@/components/ui/close-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -63,16 +70,28 @@ export function LiveBrowserSheet({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          variant="full"
-          title="Live now"
-          description={
-            streams.length
-              ? `${streams.length} ${streams.length === 1 ? "host" : "hosts"} on air · tap one to join`
-              : "Tap a host to join their live."
-          }
-          bodyClassName="p-0"
+          side="bottom"
+          hideClose
+          className="live-browser-sheet flex h-[100dvh] max-h-[100dvh] flex-col gap-0 border-0 p-0"
         >
-          <div className="px-4 py-4">
+          <header className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#ff5d68]/30 bg-[#ff5d68]/10 text-[#ff8a91]">
+              <RizzLiveIcon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <SheetTitle className="font-display text-xl leading-tight">Live now</SheetTitle>
+              <SheetDescription className="mt-0.5 text-xs">
+                {streams.length
+                  ? `${streams.length} ${streams.length === 1 ? "host" : "hosts"} on air · tap one to join`
+                  : "Tap a host to join their live."}
+              </SheetDescription>
+            </div>
+            <SheetClose asChild>
+              <CloseButton />
+            </SheetClose>
+          </header>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {isLoading && !streams.length && (
               <div className="space-y-2.5">
                 {[0, 1, 2, 3, 4].map((index) => (

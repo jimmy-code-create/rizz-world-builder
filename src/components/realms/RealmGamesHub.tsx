@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Gamepad2, Play, Search, X, Pause } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
@@ -89,32 +89,30 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-              <SheetContent
-          variant="full"
-          /* Above the full-screen call layer (z-130) — this menu used to open
-             behind the call, which read as a dead button. */
-          zIndex={160}
-          title={
-            <span className="flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary">
-                <Gamepad2 className="h-4 w-4" />
-              </span>
-              Games
-              {roomName && (
-                <span className="truncate text-xs font-normal text-muted-foreground">
-                  · {roomName}
-                </span>
-              )}
+      <SheetContent
+        side="bottom"
+        // Above the full-screen call layer (z-[130]) — this menu used to open
+        // behind the call, which read as a dead button.
+        className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-primary/20 bg-[#0b0714] px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+      >
+        <SheetHeader className="pb-3 pt-2 text-left">
+          <SheetTitle className="flex items-center gap-2 font-display text-2xl tracking-tight text-[#f2efe6]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary">
+              <Gamepad2 className="h-5 w-5" />
             </span>
-          }
-          description={
-            <>
-              Ready-made games that play <span className="font-semibold text-primary">as an overlay</span>{" "}
-              in the call. Every person gets their own GAME BOT session — launch yours, and anyone
-              can press Join game to open it with you.
-            </>
-          }
-        >
+            Games
+            {roomName && (
+              <span className="ml-1 truncate text-xs font-normal text-muted-foreground">
+                · {roomName}
+              </span>
+            )}
+          </SheetTitle>
+          <p className="text-xs text-muted-foreground">
+            Ready-made games that play <span className="font-semibold text-primary">as an overlay</span>{" "}
+            in the call. Every person gets their own GAME BOT session — launch yours, and anyone
+            can press Join game to open it with you.
+          </p>
+        </SheetHeader>
 
         {/* Join prompt when browsing from the realm without being in the call */}
         {!inThisCall && (

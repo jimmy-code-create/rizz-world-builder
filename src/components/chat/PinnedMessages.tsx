@@ -1,5 +1,5 @@
 import { Pin, PinOff, X } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { pinnedPreview, type PinnedMessageDetails } from "@/lib/pins";
@@ -91,15 +91,15 @@ export function PinnedListSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        variant="compact"
-        title="Pinned messages"
-        description={
-          pins.length === 0
-            ? "Nothing pinned in this channel yet."
-            : `${pins.length} pinned in this channel.`
-        }
+        side="bottom"
+        className="glass-strong rounded-t-3xl border-white/10 max-h-[85dvh] overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
       >
-        <div className="space-y-2">
+        <SheetTitle className="font-display text-lg">Pinned messages</SheetTitle>
+        <SheetDescription className="text-xs text-muted-foreground">
+          {pins.length === 0 ? "Nothing pinned in this channel yet." : `${pins.length} pinned in this channel.`}
+        </SheetDescription>
+
+        <div className="mt-4 space-y-2">
           {pins.map((pin) => (
             <div key={pin.id} className="flex items-start gap-3 rounded-2xl border border-white/5 glass p-3">
               <button

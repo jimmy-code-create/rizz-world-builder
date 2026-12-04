@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InteractiveAvatar } from "@/components/ui/avatar";
+import { CloseButton } from "@/components/ui/close-button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { SheetClose } from "@/components/ui/sheet";
+import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import {
   normalizeReelPartyCode,
   reelPartyInviteUrl,
@@ -79,14 +81,27 @@ export function ReelPartySheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        variant="full"
-        title="Reel party"
-        description="One screen, one playhead. Watch the reels together."
-      >
+    <SwipeSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Reel party"
+      className="max-h-[88dvh]"
+      bodyClassName="pb-[max(1rem,env(safe-area-inset-bottom))]"
+    >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl text-white">Reel party</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              One screen, one playhead. Watch the reels together.
+            </p>
+          </div>
+          <SheetClose asChild>
+            <CloseButton className="-mr-2 -mt-2 shrink-0" />
+          </SheetClose>
+        </div>
+
         {code ? (
-          <div className="space-y-3">
+          <div className="mt-5 space-y-3">
             {/* The roster is the point of this sheet: who is watching now. */}
             <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
               <header className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
@@ -98,7 +113,7 @@ export function ReelPartySheet({
                   {watching}
                 </span>
               </header>
-              <div className="p-1.5">
+              <div className="max-h-[42dvh] overflow-y-auto p-1.5">
                 {members.length === 0 ? (
                   <p className="px-2.5 py-3 text-xs text-muted-foreground">
                     Waiting for everyone to join…
@@ -198,7 +213,7 @@ export function ReelPartySheet({
             </Button>
           </div>
         ) : (
-          <div>
+          <div className="mt-5">
             <div className="rounded-2xl border border-white/10 bg-[#141416] p-4">
               <Button
                 type="button"
@@ -263,7 +278,6 @@ export function ReelPartySheet({
             </p>
           </div>
         )}
-      </SheetContent>
-    </Sheet>
+    </SwipeSheet>
   );
 }

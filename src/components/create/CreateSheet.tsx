@@ -1,5 +1,5 @@
 import { Clapperboard, Mic, PenLine, Radio, Sparkles, Upload } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 /**
  * One Create surface for the whole app.
@@ -62,8 +62,14 @@ export function CreateSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent variant="compact" title="Create">
-        <div className="space-y-1">
+      <SheetContent
+        side="bottom"
+        className="rounded-t-3xl border-border bg-card px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4"
+      >
+        <SheetHeader className="text-left">
+          <SheetTitle className="font-display text-xl">Create</SheetTitle>
+        </SheetHeader>
+        <div className="mt-3 space-y-1">
           {ROWS.map((row) => {
             const Icon = row.icon;
             return (

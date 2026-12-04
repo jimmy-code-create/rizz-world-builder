@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hash, Megaphone, ShieldCheck, SmilePlus, AlertTriangle, RefreshCw } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -342,17 +342,25 @@ export function ChannelPermissionsSheet({
           overscroll-contain keeps the drag inside instead of scrolling the page
           underneath the sheet (which made the whole thing feel frozen). */}
       <SheetContent
-        variant="full"
-        zIndex={110}
-        title={
-          <span className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            Channels &amp; permissions
-          </span>
-        }
-        description="Pick a channel, then choose who may send messages and who may add reactions there. The server enforces both rules; owners and moderators always keep full access."
+        side="bottom"
+        className="glass-strong z-[110] flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10"
       >
-        <div>
+        <SheetHeader
+          className="shrink-0 border-b border-white/10 bg-background/60 px-6 pb-4 pt-5 text-left backdrop-blur-md"
+        >
+          <SheetTitle className="font-display text-xl break-words">
+            <span className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+              Channels &amp; permissions
+            </span>
+          </SheetTitle>
+          <p className="text-xs text-muted-foreground">
+            Pick a channel, then choose who may send messages and who may add reactions there. The
+            server enforces both rules; owners and moderators always keep full access.
+          </p>
+        </SheetHeader>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-[max(env(safe-area-inset-bottom),1rem)]">
           <ChannelPermissionsBody
             realmId={realmId}
             realmName={realmName}

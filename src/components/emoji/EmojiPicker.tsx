@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Search, Smile, Sparkles, Trash2 } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/toast";
@@ -170,23 +170,21 @@ export function EmojiPicker({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        variant="full"
-        title={
-          <span className="flex items-center gap-2">
-            <Smile className="h-4 w-4 text-primary" /> {title}
-          </span>
-        }
-        actions={
-          accent ? (
-            <span className="flex items-center gap-1 rounded-full border border-[var(--super-edge-soft)] bg-[var(--super-wash)] px-2 py-0.5 text-[9px] font-semibold text-[var(--super-paper)]">
-              <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Super
-            </span>
-          ) : undefined
-        }
-        footer={footer ?? undefined}
-        bodyClassName="p-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        side="bottom"
+        className="opaque-picker-sheet flex h-[min(82dvh,680px)] max-h-[min(82dvh,680px)] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 p-0 sm:mx-auto sm:max-w-md"
       >
-        <div className="space-y-2 px-4 pt-3">
+        <SheetHeader className="shrink-0 px-4 pr-10 pt-4 text-left">
+          <SheetTitle className="flex items-center gap-2 font-display text-base">
+            <Smile className="h-4 w-4 text-primary" /> {title}
+            {accent ? (
+              <span className="ml-auto flex items-center gap-1 rounded-full border border-[var(--super-edge-soft)] bg-[var(--super-wash)] px-2 py-0.5 text-[9px] font-semibold text-[var(--super-paper)]">
+                <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Super
+              </span>
+            ) : null}
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="mt-2 shrink-0 space-y-2 px-4">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -248,7 +246,7 @@ export function EmojiPicker({
 
         {/* One scroll region: the header, tabs and footer stay put, the cells
             move. Nothing here fetches while it scrolls. */}
-        <div className="rizz-scroll px-2 pt-3">
+        <div className="rizz-scroll mt-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2">
           {tab === RIZZ_TAB ? (
             <div className="grid grid-cols-8 gap-1 px-1 pb-3">
               {rizzEntries.length ? (
@@ -310,6 +308,12 @@ export function EmojiPicker({
             </div>
           )}
         </div>
+
+        {footer ? (
+          <div className="shrink-0 border-t border-white/5 px-4 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+            {footer}
+          </div>
+        ) : null}
       </SheetContent>
     </Sheet>
   );

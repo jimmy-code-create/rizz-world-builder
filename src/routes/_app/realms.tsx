@@ -15,7 +15,13 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -769,7 +775,7 @@ function RealmsPage() {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Sheet
+            <Dialog
               open={joinOpen}
               onOpenChange={(next) => {
                 setJoinOpen(next);
@@ -789,7 +795,10 @@ function RealmsPage() {
                 <KeyRound className="h-3.5 w-3.5" />
                 Code
               </button>
-              <SheetContent variant="compact" title="Join a realm">
+              <DialogContent className="rounded-[28px] border-white/10 bg-[#0d0d0d] p-5 shadow-2xl">
+                <DialogHeader>
+                  <DialogTitle className="font-display">Join a realm</DialogTitle>
+                </DialogHeader>
                 <div className="space-y-3">
                   <Input
                     placeholder="Invite code or link"
@@ -839,11 +848,11 @@ function RealmsPage() {
                     {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : "Join realm"}
                   </Button>
                 </div>
-              </SheetContent>
-            </Sheet>
+              </DialogContent>
+            </Dialog>
 
-            <Sheet open={createOpen} onOpenChange={setCreateOpen}>
-              <SheetTrigger asChild>
+            <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+              <DialogTrigger asChild>
                 <button
                   type="button"
                   aria-label="Create a new realm"
@@ -853,20 +862,11 @@ function RealmsPage() {
                   <Plus className="h-3.5 w-3.5 stroke-[2.8]" />
                   New
                 </button>
-              </SheetTrigger>
-              <SheetContent
-                variant="full"
-                title="Create a realm"
-                footer={
-                  <Button
-                    onClick={handleCreate}
-                    disabled={creating || !name.trim()}
-                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-[#0a0a0b] shadow-md"
-                  >
-                    {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create realm"}
-                  </Button>
-                }
-              >
+              </DialogTrigger>
+              <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-white/10 bg-[#0d0d0d] p-5 shadow-2xl">
+                <DialogHeader>
+                  <DialogTitle className="font-display">Create a realm</DialogTitle>
+                </DialogHeader>
                 <div className="grid grid-cols-1 gap-3">
                   <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-primary/25 bg-primary/[0.06] p-3 transition-colors hover:bg-primary/[0.1]">
                     <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-primary/20 bg-primary/10">
@@ -964,9 +964,16 @@ function RealmsPage() {
                       className="h-11 w-14 rounded-md bg-transparent border border-white/10"
                     />
                   </div>
+                  <Button
+                    onClick={handleCreate}
+                    disabled={creating || !name.trim()}
+                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-[#0a0a0b] shadow-md"
+                  >
+                    {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create realm"}
+                  </Button>
                 </div>
-              </SheetContent>
-            </Sheet>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 

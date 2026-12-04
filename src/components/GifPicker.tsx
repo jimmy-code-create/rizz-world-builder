@@ -470,7 +470,6 @@ export function GifPicker({
       <SheetContent
         ref={sheetRef}
         side="bottom"
-        variant="bare"
         hideClose
         style={sheetStyle}
         className="flex flex-col gap-0 overflow-hidden rounded-t-[26px] border-t border-white/[0.08] bg-[#0e0f10] p-0 shadow-[0_-18px_50px_-18px_rgba(0,0,0,0.8)] data-[state=closed]:duration-150 data-[state=open]:duration-200"

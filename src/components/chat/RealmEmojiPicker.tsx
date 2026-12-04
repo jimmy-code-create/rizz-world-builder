@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Smile, Sticker, Trash2 } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth";
@@ -115,39 +115,40 @@ export function RealmEmojiPicker({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        variant="compact"
-        title={
-          <span className="flex items-center gap-2">
-            <Smile className="h-4 w-4 text-primary" /> Emojis
-          </span>
-        }
-        header={
-          <div className="mt-1.5 flex w-fit gap-1 rounded-xl border border-white/10 bg-white/[0.06] p-1">
-            <button
-              type="button"
-              onClick={() => setTab("standard")}
-              className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                tab === "standard"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              Standard
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("custom")}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                tab === "custom"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-white"
-              }`}
-            >
-              <Sticker className="h-3 w-3" /> Custom ({rows.length})
-            </button>
-          </div>
-        }
+        side="bottom"
+        className="opaque-picker-sheet max-h-[78dvh] rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:mx-auto sm:max-w-md"
       >
+        <SheetHeader className="px-1 text-left">
+          <SheetTitle className="flex items-center justify-between font-display text-base">
+            <span className="flex items-center gap-2">
+              <Smile className="h-4 w-4 text-primary" /> Emojis
+            </span>
+            <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.06] p-1">
+              <button
+                type="button"
+                onClick={() => setTab("standard")}
+                className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                  tab === "standard"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-white"
+                }`}
+              >
+                Standard
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("custom")}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                  tab === "custom"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-white"
+                }`}
+              >
+                <Sticker className="h-3 w-3" /> Custom ({rows.length})
+              </button>
+            </div>
+          </SheetTitle>
+        </SheetHeader>
 
         {tab === "standard" && (
           <div className="mt-3 h-[min(52dvh,430px)] min-h-[280px]">
@@ -179,7 +180,7 @@ export function RealmEmojiPicker({
               </p>
             )}
 
-            <div className="flex flex-wrap gap-2.5 p-1">
+            <div className="flex max-h-[42dvh] flex-wrap gap-2.5 overflow-y-auto p-1">
               {rows.map((entry) => {
                 const pending = entry.id.startsWith("pending-");
                 return (

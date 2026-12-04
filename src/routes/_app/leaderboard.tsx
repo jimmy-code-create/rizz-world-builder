@@ -4,7 +4,8 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, Info, RefreshCw, Trophy } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { CloseButton } from "@/components/ui/close-button";
 import { ProfileCardDialog } from "@/components/profile/ProfileCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -364,8 +365,18 @@ function LeaderboardPage() {
 
       {/* How to earn Paws */}
       <Sheet open={earnOpen} onOpenChange={setEarnOpen}>
-        <SheetContent variant="compact" title="How to earn Paws">
-          <ul className="space-y-1">
+        <SheetContent
+          side="bottom"
+          hideClose
+          className="mx-auto w-full max-w-md rounded-t-3xl border-white/10 glass-strong"
+        >
+          <div className="flex items-center gap-3">
+            <SheetTitle className="flex-1 font-display text-lg">How to earn Paws</SheetTitle>
+            <SheetClose asChild>
+              <CloseButton />
+            </SheetClose>
+          </div>
+          <ul className="mt-3 space-y-1">
             {EARN_ROWS.map((e) => (
               <li
                 key={e.action}

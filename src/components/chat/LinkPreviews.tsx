@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Globe, Play, ShieldAlert, X } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { MediaViewer } from "@/components/media/MediaViewer";
@@ -98,8 +98,10 @@ export function MessageLinkPreviews({
       <MediaViewer open={!!viewer} src={viewer ?? ""} alt="" onClose={() => setViewer(null)} />
 
       <Sheet open={!!confirming} onOpenChange={(next) => { if (!next) setConfirming(null); }}>
-        <SheetContent variant="compact" title="Leaving RIZZ">
-          <div className="space-y-4">
+        <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
+          <SheetTitle className="font-display text-lg">Leaving RIZZ</SheetTitle>
+          <SheetDescription className="sr-only">Confirm before opening an external link</SheetDescription>
+          <div className="mt-3 space-y-4">
             <div className="min-w-0 rounded-2xl border border-white/5 glass p-3">
               <p className="truncate text-sm font-semibold">{confirming?.title || confirming?.domain}</p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -169,8 +171,10 @@ export function ExternalLinkGuard() {
 
   return (
     <Sheet open={!!pending} onOpenChange={(next) => { if (!next) setPending(null); }}>
-      <SheetContent variant="compact" title="Leaving RIZZ">
-        <div className="space-y-4">
+      <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
+        <SheetTitle className="font-display text-lg">Leaving RIZZ</SheetTitle>
+        <SheetDescription className="sr-only">Confirm before opening an external link</SheetDescription>
+        <div className="mt-3 space-y-4">
           <div className="min-w-0 rounded-2xl border border-white/5 glass p-3">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Globe className="h-3.5 w-3.5 shrink-0" />

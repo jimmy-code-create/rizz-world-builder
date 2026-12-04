@@ -7,7 +7,7 @@ import { getBanner } from "@/lib/banner";
 import { defaultAvatarFor } from "@/lib/default-avatars";
 import { formatNumber } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import {
@@ -241,78 +241,40 @@ function ShopPage() {
         ))}
       </Tabs>
 
-      <Sheet open={!!staged} onOpenChange={(open) => !open && setOpenSlug(null)}>
-        {staged && (
-          <SheetContent
-            variant="full"
-            title={staged.name}
-            header={
-              <span
-                className="mt-1 inline-flex rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em]"
-                style={{
-                  color: RARITY_TINT[staged.rarity],
-                  borderColor: `color-mix(in srgb, ${RARITY_TINT[staged.rarity]} 45%, transparent)`,
-                }}
-              >
-                {RARITY_LABEL[staged.rarity]}
-              </span>
-            }
-            bodyClassName="p-0"
-            footer={
-              <div className="space-y-2">
-                {!user ? (
-                  <Button asChild className="h-11 w-full font-bold">
-                    <Link to="/login">Sign in to unlock</Link>
-                  </Button>
-                ) : state(staged).equipped ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => remove.mutate(staged)}
-                    disabled={remove.isPending}
-                    className="h-11 w-full border-white/15 font-bold"
-                  >
-                    Remove from profile
-                  </Button>
-                ) : state(staged).owned ? (
-                  <Button
-                    onClick={() => wear.mutate(staged)}
-                    disabled={wear.isPending}
-                    className="h-11 w-full font-bold"
-                  >
-                    Wear on profile
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={() => buy.mutate(staged)}
-                    disabled={buy.isPending || balance < staged.paw_price}
-                    className="h-11 w-full font-bold"
-                  >
-                    {balance < staged.paw_price
-                      ? `Need ${formatNumber(staged.paw_price - balance)} more Paws`
-                      : `Unlock · ${formatNumber(staged.paw_price)} Paws`}
-                  </Button>
-                )}
-                {!state(staged).owned && staged.price_cents > 0 && (
-                  <p className="text-center text-[11px] text-muted-foreground">
-                    Card checkout opens soon — Paws unlock it today.
-                  </p>
-                )}
-              </div>
-            }
-          >
-            <PreviewStage
-              effect={staged}
-              avatarSrc={avatarSrc}
-              banner={banner}
-              profile={profile}
-              wornAvatarSlug={worn.data?.avatar_decoration?.slug ?? null}
-              wornProfileSlug={worn.data?.profile_effect?.slug ?? null}
-            />
+      <Dialog open={!!staged} onOpenChange={(open) => !open && setOpenSlug(null)}>
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto rounded-2xl border-white/10 bg-[#0e0e10] p-0 sm:max-w-md">
+          {staged && (
+            <>
+              <DialogTitle className="sr-only">{staged.name} preview</DialogTitle>
+              <PreviewStage
+                effect={staged}
+                avatarSrc={avatarSrc}
+                banner={banner}
+                profile={profile}
+                wornAvatarSlug={worn.data?.avatar_decoration?.slug ?? null}
+                wornProfileSlug={worn.data?.profile_effect?.slug ?? null}
+              />
 
-            <div className="space-y-3 p-4">
-              <p className="text-[13px] leading-5 text-muted-foreground">
-                {staged.description}
-              </p>
+              <div className="space-y-3 p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="min-w-0 truncate font-display text-lg font-bold text-foreground">
+                      {staged.name}
+                    </h2>
+                    <span
+                      className="shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em]"
+                      style={{
+                        color: RARITY_TINT[staged.rarity],
+                        borderColor: `color-mix(in srgb, ${RARITY_TINT[staged.rarity]} 45%, transparent)`,
+                      }}
+                    >
+                      {RARITY_LABEL[staged.rarity]}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
+                    {staged.description}
+                  </p>
+                </div>
 
                 <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -331,13 +293,54 @@ function ShopPage() {
                   </span>
                 </div>
 
-              <p className="text-center text-[11px] text-muted-foreground">
-                This is a live preview on your own banner — nothing is saved until you unlock.
-              </p>
-            </div>
-          </SheetContent>
-        )}
-      </Sheet>
+                <div>
+                  {!user ? (
+                    <Button asChild className="h-11 w-full font-bold">
+                      <Link to="/login">Sign in to unlock</Link>
+                    </Button>
+                  ) : state(staged).equipped ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => remove.mutate(staged)}
+                      disabled={remove.isPending}
+                      className="h-11 w-full border-white/15 font-bold"
+                    >
+                      Remove from profile
+                    </Button>
+                  ) : state(staged).owned ? (
+                    <Button
+                      onClick={() => wear.mutate(staged)}
+                      disabled={wear.isPending}
+                      className="h-11 w-full font-bold"
+                    >
+                      Wear on profile
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={() => buy.mutate(staged)}
+                      disabled={buy.isPending || balance < staged.paw_price}
+                      className="h-11 w-full font-bold"
+                    >
+                      {balance < staged.paw_price
+                        ? `Need ${formatNumber(staged.paw_price - balance)} more Paws`
+                        : `Unlock · ${formatNumber(staged.paw_price)} Paws`}
+                    </Button>
+                  )}
+                </div>
+
+                {!state(staged).owned && staged.price_cents > 0 && (
+                  <p className="text-center text-[11px] text-muted-foreground">
+                    Card checkout opens soon — Paws unlock it today.
+                  </p>
+                )}
+                <p className="text-center text-[11px] text-muted-foreground">
+                  This is a live preview on your own banner — nothing is saved until you unlock.
+                </p>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

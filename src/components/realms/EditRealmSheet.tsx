@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { squareImageFile } from "@/lib/image-square";
 import {
   REALM_DESCRIPTION_MAX,
@@ -149,41 +149,16 @@ export function EditRealmSheet({
       }}
     >
       <SheetContent
-        variant="full"
-        title={
-          <span className="flex items-center gap-2">
-            <Pencil className="h-4 w-4 text-primary" /> Edit realm
-          </span>
-        }
-        footer={
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={saving}
-              className="min-h-12 flex-1 glass border-white/10 rounded-xl"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={() => void save()}
-              disabled={!canSave}
-              className="min-h-12 flex-1 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
-                </>
-              ) : (
-                "Save"
-              )}
-            </Button>
-          </div>
-        }
+        side="bottom"
+        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
-        <div className="space-y-5">
+        <SheetHeader className="text-left">
+          <SheetTitle className="font-display text-xl flex items-center gap-2">
+            <Pencil className="h-4 w-4 text-primary" /> Edit realm
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="mt-5 space-y-5">
           <div className="flex items-center gap-4">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/15 glass grid place-items-center">
               {currentIcon ? (
@@ -278,6 +253,31 @@ export function EditRealmSheet({
             </p>
           )}
 
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={saving}
+              className="min-h-12 flex-1 glass border-white/10 rounded-xl"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void save()}
+              disabled={!canSave}
+              className="min-h-12 flex-1 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+                </>
+              ) : (
+                "Save"
+              )}
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

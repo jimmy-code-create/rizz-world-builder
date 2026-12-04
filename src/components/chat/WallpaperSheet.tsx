@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Check, ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   WALLPAPER_PRESETS,
   loadWallpaper,
@@ -75,11 +75,15 @@ export function WallpaperSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        variant="compact"
-        title="Chat wallpaper"
-        description="Saved to this chat only, and kept when you come back."
+        side="bottom"
+        className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
       >
-        <div className="grid grid-cols-3 gap-2">
+        <SheetTitle className="font-display text-lg">Chat wallpaper</SheetTitle>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Saved to this chat only, and kept when you come back.
+        </p>
+
+        <div className="mt-4 grid grid-cols-3 gap-2">
           {WALLPAPER_PRESETS.map((preset, index) => {
             const isNone = preset === "none";
             const active = activePreset === index;

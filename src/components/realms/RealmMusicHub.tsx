@@ -12,7 +12,7 @@ import {
   SkipForward,
   Square,
 } from "lucide-react";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
@@ -125,25 +125,28 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
     <>
       <Sheet open={open && !queueOpen} onOpenChange={onOpenChange}>
         <SheetContent
-          variant="full"
-          /* Above the full-screen voice call (z-130): at the default layer this
-             menu opened invisibly behind the call. */
-          zIndex={160}
-          title={
-            <span className="flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-400/15 text-emerald-200">
-                <Music className="h-4 w-4" />
+          side="bottom"
+          // z-[160] clears the full-screen voice call (z-[130]); at the sheet's
+          // default layer this menu opened invisibly behind the call.
+          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#0b0714] px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        >
+          <SheetHeader className="pb-3 pt-2 text-left">
+            <SheetTitle className="flex items-center gap-2 font-display text-2xl">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-400/15 text-emerald-200">
+                <Music className="h-5 w-5" />
               </span>
               Music
               {roomName && (
-                <span className="truncate text-xs font-normal text-muted-foreground">
+                <span className="ml-1 truncate text-xs font-normal text-muted-foreground">
                   · {roomName}
                 </span>
               )}
-            </span>
-          }
-          description="Shared MUSIC BOT queue for this voice channel — queue, skip, loop, replay and shuffle in sync."
-        >
+            </SheetTitle>
+            <p className="text-xs text-muted-foreground">
+              Shared MUSIC BOT queue for this voice channel — queue, skip, loop, replay and
+              shuffle in sync.
+            </p>
+          </SheetHeader>
 
           {!canUse && open && (
             <div className="mb-4 rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm">

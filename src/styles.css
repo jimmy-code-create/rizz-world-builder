@@ -4718,16 +4718,6 @@ button:active > .motion-icon {
   --dur-base: 220ms;
   --dur-slow: 280ms;
 
-  /* ---------- Sheets: one surface, one radius, one motion ---------- */
-  --sheet-radius: 20px;
-  --sheet-bg: var(--brand-ink-2);
-  --sheet-line: color-mix(in srgb, var(--brand-paper) 10%, transparent);
-  --sheet-handle: color-mix(in srgb, var(--brand-paper) 26%, transparent);
-  --sheet-pad: 16px;
-  --sheet-dur-in: 300ms;
-  --sheet-dur-out: 220ms;
-  --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
-
   /* ---------- Safe areas and the chrome that sits in them ---------- */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -5048,237 +5038,44 @@ body {
   }
 }
 
-/* ---- Sheets: one surface, one motion, flush to the bottom ---------------- */
-/* Every bottom sheet renders as `.rizz-sheet` (see ui/sheet.tsx). Geometry,
-   radius, grabber, safe areas and scroll live here, so no feature file can
-   invent a height or a padding of its own. The rules sit in `components`, so a
-   utility class can still cap a sheet's height while it is being migrated. */
-@layer components {
-  .rizz-sheet {
-    position: fixed;
-    inset-inline: 0;
-    bottom: var(--sheet-kb, 0px);
-    z-index: calc(var(--z-overlay) + 1);
-    display: flex;
-    flex-direction: column;
-    max-height: min(100dvh, var(--sheet-vvh, 100dvh));
-    background: var(--sheet-bg);
-    color: var(--brand-paper);
-    box-shadow: 0 -10px 40px rgb(0 0 0 / 0.55);
-    outline: none;
-  }
-
-  /* Full: edge to edge, square corners, the whole screen tall. */
-  .rizz-sheet--full {
-    height: min(100dvh, var(--sheet-vvh, 100dvh));
-    border-top: 0;
-  }
-
-  /* Compact: auto height for a short menu, still flush to the bottom. */
-  .rizz-sheet--compact,
-  .rizz-sheet--center {
-    max-height: min(85dvh, var(--sheet-vvh, 100dvh));
-    border-top: 1px solid var(--sheet-line);
-    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  }
-
-  /* Bare: the component paints its own card (SwipeSheet). */
-  .rizz-sheet--bare {
-    max-height: min(96dvh, var(--sheet-vvh, 100dvh));
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-  }
-
-  /* Desktop: the same sheet becomes a compact centered card. */
-  @media (min-width: 641px) and (pointer: fine) {
-    .rizz-sheet--center {
-      inset-inline: auto;
-      left: 50%;
-      top: 50%;
-      bottom: auto;
-      translate: -50% -50%;
-      width: calc(100% - 32px);
-      max-width: 420px;
-      max-height: min(85dvh, 720px);
-      border: 1px solid var(--sheet-line);
-      border-radius: var(--sheet-radius);
-      box-shadow: 0 24px 80px -30px rgb(0 0 0 / 0.9);
-    }
-  }
-
-  /* Un-migrated sheets still lay their children out themselves. */
-  .rizz-sheet--legacy {
-    padding: var(--sheet-pad);
-    padding-bottom: calc(var(--sheet-pad) + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* The grabber: same place, same size, on every sheet. */
-  .rizz-sheet__grab {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    height: 28px;
-    padding-top: max(6px, env(safe-area-inset-top, 0px));
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .rizz-sheet--compact .rizz-sheet__grab,
-  .rizz-sheet--center .rizz-sheet__grab {
-    padding-top: 6px;
-  }
-  .rizz-sheet__grab::before {
-    content: "";
-    width: 36px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--sheet-handle);
-  }
-
-  /* Header: handle + title + close always in the same three places. */
-  .rizz-sheet__header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 12px;
-    padding: 0 var(--sheet-pad) 12px;
-    border-bottom: 1px solid var(--sheet-line);
-    background: var(--sheet-bg);
-    touch-action: none;
-  }
-  .rizz-sheet--full .rizz-sheet__header {
-    padding-top: max(4px, env(safe-area-inset-top, 0px));
-  }
-  .rizz-sheet__title {
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-    color: var(--brand-paper);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .rizz-sheet__desc {
-    margin-top: 2px;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    color: var(--brand-paper-dim);
-  }
-
-  /* Body: the only thing that scrolls, and it clears the home indicator. */
-  .rizz-sheet__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    padding: var(--sheet-pad);
-    padding-bottom: calc(var(--sheet-pad) + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Footer: sticky by structure, never clipped by the scroll box. */
-  .rizz-sheet__footer {
-    flex: none;
-    padding: 12px var(--sheet-pad) calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid var(--sheet-line);
-    background: var(--sheet-bg);
-  }
-
-  /* Motion: transform and opacity only. Radix keeps the node mounted while the
-     exit keyframe runs, so the sheet slides away instead of vanishing. */
-  .rizz-sheet[data-state="open"],
-  .rizz-sheet-overlay[data-state="open"] {
-    animation: rizz-sheet-in var(--sheet-dur-in) var(--sheet-ease) both;
-  }
-  .rizz-sheet-overlay[data-state="open"] {
-    animation-name: rizz-sheet-veil-in;
-    animation-duration: 200ms;
-  }
-  .rizz-sheet[data-state="closed"] {
-    animation: rizz-sheet-out var(--sheet-dur-out) var(--sheet-ease) both;
-  }
-  .rizz-sheet-overlay[data-state="closed"] {
-    animation: rizz-sheet-veil-out 200ms ease-in both;
-  }
-  @media (min-width: 641px) and (pointer: fine) {
-    .rizz-sheet--center[data-state="open"] {
-      animation: rizz-sheet-card-in 200ms var(--sheet-ease) both;
-    }
-    .rizz-sheet--center[data-state="closed"] {
-      animation: rizz-sheet-card-out 160ms ease-in both;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .rizz-sheet[data-state="open"],
-    .rizz-sheet[data-state="closed"],
-    .rizz-sheet-overlay[data-state="open"],
-    .rizz-sheet-overlay[data-state="closed"] {
-      animation-duration: 1ms;
-    }
-  }
+/* ---- Sheets: glass, rounded, with a grabber ------------------------------ */
+[data-side="bottom"][role="dialog"] {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
+  border-top: 1px solid var(--glass-border);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
 }
-
-.rizz-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  background: rgb(0 0 0 / 0.75);
+[data-side="bottom"][role="dialog"]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
-
-@keyframes rizz-sheet-veil-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes rizz-sheet-veil-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes rizz-sheet-out {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-@keyframes rizz-sheet-card-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-@keyframes rizz-sheet-card-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
+@supports not (backdrop-filter: blur(1px)) {
+  [data-side="bottom"][role="dialog"] {
+    background: var(--l3-solid);
   }
 }
 
 /* SwipeSheet owns its own black card and grabber. The Radix box stays a bare
    portal frame, so a pull moves one surface instead of revealing a static
    glass/black strip above it — and the close has no empty panel to flash. */
+/* Emoji, reaction and realm-emoji sheets: the same opaque surface as the
+   channel sheet. The generic bottom-sheet glass let the feed show through the
+   picker, which read as a broken, half-loaded panel. */
+[data-side="bottom"][role="dialog"].opaque-picker-sheet {
+  background: #0b0c0e;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--glass-border);
+}
 [data-side="bottom"][role="dialog"].swipe-sheet {
   background: transparent !important;
   -webkit-backdrop-filter: none;
@@ -6079,7 +5876,10 @@ body {
 }
 
 /* ---- Mobile sheet motion: transform and opacity only --------------------- */
-/* The open keyframe lives here; `.rizz-sheet` decides when it runs. */
+[role="dialog"][data-state="open"][data-side="bottom"] {
+  animation: rizz-sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
 @keyframes rizz-sheet-in {
   from {
     transform: translate3d(0, 100%, 0);
