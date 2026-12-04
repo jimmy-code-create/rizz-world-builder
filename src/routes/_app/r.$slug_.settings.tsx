@@ -73,7 +73,6 @@ const SECTIONS = [
   { key: "members", label: "Members", icon: Shield },
   { key: "channels", label: "Channels", icon: Hash },
   { key: "permissions", label: "Channel permissions", icon: Lock },
-  { key: "automod", label: "Moderation", icon: Gauge },
   { key: "reports", label: "Reports", icon: Flag },
   { key: "bans", label: "Bans", icon: UserX },
   { key: "invites", label: "Invites", icon: ListOrdered },
@@ -91,7 +90,7 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
 const SETTINGS_CATEGORIES = [
   { label: "Realm identity", keys: ["overview", "welcome", "emoji"] },
   { label: "Channels & spaces", keys: ["channels", "permissions"] },
-  { label: "Community & safety", keys: ["members", "roles", "reactions", "automod", "reports", "bans", "invites"] },
+  { label: "Community & safety", keys: ["members", "roles", "reactions", "reports", "bans", "invites"] },
   { label: "Apps & activity", keys: ["bots", "audit"] },
   { label: "Realm actions", keys: ["leave", "danger"] },
 ];
@@ -258,8 +257,6 @@ function RealmSettingsPage() {
             <MembersSection realmId={payload.realm.id} ownerId={payload.realm.owner_id} canManage={can("manage_members")} />
           ) : section === "channels" ? (
             <ChannelsSection realmId={payload.realm.id} slug={slug} canManage={can("manage_channels")} />
-          ) : section === "automod" ? (
-            <AutomodSection realmId={payload.realm.id} payload={payload} canManage={can("manage_automod")} />
           ) : section === "reports" ? (
             <ReportsSection realmId={payload.realm.id} canModerate={can("moderate_messages")} />
           ) : section === "bans" ? (
@@ -1375,189 +1372,6 @@ function ChannelsSection({
   );
 }
 
-// ---------------------------------------------------------------- automod
-
-const VERIFICATION_LEVELS = [
-  { value: "0", label: "None", hint: "Everyone can post" },
-  { value: "1", label: "Low", hint: "Account older than a few minutes" },
-  { value: "2", label: "Medium", hint: "Member for 5 minutes" },
-  { value: "3", label: "High", hint: "Member for 10 minutes" },
-  { value: "4", label: "Highest", hint: "Account older than a day" },
-];
-
-function AutomodSection({
-  realmId,
-  payload,
-  canManage,
-}: {
-  realmId: string;
-  payload: {
-    realm: { mod_log_room_id: string | null; verification_level: number; warn_threshold: number; warn_timeout_minutes: number };
-    automod: { banned_words: string[]; block_links: boolean; mention_limit: number; raid_mode: boolean; min_account_age_days: number };
-  };
-  canManage: boolean;
-}) {
-  const invalidate = useInvalidate(realmId);
-  const [words, setWords] = useState((payload.automod.banned_words ?? []).join(", "));
-  const [blockLinks, setBlockLinks] = useState(payload.automod.block_links);
-  const [mentionLimit, setMentionLimit] = useState(payload.automod.mention_limit);
-  const [raidMode, setRaidMode] = useState(payload.automod.raid_mode);
-  const [minAge, setMinAge] = useState(payload.automod.min_account_age_days);
-  const [level, setLevel] = useState(String(payload.realm.verification_level));
-  const [modLog, setModLog] = useState(payload.realm.mod_log_room_id ?? "none");
-  const [threshold, setThreshold] = useState(payload.realm.warn_threshold);
-  const [timeoutMinutes, setTimeoutMinutes] = useState(payload.realm.warn_timeout_minutes);
-  const [busy, setBusy] = useState(false);
-
-  const rooms = useQuery({ queryKey: ["realm-rooms", realmId], queryFn: () => fetchRealmRooms(realmId) });
-  const textRooms = (rooms.data ?? []).filter((room) => room.kind !== "voice");
-
-  const save = async () => {
-    setBusy(true);
-    try {
-      await setRealmAutomod({
-        realmId,
-        bannedWords: words.split(/[,\n]/).map((word) => word.trim()).filter(Boolean),
-        blockLinks,
-        mentionLimit,
-        raidMode,
-        minAccountAgeDays: minAge,
-        verificationLevel: Number(level),
-        modLogRoomId: modLog === "none" ? null : modLog,
-        warnThreshold: threshold,
-        warnTimeoutMinutes: timeoutMinutes,
-      });
-      await invalidate(["realm-rooms", realmId]);
-      toast.success("AutoMod saved");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save AutoMod");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Panel title="Moderation & AutoMod" description="Filters and gates run inside Postgres on every message, so they apply to the app and to any client.">
-      <div className="space-y-3">
-        <Field label="Banned words" hint="Comma or line separated. Matched as whole words, case-insensitively.">
-          <Textarea
-            value={words}
-            rows={3}
-            disabled={!canManage}
-            onChange={(e) => setWords(e.target.value)}
-            placeholder="slur, scam, …"
-            className="glass border-divider"
-          />
-        </Field>
-
-        <ToggleRow
-          label="Block links"
-          hint="Moderators still bypass this."
-          checked={blockLinks}
-          disabled={!canManage}
-          onChange={setBlockLinks}
-        />
-
-        <Field label="Mention limit" hint="0 turns the limit off. Counts @mentions per message.">
-          <Input
-            type="number"
-            min={0}
-            max={50}
-            value={mentionLimit}
-            disabled={!canManage}
-            onChange={(e) => setMentionLimit(Number(e.target.value) || 0)}
-            className="glass h-11 border-divider"
-          />
-        </Field>
-
-        <ToggleRow
-          label="Raid mode"
-          hint="Blocks accounts younger than a day and caps everyone at 5 messages a minute."
-          checked={raidMode}
-          disabled={!canManage}
-          onChange={setRaidMode}
-        />
-
-        <Field label="Minimum account age" hint="Days. 0 turns the gate off.">
-          <Input
-            type="number"
-            min={0}
-            max={3650}
-            value={minAge}
-            disabled={!canManage}
-            onChange={(e) => setMinAge(Number(e.target.value) || 0)}
-            className="glass h-11 border-divider"
-          />
-        </Field>
-
-        <Field label="Verification level">
-          <Select value={level} onValueChange={setLevel} disabled={!canManage}>
-            <SelectTrigger className="glass h-11 border-divider">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {VERIFICATION_LEVELS.map((entry) => (
-                <SelectItem key={entry.value} value={entry.value}>
-                  {entry.label} — {entry.hint}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field label="Mod log channel" hint="Every moderation action is posted here as a system line.">
-          <Select value={modLog} onValueChange={setModLog} disabled={!canManage}>
-            <SelectTrigger className="glass h-11 border-divider">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">No mod log</SelectItem>
-              {textRooms.map((room) => (
-                <SelectItem key={room.id} value={room.id}>
-                  #{room.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Warns before a timeout">
-            <Input
-              type="number"
-              min={0}
-              max={20}
-              value={threshold}
-              disabled={!canManage}
-              onChange={(e) => setThreshold(Number(e.target.value) || 0)}
-              className="glass h-11 border-divider"
-            />
-          </Field>
-          <Field label="Auto-timeout length" hint="Minutes">
-            <Input
-              type="number"
-              min={0}
-              max={40320}
-              value={timeoutMinutes}
-              disabled={!canManage}
-              onChange={(e) => setTimeoutMinutes(Number(e.target.value) || 0)}
-              className="glass h-11 border-divider"
-            />
-          </Field>
-        </div>
-
-        <Button
-          type="button"
-          disabled={!canManage || busy}
-          onClick={() => void save()}
-          className="h-11 w-full border-0 bg-primary text-primary-foreground"
-        >
-          {busy ? "Saving…" : "Save AutoMod"}
-        </Button>
-      </div>
-    </Panel>
-  );
-}
 
 // ---------------------------------------------------------------- reports
 

@@ -14,6 +14,7 @@ import {
   Hash,
   Coins,
   MessageCircle,
+  Radio,
   Bookmark,
   Users,
   Search,
@@ -50,6 +51,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
 import { OPEN_LIVE_STUDIO_EVENT } from "@/components/live/LiveNowChip";
+import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
 import { PresenceSheet } from "@/components/presence/PresenceSheet";
 import { PurifyPaywallSheet } from "@/components/purify/PurifyPaywallSheet";
 import { ReactionBurstLayer } from "@/components/chat/ReactionBurst";
@@ -69,13 +71,9 @@ import { useI18n } from "@/lib/i18n";
 import { useUnreadCounts } from "@/lib/use-unread-counts";
 import { useBadgeSync } from "@/lib/badge-earning";
 import { loadPins, loadRecents, recordRecent, togglePin } from "@/lib/nav-shortcuts";
-import { sweepAutomod } from "@/lib/automod";
 
 // Secondary UI and the decorative background are split out of the initial shell
 // bundle: they load in their own chunks when first used instead of before paint.
-const NightclubCanvas = lazy(() =>
-  import("@/components/NightclubCanvas").then((m) => ({ default: m.NightclubCanvas })),
-);
 const CommandPalette = lazy(() =>
   import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })),
 );
@@ -244,6 +242,7 @@ export function AppShell() {
   const [createOpen, setCreateOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
+  const [liveBrowseOpen, setLiveBrowseOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [mobileSignOutConfirm, setMobileSignOutConfirm] = useState(false);
@@ -256,15 +255,6 @@ export function AppShell() {
   // Knock Knock's heartbeat: while this tab is open, last_seen_at stays current,
   // which is how someone else can tell "app open but away" from "app closed".
   usePresenceHeartbeat(!!user?.id);
-  // AutoMod takes a post down a few seconds after it goes up; the database
-  // schedules that sweep, and this only tightens the window while the app is open.
-  useEffect(() => {
-    if (!user?.id) return;
-    void sweepAutomod();
-    const timer = window.setInterval(() => void sweepAutomod(), 60_000);
-    return () => window.clearInterval(timer);
-  }, [user?.id]);
-
   const isConversation =
     /^\/(?:_app\/)?(?:dm\/|g\/|c\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
   const isReels = path === "/reels" || path === "/_app/reels";
@@ -496,12 +486,6 @@ export function AppShell() {
     <div
       className={`shell-root relative flex h-dvh min-h-0 w-full flex-col overflow-hidden ${isConversation ? "" : "md:pl-64"}`}
     >
-      {!isConversation && (
-        <Suspense fallback={null}>
-          <NightclubCanvas />
-        </Suspense>
-      )}
-
       {/* Desktop sidebar */}
       {!isConversation && (
         <aside className="shell-sidebar hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-card/60 backdrop-blur-md border-r border-divider px-4 py-6 z-30">
@@ -751,31 +735,36 @@ export function AppShell() {
                 />
               );
             })}
-            {/* One tap to your own page. The menu up top holds everything
-                else, so the bar stays Feed · Reels · Create · DMs · You. */}
-            <Link
-              to="/u/$username"
-              params={{ username: profile?.username ?? "" }}
-              aria-label={t("profile")}
-              className="flex min-h-[48px] flex-1 flex-col items-center justify-start gap-[2px] pt-0.5 focus-visible:outline-none"
+            {/* Live takes the last slot: one tap opens every host who is on
+                air right now. Your own page is the avatar in the top bar. */}
+            <button
+              type="button"
+              onClick={() => setLiveBrowseOpen(true)}
+              aria-label="Live"
+              className="flex min-h-[48px] flex-1 flex-col items-center justify-start gap-[2px] pt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 className={`grid h-10 w-10 place-items-center rounded-xl transition-colors ${
-                  path.startsWith("/u/") ? "bg-primary/15" : ""
+                  path.startsWith("/live/") ? "bg-primary/15" : ""
                 }`}
               >
-                <UserAvatar src={profile?.avatar_url} fallback={initial} size="xs" />
+                <Radio
+                  className={`h-5 w-5 ${
+                    path.startsWith("/live/") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                  strokeWidth={path.startsWith("/live/") ? 2.2 : 1.8}
+                />
               </span>
               <span
                 className={`text-[11px] leading-none ${
-                  path.startsWith("/u/")
+                  path.startsWith("/live/")
                     ? "font-semibold text-primary"
                     : "font-medium text-muted-foreground"
                 }`}
               >
-                {t("profile")}
+                Live
               </span>
-            </Link>
+            </button>
           </div>
         </nav>
       )}
@@ -806,6 +795,8 @@ export function AppShell() {
       <Suspense fallback={null}>
         <LiveStudioSheet open={liveOpen} onOpenChange={setLiveOpen} />
       </Suspense>
+
+      <LiveBrowserSheet open={liveBrowseOpen} onOpenChange={setLiveBrowseOpen} />
 
       {storyOpen && (
         <Suspense fallback={null}>

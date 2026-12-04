@@ -76,7 +76,7 @@ function ReactionTray({ onPick, compact }: { onPick: (emoji: string) => void; co
   const size = compact ? "h-9 w-9" : "h-11 w-11";
   return (
     <div
-      className="mt-1.5 animate-in fade-in-0 zoom-in-95 rounded-xl border border-divider bg-overlay/40 p-1"
+      className="mt-1.5 animate-in fade-in-0 zoom-in-95 rounded-xl border border-divider bg-surface-2 p-1"
       data-comment-reaction-tray
     >
       <div className="flex flex-wrap items-center gap-0.5">

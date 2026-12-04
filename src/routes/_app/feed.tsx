@@ -5,8 +5,6 @@ import { useAuth } from "@/lib/auth";
 import { PostComposer } from "@/components/PostComposer";
 import { PostCard } from "@/components/PostCard";
 import { StoriesStrip } from "@/components/StoriesStrip";
-import { LiveNowChip } from "@/components/live/LiveNowChip";
-import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
 import { fetchFeed, fetchMyLikes } from "@/lib/posts";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,7 +34,6 @@ function FeedPage() {
   const qc = useQueryClient();
   const [visible, setVisible] = useState(FEED_PAGE_SIZE);
   const [activeSidePost, setActiveSidePost] = useState<FeedPost | null>(null);
-  const [liveOpen, setLiveOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -157,11 +154,6 @@ function FeedPage() {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start w-full">
       <div className="xl:col-span-8 min-w-0 space-y-4">
-        <SafeSection name="Live now">
-          <div className="flex justify-center">
-            <LiveNowChip onOpen={() => setLiveOpen(true)} />
-          </div>
-        </SafeSection>
         {/* Compact greeting bar */}
         <div className="flex items-center justify-between pt-1 pb-1">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -229,13 +221,9 @@ function FeedPage() {
         )}
 
         <SafeSection name="Posts">
-        <div className="space-y-4">
-          {shown.map((p, i) => (
-            <div
-              key={p.id}
-              className="feed-card-slot list-item-rise"
-              style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
-            >
+        <div>
+          {shown.map((p) => (
+            <div key={p.id} className="feed-card-slot">
               <PostCard post={p} liked={likes.data?.has(p.id)} />
             </div>
           ))}
@@ -276,7 +264,6 @@ function FeedPage() {
         />
       </aside>
 
-      <LiveBrowserSheet open={liveOpen} onOpenChange={setLiveOpen} />
     </div>
   );
 }

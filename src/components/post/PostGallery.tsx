@@ -77,7 +77,7 @@ function SinglePhoto({ url, onOpen }: { url: string; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label="Open photo"
-      className="group relative block w-full max-h-[min(58dvh,520px)] overflow-hidden bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="group relative block w-full max-h-[min(40dvh,340px)] overflow-hidden rounded-xl bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       style={{ aspectRatio: ratio }}
     >
       {state === "loading" ? (
@@ -141,7 +141,7 @@ function PhotoCarousel({
           {urls.map((url, i) => (
             <div
               key={`${url}-${i}`}
-              className="relative aspect-[4/5] max-h-[560px] min-w-0 flex-[0_0_100%] overflow-hidden bg-surface-2"
+              className="relative aspect-[4/5] max-h-[380px] min-w-0 flex-[0_0_100%] overflow-hidden rounded-xl bg-surface-2"
             >
               <GalleryTile
                 url={url}
@@ -254,7 +254,7 @@ export function PostGallery({ urls }: { urls: string[] }) {
   }
 
   return (
-    <div data-no-post-open className="relative mb-2 bg-surface-2">
+    <div data-no-post-open className="relative mb-2 mx-3 overflow-hidden rounded-xl bg-surface-2">
       {body}
       {total > 1 && total <= 4 ? (
         <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-overlay/55 px-2 py-1 text-[11px] font-semibold text-media-text backdrop-blur-sm">

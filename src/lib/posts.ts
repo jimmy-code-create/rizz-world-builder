@@ -23,8 +23,6 @@ export type FeedPost = {
   is_pinned?: boolean;
   visibility?: "public" | "close_friends";
   quote_post_id?: string | null;
-  /** Root post of a connected chain; null for a standalone post. */
-  thread_id?: string | null;
   remix_of?: string | null;
   edited_at?: string | null;
   has_poll?: boolean;
@@ -39,9 +37,9 @@ export type FeedPost = {
 };
 
 const FEED_COLS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, moderation_rule, thread_id, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 const FEED_COLS_WITHOUT_COUNTS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, moderation_rule, thread_id, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 
 function isMissingCountColumn(error: { message?: string } | null) {
   const message = (error?.message ?? "").toLowerCase();
@@ -109,12 +107,8 @@ async function queryFeedPosts<T extends { id: string; like_count?: number; comme
 ) {
   let result = await query(FEED_COLS);
   if (isMissingCountColumn(result.error)) result = await query(FEED_COLS_WITHOUT_COUNTS);
-  if (isMissingOptionalColumn(result.error, ["moderation_rule", "thread_id"])) {
-    result = await query(
-      FEED_COLS_WITHOUT_COUNTS
-        .replace(", moderation_rule", "")
-        .replace(", thread_id", ""),
-    );
+  if (isMissingOptionalColumn(result.error, ["moderation_rule"])) {
+    result = await query(FEED_COLS_WITHOUT_COUNTS.replace(", moderation_rule", ""));
   }
   if (result.error) throw result.error;
   return hydrateMissingCounts((result.data ?? []) as T[]);
@@ -177,26 +171,6 @@ export async function fetchPostById(id: string): Promise<FeedPost | null> {
   return post;
 }
 
-/**
- * A connected chain: the root post plus every follow-up connected to it.
- *
- * Throws when `posts.thread_id` has not been migrated yet, so the UI can hide
- * the feature instead of showing an empty thread. Callers query with the whole
- * post they already have, which may be the root or any follow-up.
- */
-export async function fetchPostThread(post: Pick<FeedPost, "id" | "thread_id">): Promise<FeedPost[]> {
-  const rootId = post.thread_id ?? post.id;
-  const columns =
-    "id, author_id, caption, media_url, media_urls, moderation_status, moderation_rule, thread_id, media_type, created_at, visibility, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
-  const { data, error } = await supabase
-    .from("posts")
-    .select(columns)
-    .or(`id.eq.${rootId},thread_id.eq.${rootId}`)
-    .order("created_at", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as unknown as FeedPost[];
-}
-
 export async function fetchUserPosts(userId: string): Promise<FeedPost[]> {
   const data = await queryFeedPosts<FeedPost>((columns) => supabase
     .from("posts")
@@ -217,8 +191,6 @@ export async function createPost(input: {
   kind?: "post" | "reel" | "story";
   visibility?: "public" | "close_friends";
   quotePostId?: string | null;
-  /** Root post of a connected chain, when this is a follow-up. */
-  threadId?: string | null;
   remixOf?: string | null;
   onProgress?: (stage: "uploading" | "saving") => void;
 }) {
@@ -298,7 +270,6 @@ export async function createPost(input: {
       ...(sourcePlatform ? { source_platform: sourcePlatform } : {}),
       visibility: input.visibility ?? "public",
       quote_post_id: input.quotePostId ?? null,
-      ...(input.threadId ? { thread_id: input.threadId } : {}),
       remix_of: input.remixOf ?? null,
     })
     .select()

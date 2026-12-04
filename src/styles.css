@@ -2844,24 +2844,6 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
    grain overlay — the exact "AI landing page" look. What is left is a static
    halftone dot grid on the token canvas: one paint, no animation, no blur, and
    it can never come between the page background and its content. */
-.nightclub-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  /* 12% ink reads as texture on an OLED phone; 6% crushed to black and made
-     the whole surface look empty (the reason it kept getting reported as
-     "not rendering"). Still one paint, still no animation. */
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
-    transparent 1.5px
-  );
-  background-size: 22px 22px;
-  contain: strict;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
 .nc-orb,
 .nc-beam,
 .nc-grain {
@@ -2971,9 +2953,6 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   }
 }
 /* The app's own "Reduced motion" setting also stops the decorative layers. */
-[data-reduced-motion="true"] .nightclub-canvas {
-  background-image: none;
-}
 
 /* ============ SOUND WAVE VISUALIZER ============ */
 @keyframes soundwave {
@@ -3204,20 +3183,17 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   animation: name-shimmer 2.5s linear infinite;
 }
 .feed-post-card {
-  /* Offscreen cards skip layout/paint entirely — the cheap alternative to
-     virtualizing the feed (contain-intrinsic-size keeps the scrollbar stable). */
+  /* A post is not a card: it sits straight on the page, Threads-style, and is
+     separated from the next one by a single hairline. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  contain-intrinsic-size: auto 380px;
   contain: layout paint;
-  /* One flat surface, one hairline border. No tinted corner gradients. */
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-card);
-  background: var(--brand-ink-2);
-  box-shadow: var(--shadow-line);
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  box-shadow: none;
+  padding-block: 10px;
 }
 .feed-post-card:focus,
 .feed-post-card:focus-visible {
@@ -3231,12 +3207,6 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
    light, tags stay lime, while the paper "Suggested for you" panel beside it
    keeps its dark text. */
 [data-mode="light"] .feed-post-card {
-  color: var(--brand-paper);
-  --foreground: var(--brand-paper);
-  --muted-foreground: var(--brand-paper-dim);
-  --primary: var(--brand-signal);
-  --primary-foreground: var(--brand-signal-ink);
-  --border: color-mix(in srgb, var(--brand-paper) 13%, transparent);
   --ring: var(--brand-signal);
 }
 .rizz-claim-cat {
@@ -5189,24 +5159,6 @@ body {
 .glass-bottom {
   bottom: var(--dock-bottom);
 }
-/* An edge that content fades under, instead of a 1px rule. */
-.edge-fade-b::after,
-.edge-fade-t::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 24px;
-  pointer-events: none;
-}
-.edge-fade-b::after {
-  bottom: -24px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 70%, transparent), transparent);
-}
-.edge-fade-t::before {
-  top: -24px;
-  background: linear-gradient(to top, color-mix(in srgb, var(--background) 70%, transparent), transparent);
-}
 
 /* --------------------------------------------------------------- inset */
 .soft-inset {
@@ -6590,135 +6542,3 @@ body {
   stroke-width: 3;
 }
 
-.automod-notice {
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 1rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 34%, transparent);
-  border-radius: 16px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--danger) 10%, transparent),
-      transparent 68%
-    ),
-    var(--card);
-  padding: 13px 15px 12px;
-}
-
-.automod-notice::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--danger);
-}
-
-.automod-notice__head {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.automod-notice__mark {
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
-  color: var(--danger);
-}
-
-.automod-notice__mark svg {
-  width: 13px;
-  height: 13px;
-}
-
-.automod-notice__badge {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  border-radius: 5px;
-  padding: 0 6px;
-  background: color-mix(in srgb, var(--danger) 18%, transparent);
-  color: var(--danger);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.automod-notice__rule {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
-  border-radius: 5px;
-  padding: 0 7px;
-  color: var(--foreground);
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.automod-notice__by {
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-
-.automod-notice__reason {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--foreground);
-  text-wrap: pretty;
-}
-
-.automod-notice__fix {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--foreground) 76%, transparent);
-}
-
-.automod-notice__fix-label {
-  flex-shrink: 0;
-  padding-top: 2px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--brand-signal);
-}
-
-.automod-notice__caption {
-  margin: 10px 0 0;
-  border-left: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
-  padding-left: 9px;
-  font-size: 12px;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-}
-
-.automod-notice__cta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--danger) 18%, transparent);
-  padding-top: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--brand-signal);
-}

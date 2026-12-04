@@ -2,11 +2,10 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, Link2, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
+import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { BadgeRow } from "@/components/BadgeChip";
-import { AutoModNotice } from "@/components/automod/AutoModNotice";
 import { ReactionPills, groupReactions } from "@/components/reactions/ReactionPills";
 import { AnimatedCount } from "@/components/ui/animated-count";
 import { SuperReactionBurst, type SuperBurst } from "@/components/reactions/SuperReactionBurst";
@@ -630,9 +629,8 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
   };
 
   if (hidden) return null;
-  // Reddit-style: the post was live first, then AutoMod took it down. The
-  // owner still sees what they wrote, stamped, with the reason attached.
-  if (post.moderation_status === "removed") return <AutoModNotice post={post} />;
+  // A removed post leaves the feed entirely — no notice card, no wrapper.
+  if (post.moderation_status === "removed") return null;
 
   return (
     <motion.article
@@ -643,7 +641,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
       animate={{ opacity: 1, y: 0 }}
       onClick={goToPost}
       className={cn(
-        "feed-post-card relative isolate mb-2 cursor-pointer overflow-hidden rounded-2xl",
+        "feed-post-card relative isolate cursor-pointer overflow-hidden",
         superFlash && "super-card-flash",
       )}
     >
@@ -654,11 +652,6 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
           <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
             <span className="truncate">@{post.author?.username} · {timeAgo(post.created_at)}</span>
             {(post as any).edited_at && <span className="text-[10px] italic">· edited</span>}
-            {post.thread_id ? (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-primary/40 px-1.5 text-[9px] font-semibold text-primary">
-                <Link2 className="h-2.5 w-2.5" /> thread
-              </span>
-            ) : null}
             {post.visibility === "close_friends" && (
               <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success">
                 <Lock className="h-2.5 w-2.5" /> Close friends
@@ -1115,7 +1108,7 @@ function CommentsThread({ postId }: { postId: string }) {
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden border-t border-divider bg-overlay/20"
+      className="overflow-hidden border-t border-divider"
     >
       <CommentSection postId={postId} compact showToolbar={false} />
     </motion.div>

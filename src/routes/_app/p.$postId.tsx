@@ -4,7 +4,6 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchPostById } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
-import { ConnectedPosts } from "@/components/post/ConnectedPosts";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { Button } from "@/components/ui/button";
 import { RizzCat } from "@/components/RizzCat";
@@ -108,7 +107,6 @@ function PostPermalinkPage() {
 
       <PostCard post={p} />
 
-      <ConnectedPosts post={p} />
 
       {commentRow.data && (
         <div className="mt-3 flex items-start gap-2 rounded-2xl border border-primary/30 bg-primary/5 p-3">
