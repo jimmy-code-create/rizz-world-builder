@@ -128,7 +128,7 @@ export function BreakoutGame({ fullscreen = false }: { fullscreen?: boolean }) {
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#08080a]">
+    <div className="relative h-full w-full overflow-hidden bg-background">
       <canvas
         ref={canvasRef}
         {...pointerHandlers}
@@ -142,7 +142,7 @@ export function BreakoutGame({ fullscreen = false }: { fullscreen?: boolean }) {
         <ArcadeChip label="level" value={Number(stats.level ?? 1)} />
         <ArcadeChip label="bricks" value={Number(stats.bricks ?? 0)} />
         {!fullscreen && (
-          <span className="ml-auto rounded-lg border border-white/10 bg-black/45 px-2 py-1 text-[10px] font-semibold text-white/60 backdrop-blur">
+          <span className="ml-auto rounded-lg border border-divider bg-overlay/45 px-2 py-1 text-[10px] font-semibold text-foreground/60 backdrop-blur">
             Drag to move · tap to launch
           </span>
         )}
@@ -154,7 +154,7 @@ export function BreakoutGame({ fullscreen = false }: { fullscreen?: boolean }) {
           fresh.score = 0;
           stateRef.current = fresh;
         }}
-        className="absolute bottom-2 right-2 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur transition hover:text-white"
+        className="absolute bottom-2 right-2 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-foreground/70 backdrop-blur transition hover:text-foreground"
       >
         New game
       </button>

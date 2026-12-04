@@ -485,7 +485,7 @@ function ChatStoriesPage() {
               . A JSON starting point lives at{" "}
               <span className="font-mono">src/data/room4b.json</span>.
             </p>
-            {importError && <p className="text-xs font-semibold text-[#ff5c7a]">{importError}</p>}
+            {importError && <p className="text-xs font-semibold text-danger">{importError}</p>}
           </div>
           <DialogFooter>
             <button
@@ -507,7 +507,7 @@ function ChatStoriesPage() {
         }}
       >
         <DialogContent
-          className="max-h-[92dvh] overflow-y-auto border border-primary/25 bg-background/95 shadow-[0_24px_90px_rgba(20,8,24,.45)] backdrop-blur-2xl sm:rounded-2xl"
+          className="max-h-[92dvh] overflow-y-auto border border-primary/25 bg-background/95 shadow-[var(--shadow-2)] backdrop-blur-2xl sm:rounded-2xl"
           onEscapeKeyDown={(event) => {
             if (isGenerating) event.preventDefault();
           }}
@@ -540,7 +540,7 @@ function ChatStoriesPage() {
                 rows={3}
                 disabled={isGenerating}
                 placeholder="A midnight elevator stops on a floor that shouldn't exist…"
-                className="w-full resize-y rounded-xl border border-border/70 bg-card/70 px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground/65 focus:border-white/25 focus:ring-2 focus:ring-white/10 disabled:opacity-60"
+                className="w-full resize-y rounded-xl border border-border/70 bg-card/70 px-3 py-3 text-sm outline-none transition placeholder:text-muted-foreground/65 focus:border-border focus:ring-2 focus:ring-border disabled:opacity-60"
               />
               <div className="flex justify-between text-[11px] text-muted-foreground">
                 <span>At least 4 characters</span>
@@ -570,7 +570,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genCategory === genre}
                       onClick={() => setGenCategory(genre)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-foreground" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition ${genCategory === genre ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {genre}
                     </button>
@@ -586,7 +586,7 @@ function ChatStoriesPage() {
                       type="button"
                       aria-pressed={genLang === language}
                       onClick={() => setGenLang(language)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-foreground" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLang === language ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {language === "hi" ? "हिंदी" : "English"}
                     </button>
@@ -612,7 +612,7 @@ function ChatStoriesPage() {
                       aria-pressed={genLength === length}
                       title={`${plan.targetLines[0]}–${plan.targetLines[1]} messages, takes ${plan.eta}`}
                       onClick={() => setGenLength(length)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-foreground" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${genLength === length ? "border-primary/70 bg-primary/15 text-primary-contrast" : "border-border/70 bg-card/50 text-muted-foreground hover:text-foreground"}`}
                     >
                       {label}
                     </button>
@@ -702,7 +702,7 @@ function ChatStoriesPage() {
             className="relative min-h-[132px] overflow-hidden rounded-2xl"
             style={{ background: s.gradient }}
           >
-            <div className="pointer-events-none absolute inset-0 bg-black/25" />
+            <div className="pointer-events-none absolute inset-0 bg-overlay/25" />
             <button
               type="button"
               aria-label={`Read ${s.title}`}
@@ -712,7 +712,7 @@ function ChatStoriesPage() {
               <div className="relative">
                 <div className="flex items-start gap-2">
                   <span className="text-2xl">{s.emoji}</span>
-                  <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-white/20">
+                  <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-foreground/20">
                     {s.category}
                   </span>
                 </div>
@@ -734,7 +734,7 @@ function ChatStoriesPage() {
                   aria-label={`Delete ${s.title}`}
                   title="Delete this story"
                   onClick={() => setStoryToDelete(s)}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-black/25 px-2 text-destructive-foreground transition hover:bg-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-overlay/25 px-2 text-destructive-foreground transition hover:bg-overlay/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -744,7 +744,7 @@ function ChatStoriesPage() {
                 type="button"
                 aria-pressed={likes.data?.has(s.id) ?? false}
                 onClick={() => toggleLike(s.id)}
-                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-black/25 px-2 transition hover:bg-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-overlay/25 px-2 transition hover:bg-overlay/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Heart className={`h-3.5 w-3.5 ${likes.data?.has(s.id) ? "fill-current" : ""}`} />
                 {likes.data?.has(s.id) ? "Liked" : "Like"}

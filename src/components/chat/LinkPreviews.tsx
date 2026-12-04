@@ -82,7 +82,7 @@ export function MessageLinkPreviews({
     <div className="mt-1 flex w-full max-w-[20rem] flex-col gap-1.5">
       {previews.map((preview) =>
         "loading" in preview ? (
-          <div key={preview.url} className="h-[4.5rem] w-full rounded-2xl border border-white/5 glass skeleton-shimmer" />
+          <div key={preview.url} className="h-[4.5rem] w-full rounded-2xl border border-divider glass skeleton-shimmer" />
         ) : preview.ok ? (
           <PreviewCard
             key={preview.url}
@@ -98,29 +98,29 @@ export function MessageLinkPreviews({
       <MediaViewer open={!!viewer} src={viewer ?? ""} alt="" onClose={() => setViewer(null)} />
 
       <Sheet open={!!confirming} onOpenChange={(next) => { if (!next) setConfirming(null); }}>
-        <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
+        <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-divider pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
           <SheetTitle className="font-display text-lg">Leaving RIZZ</SheetTitle>
           <SheetDescription className="sr-only">Confirm before opening an external link</SheetDescription>
           <div className="mt-3 space-y-4">
-            <div className="min-w-0 rounded-2xl border border-white/5 glass p-3">
+            <div className="min-w-0 rounded-2xl border border-divider glass p-3">
               <p className="truncate text-sm font-semibold">{confirming?.title || confirming?.domain}</p>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Globe className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{confirming?.domain}</span>
               </p>
               {confirming && isSuspiciousDomain(confirming.domain) && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-amber-300">
+                <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-warning">
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   This domain has a pattern often used to imitate other sites. Check the spelling before you continue.
                 </p>
               )}
             </div>
-            <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-white/5 px-3">
+            <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-divider px-3">
               <Checkbox checked={dontAsk} onCheckedChange={(value) => setDontAsk(value === true)} aria-label="Don't ask again" />
               <span className="text-sm">Don't ask again</span>
             </label>
             <div className="flex gap-2">
-              <Button variant="ghost" className="h-12 flex-1 glass border-white/10" onClick={() => setConfirming(null)}>
+              <Button variant="ghost" className="h-12 flex-1 glass border-divider" onClick={() => setConfirming(null)}>
                 Cancel
               </Button>
               <Button className="h-12 flex-1 gap-2 bg-primary text-primary-foreground" onClick={confirmOpen}>
@@ -171,28 +171,28 @@ export function ExternalLinkGuard() {
 
   return (
     <Sheet open={!!pending} onOpenChange={(next) => { if (!next) setPending(null); }}>
-      <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
+      <SheetContent side="bottom" className="glass-strong rounded-t-3xl border-divider pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
         <SheetTitle className="font-display text-lg">Leaving RIZZ</SheetTitle>
         <SheetDescription className="sr-only">Confirm before opening an external link</SheetDescription>
         <div className="mt-3 space-y-4">
-          <div className="min-w-0 rounded-2xl border border-white/5 glass p-3">
+          <div className="min-w-0 rounded-2xl border border-divider glass p-3">
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Globe className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{domain}</span>
             </p>
             {risky && (
-              <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-amber-300">
+              <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-warning">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 This domain has a pattern often used to imitate other sites. Check the spelling before you continue.
               </p>
             )}
           </div>
-          <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-white/5 px-3">
+          <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-divider px-3">
             <Checkbox checked={dontAsk} onCheckedChange={(value) => setDontAsk(value === true)} aria-label="Don't ask again" />
             <span className="text-sm">Don't ask again</span>
           </label>
           <div className="flex gap-2">
-            <Button variant="ghost" className="h-12 flex-1 glass border-white/10" onClick={() => setPending(null)}>
+            <Button variant="ghost" className="h-12 flex-1 glass border-divider" onClick={() => setPending(null)}>
               Cancel
             </Button>
             <Button
@@ -239,15 +239,15 @@ function PreviewCard({
   const risky = isSuspiciousDomain(preview.domain);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-white/5 glass">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-divider glass">
       <button
         type="button"
         onClick={isImage ? onViewImage : onOpen}
-        className="block w-full min-h-[48px] text-left transition-colors hover:bg-white/5 active:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="block w-full min-h-[48px] text-left transition-colors hover:bg-foreground/5 active:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         aria-label={isImage ? `View image from ${preview.domain}` : `Open ${preview.title || preview.domain}`}
       >
         {preview.imageUrl && (
-          <span className="relative block w-full bg-black/30">
+          <span className="relative block w-full bg-overlay/30">
             <img
               src={preview.imageUrl}
               alt=""
@@ -257,8 +257,8 @@ function PreviewCard({
               className={isImage ? "max-h-72 w-full object-cover" : "h-36 w-full object-cover"}
             />
             {isVideo && (
-              <span className="absolute inset-0 grid place-items-center bg-black/25">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-black/60 ring-1 ring-white/20">
+              <span className="absolute inset-0 grid place-items-center bg-overlay/25">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-overlay/60 ring-1 ring-border">
                   <Play className="h-5 w-5 translate-x-[1px] fill-current" />
                 </span>
               </span>
@@ -283,7 +283,7 @@ function PreviewCard({
         {/* The real domain, always shown, so lookalike links are easier to spot. */}
         <span className="truncate">{preview.domain}</span>
         {risky && (
-          <span className="ml-0.5 flex shrink-0 items-center gap-1 rounded-full bg-amber-400/15 px-1.5 py-0.5 font-medium text-amber-300">
+          <span className="ml-0.5 flex shrink-0 items-center gap-1 rounded-full bg-warning px-1.5 py-0.5 font-medium text-warning">
             <ShieldAlert className="h-3 w-3" /> Unusual link
           </span>
         )}
@@ -297,9 +297,9 @@ function PreviewCard({
             onHide();
           }}
           aria-label="Remove link preview"
-          className="absolute right-1 top-1 grid h-12 w-12 place-items-center rounded-full text-white/90 transition-colors hover:bg-black/45 active:bg-black/60"
+          className="absolute right-1 top-1 grid h-12 w-12 place-items-center rounded-full text-media-text/90 transition-colors hover:bg-overlay/45 active:bg-overlay/60"
         >
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-black/55 ring-1 ring-white/15 backdrop-blur-sm">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-overlay/55 ring-1 ring-border backdrop-blur-sm">
             <X className="h-4 w-4" />
           </span>
         </button>

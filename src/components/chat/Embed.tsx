@@ -15,7 +15,7 @@ function LinkText({ text }: { text: string }) {
             href={part}
             target="_blank"
             rel="noopener noreferrer"
-            className="break-all text-[#00a8fc] hover:underline"
+            className="break-all text-info hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             {part}
@@ -50,7 +50,7 @@ function InlineMarkdown({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="rounded bg-black/30 px-1 py-0.5 font-mono text-[0.92em] text-[#dbdee1]"
+              className="rounded bg-overlay/30 px-1 py-0.5 font-mono text-[0.92em] text-muted-foreground"
             >
               {part.slice(1, -1)}
             </code>
@@ -146,7 +146,7 @@ export function Embed({
 
   return (
     <article
-      className="w-full max-w-lg overflow-hidden rounded-r-lg border border-white/5 bg-[#2b2d31]/80 dark:bg-[#1e1f22]/90"
+      className="w-full max-w-lg overflow-hidden rounded-r-lg border border-divider bg-surface-2/80"
       style={{ borderLeft: `4px solid ${accent}` }}
     >
       <div className="p-3.5">
@@ -223,7 +223,7 @@ export function Embed({
                     event.stopPropagation();
                     onAction?.(embed.button!);
                   }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded bg-[#5865F2] px-3 text-[12px] font-semibold text-white transition-[filter,transform] hover:brightness-110 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5865F2]"
+                  className="inline-flex h-8 items-center gap-1.5 rounded bg-info px-3 text-[12px] font-semibold text-background transition-[filter,transform] hover:brightness-110 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
                 >
                   {embed.button.label || "Say hi"}
                 </button>
@@ -274,7 +274,7 @@ export function Embed({
           src={embed.image!.url}
           alt=""
           loading="lazy"
-          className="max-h-80 w-full rounded-b-[3px] bg-black/20 object-cover"
+          className="max-h-80 w-full rounded-b-[3px] bg-overlay/20 object-cover"
           onError={() => setImageOk(false)}
         />
       )}

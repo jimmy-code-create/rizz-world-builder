@@ -61,7 +61,7 @@ export function ReactionRoleDialog({ open, onOpenChange, messageId, roles, onCha
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10">
+      <DialogContent className="glass-strong border-divider">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <UserCog className="h-5 w-5 text-primary" /> Reaction roles
@@ -82,7 +82,7 @@ export function ReactionRoleDialog({ open, onOpenChange, messageId, roles, onCha
               className={`h-9 w-9 rounded-xl border text-lg transition-colors ${
                 emoji === candidate
                   ? "border-primary bg-primary/15"
-                  : "border-white/10 bg-white/[0.04] hover:bg-white/10"
+                  : "border-divider bg-foreground/[0.04] hover:bg-foreground/10"
               }`}
             >
               {candidate}
@@ -96,7 +96,7 @@ export function ReactionRoleDialog({ open, onOpenChange, messageId, roles, onCha
             onChange={(event) => setEmoji(event.target.value)}
             maxLength={16}
             aria-label="Emoji"
-            className="glass w-24 rounded-xl border border-white/10 px-3 py-2 text-center text-lg"
+            className="glass w-24 rounded-xl border border-divider px-3 py-2 text-center text-lg"
           />
           <div className="flex flex-1 gap-2">
             {(["member", "mod"] as const).map((value) => (
@@ -107,7 +107,7 @@ export function ReactionRoleDialog({ open, onOpenChange, messageId, roles, onCha
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
                   role === value
                     ? "border-primary bg-primary/15"
-                    : "border-white/10 bg-white/[0.04] hover:bg-white/10"
+                    : "border-divider bg-foreground/[0.04] hover:bg-foreground/10"
                 }`}
               >
                 {value === "mod" ? <ShieldCheck className="h-3.5 w-3.5" /> : null}
@@ -125,7 +125,7 @@ export function ReactionRoleDialog({ open, onOpenChange, messageId, roles, onCha
         {mine.length > 0 && (
           <ul className="space-y-1.5">
             {mine.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm">
+              <li key={entry.id} className="flex items-center gap-2 rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2 text-sm">
                 <span className="text-lg">{entry.emoji}</span>
                 <span className="flex-1">grants {entry.role === "mod" ? "moderator" : "member"}</span>
                 <button

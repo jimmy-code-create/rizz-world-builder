@@ -264,7 +264,7 @@ function ReplyItem({
             <button
               type="button"
               onClick={() => onReply(reply)}
-              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`Reply to ${name}`}
             >
               <CornerDownRight className="h-3.5 w-3.5" />
@@ -274,12 +274,12 @@ function ReplyItem({
                 <button
                   type="button"
                   aria-label={`Reply options for ${name}`}
-                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-white/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="glass-strong border-white/10 z-[150]">
+              <DropdownMenuContent align="end" className="glass-strong border-divider z-[150]">
                 <DropdownMenuItem onSelect={() => onReply(reply)}>
                   <CornerDownRight className="mr-2 h-4 w-4" aria-hidden /> Reply
                 </DropdownMenuItem>
@@ -748,7 +748,7 @@ export function ForumPostView({
                   <MoreHorizontal className="h-5 w-5" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="glass-strong border-white/10">
+              <DropdownMenuContent align="end" className="glass-strong border-divider">
                 <DropdownMenuItem
                   onSelect={() => {
                     const url = `${window.location.origin}${window.location.pathname}?room=${post.room_id}&post=${post.id}`;

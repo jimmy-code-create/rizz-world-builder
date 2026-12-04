@@ -330,13 +330,13 @@ export function CatModel3D({
           {posterUrl && status !== "loading" ? (
             <img src={posterUrl} alt="" className="max-h-full max-w-full object-contain" />
           ) : (
-            <div className="h-full w-full animate-pulse rounded-2xl bg-[#1c1c1f]" aria-hidden="true" />
+            <div className="h-full w-full animate-pulse rounded-2xl bg-surface-2" aria-hidden="true" />
           )}
           {status === "failed" && (
             <button
               type="button"
               onClick={retry}
-              className="absolute bottom-2 left-1/2 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-[#2a2a2e] bg-[#141416] px-4 text-[13px] font-semibold text-[#f2efe6]"
+              className="absolute bottom-2 left-1/2 flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-divider bg-surface-2 px-4 text-[13px] font-semibold text-foreground"
             >
               <RotateCw className="h-4 w-4" /> Retry
             </button>

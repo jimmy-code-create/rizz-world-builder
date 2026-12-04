@@ -171,7 +171,7 @@ export function EmojiPicker({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="opaque-picker-sheet flex h-[min(82dvh,680px)] max-h-[min(82dvh,680px)] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 p-0 sm:mx-auto sm:max-w-md"
+        className="opaque-picker-sheet flex h-[min(82dvh,680px)] max-h-[min(82dvh,680px)] flex-col gap-0 overflow-hidden rounded-t-3xl border-divider p-0 sm:mx-auto sm:max-w-md"
       >
         <SheetHeader className="shrink-0 px-4 pr-10 pt-4 text-left">
           <SheetTitle className="flex items-center gap-2 font-display text-base">
@@ -191,7 +191,7 @@ export function EmojiPicker({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search shortcodes"
-              className="h-10 border-white/10 bg-white/[0.05] pl-9"
+              className="h-10 border-divider bg-foreground/[0.05] pl-9"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -310,7 +310,7 @@ export function EmojiPicker({
         </div>
 
         {footer ? (
-          <div className="shrink-0 border-t border-white/5 px-4 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+          <div className="shrink-0 border-t border-divider px-4 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
             {footer}
           </div>
         ) : null}
@@ -340,7 +340,7 @@ function TabChip({
         "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
         active
           ? "bg-primary text-primary-foreground"
-          : "bg-white/[0.06] text-muted-foreground hover:text-foreground",
+          : "bg-foreground/[0.06] text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
@@ -387,19 +387,19 @@ function CustomTile({
         type="button"
         onClick={() => setMenu((value) => !value)}
         aria-label={`More for :${row.shortcode}:`}
-        className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[9px] text-white group-hover:flex"
+        className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-foreground/15 text-[9px] text-foreground group-hover:flex"
       >
         ⋯
       </button>
       {menu ? (
-        <div className="absolute right-0 top-9 z-20 w-36 overflow-hidden rounded-xl border border-white/10 bg-card text-[11px] shadow-xl">
+        <div className="absolute right-0 top-9 z-20 w-36 overflow-hidden rounded-xl border border-divider bg-card text-[11px] shadow-xl">
           <button
             type="button"
             onClick={() => {
               setMenu(false);
               onReport();
             }}
-            className="block w-full px-3 py-2 text-left hover:bg-white/[0.06]"
+            className="block w-full px-3 py-2 text-left hover:bg-foreground/[0.06]"
           >
             Report
           </button>
@@ -410,7 +410,7 @@ function CustomTile({
                 setMenu(false);
                 onRemove();
               }}
-              className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-red-300 hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-danger hover:bg-foreground/[0.06]"
             >
               <Trash2 className="h-3 w-3" /> Remove
             </button>

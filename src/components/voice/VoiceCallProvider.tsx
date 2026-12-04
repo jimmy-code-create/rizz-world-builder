@@ -735,7 +735,7 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
             if (!open) setPendingSwitch(null);
           }}
         >
-          <AlertDialogContent className="glass-strong border-white/10">
+          <AlertDialogContent className="glass-strong border-divider">
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display">Switch voice channel?</AlertDialogTitle>
               <AlertDialogDescription>

@@ -145,7 +145,7 @@ function RealmArt({
         "relative grid shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border",
         className,
       )}
-      style={{ backgroundColor: `color-mix(in srgb, ${accent} 22%, #0a0a0b)` }}
+      style={{ backgroundColor: `color-mix(in srgb, ${accent} 22%, var(--bg))` }}
     >
       {image ? (
         <img
@@ -292,7 +292,7 @@ function RealmSpotlight({
         aria-label={`Open ${official?.name ?? realm.name}`}
         className="absolute inset-0 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-border bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-white/25">
+      <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-border bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-border">
         <RealmArt
           realm={realm}
           official={official}
@@ -346,7 +346,7 @@ function RealmRow({
   onJoin?: () => void;
 }) {
   return (
-    <article className="group relative -mx-2 flex items-center gap-3 border-b border-border px-2 py-3 transition-colors hover:bg-white/[0.025]">
+    <article className="group relative -mx-2 flex items-center gap-3 border-b border-border px-2 py-3 transition-colors hover:bg-foreground/[0.025]">
       <Link
         to="/r/$slug"
         params={{ slug: realm.slug }}
@@ -436,7 +436,7 @@ function EmptyButton({
         "inline-flex h-10 items-center gap-1.5 rounded-[6px] px-3.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         variant === "primary"
           ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "border border-border text-foreground hover:border-white/30",
+          : "border border-border text-foreground hover:border-border",
       )}
     >
       {children}
@@ -447,17 +447,17 @@ function EmptyButton({
 function RealmsSkeleton() {
   return (
     <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-white/[0.04] px-2">
-        <div className="h-9 w-9 rounded-full bg-white/[0.06]" />
-        <div className="h-3 w-32 rounded-full bg-white/[0.06]" />
+      <div className="flex h-12 items-center gap-2.5 rounded-full border border-border bg-foreground/[0.04] px-2">
+        <div className="h-9 w-9 rounded-full bg-foreground/[0.06]" />
+        <div className="h-3 w-32 rounded-full bg-foreground/[0.06]" />
       </div>
       <div className="mt-4 border-t border-border">
         {[0, 1, 2].map((index) => (
           <div key={index} className="flex items-center gap-3 border-b border-border py-3">
-            <div className="h-14 w-14 rounded-[8px] bg-white/[0.04]" />
+            <div className="h-14 w-14 rounded-[8px] bg-foreground/[0.04]" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-36 rounded-[4px] bg-white/[0.06]" />
-              <div className="h-2.5 w-24 rounded-full bg-white/[0.04]" />
+              <div className="h-4 w-36 rounded-[4px] bg-foreground/[0.06]" />
+              <div className="h-2.5 w-24 rounded-full bg-foreground/[0.04]" />
             </div>
           </div>
         ))}
@@ -790,12 +790,12 @@ function RealmsPage() {
                 onClick={() => setJoinOpen(true)}
                 aria-label="Join a realm with an invite code"
                 title="Join with a code"
-                className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-white/10 bg-surface-1 px-3.5 text-[12px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-white/25 hover:bg-surface-2 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-divider bg-surface-1 px-3.5 text-[12px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-border hover:bg-surface-2 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 Code
               </button>
-              <DialogContent className="rounded-[28px] border-white/10 bg-[#0d0d0d] p-5 shadow-2xl">
+              <DialogContent className="rounded-[28px] border-divider bg-surface p-5 shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="font-display">Join a realm</DialogTitle>
                 </DialogHeader>
@@ -807,11 +807,11 @@ function RealmsPage() {
                       void runPreview(e.target.value);
                     }}
                     maxLength={200}
-                    className="h-12 rounded-2xl border-white/10 bg-white/[0.045]"
+                    className="h-12 rounded-2xl border-divider bg-foreground/[0.045]"
                     autoFocus
                   />
                   {preview && (
-                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm">
+                    <div className="rounded-2xl border border-divider bg-foreground/[0.04] p-4 text-sm">
                       {preview.status === "valid" && (
                         <p className="font-medium">
                           ✨ {preview.realm_name} —{" "}
@@ -822,28 +822,28 @@ function RealmsPage() {
                         </p>
                       )}
                       {preview.status === "already_member" && (
-                        <p className="text-cyan-200">
+                        <p className="text-info">
                           You're already a member of {preview.realm_name}.
                         </p>
                       )}
                       {preview.status === "expired" && (
-                        <p className="text-rose-300">That invite has expired.</p>
+                        <p className="text-danger">That invite has expired.</p>
                       )}
                       {preview.status === "limit_reached" && (
-                        <p className="text-rose-300">That invite ran out of uses.</p>
+                        <p className="text-danger">That invite ran out of uses.</p>
                       )}
                       {preview.status === "banned" && (
-                        <p className="text-rose-300">You are banned from that realm.</p>
+                        <p className="text-danger">You are banned from that realm.</p>
                       )}
                       {preview.status === "invalid" && (
-                        <p className="text-rose-300">That code isn't valid.</p>
+                        <p className="text-danger">That code isn't valid.</p>
                       )}
                     </div>
                   )}
                   <Button
                     onClick={handleAcceptInvite}
                     disabled={joining || !code.trim() || preview?.status === "banned"}
-                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-[#0a0a0b] shadow-md"
+                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-primary-contrast shadow-md"
                   >
                     {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : "Join realm"}
                   </Button>
@@ -863,7 +863,7 @@ function RealmsPage() {
                   New
                 </button>
               </DialogTrigger>
-              <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-white/10 bg-[#0d0d0d] p-5 shadow-2xl">
+              <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-[28px] border-divider bg-surface p-5 shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="font-display">Create a realm</DialogTitle>
                 </DialogHeader>
@@ -900,14 +900,14 @@ function RealmsPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={30}
-                    className="h-12 rounded-2xl border-white/10 bg-white/[0.045]"
+                    className="h-12 rounded-2xl border-divider bg-foreground/[0.045]"
                   />
                   <Textarea
                     placeholder="Description — what is this realm about? (optional)"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                     maxLength={160}
-                    className="min-h-20 rounded-2xl border-white/10 bg-white/[0.045]"
+                    className="min-h-20 rounded-2xl border-divider bg-foreground/[0.045]"
                   />
                   <div className="flex gap-2">
                     {(["text", "announcement", "voice"] as const).map((k) => {
@@ -920,7 +920,7 @@ function RealmsPage() {
                           className={`flex-1 rounded-2xl border p-3 transition-all min-h-11 ${
                             kind === k
                               ? "border-primary bg-primary/10"
-                              : "border-white/10 bg-white/[0.035]"
+                              : "border-divider bg-foreground/[0.035]"
                           }`}
                         >
                           <Icon className="h-4 w-4 mx-auto mb-1" />
@@ -936,7 +936,7 @@ function RealmsPage() {
                       className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border p-3 transition-all min-h-11 ${
                         isPublic
                           ? "border-primary bg-primary/10"
-                          : "border-white/10 bg-white/[0.035]"
+                          : "border-divider bg-foreground/[0.035]"
                       }`}
                     >
                       <Globe className="h-4 w-4" />
@@ -948,7 +948,7 @@ function RealmsPage() {
                       className={`flex-1 flex items-center justify-center gap-2 rounded-2xl border p-3 transition-all min-h-11 ${
                         !isPublic
                           ? "border-primary bg-primary/10"
-                          : "border-white/10 bg-white/[0.035]"
+                          : "border-divider bg-foreground/[0.035]"
                       }`}
                     >
                       <Lock className="h-4 w-4" />
@@ -961,13 +961,13 @@ function RealmsPage() {
                       type="color"
                       value={accent}
                       onChange={(e) => setAccent(e.target.value)}
-                      className="h-11 w-14 rounded-md bg-transparent border border-white/10"
+                      className="h-11 w-14 rounded-md bg-transparent border border-divider"
                     />
                   </div>
                   <Button
                     onClick={handleCreate}
                     disabled={creating || !name.trim()}
-                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-[#0a0a0b] shadow-md"
+                    className="h-11 w-full rounded-2xl border-0 bg-primary font-bold text-primary-contrast shadow-md"
                   >
                     {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create realm"}
                   </Button>
@@ -981,7 +981,7 @@ function RealmsPage() {
         <div
           role="tablist"
           aria-label="Realms view"
-          className="mt-6 flex items-center gap-1 rounded-full border border-white/[0.07] bg-surface-1 p-1"
+          className="mt-6 flex items-center gap-1 rounded-full border border-divider bg-surface-1 p-1"
         >
           {[
             { key: "mine" as const, label: "My rooms" },
@@ -998,7 +998,7 @@ function RealmsPage() {
                 className={cn(
                   "relative inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
-                    ? "bg-surface-3 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    ? "bg-surface-3 text-foreground shadow-[inset_0_1px_0_color-mix(in_srgb,var(--text)_6%,transparent)]"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -1030,7 +1030,7 @@ function RealmsPage() {
                       "inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-[12px] font-semibold transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-primary/50 bg-primary/15 text-primary"
-                        : "border-white/10 bg-surface-1 text-muted-foreground hover:text-foreground",
+                        : "border-divider bg-surface-1 text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {label}
@@ -1147,7 +1147,7 @@ function RealmsPage() {
                       "inline-flex min-h-8 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-primary/50 bg-primary/15 text-primary"
-                        : "border-white/10 bg-surface-1 text-muted-foreground hover:text-foreground",
+                        : "border-divider bg-surface-1 text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {label}

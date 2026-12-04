@@ -70,7 +70,7 @@ function GroupsPage() {
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:shrink-0">
-          <Button variant="outline" className="glass min-h-11 rounded-xl border-sky-300/15 gap-2" onClick={() => setOpenJoin(true)}>
+          <Button variant="outline" className="glass min-h-11 rounded-xl border-info gap-2" onClick={() => setOpenJoin(true)}>
             <Link2 className="h-4 w-4" /> Join
           </Button>
           <Button className="min-h-11 rounded-xl border-0 bg-primary text-primary-foreground shadow-md gap-2" onClick={() => setOpenCreate(true)}>
@@ -84,13 +84,13 @@ function GroupsPage() {
           {[0,1,2,3].map((i) => <div key={i} className="h-28 rounded-2xl skeleton-shimmer" />)}
         </div>
       ) : (groups.data ?? []).length === 0 ? (
-        <div className="text-center py-20 glass rounded-3xl border border-sky-300/10 shadow-[0_16px_48px_rgba(37,99,235,.08)]">
+        <div className="text-center py-20 glass rounded-3xl border border-info shadow-[var(--shadow-2)]">
           <Users className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
           <h2 className="font-display text-xl font-bold">No groups yet</h2>
           <p className="text-sm text-muted-foreground mt-1 mb-5">Create your first group or join one with an invite link.</p>
           <div className="flex gap-2 justify-center">
             <Button onClick={() => setOpenCreate(true)} className="bg-primary text-primary-foreground border-0 shadow-md rounded-xl">Create a group</Button>
-            <Button variant="outline" onClick={() => setOpenJoin(true)} className="glass border-white/10 rounded-xl">Join with link</Button>
+            <Button variant="outline" onClick={() => setOpenJoin(true)} className="glass border-divider rounded-xl">Join with link</Button>
           </div>
         </div>
       ) : (
@@ -99,10 +99,10 @@ function GroupsPage() {
             <button
               key={g.id}
               onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-              className="glass min-h-[92px] rounded-3xl border border-sky-300/10 p-4 shadow-[0_12px_36px_rgba(37,99,235,.06)] transition-all hover:-translate-y-0.5 hover:border-sky-300/25 hover:shadow-[0_14px_40px_rgba(37,99,235,.14)] flex items-center gap-3 text-left"
+              className="glass min-h-[92px] rounded-3xl border border-info p-4 shadow-[var(--shadow-1)] transition-all hover:-translate-y-0.5 hover:border-info hover:shadow-[var(--shadow-2)] flex items-center gap-3 text-left"
               style={{ ["--ec" as any]: g.accent_color ?? "#c9ff3d" }}
             >
-              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center font-display font-bold text-lg shadow-[0_0_22px_rgba(59,130,246,.28)] ring-1 ring-white/15 shrink-0">
+              <div className="h-12 w-12 rounded-2xl bg-info flex items-center justify-center font-display font-bold text-lg text-background ring-1 ring-border shrink-0">
                 {g.name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
@@ -117,21 +117,21 @@ function GroupsPage() {
       )}
 
       <Dialog open={openCreate} onOpenChange={setOpenCreate}>
-        <DialogContent className="glass-strong border-white/10">
+        <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display text-xl">Create a group</DialogTitle>
           <div className="space-y-3 mt-2">
-            <Input placeholder="Group name" value={name} onChange={(e) => setName(e.target.value)} className="glass border-white/10" />
-            <Input placeholder="Topic (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} className="glass border-white/10" />
+            <Input placeholder="Group name" value={name} onChange={(e) => setName(e.target.value)} className="glass border-divider" />
+            <Input placeholder="Topic (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} className="glass border-divider" />
             <Button onClick={handleCreate} disabled={!name.trim()} className="w-full bg-primary text-primary-foreground border-0 shadow-md">Create</Button>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={openJoin} onOpenChange={setOpenJoin}>
-        <DialogContent className="glass-strong border-white/10">
+        <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display text-xl">Join with invite</DialogTitle>
           <div className="space-y-3 mt-2">
-            <Input placeholder="Paste invite code or full link" value={code} onChange={(e) => setCode(e.target.value)} className="glass border-white/10" />
+            <Input placeholder="Paste invite code or full link" value={code} onChange={(e) => setCode(e.target.value)} className="glass border-divider" />
             <p className="text-xs text-muted-foreground">Friends-only: you must mutually follow at least one current member.</p>
             <Button onClick={handleJoin} disabled={!code.trim()} className="w-full bg-primary text-primary-foreground border-0 shadow-md">Join</Button>
           </div>

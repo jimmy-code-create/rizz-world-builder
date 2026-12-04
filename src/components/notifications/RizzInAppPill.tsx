@@ -32,11 +32,11 @@ type PillMeta = {
 };
 
 const TYPE_META: Record<InAppNotification["type"], PillMeta> = {
-  dm: { icon: MessageSquare, badge: "bg-emerald-500 text-white", tag: "DM" },
-  mention: { icon: AtSign, badge: "bg-violet-500 text-white", tag: "MENTION" },
-  reaction: { icon: Flame, badge: "bg-[#ff6b5e] text-white", tag: "REACTION" },
-  paws_gift: { icon: Coins, badge: "bg-amber-400 text-black", tag: "GIFT" },
-  voice_room: { icon: Radio, badge: "bg-[#c9ff3d] text-black", tag: "LIVE" },
+  dm: { icon: MessageSquare, badge: "bg-success text-primary-contrast", tag: "DM" },
+  mention: { icon: AtSign, badge: "bg-accent text-foreground", tag: "MENTION" },
+  reaction: { icon: Flame, badge: "bg-danger text-danger-contrast", tag: "REACTION" },
+  paws_gift: { icon: Coins, badge: "bg-warning text-primary-contrast", tag: "GIFT" },
+  voice_room: { icon: Radio, badge: "bg-primary text-primary-contrast", tag: "LIVE" },
 };
 
 let lastChimeAt = 0;
@@ -313,18 +313,18 @@ export function RizzInAppPill() {
           onClick={handleTap}
           role="status"
           aria-live="polite"
-          className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-white/12 bg-zinc-950/90 p-2.5 pl-3 pr-3 text-left shadow-[0_8px_32px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+          className="pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-divider bg-surface p-2.5 pl-3 pr-3 text-left shadow-[var(--shadow-2)] backdrop-blur-2xl"
         >
           <div className="relative h-[38px] w-[38px] shrink-0">
-            <Avatar className="h-[38px] w-[38px] ring-1 ring-white/10">
+            <Avatar className="h-[38px] w-[38px] ring-1 ring-border">
               <AvatarImage src={current.avatar_url ?? undefined} alt="" />
-              <AvatarFallback className="bg-zinc-800 text-[11px] font-bold text-zinc-100">
+              <AvatarFallback className="bg-surface-2 text-[11px] font-bold text-muted-foreground">
                 {(current.actor || "R").charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <span
               className={cn(
-                "absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full ring-2 ring-zinc-950",
+                "absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full ring-2 ring-border",
                 meta.badge,
               )}
             >
@@ -334,25 +334,25 @@ export function RizzInAppPill() {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center">
-              <span className="truncate text-xs font-bold tracking-tight text-white">
+              <span className="truncate text-xs font-bold tracking-tight text-foreground">
                 {current.actor ? `@${current.actor}` : "RIZZ"}
               </span>
-              <span className="ml-1.5 shrink-0 font-mono text-[10px] font-medium text-lime-400">
+              <span className="ml-1.5 shrink-0 font-mono text-[10px] font-medium text-primary">
                 {current.is_test ? "TEST" : meta.tag}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-xs font-normal leading-tight text-zinc-300">
+            <p className="mt-0.5 truncate text-xs font-normal leading-tight text-muted-foreground">
               {current.body || "New notification"}
             </p>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <span className="font-mono text-[10px] text-zinc-400">
+            <span className="font-mono text-[10px] text-muted-foreground">
               {formatRelativeTime(current.created_at)}
             </span>
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#c9ff3d] shadow-[0_0_6px_rgba(201,255,61,0.9)]"
+              className="h-1.5 w-1.5 rounded-full bg-primary"
             />
           </div>
           </motion.div>

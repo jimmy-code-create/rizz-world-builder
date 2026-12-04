@@ -711,7 +711,7 @@ export const ComposerInput = forwardRef<ComposerInputHandle, ComposerInputProps>
         className={cn(
           "composer-input min-h-10 min-w-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words bg-transparent py-2 pr-1 text-[16px] leading-6",
           "caret-primary focus:outline-none focus-visible:outline-none",
-          disabled ? "text-[#6f6f6f]" : "text-[#f2f2f2]",
+          disabled ? "text-muted-foreground" : "text-foreground",
           className,
         )}
         style={style}

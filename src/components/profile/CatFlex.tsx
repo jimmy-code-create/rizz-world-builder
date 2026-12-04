@@ -45,7 +45,7 @@ export function CatFlex({ profile, isMe }: { profile: ProfileRow; isMe: boolean 
 
   if (!cat) {
     return (
-      <section className="rounded-[16px] border border-white/10 bg-surface-2 px-4 py-6 text-center">
+      <section className="rounded-[16px] border border-divider bg-surface-2 px-4 py-6 text-center">
         <PawPrint className="mx-auto h-5 w-5 text-muted-foreground" aria-hidden="true" />
         <p className="mt-2 text-[13px] text-muted-foreground">
           {isMe ? "You haven't adopted a cat yet." : `@${username} hasn't adopted a cat yet.`}
@@ -86,7 +86,7 @@ export function CatFlex({ profile, isMe }: { profile: ProfileRow; isMe: boolean 
 
   return (
     <section data-focus-hide className="flex flex-col gap-3">
-      <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[16px] border border-white/10 bg-surface-2">
+      <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[16px] border border-divider bg-surface-2">
         <div className="relative aspect-square w-full">
           <AvatarModel3D config={avatarConfig} petColourway={colourway} handleRef={model} />
         </div>
@@ -103,12 +103,12 @@ export function CatFlex({ profile, isMe }: { profile: ProfileRow; isMe: boolean 
               "flex h-11 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold",
               colourway === entry.id
                 ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-white/12 text-muted-foreground",
+                : "border-divider text-muted-foreground",
             )}
           >
             <span
               aria-hidden="true"
-              className="h-3 w-3 rounded-full border border-white/20"
+              className="h-3 w-3 rounded-full border border-border"
               style={{ background: entry.swatch }}
             />
             {entry.name}
@@ -124,7 +124,7 @@ export function CatFlex({ profile, isMe }: { profile: ProfileRow; isMe: boolean 
         {isMe && (
           <Link
             to="/cat-studio"
-            className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-white/12 px-4 text-[13px] font-semibold text-foreground"
+            className="inline-flex h-11 items-center gap-1.5 rounded-[14px] border border-divider px-4 text-[13px] font-semibold text-foreground"
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Edit in Cat Studio

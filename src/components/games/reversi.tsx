@@ -94,7 +94,7 @@ export function ReversiGame({ players = 1 }: { players?: number }) {
       }
     >
       <div className="flex w-full max-w-[min(100%,560px)] flex-col items-center gap-2">
-        <div className="grid w-full grid-cols-8 overflow-hidden rounded-xl border border-white/10 bg-[#0f5a3a] shadow-lg">
+        <div className="grid w-full grid-cols-8 overflow-hidden rounded-xl border border-divider bg-[#0f5a3a] shadow-lg">
           {board.map((disc, square) => {
             const flips = hover.get(square);
             return (
@@ -104,12 +104,12 @@ export function ReversiGame({ players = 1 }: { players?: number }) {
                 disabled={!mine || over}
                 onClick={() => place(square, "b")}
                 aria-label={`square ${square}`}
-                className="relative aspect-square border border-black/20 transition hover:bg-black/10 disabled:cursor-default"
+                className="relative aspect-square border border-divider transition hover:bg-foreground/10 disabled:cursor-default"
               >
                 {disc && (
                   <span
                     className={`absolute inset-[12%] rounded-full shadow ${
-                      disc === "b" ? "bg-[#141416] ring-1 ring-white/20" : "bg-[#f4f1e7]"
+                      disc === "b" ? "bg-surface-2 ring-1 ring-border" : "bg-surface"
                     }`}
                   />
                 )}
@@ -127,11 +127,11 @@ export function ReversiGame({ players = 1 }: { players?: number }) {
           <button
             type="button"
             onClick={() => setDifficulty((value) => (value === 3 ? 4 : 3))}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/70 transition hover:text-white"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-divider px-3 text-[11px] font-bold text-foreground/70 transition hover:text-foreground"
           >
             <RefreshCw className="h-3.5 w-3.5" /> AI depth {difficulty}
           </button>
-          <span className="flex items-center gap-1.5 text-[11px] text-white/50">
+          <span className="flex items-center gap-1.5 text-[11px] text-foreground/50">
             <Bot className="h-3.5 w-3.5" /> {log.length} moves played
           </span>
         </div>

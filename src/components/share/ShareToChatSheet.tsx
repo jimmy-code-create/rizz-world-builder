@@ -135,7 +135,7 @@ export function ShareToChatSheet({
         type="button"
         onClick={() => void send(target)}
         disabled={!!sendingTo}
-        className="flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-white/[0.06] active:bg-white/[0.09] disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-foreground/[0.06] active:bg-foreground/[0.09] disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Avatar className="h-9 w-9 shrink-0">
           <AvatarImage src={target.avatarUrl ?? undefined} alt="" />
@@ -197,7 +197,7 @@ export function ShareToChatSheet({
     >
       <div className="space-y-3">
         {draft && (draft.body.trim() || draft.attachmentUrl) && (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+          <div className="rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2">
             <p className="line-clamp-2 text-[12.5px] leading-snug text-foreground/85">
               {draft.body.trim() || "Photo"}
             </p>
@@ -218,8 +218,8 @@ export function ShareToChatSheet({
                 onClick={() => setCategory(item.id)}
                 className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
                   active
-                    ? "border-primary/60 bg-primary/12 text-foreground"
-                    : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                    ? "border-primary/60 bg-primary/12 text-primary-contrast"
+                    : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -247,8 +247,8 @@ export function ShareToChatSheet({
             <div className="space-y-2 py-2" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex items-center gap-3 px-2">
-                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-white/10" />
-                  <div className="h-3.5 w-40 animate-pulse rounded bg-white/10" />
+                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-foreground/10" />
+                  <div className="h-3.5 w-40 animate-pulse rounded bg-foreground/10" />
                 </div>
               ))}
             </div>

@@ -176,7 +176,7 @@ function PurifyPage() {
           than the content — the only parallax on the page. */}
       <section
         ref={heroRef}
-        className="glass relative overflow-hidden rounded-3xl border border-white/5 px-5 py-8 text-center"
+        className="glass relative overflow-hidden rounded-3xl border border-divider px-5 py-8 text-center"
       >
         <motion.div
           aria-hidden="true"
@@ -213,11 +213,11 @@ function PurifyPage() {
       {/* Perks, straight from the config — one edit there changes this list,
           the sheet and any copy that quotes it. */}
       {PURIFY_PERKS.length > 0 && (
-        <motion.section {...enter(0.14)} className="glass rounded-2xl border border-white/5 p-4">
+        <motion.section {...enter(0.14)} className="glass rounded-2xl border border-divider p-4">
           <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
             What Purify unlocks
           </h2>
-          <ul className="mt-3 divide-y divide-white/5">
+          <ul className="mt-3 divide-y divide-divider">
             {PURIFY_PERKS.map((perk) => {
               const Icon = PERK_ICONS[perk.icon] ?? Sparkles;
               return (
@@ -244,12 +244,12 @@ function PurifyPage() {
           See it in action
         </h2>
         <div className="-mx-3 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:px-4">
-          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Profile
             </p>
             <div className="mt-3 flex items-center gap-2">
-              <Avatar className="h-9 w-9 border border-white/10">
+              <Avatar className="h-9 w-9 border border-divider">
                 <AvatarFallback className="bg-primary/15 text-xs font-bold text-primary">KE</AvatarFallback>
               </Avatar>
               <div className="min-w-0">
@@ -265,7 +265,7 @@ function PurifyPage() {
             </p>
           </div>
 
-          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Animated emoji
             </p>
@@ -282,22 +282,22 @@ function PurifyPage() {
             </p>
           </div>
 
-          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Gradient
             </p>
             <div
-              className="mt-2 overflow-hidden rounded-xl border border-white/10"
+              className="mt-2 overflow-hidden rounded-xl border border-divider"
               style={{ background: gradientCss(DEMO_GRADIENT) }}
             >
-              <div className="h-9 bg-black/15" />
+              <div className="h-9 bg-foreground/15" />
               <div className="flex items-center gap-2 px-2 pb-2 pt-1">
-                <Avatar className="h-8 w-8 border-2 border-black/30">
-                  <AvatarFallback className="bg-black/40 text-[10px] font-bold text-white">KE</AvatarFallback>
+                <Avatar className="h-8 w-8 border-2 border-divider">
+                  <AvatarFallback className="bg-overlay/40 text-[10px] font-bold text-foreground">KE</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">kesoku</p>
-                  <p className="truncate text-[10px] text-white/70">@kesoku_1234</p>
+                  <p className="text-xs font-bold text-foreground">kesoku</p>
+                  <p className="truncate text-[10px] text-foreground/70">@kesoku_1234</p>
                 </div>
               </div>
             </div>
@@ -306,7 +306,7 @@ function PurifyPage() {
             </p>
           </div>
 
-          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Post
             </p>
@@ -323,7 +323,7 @@ function PurifyPage() {
             </p>
           </div>
 
-          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="w-[236px] shrink-0 snap-start rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
               Bounty
             </p>
@@ -346,12 +346,12 @@ function PurifyPage() {
       </motion.section>
 
       {/* Pricing: one number, one promise, one button. */}
-      <motion.section {...enter(0.22)} className="glass rounded-3xl border border-white/5 p-5 text-center">
+      <motion.section {...enter(0.22)} className="glass rounded-3xl border border-divider p-5 text-center">
         <p className="font-display text-4xl font-bold text-primary">{PURIFY_PRICE_LABEL}</p>
         <p className="mt-1 text-xs text-muted-foreground">Billed monthly. Cancel anytime.</p>
 
         {active ? (
-          <p className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-3 text-xs font-semibold">
+          <p className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-divider bg-overlay/20 px-3 text-xs font-semibold">
             <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             Active{endsOn ? ` · renews ${endsOn}` : ""}
           </p>

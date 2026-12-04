@@ -141,7 +141,7 @@ export function RealmChannelsManager({
     return counts;
   }, [rooms]);
 
-  const accent = realmAccent || "#5865F2";
+  const accent = realmAccent || "var(--accent)";
   const initial = (realmName || "?").charAt(0).toUpperCase();
 
   const createRoom = async () => {
@@ -231,25 +231,25 @@ export function RealmChannelsManager({
       aria-label={`${realmName} channels management`}
       aria-hidden={!open}
       className={cn(
-        "realm-channels-manager realm-fullpage fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-black",
+        "realm-channels-manager realm-fullpage fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-background",
         open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >
       <div
-        className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] px-2 pb-2.5"
+        className="flex shrink-0 items-center gap-2 border-b border-divider px-2 pb-2.5"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
         <button
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Back to the realm"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <span
-          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-[16px] font-bold text-white ring-1 ring-white/10"
-          style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}
+          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-[16px] font-bold text-foreground ring-1 ring-border"
+          style={{ background: accent }}
         >
           {realmIconUrl ? (
             <img src={realmIconUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -273,13 +273,13 @@ export function RealmChannelsManager({
         </p>
 
         {!canModerate ? (
-          <p className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3 text-[12.5px] text-muted-foreground">
+          <p className="mt-4 rounded-2xl border border-divider bg-foreground/[0.03] px-3 py-3 text-[12.5px] text-muted-foreground">
             Only the owner and moderators can change this server&apos;s channels.
           </p>
         ) : (
           <>
             {/* Create a channel */}
-            <section className="mt-4 overflow-hidden rounded-[18px] border border-white/10 bg-white/[0.025]">
+            <section className="mt-4 overflow-hidden rounded-[18px] border border-divider bg-foreground/[0.025]">
               <button
                 type="button"
                 aria-expanded={creatingOpen}
@@ -307,7 +307,7 @@ export function RealmChannelsManager({
               </button>
 
               {creatingOpen && (
-                <div className="space-y-3 border-t border-white/[0.07] px-3 pb-3 pt-3">
+                <div className="space-y-3 border-t border-divider px-3 pb-3 pt-3">
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                       Channel name
@@ -318,7 +318,7 @@ export function RealmChannelsManager({
                       maxLength={40}
                       placeholder="new-channel"
                       autoFocus
-                      className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[14px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50"
+                      className="h-11 w-full rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[14px] outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-primary/50"
                     />
                   </label>
 
@@ -340,7 +340,7 @@ export function RealmChannelsManager({
                               "flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border text-[10.5px] font-semibold transition-colors",
                               selected
                                 ? "border-primary/60 bg-primary/15 text-primary"
-                                : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground",
+                                : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground",
                             )}
                           >
                             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -358,7 +358,7 @@ export function RealmChannelsManager({
                     <select
                       value={newCategoryId}
                       onChange={(event) => setNewCategoryId(event.target.value)}
-                      className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[14px] text-foreground outline-none focus:border-primary/50"
+                      className="h-11 w-full appearance-none rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[14px] text-foreground outline-none focus:border-primary/50"
                     >
                       <option value="">No category</option>
                       {categories.map((category) => (
@@ -388,14 +388,14 @@ export function RealmChannelsManager({
             </section>
 
             {/* Custom headings */}
-            <section className="mt-3 overflow-hidden rounded-[18px] border border-white/10 bg-white/[0.025]">
+            <section className="mt-3 overflow-hidden rounded-[18px] border border-divider bg-foreground/[0.025]">
               <button
                 type="button"
                 aria-expanded={categoryFormOpen}
                 onClick={() => setCategoryFormOpen((current) => !current)}
                 className="flex w-full items-center gap-3 px-3 py-3.5 text-left"
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-white/[0.06] text-foreground/85">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-foreground/[0.06] text-foreground/85">
                   <Plus className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -418,7 +418,7 @@ export function RealmChannelsManager({
               </button>
 
               {categoryFormOpen && (
-                <div className="flex items-center gap-2 border-t border-white/[0.07] px-3 pb-3 pt-3">
+                <div className="flex items-center gap-2 border-t border-divider px-3 pb-3 pt-3">
                   <input
                     value={newCategoryName}
                     onChange={(event) => setNewCategoryName(event.target.value)}
@@ -428,7 +428,7 @@ export function RealmChannelsManager({
                     onKeyDown={(event) => {
                       if (event.key === "Enter") void createCategory();
                     }}
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[14px] outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[14px] outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
                   />
                   <button
                     type="button"
@@ -450,7 +450,7 @@ export function RealmChannelsManager({
                 {categories.map((category) => (
                   <div
                     key={category.id}
-                    className="flex min-h-14 items-center gap-2 rounded-[16px] border border-white/10 bg-white/[0.025] px-3 py-2"
+                    className="flex min-h-14 items-center gap-2 rounded-[16px] border border-divider bg-foreground/[0.025] px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
                       <input
@@ -474,7 +474,7 @@ export function RealmChannelsManager({
                         }}
                         maxLength={40}
                         aria-label={`Rename category ${category.name}`}
-                        className="h-8 w-full rounded-lg bg-transparent text-[14px] font-semibold outline-none focus:bg-white/[0.05] focus:px-2"
+                        className="h-8 w-full rounded-lg bg-transparent text-[14px] font-semibold outline-none focus:bg-foreground/[0.05] focus:px-2"
                       />
                       <p className="text-[11px] text-muted-foreground">
                         {categoryCounts.get(category.id) ?? 0}{" "}
@@ -493,7 +493,7 @@ export function RealmChannelsManager({
                       }}
                       disabled={deletingCategoryId === category.id}
                       aria-label={`Delete category ${category.name}`}
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-destructive disabled:opacity-40"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-destructive disabled:opacity-40"
                     >
                       {deletingCategoryId === category.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -520,7 +520,7 @@ export function RealmChannelsManager({
                   {Array.from({ length: 4 }, (_, index) => (
                     <div
                       key={index}
-                      className="h-16 animate-pulse rounded-[16px] bg-white/[0.04]"
+                      className="h-16 animate-pulse rounded-[16px] bg-foreground/[0.04]"
                     />
                   ))}
                 </div>
@@ -536,19 +536,19 @@ export function RealmChannelsManager({
                   <div
                     key={room.id}
                     className={cn(
-                      "overflow-hidden rounded-[16px] border bg-white/[0.025] transition-colors",
-                      expanded ? "border-primary/35" : "border-white/10",
+                      "overflow-hidden rounded-[16px] border bg-foreground/[0.025] transition-colors",
+                      expanded ? "border-primary/35" : "border-divider",
                     )}
                   >
                     <div className="flex items-center gap-1.5 px-2 py-2">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-white/[0.06] text-foreground/85">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-foreground/[0.06] text-foreground/85">
                         <RoomIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <p className="truncate text-[14.5px] font-semibold">{room.name}</p>
                           {room.is_default && (
-                            <span className="shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
+                            <span className="shrink-0 rounded-md bg-foreground/[0.08] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.04em] text-muted-foreground">
                               Default
                             </span>
                           )}
@@ -564,7 +564,7 @@ export function RealmChannelsManager({
                           onClick={() => void moveRoom(room, -1)}
                           disabled={index === 0 || moving}
                           aria-label={`Move ${room.name} up`}
-                          className="grid h-6 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground disabled:opacity-25"
+                          className="grid h-6 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-25"
                         >
                           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -573,7 +573,7 @@ export function RealmChannelsManager({
                           onClick={() => void moveRoom(room, 1)}
                           disabled={index === orderedRooms.length - 1 || moving}
                           aria-label={`Move ${room.name} down`}
-                          className="grid h-6 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground disabled:opacity-25"
+                          className="grid h-6 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground disabled:opacity-25"
                         >
                           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -594,7 +594,7 @@ export function RealmChannelsManager({
                     </div>
 
                     {expanded && (
-                      <div className="space-y-2.5 border-t border-white/[0.07] px-3 pb-3 pt-3">
+                      <div className="space-y-2.5 border-t border-divider px-3 pb-3 pt-3">
                         <label className="block">
                           <span className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                             Name
@@ -605,7 +605,7 @@ export function RealmChannelsManager({
                               setRoomDraft((current) => ({ ...current, name: event.target.value }))
                             }
                             maxLength={40}
-                            className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13.5px] outline-none focus:border-primary/50"
+                            className="h-10 w-full rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[13.5px] outline-none focus:border-primary/50"
                           />
                         </label>
                         <label className="block">
@@ -619,7 +619,7 @@ export function RealmChannelsManager({
                             }
                             maxLength={160}
                             placeholder="What is this channel about?"
-                            className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13.5px] outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
+                            className="h-10 w-full rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[13.5px] outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
                           />
                         </label>
                         <label className="block">
@@ -634,7 +634,7 @@ export function RealmChannelsManager({
                                 categoryId: event.target.value,
                               }))
                             }
-                            className="h-10 w-full appearance-none rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[13.5px] text-foreground outline-none focus:border-primary/50"
+                            className="h-10 w-full appearance-none rounded-xl border border-divider bg-foreground/[0.04] px-3 text-[13.5px] text-foreground outline-none focus:border-primary/50"
                           >
                             <option value="">No category</option>
                             {categories.map((entry) => (
@@ -645,7 +645,7 @@ export function RealmChannelsManager({
                           </select>
                         </label>
 
-                        <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2">
+                        <div className="flex items-center justify-between gap-3 rounded-xl bg-foreground/[0.03] px-3 py-2">
                           <div className="min-w-0">
                             <p className="text-[13px] font-semibold">Mods only</p>
                             <p className="text-[10.5px] text-muted-foreground">
@@ -681,7 +681,7 @@ export function RealmChannelsManager({
                               "flex min-h-10 shrink-0 items-center justify-center rounded-xl px-3 text-[12.5px] font-semibold transition-colors disabled:opacity-35",
                               confirmDeleteId === room.id
                                 ? "bg-destructive text-destructive-foreground"
-                                : "bg-white/[0.06] text-foreground/80 hover:bg-destructive/20 hover:text-destructive",
+                                : "bg-foreground/[0.06] text-foreground/80 hover:bg-destructive/20 hover:text-destructive",
                             )}
                           >
                             {room.is_default
@@ -698,7 +698,7 @@ export function RealmChannelsManager({
               })}
 
               {!loading && orderedRooms.length === 0 && (
-                <p className="rounded-[16px] border border-white/10 bg-white/[0.02] px-3 py-6 text-center text-[12.5px] text-muted-foreground">
+                <p className="rounded-[16px] border border-divider bg-foreground/[0.02] px-3 py-6 text-center text-[12.5px] text-muted-foreground">
                   No channels yet — create the first one above.
                 </p>
               )}

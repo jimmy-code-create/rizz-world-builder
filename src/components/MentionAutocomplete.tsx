@@ -69,7 +69,7 @@ function Hi({ text, q }: { text: string; q: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <strong className="font-bold text-[#f2efe6]">{text.slice(i, i + needle.length)}</strong>
+      <strong className="font-bold text-foreground">{text.slice(i, i + needle.length)}</strong>
       {text.slice(i + needle.length)}
     </>
   );
@@ -312,7 +312,7 @@ export function MentionAutocomplete({
         zIndex: "var(--z-popover, 150)",
         visibility: pos ? "visible" : "hidden",
       }}
-      className="overflow-hidden rounded-xl border border-[#2a2a2e] bg-[#141416] shadow-[0_18px_48px_-20px_rgba(0,0,0,0.95)]"
+      className="overflow-hidden rounded-xl border border-divider bg-surface-2 shadow-[var(--shadow-2)]"
     >
       {/* One scroller with a thin visible bar: the list is meant to be dragged
           on a phone and wheeled on desktop, and the old double wrapper made the
@@ -346,7 +346,7 @@ export function MentionAutocomplete({
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={`flex h-12 w-full items-center gap-2.5 px-3 text-left transition-colors focus-visible:outline-none ${
-                  i === active ? "bg-[#c8ff3d]/[0.14]" : ""
+                  i === active ? "bg-primary/[0.14]" : ""
                 }`}
               >
                 <Avatar className="h-7 w-7 shrink-0">
@@ -356,7 +356,7 @@ export function MentionAutocomplete({
                   </AvatarFallback>
                 </Avatar>
                 <span className="min-w-0 flex-1 truncate text-sm">
-                  <span className="font-bold text-[#f2efe6]">
+                  <span className="font-bold text-foreground">
                     <Hi text={name} q={q} />
                   </span>
                   <span className="text-muted-foreground">

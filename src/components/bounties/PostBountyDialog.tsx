@@ -77,7 +77,7 @@ const SUGGESTED_TAGS = [
 ];
 
 const selectClass =
-  "min-h-10 w-full rounded-md border border-white/10 bg-white/[0.03] px-2 text-sm text-foreground";
+  "min-h-10 w-full rounded-md border border-divider bg-foreground/[0.03] px-2 text-sm text-foreground";
 
 type Mode = "prize" | "open";
 
@@ -382,7 +382,7 @@ export function PostBountyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* A phone-height form: the dialog scrolls inside the viewport instead of
           growing past it, and the last control clears the home indicator. */}
-      <DialogContent className="glass-strong max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain border-white/10 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:max-w-xl">
+      <DialogContent className="glass-strong max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain border-divider pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="font-display">Post a bounty</DialogTitle>
           <p className="text-xs text-muted-foreground">
@@ -393,9 +393,9 @@ export function PostBountyDialog({
         <div className="space-y-4">
           {/* A small live preview: the same title colour, tags and cover the
               board will show, before any Paws leave the wallet. */}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <div className="flex items-start gap-3">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-divider bg-overlay/30">
                 {preparingCover ? (
                   <div className="grid h-full place-items-center text-primary">
                     <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
@@ -444,7 +444,7 @@ export function PostBountyDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-divider bg-foreground/[0.03] p-1">
             {(
               [
                 { id: "prize" as Mode, label: "Paws prize", icon: PawPrint },
@@ -483,7 +483,7 @@ export function PostBountyDialog({
                 mode === "prize" ? "Design a logo for my cat brand" : "Review my landing page copy"
               }
               maxLength={80}
-              className="glass border-white/10"
+              className="glass border-divider"
             />
           </div>
 
@@ -496,7 +496,7 @@ export function PostBountyDialog({
               value={desc}
               onChange={(event) => setDesc(event.target.value)}
               placeholder="What should they make, and what does success look like?"
-              className="glass min-h-20 resize-y border-white/10"
+              className="glass min-h-20 resize-y border-divider"
               maxLength={2000}
             />
           </div>
@@ -510,7 +510,7 @@ export function PostBountyDialog({
               value={requirements}
               onChange={(event) => setRequirements(event.target.value)}
               placeholder="File type, dimensions, must-haves — anything they need to know upfront."
-              className="glass min-h-16 resize-y border-white/10"
+              className="glass min-h-16 resize-y border-divider"
               maxLength={2000}
             />
           </div>
@@ -530,7 +530,7 @@ export function PostBountyDialog({
                     onChange={(event) => setPrize(event.target.value)}
                     min={rules?.minPrize ?? 25}
                     max={rules?.maxPrize ?? 250_000}
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                 </div>
                 <div>
@@ -545,7 +545,7 @@ export function PostBountyDialog({
                     onChange={(event) => setHours(+event.target.value)}
                     min={rules?.minHours ?? 1}
                     max={rules?.maxHours ?? 720}
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                 </div>
               </div>
@@ -560,7 +560,7 @@ export function PostBountyDialog({
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                       hours === option.hours
                         ? "border-primary/40 bg-primary/10 text-primary"
-                        : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                        : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {option.label}
@@ -605,7 +605,7 @@ export function PostBountyDialog({
                 </div>
               </div>
 
-              <div className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-divider bg-foreground/[0.03] p-3">
                 <div className="min-w-0">
                   <p className="text-xs font-bold">Premium takers only</p>
                   <p className="text-[11px] text-muted-foreground">
@@ -670,7 +670,7 @@ export function PostBountyDialog({
                     onChange={(event) => setLimit(+event.target.value)}
                     min={1}
                     max={10000}
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                 </div>
                 <div>
@@ -685,17 +685,17 @@ export function PostBountyDialog({
                     onChange={(event) => setHours(+event.target.value)}
                     min={1}
                     max={720}
-                    className="glass border-white/10"
+                    className="glass border-divider"
                   />
                 </div>
               </div>
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-muted-foreground">
+              <p className="rounded-xl border border-divider bg-foreground/[0.03] p-3 text-[11px] text-muted-foreground">
                 Open calls pay 25 Paws per claim and need no escrow. Anyone can post one.
               </p>
             </>
           )}
 
-          <div className="space-y-2 border-t border-white/5 pt-3">
+          <div className="space-y-2 border-t border-divider pt-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Tags
@@ -704,7 +704,7 @@ export function PostBountyDialog({
                 {tags.length}/{MAX_TAGS}
               </span>
             </div>
-            <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
+            <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-divider bg-foreground/[0.03] px-2 py-1.5">
               {tags.map((tag) => (
                 <span
                   key={tag}
@@ -745,7 +745,7 @@ export function PostBountyDialog({
                     key={tag}
                     type="button"
                     onClick={() => addTag(tag)}
-                    className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
+                    className="rounded-md border border-divider bg-foreground/[0.03] px-2 py-1 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
                   >
                     #{tag}
                   </button>
@@ -757,7 +757,7 @@ export function PostBountyDialog({
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-white/5 pt-3">
+          <div className="space-y-2 border-t border-divider pt-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 Heading colour
@@ -776,16 +776,16 @@ export function PostBountyDialog({
                   className={`grid h-8 w-8 place-items-center rounded-full border-2 transition-transform active:scale-95 ${
                     titleColor.toLowerCase() === color.value
                       ? "border-foreground/80 ring-2 ring-primary/40"
-                      : "border-white/10 hover:border-white/30"
+                      : "border-divider hover:border-border"
                   }`}
                   style={{ backgroundColor: color.value }}
                 >
                   {titleColor.toLowerCase() === color.value && (
-                    <Check className="h-4 w-4 text-black/70" strokeWidth={3} />
+                    <Check className="h-4 w-4 text-foreground/70" strokeWidth={3} />
                   )}
                 </button>
               ))}
-              <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+              <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-divider bg-foreground/[0.03] px-2.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
                 <Palette className="h-3.5 w-3.5" />
                 Custom
                 <input
@@ -804,7 +804,7 @@ export function PostBountyDialog({
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-white/5 pt-3">
+          <div className="space-y-2 border-t border-divider pt-3">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Cover image
             </p>
@@ -820,7 +820,7 @@ export function PostBountyDialog({
               }}
             />
             {previewUrl ? (
-              <div className="relative overflow-hidden rounded-xl border border-white/10">
+              <div className="relative overflow-hidden rounded-xl border border-divider">
                 <img
                   src={previewUrl}
                   alt="Bounty cover"
@@ -832,7 +832,7 @@ export function PostBountyDialog({
                     size="sm"
                     variant="outline"
                     onClick={() => fileRef.current?.click()}
-                    className="h-8 border-white/20 bg-black/55 text-xs font-bold backdrop-blur hover:bg-black/70"
+                    className="h-8 border-border bg-overlay/55 text-xs font-bold backdrop-blur hover:bg-overlay/70"
                   >
                     Replace
                   </Button>
@@ -842,7 +842,7 @@ export function PostBountyDialog({
                     variant="outline"
                     onClick={removeCover}
                     aria-label="Remove cover image"
-                    className="h-8 w-8 border-white/20 bg-black/55 backdrop-blur hover:bg-destructive/30"
+                    className="h-8 w-8 border-border bg-overlay/55 backdrop-blur hover:bg-destructive/30"
                   >
                     <X className="h-3.5 w-3.5" />
                   </Button>
@@ -854,7 +854,7 @@ export function PostBountyDialog({
                 variant="outline"
                 onClick={() => fileRef.current?.click()}
                 disabled={preparingCover}
-                className="w-full glass border-white/10"
+                className="w-full glass border-divider"
               >
                 {preparingCover ? (
                   <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -870,7 +870,7 @@ export function PostBountyDialog({
             </p>
           </div>
 
-          <div className="sticky bottom-0 -mx-6 -mb-6 border-t border-white/10 bg-background/95 px-6 py-4 backdrop-blur">
+          <div className="sticky bottom-0 -mx-6 -mb-6 border-t border-divider bg-background/95 px-6 py-4 backdrop-blur">
             <Button
               onClick={() => void submit()}
               disabled={

@@ -55,7 +55,7 @@ function Index() {
       <section className="shell-gutter pt-10 pb-14 md:pt-20 md:pb-24">
         <div className="mx-auto grid max-w-[1400px] gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
-            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--brand-signal)]">
+            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.28em] text-primary">
               Feed + realms + voice
             </p>
             <h1 className="type-display">
@@ -142,7 +142,7 @@ function Index() {
                 example
               </span>
             </div>
-            <ul className="mt-5 border-l-2 border-[var(--brand-signal)] pl-5">
+            <ul className="mt-5 border-l-2 border-primary pl-5">
               {chatLines.map((line, i) => (
                 <li
                   key={line.name + line.text}
@@ -179,7 +179,7 @@ function Index() {
       </section>
 
       {/* ---- The one loud section: full-bleed lime voice-room band ---- */}
-      <section className="bg-[var(--brand-signal)] text-[var(--brand-signal-ink)]">
+      <section className="bg-primary text-primary-contrast">
         {/* The loud section also mirrors the page: on desktop the room sits left
             and the copy right, opposite the hero and the pull quote. Padding is
             its own scale (tighter on a phone, roomier on a desktop) instead of
@@ -187,7 +187,7 @@ function Index() {
         <div className="shell-gutter mx-auto grid max-w-[1400px] gap-12 py-14 md:py-28 lg:grid-cols-12 lg:items-center lg:gap-16">
           <div className="lg:order-2 lg:col-span-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] opacity-70">Voice rooms</p>
-            <h2 className="type-title mt-5 max-w-xl text-[var(--brand-signal-ink)]">
+            <h2 className="type-title mt-5 max-w-xl text-primary-contrast">
               The feed is better with you in it.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed opacity-80">
@@ -198,7 +198,7 @@ function Index() {
               <Link to="/signup">
                 <Button
                   size="lg"
-                  className="h-12 rounded-[6px] border-0 bg-[var(--brand-signal-ink)] px-7 text-base font-semibold text-[var(--brand-signal)] hover:bg-[var(--brand-signal-ink)]/90"
+                  className="h-12 rounded-[6px] border-0 bg-[var(--brand-signal-ink)] px-7 text-base font-semibold text-primary hover:bg-[var(--brand-signal-ink)]/90"
                 >
                   Claim your @
                 </Button>
@@ -246,7 +246,7 @@ function SiteNav() {
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
             to="/login"
-            className="rounded-[6px] px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--brand-ink-3)] hover:text-foreground"
+            className="rounded-[6px] px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
           >
             Log in
           </Link>
@@ -270,7 +270,7 @@ function ProductCrop() {
       <div className="flex items-center gap-3 border-b border-border pb-3">
         <img src="/avatars/cat-2.svg" alt="" className="h-9 w-9 rounded-full" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-sm font-semibold text-[var(--brand-signal)]">
+          <p className="truncate font-display text-sm font-semibold text-primary">
             @mara
           </p>
           <p className="truncate text-[11px] text-muted-foreground">posted in #art-dump · 2m</p>
@@ -298,7 +298,7 @@ function ProductCrop() {
         src="/landing/sketch-dump.svg"
         alt="Sketch dump: a cat drawn in pencil beside two smaller studies"
         fallback="Artwork unavailable"
-        imgClassName="bg-[var(--brand-ink)]"
+        imgClassName="bg-background"
       />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -311,7 +311,7 @@ function ProductCrop() {
             key={String(emoji)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
               mine
-                ? "border-[var(--brand-signal)] bg-[color-mix(in_srgb,var(--brand-signal)_18%,transparent)] text-foreground"
+                ? "border-primary bg-[color-mix(in_srgb,var(--brand-signal)_18%,transparent)] text-foreground"
                 : "border-border text-muted-foreground"
             }`}
           >
@@ -338,16 +338,16 @@ function VoiceRoomMock() {
   ];
 
   return (
-    <div className="rounded-[10px] border border-[var(--brand-signal-ink)]/15 bg-[var(--brand-paper)] p-4 text-[var(--brand-signal-ink)] shadow-[var(--shadow-2)] sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--brand-signal-ink)]/12 pb-4">
+    <div className="rounded-[10px] border border-border bg-background p-4 text-foreground shadow-[var(--shadow-2)] sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-4">
         <div className="flex items-center gap-2">
           <Mic className="h-4 w-4 shrink-0" aria-hidden />
           <span className="font-display text-base font-bold"># drops-live</span>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-signal-ink)]/15 px-3 py-1 text-xs font-semibold">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-semibold">
           <span
             aria-hidden
-            className="anim-presence h-2 w-2 rounded-full bg-[var(--brand-signal-ink)] text-[var(--brand-signal-ink)]"
+            className="anim-presence h-2 w-2 rounded-full bg-primary"
           />
           3 in voice
         </span>
@@ -366,8 +366,8 @@ function VoiceRoomMock() {
               />
               <span
                 aria-hidden
-                className={`absolute -bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--brand-paper)] ${
-                  person.inRoom ? "bg-[var(--brand-signal)]" : "bg-[var(--brand-signal-ink)]/25"
+                className={`absolute -bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-background ${
+                  person.inRoom ? "bg-primary" : "bg-foreground/25"
                 }`}
               />
             </div>
@@ -379,9 +379,9 @@ function VoiceRoomMock() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4 rounded-[8px] border border-[var(--brand-signal-ink)]/12 px-3 py-2.5">
+      <div className="mt-6 flex items-center justify-between gap-4 rounded-[8px] border border-border px-3 py-2.5">
         <span className="min-w-0 flex-1 truncate text-sm opacity-80">mara is drawing, come sit</span>
-        <span className="rounded-[6px] bg-[var(--brand-signal-ink)] px-3 py-1.5 text-xs font-semibold text-[var(--brand-signal)]">
+        <span className="rounded-[6px] bg-primary px-3 py-1.5 text-xs font-semibold text-primary-contrast">
           Join room
         </span>
       </div>

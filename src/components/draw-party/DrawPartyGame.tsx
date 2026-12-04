@@ -649,13 +649,13 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
   return (
     <div className={compact ? "w-full px-2 py-2" : "mx-auto w-full max-w-5xl px-3 py-3 sm:px-4"}>
       {!compact && (
-        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A8A8E]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
           Party game · nothing is saved
         </p>
       )}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <h1
-          className={`font-display font-bold tracking-tight text-[#f2efe6] ${compact ? "text-lg" : "text-2xl"}`}
+          className={`font-display font-bold tracking-tight text-foreground ${compact ? "text-lg" : "text-2xl"}`}
         >
           Draw Party
           {round > 0 && !sandboxOn && (
@@ -663,26 +663,26 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
               Round {Math.min(round, totalRounds)}/{totalRounds}
             </span>
           )}
-          <span className="ml-2 inline-flex -translate-y-0.5 items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            {mode === "speed" ? <Zap className="h-3 w-3 text-[#c8ff3d]" /> : mode === "sandbox" ? <Palette className="h-3 w-3 text-[#c8ff3d]" /> : <Trophy className="h-3 w-3 text-[#c8ff3d]" />}
+          <span className="ml-2 inline-flex -translate-y-0.5 items-center gap-1 rounded-full border border-divider px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {mode === "speed" ? <Zap className="h-3 w-3 text-primary" /> : mode === "sandbox" ? <Palette className="h-3 w-3 text-primary" /> : <Trophy className="h-3 w-3 text-primary" />}
             {MODE_META[mode].label}
-            {mult > 1 && <span className="text-[#c8ff3d]">· {mult}×</span>}
+            {mult > 1 && <span className="text-primary">· {mult}×</span>}
           </span>
         </h1>
         <div className="flex items-center gap-2">
           {roomCode ? (
-            <span className="rounded-full border border-[#c8ff3d]/40 bg-[#c8ff3d]/10 px-3 py-1 font-mono text-xs font-bold tracking-widest text-[#c8ff3d]">
+            <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-xs font-bold tracking-widest text-primary">
               ROOM {roomCode}
             </span>
           ) : (
-            <span className="rounded-full border border-[#2E2E32] px-3 py-1 text-xs font-semibold text-muted-foreground">
+            <span className="rounded-full border border-border/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
               Solo / same-screen
             </span>
           )}
           <button
             type="button"
             onClick={roomCode ? copyInvite : createRoom}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#2E2E32] px-4 text-xs font-bold text-[#f2efe6] transition-colors hover:border-[#c8ff3d]/50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-border/50 px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50"
           >
             <Copy className="h-3.5 w-3.5" /> {roomCode ? "Copy invite" : "Create room"}
           </button>
@@ -697,16 +697,16 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
       )}
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_300px]">
-        <div className="min-w-0 rounded-2xl border border-[#262629] bg-[#141416] p-3">
+        <div className="min-w-0 rounded-2xl border border-divider bg-surface-2 p-3">
           {word && (
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-[#f2efe6] ${inRound && timeLeft <= 10 ? "animate-pulse bg-[#ff5d5d]/20 text-[#ff8a7a]" : "bg-white/5"}`}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-foreground ${inRound && timeLeft <= 10 ? "animate-pulse bg-danger/20 text-danger" : "bg-foreground/5"}`}
               >
                 <Timer className="h-3.5 w-3.5" /> {inRound ? `${timeLeft}s` : "Time!"}
               </span>
               <span
-                className="rounded-full bg-white/5 px-3 py-1.5 font-mono text-sm font-bold tracking-widest text-[#f2efe6]"
+                className="rounded-full bg-foreground/5 px-3 py-1.5 font-mono text-sm font-bold tracking-widest text-foreground"
                 title={isDrawer || revealed ? word : `${word.length} letters`}
               >
                 {wordHint}
@@ -721,9 +721,9 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     : ""}
               </span>
               {inRound && (
-                <span className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
+                <span className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-foreground/10">
                   <span
-                    className="block h-full rounded-full bg-[#c8ff3d] transition-all"
+                    className="block h-full rounded-full bg-primary transition-all"
                     style={{ width: `${(timeLeft / durationS) * 100}%` }}
                   />
                 </span>
@@ -733,7 +733,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
 
           <div
             ref={wrapRef}
-            className="relative h-[46dvh] min-h-[320px] w-full overflow-hidden rounded-xl border border-white/10 sm:h-[52dvh]"
+            className="relative h-[46dvh] min-h-[320px] w-full overflow-hidden rounded-xl border border-divider sm:h-[52dvh]"
           >
             <canvas
               ref={canvasRef}
@@ -747,7 +747,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
             />
             {word && inRound && !isDrawer && (
               <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2">
-                <p className="whitespace-nowrap rounded-full bg-black/70 px-4 py-1.5 text-xs font-semibold text-white">
+                <p className="whitespace-nowrap rounded-full bg-overlay/70 px-4 py-1.5 text-xs font-semibold text-foreground">
                   {drawerName ?? "Someone"} is drawing — guess below
                 </p>
               </div>
@@ -778,13 +778,13 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
               ))}
             </div>
             {gameOver && winner && (
-              <div className="absolute inset-0 grid place-items-center bg-black/70 p-4 text-center">
-                <div className="rounded-2xl border border-[#c8ff3d]/40 bg-[#141416] p-5">
-                  <Trophy className="mx-auto h-8 w-8 text-[#c8ff3d]" />
-                  <p className="mt-2 text-lg font-bold text-[#f2efe6]">{winner.name} wins!</p>
+              <div className="absolute inset-0 grid place-items-center bg-overlay/70 p-4 text-center">
+                <div className="rounded-2xl border border-primary/40 bg-surface-2 p-5">
+                  <Trophy className="mx-auto h-8 w-8 text-primary" />
+                  <p className="mt-2 text-lg font-bold text-foreground">{winner.name} wins!</p>
                   <p className="text-sm text-muted-foreground">{winner.score} points after {totalRounds} rounds</p>
                   {Object.keys(rematchVotes).length > 0 && (
-                    <p className="mt-1 text-xs font-bold text-[#c8ff3d]">
+                    <p className="mt-1 text-xs font-bold text-primary">
                       Rematch votes: {Object.values(rematchVotes).join(", ")}
                     </p>
                   )}
@@ -792,7 +792,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     <button
                       type="button"
                       onClick={playAgain}
-                      className="min-h-[44px] rounded-full bg-[#c8ff3d] px-6 text-sm font-bold text-[#0b0b0c]"
+                      className="min-h-[44px] rounded-full bg-primary px-6 text-sm font-bold text-primary-contrast"
                     >
                       Play again
                     </button>
@@ -800,7 +800,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                       type="button"
                       onClick={voteRematch}
                       disabled={!!rematchVotes[userId]}
-                      className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#c8ff3d]/50 px-5 text-sm font-bold text-[#c8ff3d] disabled:opacity-50"
+                      className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-primary/50 px-5 text-sm font-bold text-primary disabled:opacity-50"
                     >
                       <RefreshCw className="h-4 w-4" />
                       {rematchVotes[userId] ? "Voted!" : "Rematch"}
@@ -811,7 +811,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
             )}
           </div>
 
-          <div className="mt-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-2">
+          <div className="mt-2 rounded-xl border border-divider bg-foreground/[0.02] p-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1 px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <Palette className="h-3.5 w-3.5" /> Color
@@ -827,13 +827,13 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     }}
                     aria-label={`Color ${c}`}
                     title={c}
-                    className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${color === c && !eraser ? "border-[#c8ff3d]" : "border-white/15"}`}
+                    className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${color === c && !eraser ? "border-primary" : "border-divider"}`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
                 <label
                   title="Custom color"
-                  className={`grid h-9 w-9 cursor-pointer place-items-center overflow-hidden rounded-full border-2 text-lg font-bold ${!COLORS.includes(color) ? "border-[#c8ff3d]" : "border-white/15"}`}
+                  className={`grid h-9 w-9 cursor-pointer place-items-center overflow-hidden rounded-full border-2 text-lg font-bold ${!COLORS.includes(color) ? "border-primary" : "border-divider"}`}
                   style={{ backgroundColor: COLORS.includes(color) ? "transparent" : color }}
                 >
                   <span aria-hidden>{COLORS.includes(color) ? "+" : ""}</span>
@@ -859,39 +859,39 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   key={s}
                   type="button"
                   onClick={() => setSize(s)}
-                  className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${size === s ? "border-[#c8ff3d]" : "border-white/15"} text-[#f2efe6]`}
+                  className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${size === s ? "border-primary" : "border-divider"} text-foreground`}
                   aria-label={`Size ${s}px`}
                   title={`${s}px`}
                 >
                   <span className="rounded-full bg-current" style={{ width: s, height: s }} />
                 </button>
               ))}
-              <span className="mx-1 hidden h-6 w-px bg-white/10 sm:block" aria-hidden />
+              <span className="mx-1 hidden h-6 w-px bg-foreground/10 sm:block" aria-hidden />
               <button
                 type="button"
                 onClick={() => setEraser((v) => !v)}
-                className={`flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors ${eraser ? "border-[#c8ff3d] text-[#c8ff3d]" : "border-white/15 text-[#f2efe6]"}`}
+                className={`flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors ${eraser ? "border-primary text-primary" : "border-divider text-foreground"}`}
               >
                 <Eraser className="h-4 w-4" /> Eraser
               </button>
               <button
                 type="button"
                 onClick={undo}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-bold text-[#f2efe6]"
+                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider px-3 text-xs font-bold text-foreground"
               >
                 <Undo2 className="h-4 w-4" /> Undo
               </button>
               <button
                 type="button"
                 onClick={clear}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-bold text-[#f2efe6]"
+                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider px-3 text-xs font-bold text-foreground"
               >
                 <Trash2 className="h-4 w-4" /> Clear
               </button>
               <button
                 type="button"
                 onClick={save}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-bold text-[#f2efe6]"
+                className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider px-3 text-xs font-bold text-foreground"
               >
                 <Download className="h-4 w-4" /> PNG
               </button>
@@ -900,7 +900,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   type="button"
                   onClick={replayDrawing}
                   disabled={replaying}
-                  className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs font-bold text-[#f2efe6] disabled:opacity-50"
+                  className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-divider px-3 text-xs font-bold text-foreground disabled:opacity-50"
                 >
                   <RotateCcw className="h-4 w-4" /> {replaying ? "Playing…" : "Replay"}
                 </button>
@@ -909,10 +909,10 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
           </div>
 
           {choosing ? (
-            <div className="mt-3 rounded-xl border border-[#c8ff3d]/30 bg-[#c8ff3d]/[0.04] p-3">
-              <p className="text-sm font-bold text-[#f2efe6]">
+            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/[0.04] p-3">
+              <p className="text-sm font-bold text-foreground">
                 Round {round + 1}/{mode === "speed" ? SPEED_ROUNDS : TOTAL_ROUNDS} — pick a word to draw
-                {mode === "speed" && <span className="text-[#c8ff3d]"> · 30s · 2× points</span>}
+                {mode === "speed" && <span className="text-primary"> · 30s · 2× points</span>}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {choices.map((w) => (
@@ -920,7 +920,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     key={w}
                     type="button"
                     onClick={() => beginRound(w, durationS)}
-                    className="min-h-[44px] rounded-full bg-[#c8ff3d] px-5 text-sm font-bold text-[#0b0b0c] transition-transform hover:bg-[#c8ff3d]/90 active:scale-95"
+                    className="min-h-[44px] rounded-full bg-primary px-5 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95"
                   >
                     {w}
                   </button>
@@ -932,7 +932,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   onChange={(e) => setCustomWord(e.target.value)}
                   placeholder="…or your own word (letters only)"
                   maxLength={24}
-                  className="h-11 min-h-[44px] flex-1 rounded-full border border-white/15 bg-black/40 px-4 text-sm font-semibold text-[#f2efe6] placeholder:text-muted-foreground"
+                  className="h-11 min-h-[44px] flex-1 rounded-full border border-divider bg-overlay/40 px-4 text-sm font-semibold text-foreground placeholder:text-muted-foreground"
                 />
                 {mode === "classic" && (
                   <div className="flex gap-1.5" role="group" aria-label="Round timer">
@@ -941,7 +941,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                         key={d}
                         type="button"
                         onClick={() => setDurationS(d)}
-                        className={`h-11 min-h-[44px] rounded-full border px-3 text-xs font-bold ${durationS === d ? "border-[#c8ff3d] text-[#c8ff3d]" : "border-white/15 text-muted-foreground"}`}
+                        className={`h-11 min-h-[44px] rounded-full border px-3 text-xs font-bold ${durationS === d ? "border-primary text-primary" : "border-divider text-muted-foreground"}`}
                       >
                         {d}s
                       </button>
@@ -957,7 +957,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     }
                     beginRound(customWord.trim().toLowerCase(), durationS);
                   }}
-                  className="flex min-h-[44px] items-center justify-center rounded-full border border-[#c8ff3d]/50 px-5 text-sm font-bold text-[#c8ff3d]"
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-primary/50 px-5 text-sm font-bold text-primary"
                 >
                   Draw it
                 </button>
@@ -967,22 +967,22 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
             !inRound &&
             !gameOver &&
             !sandboxOn && (
-              <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <div className="mt-3 rounded-xl border border-divider bg-foreground/[0.03] p-3">
                 <div className="grid grid-cols-3 gap-2" role="group" aria-label="Game mode">
                   {(Object.keys(MODE_META) as Mode[]).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setMode(m)}
-                      className={`rounded-xl border p-2 text-left transition-colors ${mode === m ? "border-[#c8ff3d] bg-[#c8ff3d]/[0.06]" : "border-white/10 hover:border-white/25"}`}
+                      className={`rounded-xl border p-2 text-left transition-colors ${mode === m ? "border-primary bg-primary/[0.06]" : "border-divider hover:border-border"}`}
                     >
-                      <span className="flex items-center gap-1 text-xs font-bold text-[#f2efe6]">
+                      <span className="flex items-center gap-1 text-xs font-bold text-foreground">
                         {m === "speed" ? (
-                          <Zap className="h-3.5 w-3.5 text-[#c8ff3d]" />
+                          <Zap className="h-3.5 w-3.5 text-primary" />
                         ) : m === "sandbox" ? (
-                          <Palette className="h-3.5 w-3.5 text-[#c8ff3d]" />
+                          <Palette className="h-3.5 w-3.5 text-primary" />
                         ) : (
-                          <Trophy className="h-3.5 w-3.5 text-[#c8ff3d]" />
+                          <Trophy className="h-3.5 w-3.5 text-primary" />
                         )}
                         {MODE_META[m].label}
                       </span>
@@ -998,7 +998,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                     onChange={(e) => saveName(e.target.value)}
                     placeholder="Your nickname"
                     maxLength={24}
-                    className="h-11 min-h-[44px] flex-1 rounded-full border border-white/15 bg-black/40 px-4 text-sm font-semibold text-[#f2efe6] placeholder:text-muted-foreground"
+                    className="h-11 min-h-[44px] flex-1 rounded-full border border-divider bg-overlay/40 px-4 text-sm font-semibold text-foreground placeholder:text-muted-foreground"
                   />
                   {mode === "classic" && (
                     <div className="flex gap-1.5" role="group" aria-label="Round timer">
@@ -1007,7 +1007,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                           key={d}
                           type="button"
                           onClick={() => setDurationS(d)}
-                          className={`h-11 min-h-[44px] rounded-full border px-3 text-xs font-bold ${durationS === d ? "border-[#c8ff3d] text-[#c8ff3d]" : "border-white/15 text-muted-foreground"}`}
+                          className={`h-11 min-h-[44px] rounded-full border px-3 text-xs font-bold ${durationS === d ? "border-primary text-primary" : "border-divider text-muted-foreground"}`}
                         >
                           {d}s
                         </button>
@@ -1017,7 +1017,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   <button
                     type="button"
                     onClick={mode === "sandbox" ? beginSandbox : openPicker}
-                    className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#c8ff3d] px-4 text-sm font-bold text-[#0b0b0c] transition-transform hover:bg-[#c8ff3d]/90 active:scale-95 sm:flex-none sm:px-6"
+                    className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95 sm:flex-none sm:px-6"
                   >
                     <Play className="h-4 w-4" />
                     {mode === "sandbox" ? "Open sandbox" : round === 0 ? "Start drawing" : `Round ${round + 1}`}
@@ -1027,26 +1027,26 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
             )
           )}
           {sandboxOn && (
-            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-row sm:items-center">
+            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-divider bg-foreground/[0.03] p-3 sm:flex-row sm:items-center">
               <p className="flex-1 text-sm text-muted-foreground">
-                Sandbox open — <span className="font-bold text-[#f2efe6]">everyone</span> can draw. Invite friends
+                Sandbox open — <span className="font-bold text-foreground">everyone</span> can draw. Invite friends
                 with the room code.
               </p>
               <button
                 type="button"
                 onClick={() => resetGame(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-full border border-white/15 px-6 text-sm font-bold text-[#f2efe6]"
+                className="flex min-h-[44px] items-center justify-center rounded-full border border-divider px-6 text-sm font-bold text-foreground"
               >
                 End sandbox
               </button>
             </div>
           )}
           {roundOver && !gameOver && (
-            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-row sm:items-center">
+            <div className="mt-3 flex flex-col gap-2 rounded-xl border border-divider bg-foreground/[0.03] p-3 sm:flex-row sm:items-center">
               <p className="flex-1 text-sm text-muted-foreground">
                 {revealed ? (
                   <>
-                    The word was <span className="font-bold text-[#f2efe6]">“{revealed}”</span>. Whoever starts
+                    The word was <span className="font-bold text-foreground">“{revealed}”</span>. Whoever starts
                     next draws.
                   </>
                 ) : (
@@ -1056,7 +1056,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#c8ff3d] px-6 text-sm font-bold text-[#0b0b0c] transition-transform hover:bg-[#c8ff3d]/90 active:scale-95"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-contrast transition-transform hover:bg-primary/90 active:scale-95"
               >
                 <Play className="h-4 w-4" /> Next round
               </button>
@@ -1065,13 +1065,13 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <div className="rounded-2xl border border-[#262629] bg-[#141416] p-3">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A8A8E]">
+          <div className="rounded-2xl border border-divider bg-surface-2 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
               <Users className="h-3.5 w-3.5" /> Players {sortedPlayers.length > 0 && `· ${sortedPlayers.length}`}
             </p>
             {sortedPlayers.length === 0 ? (
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-[#f2efe6]">How to play:</span> pick Classic, Speed (2×
+                <span className="font-semibold text-foreground">How to play:</span> pick Classic, Speed (2×
                 points) or Sandbox, then start — whoever starts draws. Correct guess: (100 + 2/sec left) × mode.
                 Drawer gets +50 per correct guesser. A <Lightbulb className="inline h-3 w-3" /> hint letter drops
                 every 25s. Tap an emoji to react live.
@@ -1081,37 +1081,37 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                 {sortedPlayers.map((p, i) => (
                   <li
                     key={p.id}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-foreground/[0.04] px-3 py-2 text-sm"
                   >
-                    <span className="flex min-w-0 items-center gap-1.5 truncate font-semibold text-[#f2efe6]">
-                      {i === 0 && <Crown className="h-3.5 w-3.5 shrink-0 text-[#c8ff3d]" />}
+                    <span className="flex min-w-0 items-center gap-1.5 truncate font-semibold text-foreground">
+                      {i === 0 && <Crown className="h-3.5 w-3.5 shrink-0 text-primary" />}
                       <span className="truncate">
                         {p.name} {p.id === userId && <span className="text-muted-foreground">(you)</span>}
                       </span>
                       {p.id === drawerId && word && <span aria-label="drawing">✏️</span>}
                     </span>
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#c8ff3d]">{p.score}</span>
+                    <span className="shrink-0 font-mono text-xs font-bold text-primary">{p.score}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-[#262629] bg-[#141416] p-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A8A8E]">Guesses</p>
+          <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-divider bg-surface-2 p-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Guesses</p>
             <ul className="mt-2 max-h-64 space-y-1.5 overflow-y-auto">
               {feed.length === 0 && (
                 <li className="text-xs text-muted-foreground">No guesses yet — be the first.</li>
               )}
               {feed.slice(-12).map((item) =>
                 item.type === "system" ? (
-                  <li key={item.id} className="px-1 text-center text-xs font-bold text-[#c8ff3d]">
+                  <li key={item.id} className="px-1 text-center text-xs font-bold text-primary">
                     🎉 {item.text}
                   </li>
                 ) : (
                   <li
                     key={item.id}
-                    className={`rounded-xl px-3 py-1.5 text-sm ${item.correct ? "bg-[#c8ff3d]/15 text-[#c8ff3d]" : "bg-white/[0.04] text-[#f2efe6]"}`}
+                    className={`rounded-xl px-3 py-1.5 text-sm ${item.correct ? "bg-primary/15 text-primary" : "bg-foreground/[0.04] text-foreground"}`}
                   >
                     <span className="font-bold">{item.name}: </span>
                     <span>{item.text}</span>
@@ -1126,7 +1126,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                   key={e}
                   type="button"
                   onClick={() => sendReaction(e)}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-lg transition-transform hover:scale-110 active:scale-95"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-divider text-lg transition-transform hover:scale-110 active:scale-95"
                   aria-label={`React ${e}`}
                 >
                   {e}
@@ -1140,12 +1140,12 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                 placeholder={isDrawer && inRound ? "Drawer can't guess" : "Type a guess…"}
                 disabled={isDrawer && inRound}
                 maxLength={40}
-                className="h-11 min-h-[44px] min-w-0 flex-1 rounded-full border border-white/15 bg-black/40 px-4 text-sm text-[#f2efe6] placeholder:text-muted-foreground disabled:opacity-50"
+                className="h-11 min-h-[44px] min-w-0 flex-1 rounded-full border border-divider bg-overlay/40 px-4 text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={isDrawer && inRound}
-                className="h-11 min-h-[44px] shrink-0 rounded-full bg-[#c8ff3d] px-5 text-sm font-bold text-[#0b0b0c] disabled:opacity-50"
+                className="h-11 min-h-[44px] shrink-0 rounded-full bg-primary px-5 text-sm font-bold text-primary-contrast disabled:opacity-50"
               >
                 Guess
               </button>
@@ -1156,7 +1156,7 @@ export function DrawPartyGame({ compact = false }: { compact?: boolean } = {}) {
                 onChange={(e) => saveName(e.target.value)}
                 placeholder="Nickname to guess"
                 maxLength={24}
-                className="mt-2 h-11 min-h-[44px] rounded-full border border-white/15 bg-black/40 px-4 text-sm text-[#f2efe6]"
+                className="mt-2 h-11 min-h-[44px] rounded-full border border-divider bg-overlay/40 px-4 text-sm text-foreground"
               />
             )}
           </div>

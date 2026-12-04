@@ -37,14 +37,14 @@ export const PRESENCE_STATUSES: Array<{
   hint: string;
   color: string;
 }> = [
-  { value: "online", label: "Online", hint: "Available to chat", color: "#22c55e" },
-  { value: "idle", label: "Idle", hint: "Away for a moment", color: "#facc15" },
-  { value: "dnd", label: "Do not disturb", hint: "Mutes sounds and calls", color: "#ef4444" },
-  { value: "invisible", label: "Invisible", hint: "Appear offline to everyone", color: "#64748b" },
+  { value: "online", label: "Online", hint: "Available to chat", color: "var(--presence-online)" },
+  { value: "idle", label: "Idle", hint: "Away for a moment", color: "var(--presence-idle)" },
+  { value: "dnd", label: "Do not disturb", hint: "Mutes sounds and calls", color: "var(--presence-dnd)" },
+  { value: "invisible", label: "Invisible", hint: "Appear offline to everyone", color: "var(--presence-offline)" },
 ];
 
 export function statusColor(status: PublicPresence) {
-  return PRESENCE_STATUSES.find((entry) => entry.value === status)?.color ?? "#64748b";
+  return PRESENCE_STATUSES.find((entry) => entry.value === status)?.color ?? "var(--presence-offline)";
 }
 
 export function statusLabel(status: PublicPresence) {

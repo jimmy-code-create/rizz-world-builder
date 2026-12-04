@@ -38,7 +38,7 @@ function renderInline(text: string, renderPlainText?: (text: string) => ReactNod
       nodes.push(
         <code
           key={`code-${index}`}
-          className="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.92em] dark:bg-white/10"
+          className="rounded bg-foreground/10 px-1 py-0.5 font-mono text-[0.92em] dark:bg-foreground/10"
         >
           {token.slice(1, -1)}
         </code>,

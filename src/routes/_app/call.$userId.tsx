@@ -639,10 +639,10 @@ function CallPage() {
   return (
     <FullScreenLayer open>
     <div
+      data-immersive="true"
       className="fixed inset-0 z-[120] flex flex-col overscroll-none bg-background text-foreground"
       style={{ height: "100dvh", paddingTop: "env(safe-area-inset-top)" }}
     >
-      <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(60% 50% at 50% 30%, rgba(201,255,61,0.22), transparent 60%)" }} />
 
       {/* Remote video fills when available */}
       {cam || remoteHasVideo ? (
@@ -665,9 +665,9 @@ function CallPage() {
             )}
             <span
               className="absolute -inset-3 rounded-full pointer-events-none transition-opacity"
-              style={{ boxShadow: `0 0 ${20 + level * 60}px ${4 + level * 10}px rgba(201,255,61,${0.15 + level * 0.4})`, opacity: muted ? 0 : 1 }}
+              style={{ boxShadow: `0 0 0 ${1 + Math.round(level * 3)}px var(--primary)`, opacity: muted ? 0 : 1 }}
             />
-            <Avatar className="h-36 w-36 ring-4 ring-white/20 shadow-2xl relative">
+            <Avatar className="h-36 w-36 ring-4 ring-border shadow-2xl relative">
               <AvatarImage src={other.data?.avatar_url ?? undefined} />
               <AvatarFallback className="bg-primary text-primary-foreground text-4xl font-bold">
                 {(other.data?.username ?? "?").charAt(0).toUpperCase()}
@@ -676,54 +676,54 @@ function CallPage() {
           </motion.div>
         )}
         <h1 className={`mt-6 text-3xl font-black ${remoteHasVideo ? "drop-shadow-lg" : ""}`}>{other.data?.display_name || other.data?.username}</h1>
-        <p className="text-sm text-white/70 mt-1">@{other.data?.username}</p>
-        <p className="mt-4 text-sm text-white/90">
+        <p className="text-sm text-foreground/70 mt-1">@{other.data?.username}</p>
+        <p className="mt-4 text-sm text-foreground/90">
           {status === "ringing" ? (cam ? "Video call" : "Voice call") : status === "ended" ? "Call declined" : (
             <>
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 mr-1.5 align-middle animate-pulse" />
+              <span className="inline-block h-2 w-2 rounded-full bg-success mr-1.5 align-middle animate-pulse" />
               Connected · {time}
             </>
           )}
         </p>
         {status !== "connected" && (
-          <p className="mt-2 max-w-sm text-xs text-white/70" role="status">
+          <p className="mt-2 max-w-sm text-xs text-foreground/70" role="status">
             {connectionHint}
-            {callProblem && <span className="mt-1 block text-amber-200">{callProblem}</span>}
+            {callProblem && <span className="mt-1 block text-warning">{callProblem}</span>}
           </p>
         )}
         {status === "connected" && (reconnecting || poorConnection) && (
           <span
             role="status"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-semibold text-amber-200"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-warning px-3 py-1 text-[11px] font-semibold text-warning"
           >
             <WifiOff className="h-3.5 w-3.5" />
             {reconnecting ? "Reconnecting…" : "Poor connection — audio may drop out"}
           </span>
         )}
         {turnConfigured === false && status !== "connected" && (
-          <p className="mt-1 max-w-xs text-[10px] text-white/45">
+          <p className="mt-1 max-w-xs text-[10px] text-foreground/45">
             No TURN relay configured: some Wi-Fi, VPN and mobile networks cannot connect calls.
           </p>
         )}
         {audioBlocked && (
           <button
             onClick={() => void playRemoteAudio()}
-            className="mt-3 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white backdrop-blur transition-transform active:scale-95"
+            className="mt-3 rounded-full bg-foreground/15 px-4 py-2 text-xs font-semibold text-foreground backdrop-blur transition-transform active:scale-95"
           >
             Tap to enable sound
           </button>
         )}
-        {hand && <p className="mt-2 text-xs text-yellow-300">✋ Hand raised</p>}
+        {hand && <p className="mt-2 text-xs text-warning">✋ Hand raised</p>}
       </div>
 
       {/* Local self-view PiP */}
       {cam && (
         <div
-          className="absolute right-4 z-20 h-40 w-28 rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black"
+          className="absolute right-4 z-20 h-40 w-28 rounded-2xl overflow-hidden border border-border shadow-2xl bg-media-bg"
           style={{ top: "calc(env(safe-area-inset-top) + 1rem)" }}
         >
           <video ref={localVideoRef} autoPlay playsInline muted className="h-full w-full object-cover scale-x-[-1]" />
-          <button onClick={flipCam} className="absolute bottom-1 right-1 h-7 w-7 rounded-full bg-black/60 grid place-items-center">
+          <button onClick={flipCam} className="absolute bottom-1 right-1 h-7 w-7 rounded-full bg-overlay/60 grid place-items-center">
             <SwitchCamera className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -739,7 +739,7 @@ function CallPage() {
             onClick={() => setEnhancedNC((value) => !value)}
             aria-pressed={enhancedNC}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-              enhancedNC ? "bg-white/15 text-white" : "bg-white/5 text-white/60"
+              enhancedNC ? "bg-foreground/15 text-foreground" : "bg-foreground/5 text-foreground/60"
             }`}
           >
             <Volume2 className="h-3.5 w-3.5" />
@@ -747,7 +747,7 @@ function CallPage() {
           </button>
         </div>
 
-        <div className="max-w-md mx-auto glass-strong rounded-3xl px-2 py-3 border border-white/10 flex items-center justify-between gap-1">
+        <div className="max-w-md mx-auto glass-strong rounded-3xl px-2 py-3 border border-divider flex items-center justify-between gap-1">
           <CtrlBtn active={!muted} on={<Mic />} off={<MicOff />} onClick={() => setMuted((m) => !m)} label={muted ? "Unmute" : "Mute"} />
           <CtrlBtn active={cam} on={<Video />} off={<VideoOff />} onClick={() => setCam((c) => !c)} label={cam ? "Video on" : "Video off"} />
           <CtrlBtn active={speaker} on={<Volume2 />} off={<Volume2 className="opacity-50" />} onClick={() => setSpeaker((s) => !s)} label="Speaker" />
@@ -756,7 +756,7 @@ function CallPage() {
           <button
             onClick={end}
             aria-label="End call"
-            className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-full bg-red-500 hover:bg-red-600 grid place-items-center shadow-lg shadow-red-500/40 transition-transform active:scale-95"
+            className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-full bg-danger hover:bg-danger grid place-items-center shadow-[var(--shadow-2)] transition-transform active:scale-95"
           >
             <PhoneOff className="h-6 w-6" />
           </button>
@@ -773,7 +773,7 @@ function CtrlBtn({ active, on, off, onClick, label }: { active: boolean; on: Rea
       onClick={onClick}
       aria-label={label}
       className={`h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full grid place-items-center [&_svg]:h-5 [&_svg]:w-5 transition-all active:scale-95 ${
-        active ? "bg-white/15 text-white" : "bg-white/5 text-white/60"
+        active ? "bg-foreground/15 text-foreground" : "bg-foreground/5 text-foreground/60"
       }`}
     >
       {active ? on : off}

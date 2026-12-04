@@ -93,10 +93,10 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
         side="bottom"
         // Above the full-screen call layer (z-[130]) — this menu used to open
         // behind the call, which read as a dead button.
-        className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-primary/20 bg-[#0b0714] px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-primary/20 bg-surface-2 px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
         <SheetHeader className="pb-3 pt-2 text-left">
-          <SheetTitle className="flex items-center gap-2 font-display text-2xl tracking-tight text-[#f2efe6]">
+          <SheetTitle className="flex items-center gap-2 font-display text-2xl tracking-tight text-foreground">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary">
               <Gamepad2 className="h-5 w-5" />
             </span>
@@ -139,7 +139,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
 
         {/* Active GAME BOT */}
         {bot.activeGame && (
-          <div className="mb-4 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-primary/[0.04]">
+          <div className="mb-4 overflow-hidden rounded-2xl border border-primary/30 bg-primary/[0.08]">
             {bot.activeGame.cover && (
               <div className="relative h-24 w-full overflow-hidden">
                 <img
@@ -150,7 +150,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                     (e.target as HTMLImageElement).style.display = "none";
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0714] via-[#0b0714]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
               </div>
             )}
             <div className="p-4 pt-3">
@@ -161,7 +161,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                     {bot.activeGame.name}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${bot.isPaused ? "bg-amber-300" : "bg-primary"}`} />
+                    <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${bot.isPaused ? "bg-warning" : "bg-primary"}`} />
                     {bot.isPaused ? "Paused" : "Playing"} ·{" "}
                     {gameBot.isHost ? "your game" : `${bot.hostName ?? "someone"}'s game`} ·{" "}
                     {bot.activeGame.players} players
@@ -236,7 +236,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
               .map((session) => (
                 <div
                   key={session.sessionId}
-                  className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-2"
+                  className="flex items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.03] p-2"
                 >
                   <Logo icon={session.game.icon} emoji={session.game.emoji} size="h-9 w-9" />
                   <span className="min-w-0 flex-1">
@@ -286,7 +286,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
               className={`shrink-0 rounded-full px-4 py-2 font-display text-sm font-semibold tracking-tight transition-colors ${
                 category === c.id
                   ? "bg-primary text-primary-foreground"
-                  : "bg-white/5 text-muted-foreground hover:bg-white/10"
+                  : "bg-foreground/5 text-muted-foreground hover:bg-foreground/10"
               }`}
             >
               <span className="mr-1.5">{c.icon}</span>
@@ -307,8 +307,8 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                 key={g.id}
                 type="button"
                 onClick={() => play(g)}
-                className={`group relative overflow-hidden rounded-2xl border bg-[#121216] text-left transition-all active:scale-[0.98] ${
-                  active ? "border-primary/70 ring-2 ring-primary/40" : "border-white/10 hover:border-primary/50"
+                className={`group relative overflow-hidden rounded-2xl border bg-surface text-left transition-all active:scale-[0.98] ${
+                  active ? "border-primary/70 ring-2 ring-primary/40" : "border-divider hover:border-primary/50"
                 }`}
               >
                 <div className="relative h-24 w-full overflow-hidden">
@@ -323,12 +323,12 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                       }}
                     />
                   ) : (
-                    <div className="game-cover-drift grid h-full w-full place-items-center bg-gradient-to-br from-primary/20 via-[#121216] to-primary/5">
+                    <div className="game-cover-drift grid h-full w-full place-items-center bg-gradient-to-br from-primary/20 via-surface to-primary/5">
                       <Logo icon={g.icon} emoji={g.emoji} size="h-12 w-12" text="text-2xl" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#121216] via-[#121216]/25 to-transparent" />
-                  <span className="absolute bottom-1.5 left-2 grid h-7 w-7 place-items-center overflow-hidden rounded-lg border border-primary/30 bg-[#0b0714]/85">
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/25 to-transparent" />
+                  <span className="absolute bottom-1.5 left-2 grid h-7 w-7 place-items-center overflow-hidden rounded-lg border border-primary/30 bg-surface-2/85">
                     <Logo icon={g.icon} emoji={g.emoji} size="h-7 w-7" />
                   </span>
                   {active && (

@@ -48,14 +48,14 @@ export function VoiceNoteBubble({
   return (
     <div
       className={`flex max-w-[75%] items-center gap-3 rounded-2xl px-3 py-2 ${
-        mine ? "bg-primary text-primary-foreground shadow-md" : "glass border border-white/10"
+        mine ? "bg-primary text-primary-foreground shadow-md" : "glass border border-divider"
       }`}
     >
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? "Pause voice note" : "Play voice note"}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/25"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-overlay/25"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </button>

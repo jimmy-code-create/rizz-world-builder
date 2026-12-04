@@ -185,11 +185,11 @@ export function BuiltinBotEmbeds({
       {templates.isLoading ? (
         <div className="mt-2 space-y-2" aria-busy="true">
           {[0, 1].map((row) => (
-            <div key={row} className="h-14 animate-pulse rounded-2xl bg-white/5" />
+            <div key={row} className="h-14 animate-pulse rounded-2xl bg-foreground/5" />
           ))}
         </div>
       ) : templates.data === null ? (
-        <p className="mt-2 flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-3 text-[11px] text-amber-100">
+        <p className="mt-2 flex items-start gap-2 rounded-2xl border border-warning bg-warning p-3 text-[11px] text-warning">
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Embeds for existing bots need the latest Supabase migration (bot_templates), then this
           section comes alive.
@@ -207,9 +207,9 @@ export function BuiltinBotEmbeds({
                   ? "Default wedding card"
                   : "Plain text";
             return (
-              <div key={bot.bot_id} className="rounded-2xl border border-white/10 glass p-3">
+              <div key={bot.bot_id} className="rounded-2xl border border-divider glass p-3">
                 <div className="flex min-h-11 items-center gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-[#c8ff3d]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground/5 text-primary">
                     <BotIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -224,7 +224,7 @@ export function BuiltinBotEmbeds({
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="h-11 shrink-0 border-white/10"
+                      className="h-11 shrink-0 border-divider"
                       aria-expanded={isEditing}
                       onClick={() => {
                         if (isEditing) closeEditor();
@@ -237,11 +237,11 @@ export function BuiltinBotEmbeds({
                 </div>
 
                 {isEditing && (
-                  <div className="mt-3 space-y-3 border-t border-white/10 pt-3">
+                  <div className="mt-3 space-y-3 border-t border-divider pt-3">
                     {loadingDraft || !draft ? (
                       <div className="space-y-2" aria-busy="true">
                         {[0, 1, 2].map((index) => (
-                          <div key={index} className="h-11 animate-pulse rounded-xl bg-white/5" />
+                          <div key={index} className="h-11 animate-pulse rounded-xl bg-foreground/5" />
                         ))}
                       </div>
                     ) : (
@@ -256,7 +256,7 @@ export function BuiltinBotEmbeds({
                             {templateVarsFor(bot.name).map((token) => (
                               <code
                                 key={token}
-                                className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-muted-foreground"
+                                className="rounded-full border border-divider bg-foreground/5 px-2 py-1 text-[11px] text-muted-foreground"
                               >
                                 {token}
                               </code>
@@ -274,7 +274,7 @@ export function BuiltinBotEmbeds({
                           {preview ? (
                             <Embed embed={preview} />
                           ) : (
-                            <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-muted-foreground">
+                            <p className="rounded-xl border border-divider bg-foreground/[0.03] p-3 text-xs text-muted-foreground">
                               Add a title, description or field to see the card.
                             </p>
                           )}
@@ -286,7 +286,7 @@ export function BuiltinBotEmbeds({
                             value={roomId || defaultRoomId || textRooms[0]?.id || ""}
                             onChange={(event) => setRoomId(event.target.value)}
                             aria-label="Test channel"
-                            className="h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-transparent px-2 text-sm text-foreground"
+                            className="h-11 min-w-0 flex-1 rounded-xl border border-divider bg-transparent px-2 text-sm text-foreground"
                           >
                             {textRooms.map((room) => (
                               <option key={room.id} value={room.id}>
@@ -308,7 +308,7 @@ export function BuiltinBotEmbeds({
                           <Button
                             type="button"
                             variant="outline"
-                            className="h-11 gap-1.5 border-white/10"
+                            className="h-11 gap-1.5 border-divider"
                             disabled={busy === "test"}
                             onClick={() => void sendTest(bot)}
                           >

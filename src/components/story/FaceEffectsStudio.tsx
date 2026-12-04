@@ -288,7 +288,8 @@ export function FaceEffectsStudio({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[130] flex flex-col bg-black"
+          data-immersive="true"
+          className="fixed inset-0 z-[130] flex flex-col bg-media-bg text-media-text"
           style={{ height: "100dvh" }}
         >
           <header
@@ -307,7 +308,7 @@ export function FaceEffectsStudio({
               {!stillSource && tracking.fps > 0 && (
                 <span
                   className={`rounded-full px-2 py-1 text-[10px] font-bold ${
-                    tracking.quality === "high" ? "bg-emerald-400/15 text-emerald-200" : "bg-amber-400/20 text-amber-100"
+                    tracking.quality === "high" ? "bg-success text-success" : "bg-warning text-warning"
                   }`}
                   title={tracking.quality === "low" ? "Lowering the render quality to hold the frame rate" : undefined}
                 >
@@ -328,7 +329,7 @@ export function FaceEffectsStudio({
           {/* 9:16 stage with the two stacked canvases. */}
           <div className="flex min-h-0 flex-1 items-center justify-center px-2">
             <div
-              className="relative h-full w-auto max-w-full overflow-hidden rounded-2xl border border-white/10"
+              className="relative h-full w-auto max-w-full overflow-hidden rounded-2xl border border-divider"
               style={{ aspectRatio: "9 / 16" }}
             >
               <video
@@ -359,21 +360,21 @@ export function FaceEffectsStudio({
               )}
 
               {(starting || cameraError) && !stillSource && (
-                <div className="absolute inset-0 grid place-items-center bg-black/70 p-6 text-center">
+                <div className="absolute inset-0 grid place-items-center bg-overlay/70 p-6 text-center">
                   {starting ? (
-                    <div className="flex flex-col items-center gap-2 text-white/80">
+                    <div className="flex flex-col items-center gap-2 text-foreground/80">
                       <Loader2 className="h-6 w-6 animate-spin" />
                       <p className="text-xs">Starting the camera…</p>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-3">
-                      <TriangleAlert className="h-7 w-7 text-amber-300" />
-                      <p className="text-sm text-white/90">{cameraError}</p>
+                      <TriangleAlert className="h-7 w-7 text-warning" />
+                      <p className="text-sm text-foreground/90">{cameraError}</p>
                       <div className="flex flex-wrap justify-center gap-2">
-                        <Button type="button" size="sm" variant="outline" className="border-white/20" onClick={() => void startStream(facing)}>
+                        <Button type="button" size="sm" variant="outline" className="border-border" onClick={() => void startStream(facing)}>
                           <RotateCcw className="h-4 w-4" /> Retry
                         </Button>
-                        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-white/20 px-3 text-xs font-semibold text-white">
+                        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground">
                           <ImageIcon className="h-4 w-4" /> Pick a photo
                           <input
                             type="file"
@@ -393,19 +394,19 @@ export function FaceEffectsStudio({
 
               {/* No face found: the hint the brief asks for, over an untouched frame. */}
               {effect && !faceFound && !starting && !cameraError && (
-                <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 rounded-xl bg-black/70 px-3 py-2 text-xs font-semibold text-white backdrop-blur">
-                  <ScanFace className="h-4 w-4 text-amber-300" /> No face found — showing the original image
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 rounded-xl bg-overlay/70 px-3 py-2 text-xs font-semibold text-foreground backdrop-blur">
+                  <ScanFace className="h-4 w-4 text-warning" /> No face found — showing the original image
                 </div>
               )}
 
               {effect?.unavailable && (
-                <div className="pointer-events-none absolute inset-x-3 top-3 rounded-xl bg-black/75 px-3 py-2 text-[11px] leading-snug text-amber-100 backdrop-blur">
+                <div className="pointer-events-none absolute inset-x-3 top-3 rounded-xl bg-overlay/75 px-3 py-2 text-[11px] leading-snug text-warning backdrop-blur">
                   {effect.unavailable}
                 </div>
               )}
 
               {tracking.note && (
-                <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-3 py-2 text-[11px] text-white/85 backdrop-blur">
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-overlay/75 px-3 py-2 text-[11px] text-foreground/85 backdrop-blur">
                   {tracking.note}
                 </div>
               )}
@@ -415,7 +416,7 @@ export function FaceEffectsStudio({
           {/* Intensity — every effect has one, live. */}
           <div className="shrink-0 px-4 pt-2">
             <div className="flex items-center gap-3">
-              <span className="text-[11px] font-semibold text-white/70">Intensity</span>
+              <span className="text-[11px] font-semibold text-foreground/70">Intensity</span>
               <Slider
                 value={[Math.round(intensity * 100)]}
                 min={0}
@@ -426,12 +427,12 @@ export function FaceEffectsStudio({
                 aria-label="Effect intensity"
                 className="flex-1"
               />
-              <span className="w-10 shrink-0 text-right text-[11px] font-bold tabular-nums text-white/80">
+              <span className="w-10 shrink-0 text-right text-[11px] font-bold tabular-nums text-foreground/80">
                 {Math.round(intensity * 100)}%
               </span>
             </div>
             {effect?.reactive && (
-              <p className="mt-1 text-[11px] text-white/60">
+              <p className="mt-1 text-[11px] text-foreground/60">
                 {effect.reactive.hint} · responding {Math.round(reactivity * 100)}%
               </p>
             )}
@@ -447,7 +448,7 @@ export function FaceEffectsStudio({
                   aria-pressed={category === group.id}
                   onClick={() => setCategory(group.id)}
                   className={`min-h-8 shrink-0 rounded-full px-3 text-[11px] font-semibold ${
-                    category === group.id ? "bg-white text-black" : "bg-white/10 text-white/75"
+                    category === group.id ? "bg-surface text-foreground" : "bg-foreground/10 text-foreground/75"
                   }`}
                 >
                   {group.label}
@@ -469,13 +470,13 @@ export function FaceEffectsStudio({
                     className={`flex w-[72px] shrink-0 flex-col items-center gap-1 rounded-2xl border p-1.5 transition ${
                       selected
                         ? "border-primary bg-primary/20"
-                        : "border-white/10 bg-white/[0.06]"
+                        : "border-divider bg-foreground/[0.06]"
                     }`}
                   >
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-black/40 text-xl">
+                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-overlay/40 text-xl">
                       {effectGlyph(item)}
                     </span>
-                    <span className="line-clamp-2 h-6 text-center text-[9px] font-semibold leading-tight text-white/85">
+                    <span className="line-clamp-2 h-6 text-center text-[9px] font-semibold leading-tight text-foreground/85">
                       {item.name}
                     </span>
                   </button>
@@ -488,7 +489,7 @@ export function FaceEffectsStudio({
             className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2 pt-1"
             style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
           >
-            <label className="inline-flex h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-full glass-strong px-3 text-[11px] font-semibold text-white">
+            <label className="inline-flex h-11 min-w-11 cursor-pointer items-center gap-1.5 rounded-full glass-strong px-3 text-[11px] font-semibold text-foreground">
               <ImageIcon className="h-4 w-4" /> Photo
               <input
                 type="file"
@@ -505,7 +506,7 @@ export function FaceEffectsStudio({
               onClick={() => void capture()}
               disabled={capturing || (!hasStreamedFrame && !stillSource)}
               aria-label="Use this frame"
-              className="grid h-16 w-16 place-items-center rounded-full border-4 border-white/25 bg-white text-black transition disabled:opacity-50"
+              className="grid h-16 w-16 place-items-center rounded-full border-4 border-border bg-surface text-foreground transition disabled:opacity-50"
             >
               {capturing ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
             </button>
@@ -515,7 +516,7 @@ export function FaceEffectsStudio({
                 setEffect(null);
                 setIntensity(0.6);
               }}
-              className="inline-flex h-11 min-w-11 items-center gap-1.5 rounded-full glass-strong px-3 text-[11px] font-semibold text-white"
+              className="inline-flex h-11 min-w-11 items-center gap-1.5 rounded-full glass-strong px-3 text-[11px] font-semibold text-foreground"
             >
               <Check className="h-4 w-4" /> None
             </button>

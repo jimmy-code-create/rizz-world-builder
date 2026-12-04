@@ -111,7 +111,7 @@ function JoinRealmPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg items-center justify-center px-4 py-10">
-      <section className="w-full rounded-3xl border border-white/10 glass-strong p-6 text-center shadow-lg">
+      <section className="w-full rounded-3xl border border-divider glass-strong p-6 text-center shadow-lg">
         <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to RIZZ
         </Link>
@@ -124,14 +124,14 @@ function JoinRealmPage() {
           <div className="py-5">
             <h1 className="font-display text-xl font-bold">Invite details are unavailable</h1>
             <p className="mt-2 text-sm text-muted-foreground">Try again in a moment, or ask for a fresh link.</p>
-            <Button variant="outline" className="glass mt-5 border-white/10" onClick={() => void invite.refetch()}>
+            <Button variant="outline" className="glass mt-5 border-divider" onClick={() => void invite.refetch()}>
               Try again
             </Button>
           </div>
         ) : preview?.realm_id ? (
           <>
             <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-md">
-              <Hash className="h-9 w-9 text-white" />
+              <Hash className="h-9 w-9 text-foreground" />
             </span>
             <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary">Realm invitation</p>
             <h1 className="mt-2 font-display text-2xl font-extrabold">{preview.realm_name ?? "A realm"}</h1>
@@ -175,7 +175,7 @@ function JoinRealmPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               {statusMessage ?? "This link isn't valid. Ask the realm owner for a new invite."}
             </p>
-            <Button asChild variant="outline" className="glass mt-5 border-white/10">
+            <Button asChild variant="outline" className="glass mt-5 border-divider">
               <Link to="/realms">Browse realms</Link>
             </Button>
           </div>

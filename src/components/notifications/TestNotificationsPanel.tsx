@@ -320,7 +320,7 @@ export function TestNotificationsPanel() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-6 flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-left text-xs text-muted-foreground hover:bg-white/[0.04]"
+        className="mt-6 flex w-full items-center justify-between gap-2 rounded-xl border border-divider bg-foreground/[0.02] px-4 py-3 text-left text-xs text-muted-foreground hover:bg-foreground/[0.04]"
       >
         <span className="flex items-center gap-1.5">
           <ShieldAlert className="h-4 w-4 text-muted-foreground" />
@@ -355,12 +355,12 @@ export function TestNotificationsPanel() {
 
           <div className="space-y-4 pt-2">
             {/* 1. Status readout */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Status readout</h3>
               <div className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">Notification permission</span>
-                  <span className={`monospace text-[10px] ${cn({ "text-destructive": permissionDenied, "text-emerald-400": status.permission === "granted" }) }`}>
+                  <span className={`monospace text-[10px] ${cn({ "text-destructive": permissionDenied, "text-success": status.permission === "granted" }) }`}>
                     {status.permission}
                   </span>
                 </div>
@@ -388,7 +388,7 @@ export function TestNotificationsPanel() {
             </section>
 
             {/* 2. Permission */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Permission</h3>
               <Button
                 onClick={async () => {
@@ -423,7 +423,7 @@ export function TestNotificationsPanel() {
             </section>
 
             {/* 3. In-app pill tests */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">In-app pill</h3>
               <p className="text-[11px] text-muted-foreground">Fires a pill via the same bridge the service worker uses.</p>
               <div className="grid grid-cols-2 gap-2">
@@ -454,7 +454,7 @@ export function TestNotificationsPanel() {
             </section>
 
             {/* 4. Sound + haptic */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Sound &amp; haptic</h3>
               <p className="text-[11px] text-muted-foreground">Taps resume the AudioContext (autoplay policy). Chime throttled 1.5s.</p>
               <div className="grid grid-cols-2 gap-2">
@@ -468,7 +468,7 @@ export function TestNotificationsPanel() {
             </section>
 
             {/* 5. OS notification tests */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">OS notification</h3>
               <p className="text-[11px] text-muted-foreground">Uses registration.showNotification with real tags, actions, deep link.</p>
               <div className="grid grid-cols-2 gap-2">
@@ -500,7 +500,7 @@ export function TestNotificationsPanel() {
             </section>
 
             {/* 6. Real push round-trip */}
-            <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+            <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Real push round-trip</h3>
               <p className="text-[11px] text-muted-foreground">Calls the existing send-push backend ({sendTestPush.name}) to your own subscription only.</p>
               <Button
@@ -528,7 +528,7 @@ export function TestNotificationsPanel() {
 
             {/* 7. Grouping preview */}
             {expanded && (
-              <section className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
+              <section className="rounded-xl border border-divider bg-foreground/[0.02] p-3 space-y-2">
                 <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Grouping preview</h3>
                 <p className="text-[11px] text-muted-foreground">Real aggregation on sample data — rendered here only, never in the real feed.</p>
                 <div className="grid grid-cols-2 gap-2 mb-2">
@@ -540,7 +540,7 @@ export function TestNotificationsPanel() {
                 </div>
                 <div className="space-y-1.5">
                   {Object.entries(groupingResults).map(([label, cards]) => (
-                    <div key={label} className="rounded-lg border border-white/10 bg-white/[0.03] p-2">
+                    <div key={label} className="rounded-lg border border-divider bg-foreground/[0.03] p-2">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] font-semibold">{label}</span>
                         <span className="text-[10px] text-muted-foreground">{cards.length} card{cards.length === 1 ? "" : "s"}</span>
@@ -555,7 +555,7 @@ export function TestNotificationsPanel() {
             )}
 
             {/* Log */}
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 max-h-48 overflow-y-auto">
+            <div className="rounded-xl border border-divider bg-foreground/[0.02] p-3 max-h-48 overflow-y-auto">
               <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">Test log</h3>
               <div className="space-y-1 text-[10px] text-muted-foreground font-mono">
                 {logs.map((line, index) => (
@@ -572,7 +572,7 @@ export function TestNotificationsPanel() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-2.5 text-sm text-muted-foreground hover:bg-white/[0.04]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-divider bg-foreground/[0.02] px-4 py-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.04]"
             >
               <X className="h-4 w-4" /> Close
             </button>

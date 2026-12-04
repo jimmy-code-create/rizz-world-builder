@@ -76,7 +76,7 @@ export function WallpaperSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="glass-strong rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
+        className="glass-strong rounded-t-3xl border-divider pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
       >
         <SheetTitle className="font-display text-lg">Chat wallpaper</SheetTitle>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -94,8 +94,8 @@ export function WallpaperSheet({
                 onClick={() => choosePreset(index)}
                 aria-label={isNone ? "No wallpaper" : `Wallpaper ${index + 1}`}
                 aria-pressed={active}
-                className={`relative grid h-20 place-items-center overflow-hidden rounded-2xl border bg-black/30 transition-transform active:scale-[0.98] ${
-                  active ? "border-primary ring-2 ring-primary/40" : "border-white/10"
+                className={`relative grid h-20 place-items-center overflow-hidden rounded-2xl border bg-overlay/30 transition-transform active:scale-[0.98] ${
+                  active ? "border-primary ring-2 ring-primary/40" : "border-divider"
                 }`}
                 style={isNone ? undefined : { backgroundImage: preset, backgroundRepeat: "no-repeat" }}
               >
@@ -121,16 +121,16 @@ export function WallpaperSheet({
           variant="outline"
           disabled={uploading}
           onClick={() => fileRef.current?.click()}
-          className="mt-3 w-full min-h-11 gap-2 border-white/10 bg-white/5"
+          className="mt-3 w-full min-h-11 gap-2 border-divider bg-foreground/5"
         >
           {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
           {uploading ? "Uploading…" : uploadedUrl ? "Replace uploaded background" : "Upload your own background"}
         </Button>
 
         {uploadedUrl && (
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-2">
+          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.04] p-2">
             <span
-              className="h-12 w-12 shrink-0 rounded-xl border border-white/10 bg-cover bg-center"
+              className="h-12 w-12 shrink-0 rounded-xl border border-divider bg-cover bg-center"
               style={{ backgroundImage: `url(${uploadedUrl})` }}
               aria-hidden="true"
             />

@@ -24,7 +24,7 @@ export function SettingsSubPage({
 
       <header className="flex items-center gap-3">
         {icon && (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-contrast">
             {icon}
           </span>
         )}
@@ -41,6 +41,6 @@ export function SettingsSubPage({
 
 export function SettingsCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`glass rounded-2xl border border-white/5 p-4 ${className}`}>{children}</section>
+    <section className={`rounded-2xl border border-divider bg-surface p-4 ${className}`}>{children}</section>
   );
 }

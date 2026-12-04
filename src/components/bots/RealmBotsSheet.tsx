@@ -114,22 +114,22 @@ export function RealmBotsSheet({
         {bots.isLoading ? (
           <div className="mt-5 space-y-2" aria-busy="true">
             {[0, 1, 2].map((row) => (
-              <div key={row} className="h-14 animate-pulse rounded-2xl bg-white/5" />
+              <div key={row} className="h-14 animate-pulse rounded-2xl bg-foreground/5" />
             ))}
           </div>
         ) : bots.isError ? (
-          <div role="alert" className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+          <div role="alert" className="mt-5 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
             <p className="flex items-center gap-2 font-semibold">
               <ShieldAlert className="h-4 w-4" /> Couldn&apos;t load this realm&apos;s bots
             </p>
-            <p className="mt-1 text-amber-100/85">
+            <p className="mt-1 text-warning">
               {(bots.error instanceof Error && bots.error.message) ||
                 "Apply the latest Supabase migration, then try again."}
             </p>
             <Button
               type="button"
               variant="outline"
-              className="mt-3 h-11 w-full border-amber-300/40 bg-transparent text-amber-100 hover:bg-amber-300/10"
+              className="mt-3 h-11 w-full border-warning bg-transparent text-warning hover:bg-warning"
               onClick={() => void bots.refetch()}
             >
               Retry
@@ -140,16 +140,16 @@ export function RealmBotsSheet({
             {/* Installed bots */}
             <section className="mt-5 space-y-2">
               {(bots.data?.bots ?? []).length === 0 && (
-                <p className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+                <p className="rounded-2xl border border-divider bg-foreground/5 p-3 text-xs text-muted-foreground">
                   No bots in this realm yet.
                 </p>
               )}
               {(bots.data?.bots ?? []).map((bot) => (
                 <div
                   key={bot.bot_id}
-                  className="flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 glass p-3"
+                  className="flex min-h-14 items-center gap-3 rounded-2xl border border-divider glass p-3"
                 >
-                  <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
+                  <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border">
                     <AvatarImage src={bot.avatar_url ?? undefined} alt="" />
                     <AvatarFallback className="bg-primary text-primary-foreground text-[11px] font-bold text-primary-foreground">
                       {bot.is_builtin ? <BotIcon className="h-4 w-4" aria-hidden="true" /> : bot.name.charAt(0).toUpperCase()}
@@ -177,7 +177,7 @@ export function RealmBotsSheet({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-9 px-2 text-rose-300"
+                      className="h-9 px-2 text-danger"
                       aria-label={`Remove ${bot.name} from this realm`}
                       disabled={busy === `remove:${bot.bot_id}`}
                       onClick={() =>
@@ -201,7 +201,7 @@ export function RealmBotsSheet({
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-12 w-full gap-2 glass border-white/10"
+                  className="h-12 w-full gap-2 glass border-divider"
                   onClick={() => setAdding((current) => !current)}
                 >
                   <Plus className="h-4 w-4" /> {adding ? "Close the directory" : "Add a bot"}
@@ -209,14 +209,14 @@ export function RealmBotsSheet({
                 {adding && (
                   <div className="mt-2 space-y-2">
                     {installable.length === 0 && (
-                      <p className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+                      <p className="rounded-2xl border border-divider bg-foreground/5 p-3 text-xs text-muted-foreground">
                         Every available bot is already here.
                       </p>
                     )}
                     {installable.map((bot) => (
                       <div
                         key={bot.bot_id}
-                        className="flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3"
+                        className="flex min-h-14 items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3"
                       >
                         <Avatar className="h-9 w-9 shrink-0">
                           <AvatarImage src={bot.avatar_url ?? undefined} alt="" />
@@ -251,7 +251,7 @@ export function RealmBotsSheet({
 
             {/* Owner-only: let everyone add bots */}
             {isOwner && (
-              <section className="mt-5 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 glass p-3">
+              <section className="mt-5 flex min-h-14 items-center gap-3 rounded-2xl border border-divider glass p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">Allow all members to add bots</p>
                   <p className="text-[11px] text-muted-foreground">
@@ -312,8 +312,8 @@ export function RealmBotsSheet({
                         onClick={() => setChannelKey(entry.key)}
                         className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
                           active
-                            ? "border-primary/50 bg-primary/15 text-foreground"
-                            : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+                            ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                            : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -337,7 +337,7 @@ export function RealmBotsSheet({
                             return (
                               <div
                                 key={command.id}
-                                className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2"
+                                className="flex min-h-12 items-center gap-3 rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2"
                               >
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate font-mono text-xs font-semibold">/{command.name}</p>

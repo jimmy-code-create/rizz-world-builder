@@ -94,7 +94,7 @@ function Grid({
           aria-label={locked ? `${entry.label} — animated with Purify` : entry.label}
           title={`${entry.label} — ${entry.shortcode}${locked ? " · animated with Purify" : ""}`}
           onClick={() => onPick(entry.shortcode)}
-          className="relative grid aspect-square min-h-9 place-items-center rounded-lg transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+          className="relative grid aspect-square min-h-9 place-items-center rounded-lg transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
         >
           <CatEmoji
             name={entry.name as CatEmojiName}
@@ -104,7 +104,7 @@ function Grid({
           {locked ? (
             <span
               aria-hidden="true"
-              className="absolute right-0.5 top-0.5 grid h-3 w-3 place-items-center rounded-full border border-white/10 bg-black/70 text-primary"
+              className="absolute right-0.5 top-0.5 grid h-3 w-3 place-items-center rounded-full border border-divider bg-overlay/70 text-primary"
             >
               <Lock className="h-[7px] w-[7px]" />
             </span>
@@ -169,7 +169,7 @@ export function RizzEmojiPanel({
           placeholder="Search the RIZZ pack"
           aria-label="Search RIZZ emoji"
           autoFocus={autoFocus}
-          className={cn("glass border-white/10 pl-8", compact ? "h-8 text-xs" : "h-9 text-sm")}
+          className={cn("glass border-divider pl-8", compact ? "h-8 text-xs" : "h-9 text-sm")}
         />
       </div>
 
@@ -194,7 +194,7 @@ export function RizzEmojiPanel({
           </p>
         )}
         {locked && !compact ? (
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2 py-1.5 text-[10px] leading-tight text-muted-foreground">
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-lg border border-divider bg-foreground/[0.03] px-2 py-1.5 text-[10px] leading-tight text-muted-foreground">
             <Lock className="h-2.5 w-2.5 shrink-0 text-primary" aria-hidden="true" />
             <span>Animated faces are a Purify perk. Still faces stay free.</span>
             <button
@@ -244,9 +244,9 @@ export function RizzEmojiTrigger({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className="w-[19rem] border-white/10 bg-card p-2.5 shadow-xl"
+        className="w-[19rem] border-divider bg-card p-2.5 shadow-xl"
       >
-        <div className="mb-2 flex items-center gap-2 border-b border-white/5 pb-2">
+        <div className="mb-2 flex items-center gap-2 border-b border-divider pb-2">
           <CatEmoji name="cat_happy" size={22} animate="hover" />
           <p className="font-display text-xs font-bold">RIZZ emoji</p>
         </div>

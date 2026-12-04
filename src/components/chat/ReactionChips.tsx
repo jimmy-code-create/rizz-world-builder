@@ -219,7 +219,7 @@ function ReactionChip({
       className={`relative flex h-[26px] max-w-full shrink-0 select-none items-center gap-1 rounded-full border px-2 leading-none transition-colors after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         mine
           ? "border-primary/50 bg-primary/[0.14] text-primary hover:border-primary/70 hover:bg-primary/[0.20]"
-          : "border-white/10 bg-white/[0.06] text-[#dbdee1] hover:border-white/20 hover:bg-white/[0.10]"
+          : "border-divider bg-foreground/[0.06] text-muted-foreground hover:border-border hover:bg-foreground/[0.10]"
       } ${glowing ? "ring-1 ring-primary/40" : ""}`}
     >
       <span className="text-[14px]" aria-hidden="true">
@@ -280,9 +280,9 @@ function ReactorsSheet({
       <SheetContent
         side="bottom"
         hideClose
-        className="glass-strong z-[110] max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        className="glass-strong z-[110] max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-divider pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+        <div className="flex items-center justify-between border-b border-divider pb-2">
           <SheetTitle className="font-display text-lg">Reactions</SheetTitle>
           <SheetClose asChild>
             <CloseButton />
@@ -326,7 +326,7 @@ function ReactorsSheet({
                             void onToggle(group.emoji).then(() => setRemovingKey(null));
                           }}
                           disabled={removingKey === `${group.emoji}:${userId}`}
-                          className="ml-auto rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground disabled:opacity-60"
+                          className="ml-auto rounded-xl border border-divider px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-60"
                         >
                           {removingKey === `${group.emoji}:${userId}` ? "Removing…" : "Remove"}
                         </button>
@@ -427,7 +427,7 @@ export function ReactionChips({
               transition={{ type: "spring", stiffness: 620, damping: 20 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setSheetOpen(true)}
-              className="relative flex h-[26px] shrink-0 select-none items-center rounded-full border border-white/10 bg-white/[0.06] px-2 text-[11px] font-bold tabular-nums leading-none text-[#dbdee1] transition-colors hover:border-white/20 hover:bg-white/[0.10] after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="relative flex h-[26px] shrink-0 select-none items-center rounded-full border border-divider bg-foreground/[0.06] px-2 text-[11px] font-bold tabular-nums leading-none text-muted-foreground transition-colors hover:border-border hover:bg-foreground/[0.10] after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-[''] focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               +{overflow}
             </motion.button>

@@ -10,11 +10,11 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const VARIANT_CLASS: Record<NonNullable<IconButtonProps["variant"]>, string> = {
-  ghost: "bg-transparent text-[var(--brand-paper,#f4f1e7)] hover:bg-[var(--brand-ink-3,#1c1c1f)] hover:text-white",
-  surface: "bg-[var(--brand-ink-2,#131315)] border border-[var(--brand-line,rgba(244,241,231,0.13))] text-[var(--brand-paper,#f4f1e7)] hover:bg-[var(--brand-ink-3,#1c1c1f)]",
-  accent: "bg-[var(--brand-signal,#c8ff3d)] text-[var(--brand-signal-ink,#0a0a0b)] font-bold hover:brightness-105 active:scale-95",
-  outline: "bg-transparent border border-[var(--brand-line,rgba(244,241,231,0.13))] text-[var(--brand-paper,#f4f1e7)] hover:bg-[var(--brand-ink-3,#1c1c1f)]",
-  danger: "bg-[var(--brand-ink-2,#131315)] border border-[#ff6a55]/40 text-[#ff6a55] hover:bg-[#ff6a55]/15",
+  ghost: "bg-transparent text-foreground hover:bg-surface-2 hover:text-foreground",
+  surface: "bg-surface border border-divider text-foreground hover:bg-surface-2",
+  accent: "bg-primary text-primary-contrast font-bold hover:brightness-105 active:scale-95",
+  outline: "bg-transparent border border-divider text-foreground hover:bg-surface-2",
+  danger: "bg-surface border border-danger/40 text-danger hover:bg-danger/15",
 };
 
 /**
@@ -35,7 +35,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         disabled={disabled}
         className={cn(
           "relative grid place-items-center rounded-lg transition-colors select-none",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-signal,#c8ff3d)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-ink,#0a0a0b)]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]",
           "disabled:opacity-40 disabled:pointer-events-none",
           "[&>svg]:block [&>svg]:m-0 shrink-0",
           // Ensures 44px minimum tap target even when visual box is smaller

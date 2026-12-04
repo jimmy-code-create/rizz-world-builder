@@ -274,9 +274,9 @@ export function StoriesStrip() {
                 className={`relative h-16 w-16 rounded-full p-[2.5px] transition-transform hover:scale-105 active:scale-95 flex items-center justify-center ${
                   myStories.length > 0
                     ? myHasUnseen
-                      ? "bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] shadow-[0_0_12px_rgba(220,39,67,0.35)]"
-                      : "border-2 border-white/25"
-                    : "border-2 border-dashed border-white/20 hover:border-primary/60"
+                      ? "bg-primary"
+                      : "border-2 border-border"
+                    : "border-2 border-dashed border-border hover:border-primary/60"
                 }`}
                 aria-label={myStories.length > 0 ? "View your story" : "Add to your story"}
               >
@@ -308,8 +308,8 @@ export function StoriesStrip() {
           {loading &&
             [0, 1, 2].map((index) => (
               <div key={index} className="flex shrink-0 flex-col items-center gap-1.5">
-                <div className="h-16 w-16 animate-pulse rounded-full bg-white/10" />
-                <div className="h-2.5 w-12 animate-pulse rounded-full bg-white/10" />
+                <div className="h-16 w-16 animate-pulse rounded-full bg-foreground/10" />
+                <div className="h-2.5 w-12 animate-pulse rounded-full bg-foreground/10" />
               </div>
             ))}
 
@@ -332,8 +332,8 @@ export function StoriesStrip() {
                 <div
                   className={`relative h-16 w-16 rounded-full p-[2.5px] ${
                     unseen
-                      ? "bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] shadow-[0_0_14px_rgba(220,39,67,0.3)]"
-                      : "border-2 border-white/20"
+                      ? "bg-primary"
+                      : "border-2 border-border"
                   }`}
                 >
                   <Avatar className="h-full w-full ring-2 ring-background">
@@ -343,8 +343,8 @@ export function StoriesStrip() {
                     </AvatarFallback>
                   </Avatar>
                   {story.like_count > 0 && (
-                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex items-center gap-0.5 rounded-full border border-black/40 bg-black/80 px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm">
-                      <Heart className="h-2.5 w-2.5 fill-rose-500 text-rose-500" />
+                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex items-center gap-0.5 rounded-full border border-divider bg-overlay/80 px-1.5 py-0.5 text-[9px] font-bold text-media-text shadow-sm">
+                      <Heart className="h-2.5 w-2.5 fill-danger text-danger" />
                       {story.like_count}
                     </span>
                   )}
@@ -552,11 +552,12 @@ function StoryViewer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95"
+          data-immersive="true"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-overlay/95 text-media-text"
           onClick={onClose}
         >
           <div
-            className="relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#090710]"
+            className="relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-2"
             style={{
               paddingTop: "env(safe-area-inset-top, 0px)",
               paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -565,9 +566,9 @@ function StoryViewer({
           >
             <div className="absolute left-4 right-4 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 flex gap-1">
               {group.map((_, index) => (
-                <div key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
+                <div key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/20">
                   <div
-                    className={`h-full bg-white transition-all ${
+                    className={`h-full bg-surface transition-all ${
                       index < idx ? "w-full" : index === idx ? "w-full animate-[progress_5s_linear]" : "w-0"
                     }`}
                     style={{ animationPlayState: paused ? "paused" : "running" }}
@@ -582,11 +583,11 @@ function StoryViewer({
                 onClose();
               }}
               aria-label="Close story"
-              className="absolute right-3 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 bg-black/55 backdrop-blur-md"
+              className="absolute right-3 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 bg-overlay/55 backdrop-blur-md"
             />
 
-            <div className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 flex items-center gap-2 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-md">
-              <Avatar className="h-7 w-7 ring-1 ring-white/35">
+            <div className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 flex items-center gap-2 rounded-full bg-overlay/45 px-2 py-1.5 backdrop-blur-md">
+              <Avatar className="h-7 w-7 ring-1 ring-border">
                 <AvatarImage src={story.author?.avatar_url ?? undefined} />
                 <AvatarFallback>{(story.author?.username ?? "?").charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
@@ -598,17 +599,17 @@ function StoryViewer({
                 @{story.author?.username}
               </Link>
               {story.visibility === "close_friends" && (
-                <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                <span className="rounded-full bg-success px-2 py-0.5 text-[10px] font-bold text-success">
                   Close friends
                 </span>
               )}
               {story.visibility === "followers" && (
-                <span className="rounded-full bg-sky-500/25 px-2 py-0.5 text-[10px] font-bold text-sky-300">
+                <span className="rounded-full bg-info px-2 py-0.5 text-[10px] font-bold text-info">
                   Followers
                 </span>
               )}
               {story.visibility === "following" && (
-                <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                <span className="rounded-full bg-warning px-2 py-0.5 text-[10px] font-bold text-warning">
                   Following only
                 </span>
               )}
@@ -622,14 +623,14 @@ function StoryViewer({
                   setViewersOpen(true);
                 }}
                 aria-label="See story viewers and likes"
-                className="absolute right-16 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 inline-flex h-11 items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-3 text-xs text-white backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="absolute right-16 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 inline-flex h-11 items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-3 text-xs text-foreground backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Eye className="h-4 w-4" /> {story.like_count > 0 ? `${story.like_count} ❤` : "Viewers"}
               </button>
             )}
 
             <div
-              className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black/65 pt-10"
+              className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-overlay/65 pt-10"
               onPointerDown={(event) => {
                 if ((event.target as HTMLElement).closest("button, a, input")) return;
                 pressStart.current = { x: event.clientX, y: event.clientY };
@@ -721,14 +722,14 @@ function StoryViewer({
                     className="pointer-events-none absolute grid place-items-center"
                     aria-hidden="true"
                   >
-                    <Heart className="h-24 w-24 fill-primary text-primary drop-shadow-[0_0_24px_rgba(255,65,150,0.65)]" />
+                    <Heart className="h-24 w-24 fill-primary text-primary" />
                   </motion.span>
                 )}
               </AnimatePresence>
             </div>
 
             {story.caption && (
-              <p className="max-h-24 overflow-y-auto border-t border-white/[0.06] px-4 py-2.5 text-center text-sm leading-snug text-white/90">
+              <p className="max-h-24 overflow-y-auto border-t border-divider px-4 py-2.5 text-center text-sm leading-snug text-foreground/90">
                 {renderCaptionWithTags(story.caption).map((part, index) =>
                   part.mentionToken ? (
                     <span key={index} className="mention-highlight font-medium">
@@ -765,7 +766,7 @@ function StoryViewer({
             />
 
             <Dialog open={viewersOpen} onOpenChange={setViewersOpen}>
-              <DialogContent className="glass-strong z-[140] border-white/10">
+              <DialogContent className="glass-strong z-[140] border-divider">
                 <DialogTitle>Story insights</DialogTitle>
                 <div className="flex items-center gap-4 pb-1">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
@@ -776,12 +777,12 @@ function StoryViewer({
                   </span>
                 </div>
                 {reactorCounts.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-white/[0.06] px-2.5 py-2">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-foreground/[0.06] px-2.5 py-2">
                     <span className="mr-0.5 text-xs font-semibold text-muted-foreground">Reactions</span>
                     {reactorCounts.map(([emoji, count]) => (
                       <span
                         key={emoji}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5"
+                        className="inline-flex items-center gap-1 rounded-full bg-foreground/10 px-2 py-0.5"
                       >
                         <span className="text-sm leading-none" aria-hidden>
                           {emoji}

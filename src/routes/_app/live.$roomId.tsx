@@ -44,12 +44,12 @@ function LiveRoomPage() {
 
   return (
     <div className="mx-auto flex min-h-[62dvh] w-full max-w-md flex-col items-center justify-center gap-4 px-5 py-10 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-[1.4rem] border border-primary/30 bg-[radial-gradient(130%_120%_at_30%_0%,rgba(201,255,61,0.2),transparent_62%),linear-gradient(158deg,#171d0b,#0a0a0b)] text-primary shadow-[0_14px_34px_-18px_rgba(201,255,61,0.65)]">
+      <span className="grid h-16 w-16 place-items-center rounded-[1.4rem] border border-primary/30 bg-primary/10 text-primary shadow-[var(--shadow-1)]">
         <RizzLiveIcon className="h-8 w-8" />
       </span>
 
       <div>
-        <h1 className="font-display text-2xl text-white">
+        <h1 className="font-display text-2xl text-foreground">
           {state === "joined"
             ? watching
               ? "You're watching live"

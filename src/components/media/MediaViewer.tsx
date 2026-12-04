@@ -190,7 +190,8 @@ export function MediaViewer({
         role="dialog"
         aria-modal="true"
         aria-label="Media viewer"
-        className="fixed inset-0 z-[95] flex items-center justify-center bg-black transition-colors"
+        data-immersive="true"
+        className="fixed inset-0 z-[95] flex items-center justify-center bg-media-bg text-media-text transition-colors"
         style={{ opacity: dragY > 0 ? Math.max(0.4, 1 - dragY / 400) : 1 }}
       >
         <div
@@ -218,7 +219,7 @@ export function MediaViewer({
         <CloseButton
           onClick={onClose}
           aria-label="Close media viewer"
-          className="absolute right-3 z-10 bg-white/10 text-white backdrop-blur-md hover:bg-white/25"
+          className="absolute right-3 z-10 bg-foreground/10 text-foreground backdrop-blur-md hover:bg-foreground/25"
           style={{ top: "max(env(safe-area-inset-top, 0px), 0.75rem)" }}
         />
       </div>

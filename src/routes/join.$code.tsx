@@ -118,7 +118,7 @@ function JoinPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg items-center justify-center px-4 py-10">
-      <section className="w-full rounded-3xl border border-white/10 bg-card/80 p-6 text-center shadow-lg backdrop-blur-xl">
+      <section className="w-full rounded-3xl border border-divider bg-card/80 p-6 text-center shadow-lg backdrop-blur-xl">
         <Link to="/feed" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to RIZZ
         </Link>

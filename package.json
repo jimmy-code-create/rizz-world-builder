@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "i18n:check": "node scripts/i18n-check.mjs",
     "arcade:check": "bun scripts/arcade-check.ts",
-    "games:render": "bun scripts/games-render-check.tsx"
+    "games:render": "bun scripts/games-render-check.tsx",
+    "check:theme": "node scripts/check-theme-colors.mjs && node scripts/check-theme-contrast.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.62.5",

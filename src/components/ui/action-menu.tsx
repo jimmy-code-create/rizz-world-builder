@@ -94,7 +94,7 @@ export function ActionMenu({
         showClose={true}
         className={cn("p-4 sm:p-5", className)}
       >
-        <div className="flex flex-col divide-y divide-[var(--brand-line,rgba(244,241,231,0.08))]">
+        <div className="flex flex-col divide-y divide-[var(--divider)]">
           {items.map((item) => {
             const isConfirming = confirmingId === item.id;
             const isDanger = item.destructive;
@@ -107,13 +107,13 @@ export function ActionMenu({
                 onClick={() => handleSelect(item)}
                 className={cn(
                   "group flex min-h-[48px] w-full items-center justify-between gap-3 px-3 py-3 text-left rounded-xl transition-colors select-none",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-signal,#c8ff3d)]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                   "disabled:opacity-40 disabled:pointer-events-none",
                   isDanger
                     ? isConfirming
-                      ? "bg-[#ff6a55]/20 text-[#ff6a55] font-bold"
-                      : "text-[#ff6a55] hover:bg-[#ff6a55]/10"
-                    : "text-[var(--brand-paper,#f4f1e7)] hover:bg-[var(--brand-ink-3,#1c1c1f)]",
+                      ? "bg-danger/20 text-danger font-bold"
+                      : "text-danger hover:bg-danger/10"
+                    : "text-foreground hover:bg-surface-2",
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -121,7 +121,7 @@ export function ActionMenu({
                     <span
                       className={cn(
                         "grid h-6 w-6 place-items-center shrink-0 [&>svg]:block [&>svg]:m-0",
-                        isDanger ? "text-[#ff6a55]" : "text-[var(--brand-paper-dim,#a9a69c)] group-hover:text-white",
+                        isDanger ? "text-danger" : "text-muted-foreground group-hover:text-foreground",
                       )}
                     >
                       {item.icon}
@@ -133,7 +133,7 @@ export function ActionMenu({
                 </div>
 
                 {isConfirming && (
-                  <span className="text-[11px] font-bold text-[#ff6a55] flex items-center gap-1 shrink-0">
+                  <span className="text-[11px] font-bold text-danger flex items-center gap-1 shrink-0">
                     <AlertTriangle className="h-3.5 w-3.5" /> Tap again
                   </span>
                 )}

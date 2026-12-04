@@ -762,7 +762,7 @@ export function AvatarModel3D({
             </p>
             <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
               It belongs at{" "}
-              <code className="rounded bg-white/[0.06] px-1 font-mono text-[10.5px]">
+              <code className="rounded bg-foreground/[0.06] px-1 font-mono text-[10.5px]">
                 public/models/avatar.glb
               </code>
               .

@@ -1596,7 +1596,7 @@ function DMPage() {
           <div
             aria-hidden="true"
             onClick={() => setOpenMsg(null)}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[5px]"
+            className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
           />
         )}
         <header className="chat-header chat-header--dm">
@@ -1633,7 +1633,7 @@ function DMPage() {
                 <span className="relative inline-flex h-[34px] w-[34px] shrink-0">
                   <Avatar className="h-[34px] w-[34px] border-0 shadow-none ring-0">
                     <AvatarImage src={other.data?.avatar_url ?? undefined} />
-                    <AvatarFallback className="bg-[#2c2d35] text-[#f2efe6] font-semibold text-xs">
+                    <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
                       {(other.data?.username ?? "?").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -1747,7 +1747,7 @@ function DMPage() {
                 <DropdownMenuContent
                   align="end"
                   sideOffset={8}
-                  className="glass-strong min-w-[14rem] rounded-2xl border-white/10 p-2"
+                  className="glass-strong min-w-[14rem] rounded-2xl border-divider p-2"
                 >
                   <DropdownMenuItem
                     onSelect={() => setSearchOpen(true)}
@@ -1765,7 +1765,7 @@ function DMPage() {
                         }
                         className="gap-3 rounded-xl px-4 py-3"
                       >
-                        <Phone className="h-5 w-5 text-emerald-300" aria-hidden="true" />
+                        <Phone className="h-5 w-5 text-success" aria-hidden="true" />
                         <span>Join call in progress</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="my-1" />
@@ -1882,7 +1882,7 @@ function DMPage() {
                     placeholder="Search loaded messages…"
                     aria-label="Search messages"
                     autoComplete="off"
-                    className="glass h-10 border-white/10"
+                    className="glass h-10 border-divider"
                   />
                   <CloseButton
                     onClick={() => {
@@ -2097,7 +2097,7 @@ function DMPage() {
                       ))}
                       {startsGroup && !deliveryStatus && (
                         <div className="flex w-full justify-center py-0.5">
-                          <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          <span className="rounded-full bg-overlay/20 px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                             {new Date(m.created_at).toLocaleTimeString([], {
                               hour: "numeric",
                               minute: "2-digit",
@@ -2358,7 +2358,7 @@ function DMPage() {
                                   e.stopPropagation();
                                   jumpToMessage(String(quotedMessageId));
                                 }}
-                                className="mb-1 flex w-fit max-w-full items-center gap-1 self-start border-l-2 border-white/25 pl-2 text-[11px] text-muted-foreground line-clamp-2"
+                                className="mb-1 flex w-fit max-w-full items-center gap-1 self-start border-l-2 border-border pl-2 text-[11px] text-muted-foreground line-clamp-2"
                               >
                                 <CornerUpLeft className="h-3 w-3 shrink-0" /> {quote}
                               </span>
@@ -2412,7 +2412,7 @@ function DMPage() {
                                               to="/u/$username"
                                               params={{ username: p.mention }}
                                               onClick={(e) => e.stopPropagation()}
-                                              className={`mention-highlight font-medium ${mine ? "underline decoration-white/60" : "hover:underline"}`}
+                                              className={`mention-highlight font-medium ${mine ? "underline decoration-media-text/60" : "hover:underline"}`}
                                             >
                                               {p.text}
                                             </Link>
@@ -2462,7 +2462,7 @@ function DMPage() {
                             })
                           }
                           disabled={sendingMessage}
-                          className="text-[10px] text-amber-200/80 hover:text-amber-100"
+                          className="text-[10px] text-warning hover:text-warning"
                         >
                           Retry
                         </button>
@@ -2522,7 +2522,7 @@ function DMPage() {
         {showJump && (
           <button
             onClick={() => endRef.current?.scrollIntoView({ behavior: "smooth" })}
-            className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 z-30 grid h-11 w-11 place-items-center rounded-full chat-bar border border-white/10 shadow-sm active:scale-95"
+            className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 z-30 grid h-11 w-11 place-items-center rounded-full chat-bar border border-divider shadow-sm active:scale-95"
             aria-label="Scroll to latest"
           >
             <ArrowDown className="h-4 w-4" />

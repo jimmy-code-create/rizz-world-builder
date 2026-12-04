@@ -195,7 +195,7 @@ export function BulkReelUploader({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass-strong max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-divider px-6 py-4">
           <div>
             <DialogTitle className="text-xl font-display">Bulk Upload Reels</DialogTitle>
             <p className="text-sm text-muted-foreground mt-1">Upload up to 100 videos at once</p>
@@ -243,7 +243,7 @@ export function BulkReelUploader({
                     Total: <strong className="text-foreground">{videos.length}</strong>
                   </span>
                   {successCount > 0 && (
-                    <span className="text-emerald-400">
+                    <span className="text-success">
                       Uploaded: <strong>{successCount}</strong>
                     </span>
                   )}
@@ -276,12 +276,12 @@ export function BulkReelUploader({
                   {videos.map((video, index) => (
                     <div
                       key={video.id}
-                      className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                      className="rounded-xl border border-divider bg-foreground/[0.02] p-4"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-foreground/5 flex items-center justify-center">
                           {video.status === "success" ? (
-                            <Check className="h-5 w-5 text-emerald-400" />
+                            <Check className="h-5 w-5 text-success" />
                           ) : video.status === "error" ? (
                             <X className="h-5 w-5 text-destructive" />
                           ) : video.status === "uploading" ? (
@@ -323,7 +323,7 @@ export function BulkReelUploader({
                           )}
 
                           {video.status === "success" && (
-                            <p className="text-xs text-emerald-400 mt-1">Uploaded successfully</p>
+                            <p className="text-xs text-success mt-1">Uploaded successfully</p>
                           )}
                         </div>
                       </div>
@@ -345,7 +345,7 @@ export function BulkReelUploader({
         </div>
 
         {videos.length > 0 && (
-          <div className="border-t border-white/10 px-6 py-4 flex gap-3">
+          <div className="border-t border-divider px-6 py-4 flex gap-3">
             <Button
               onClick={onOpenChange.bind(null, false)}
               variant="outline"

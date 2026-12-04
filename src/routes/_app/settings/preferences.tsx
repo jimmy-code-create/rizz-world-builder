@@ -71,14 +71,14 @@ function PreferencesSettingsPage() {
             <Label htmlFor="mention-highlight-color" className="text-sm font-medium">{t("pref_mention_color")}</Label>
             <p className="mt-0.5 text-xs text-muted-foreground">{t("pref_mention_color_desc")}</p>
           </div>
-          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+          <label className="flex items-center gap-2 rounded-xl border border-divider bg-foreground/[0.04] px-3 py-2">
             {/* The preview uses the exact chip recipe the chats use, so what you
                 pick here is what you get in DMs, groups and realms. */}
             <span
               className="rounded px-1.5 py-0.5 text-sm font-medium"
               style={{
-                color: `color-mix(in srgb, ${prefs.mentionColor} 24%, #ffffff)`,
-                backgroundColor: `color-mix(in srgb, ${prefs.mentionColor} 72%, #0b0b0c)`,
+                color: `color-mix(in srgb, ${prefs.mentionColor} 24%, var(--text))`,
+                backgroundColor: `color-mix(in srgb, ${prefs.mentionColor} 72%, var(--bg))`,
               }}
             >
               @mention
@@ -113,13 +113,13 @@ function PreferencesSettingsPage() {
                 aria-pressed={active}
                 className={`flex min-h-9 items-center gap-2 rounded-lg border px-2 text-xs font-medium transition-colors ${
                   active
-                    ? "border-primary/60 bg-primary/10 text-foreground"
-                    : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                    ? "border-primary/60 bg-primary/10 text-primary-contrast"
+                    : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 rounded-full border border-white/20"
+                  className="h-3.5 w-3.5 rounded-full border border-border"
                   style={{ background: preset.value }}
                 />
                 {preset.label}
@@ -163,10 +163,10 @@ function PreferencesSettingsPage() {
           {/* A number alone means nothing here, so the preview is an actual
               message bubble rendered with the live --emoji-scale variable. */}
           <div className="mt-2 flex items-end gap-2" aria-hidden="true">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-[9px] font-bold text-muted-foreground">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-divider bg-foreground/[0.06] text-[9px] font-bold text-muted-foreground">
               You
             </span>
-            <span className="rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.05] px-3 py-2 text-[13px] leading-none text-foreground">
+            <span className="rounded-2xl rounded-bl-md border border-divider bg-foreground/[0.05] px-3 py-2 text-[13px] leading-none text-foreground">
               this set is{" "}
               <span
                 className="inline-block align-[-0.15em] leading-none"
@@ -196,7 +196,7 @@ function PreferencesSettingsPage() {
           <select
             value={["auto", "en", "fr"].includes(prefs.language) ? prefs.language : "auto"}
             onChange={(e) => updatePref("language", e.target.value)}
-            className="mt-1 w-full rounded-xl border border-white/10 glass bg-transparent px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-xl border border-divider glass bg-transparent px-3 py-2 text-sm"
           >
             <option value="auto">{t("language_auto")}</option>
             <option value="en">{t("language_english")}</option>

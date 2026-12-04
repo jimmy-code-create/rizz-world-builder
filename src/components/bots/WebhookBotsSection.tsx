@@ -116,7 +116,7 @@ export function WebhookBotsSection({
       </p>
 
       {/* Create */}
-      <div className="mt-2 space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+      <div className="mt-2 space-y-2 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <Input
             value={name}
@@ -151,9 +151,9 @@ export function WebhookBotsSection({
           const secret = revealed[bot.id];
           const url = secret ? webhookUrlFor(bot.id, secret) : null;
           return (
-            <div key={bot.id} className="rounded-2xl border border-white/10 glass space-y-2 p-3">
+            <div key={bot.id} className="rounded-2xl border border-divider glass space-y-2 p-3">
               <div className="flex min-h-11 items-center gap-3">
-                <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
+                <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border">
                   <AvatarImage src={bot.avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-primary text-primary-foreground text-[11px] font-bold">
                     {bot.name.charAt(0).toUpperCase()}
@@ -189,7 +189,7 @@ export function WebhookBotsSection({
                       .catch((error: Error) => toast.error(error.message));
                   }}
                   aria-label={`Channel for ${bot.name}`}
-                  className="h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-transparent px-2 text-sm text-foreground"
+                  className="h-11 min-w-0 flex-1 rounded-xl border border-divider bg-transparent px-2 text-sm text-foreground"
                 >
                   <option value="">#{realmName} (main)</option>
                   {textRooms.map((room) => (
@@ -200,13 +200,13 @@ export function WebhookBotsSection({
 
               {/* One-time secret */}
               {url ? (
-                <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-2.5">
-                  <p className="flex items-start gap-1.5 text-[11px] font-semibold text-amber-100">
+                <div className="rounded-xl border border-warning bg-warning p-2.5">
+                  <p className="flex items-start gap-1.5 text-[11px] font-semibold text-warning">
                     <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     Copy it now — this URL is shown once. Keep it secret.
                   </p>
                   <div className="mt-1.5 flex items-center gap-1.5">
-                    <code className="min-w-0 flex-1 truncate rounded-lg bg-black/40 px-2 py-2 font-mono text-[11px] text-foreground">
+                    <code className="min-w-0 flex-1 truncate rounded-lg bg-surface-2 px-2 py-2 font-mono text-[11px] text-foreground">
                       {url}
                     </code>
                     <Button
@@ -247,7 +247,7 @@ export function WebhookBotsSection({
                     setPendingAction({ kind: "revoke", botId: bot.id, botName: bot.name })
                   }
                   aria-label={`Revoke ${bot.name}`}
-                  className="h-11 gap-1.5 text-rose-300 hover:text-rose-200"
+                  className="h-11 gap-1.5 text-danger hover:text-danger"
                 >
                   <Trash2 className="h-4 w-4" /> Revoke
                 </Button>
@@ -262,7 +262,7 @@ export function WebhookBotsSection({
                 />
               )}
               {builderFor === bot.id && !secret && (
-                <p className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-[11px] text-muted-foreground">
+                <p className="flex items-center gap-1.5 rounded-xl border border-divider bg-foreground/[0.03] p-2.5 text-[11px] text-muted-foreground">
                   <Eye className="h-3.5 w-3.5" /> Regenerate the secret first — test sends need the webhook URL.
                 </p>
               )}
@@ -271,13 +271,13 @@ export function WebhookBotsSection({
         })}
       </div>
       {list.isSuccess && (list.data ?? []).length === 0 && (
-        <p className="mt-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+        <p className="mt-2 rounded-2xl border border-divider bg-foreground/5 p-3 text-xs text-muted-foreground">
           No webhook bots yet. Create one above to post embeds.
         </p>
       )}
       {list.data?.some((b) => revealed[b.id]) && (
         <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <Check className="h-3.5 w-3.5 text-[#c8ff3d]" /> URLs stay visible until you leave this screen.
+          <Check className="h-3.5 w-3.5 text-primary" /> URLs stay visible until you leave this screen.
         </p>
       )}
 

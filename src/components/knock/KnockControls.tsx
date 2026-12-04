@@ -172,7 +172,7 @@ export function KnockButton({
         }}
         title={`Knock on ${name}'s door`}
         className={cn(
-          "inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] transition-colors hover:border-white/20 hover:bg-white/[0.08]",
+          "inline-flex max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-2 py-0.5 text-[11px] transition-colors hover:border-border hover:bg-foreground/[0.08]",
           className,
         )}
       >
@@ -208,7 +208,7 @@ export function KnockButton({
         description={mood.detail}
       >
         <div className="space-y-4">
-          <div className="relative overflow-hidden rounded-3xl border border-[var(--brand-line,rgba(244,241,231,0.13))] bg-[var(--brand-ink-3,#1c1c1f)] px-4 pb-4 pt-5 text-center">
+          <div className="relative overflow-hidden rounded-3xl border border-divider bg-surface-2 px-4 pb-4 pt-5 text-center">
             <span
               className="relative mx-auto grid h-20 w-20 place-items-center rounded-full"
               style={{
@@ -260,8 +260,8 @@ export function KnockButton({
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                   note === preset
-                    ? "border-[var(--brand-signal,#c9ff3d)]/70 bg-[var(--brand-signal,#c9ff3d)]/15 text-[var(--brand-signal,#c9ff3d)]"
-                    : "border-white/10 bg-white/[0.04] text-muted-foreground hover:bg-white/[0.08] hover:text-foreground",
+                    ? "border-primary/70 bg-primary/15 text-primary"
+                    : "border-divider bg-foreground/[0.04] text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground",
                 )}
               >
                 {preset}
@@ -274,7 +274,7 @@ export function KnockButton({
             maxLength={120}
             onChange={(event) => setNote(event.target.value)}
             placeholder="Say something through the door (optional)"
-            className="glass border-white/10"
+            className="glass border-divider"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();

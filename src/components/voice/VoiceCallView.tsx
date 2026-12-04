@@ -152,14 +152,14 @@ function ParticipantSheet({
           type="button"
           variant="outline"
           onClick={() => togglePeerMute(userId)}
-          className="h-11 w-full gap-2 border-white/10 bg-white/5"
+          className="h-11 w-full gap-2 border-divider bg-foreground/5"
         >
           {muted ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           {muted ? `Unmute @${username}` : `Mute @${username}`}
         </Button>
         {canKick && (
           <>
-            <div aria-hidden className="h-px bg-white/10" />
+            <div aria-hidden className="h-px bg-foreground/10" />
             <Button
               type="button"
               variant="outline"
@@ -219,7 +219,7 @@ const CallControls = memo(function CallControls({
 }) {
   const base =
     "flex min-h-[50px] min-w-[52px] sm:min-w-[60px] flex-col items-center justify-center rounded-2xl px-2 py-1.5 transition-colors";
-  const idle = "border border-white/10 bg-[#1a1530] text-foreground hover:bg-[#241d40]";
+  const idle = "border border-divider bg-surface-2 text-foreground hover:bg-surface-3";
   const on = "border border-primary/40 bg-primary text-primary-foreground hover:brightness-105";
   const danger =
     "border border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25";
@@ -811,7 +811,8 @@ export const VoiceCallView = memo(function VoiceCallView() {
           their state, and the game keeps running) but out of sight, so
           browsing the feed never stops a round. */}
       <div
-        className={`fixed inset-0 z-[130] flex flex-col bg-[#0b0714] text-foreground ${
+        data-immersive="true"
+        className={`fixed inset-0 z-[130] flex flex-col bg-surface-2 text-foreground ${
           viewOpen ? "" : "invisible pointer-events-none"
         }`}
         aria-hidden={!viewOpen}
@@ -903,13 +904,13 @@ export const VoiceCallView = memo(function VoiceCallView() {
           />
         ) : (
         <>
-        <header className="relative flex shrink-0 items-center gap-2 border-b border-white/5 px-3 pb-2.5 pt-3 sm:gap-3 sm:px-4 sm:pb-3 sm:pt-4">
+        <header className="relative flex shrink-0 items-center gap-2 border-b border-divider px-3 pb-2.5 pt-3 sm:gap-3 sm:px-4 sm:pb-3 sm:pt-4">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {isLive ? (
                 <>
                   <span className="live-dot h-1.5 w-1.5" />
-                  <span className="text-[#ff8a91]">Live</span>
+                  <span className="text-danger">Live</span>
                 </>
               ) : (
                 "Voice"
@@ -934,7 +935,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
             </p>
           </div>
           {error && (
-            <Button variant="outline" size="sm" className="glass border-white/10" onClick={retry}>
+            <Button variant="outline" size="sm" className="glass border-divider" onClick={retry}>
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Retry
             </Button>
           )}
@@ -977,7 +978,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
               className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border transition-colors after:absolute after:-inset-1 after:content-[''] sm:h-10 sm:w-10 ${
                 active
                   ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                  : "border-divider bg-foreground/[0.04] text-foreground hover:bg-foreground/[0.08]"
               }`}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -988,7 +989,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
             aria-label="Minimize call"
             title="Minimize"
             onClick={closeView}
-            className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-foreground transition-colors after:absolute after:-inset-1 after:content-[''] hover:bg-white/[0.08] sm:h-10 sm:w-10"
+            className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-divider bg-foreground/[0.04] text-foreground transition-colors after:absolute after:-inset-1 after:content-[''] hover:bg-foreground/[0.08] sm:h-10 sm:w-10"
           >
             <ChevronDown className="h-[18px] w-[18px]" />
           </button>
@@ -1067,7 +1068,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                         className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
                           remoteShare?.peerId === peerId
                             ? "border-primary/50 bg-primary/15 text-primary"
-                            : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                            : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         <MonitorPlay className="h-3.5 w-3.5" />
@@ -1081,8 +1082,8 @@ export const VoiceCallView = memo(function VoiceCallView() {
               )}
 
               {stageStream && (
-                <div className="mx-auto mb-4 w-full max-w-4xl overflow-hidden rounded-3xl border border-primary/40 bg-black">
-                  <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-black/60 px-3 py-2">
+                <div className="mx-auto mb-4 w-full max-w-4xl overflow-hidden rounded-3xl border border-primary/40 bg-media-bg">
+                  <div className="flex items-center justify-between gap-2 border-b border-divider bg-overlay/60 px-3 py-2">
                     <span className="flex min-w-0 items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-primary">
                       <MonitorPlay className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">
@@ -1106,7 +1107,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                   </div>
                   <VideoTile stream={stageStream} />
                   {isGameStreaming && !shareCropped && (
-                    <p className="border-t border-white/10 bg-black/60 px-3 py-1.5 text-[10px] text-muted-foreground">
+                    <p className="border-t border-divider bg-overlay/60 px-3 py-1.5 text-[10px] text-muted-foreground">
                       This browser can&apos;t crop the tab automatically. Pick the game tab or
                       window when the picker opens so only the game is streamed.
                     </p>
@@ -1169,8 +1170,8 @@ export const VoiceCallView = memo(function VoiceCallView() {
                           // away from us and the sheet never opens.
                           className={`relative flex aspect-square touch-manipulation select-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border p-3 transition-colors duration-200 ${
                             speaking
-                              ? "border-primary/70 bg-[#181233] ring-1 ring-primary/45"
-                              : "border-white/10 bg-[#150f2b]"
+                              ? "border-primary/70 bg-primary/15 ring-1 ring-primary/45"
+                              : "border-divider bg-surface"
                           }`}
                         >
                           {videoStream ? (
@@ -1181,7 +1182,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                                 <Avatar
                                     className={`h-16 w-16 transition-colors duration-200 ${
                                       speaking
-                                        ? "ring-2 ring-primary ring-offset-2 ring-offset-[#0b0714]"
+                                        ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
                                         : ""
                                     }`}
                                   >
@@ -1190,7 +1191,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                                       {initial}
                                     </AvatarFallback>
                                   </Avatar>
-                                <span className="absolute -bottom-1 -right-1 z-10 grid place-items-center rounded-full bg-[#0b0714] p-[2px]">
+                                <span className="absolute -bottom-1 -right-1 z-10 grid place-items-center rounded-full bg-surface-2 p-[2px]">
                                   <StatusDotButton
                                     userId={participant.user_id}
                                     username={username}
@@ -1205,7 +1206,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                                 {isMe && <span className="ml-1 text-muted-foreground">(you)</span>}
                               </p>
                               {playingGame ? (
-                                <span className="max-w-full truncate text-[11px] font-semibold text-[#c8ff3d]">
+                                <span className="max-w-full truncate text-[11px] font-semibold text-primary">
                                   Playing {playingGame}
                                 </span>
                               ) : (
@@ -1241,14 +1242,14 @@ export const VoiceCallView = memo(function VoiceCallView() {
                           )}
 
                           {videoStream && (
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent px-3 py-2">
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-overlay/70 to-transparent px-3 py-2">
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[11px] font-semibold text-white">
+                                <span className="block truncate text-[11px] font-semibold text-foreground">
                                   @{username}
                                   {isMe && " (you)"}
                                 </span>
                                 {playingGame ? (
-                                  <span className="block truncate text-[10px] font-semibold text-[#c8ff3d]">
+                                  <span className="block truncate text-[10px] font-semibold text-primary">
                                     Playing {playingGame}
                                   </span>
                                 ) : (
@@ -1256,13 +1257,13 @@ export const VoiceCallView = memo(function VoiceCallView() {
                                   (tileCustom.emoji || tileCustom.text) && (
                                     <CustomStatusLine
                                       status={tileCustom}
-                                      className="truncate text-[10px] text-white/70"
+                                      className="truncate text-[10px] text-foreground/70"
                                     />
                                   )
                                 )}
                               </span>
                               {participant.muted && (
-                                <MicOff className="h-3.5 w-3.5 shrink-0 text-white/80" />
+                                <MicOff className="h-3.5 w-3.5 shrink-0 text-foreground/80" />
                               )}
                             </div>
                           )}
@@ -1277,7 +1278,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                               }
                               className={`absolute left-2 top-9 z-20 flex h-8 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold shadow-md transition active:scale-95 ${
                                 joinedThisGame
-                                  ? "border border-primary/50 bg-black/70 text-primary"
+                                  ? "border border-primary/50 bg-overlay/70 text-primary"
                                   : "bg-primary text-primary-foreground"
                               }`}
                             >
@@ -1288,7 +1289,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
 
                           {!videoStream && participant.muted && (
                             <span
-                              className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full border border-white/10 bg-background/80"
+                              className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full border border-divider bg-background/80"
                               aria-label="Muted"
                             >
                               <MicOff className="h-3.5 w-3.5 text-destructive" />
@@ -1312,7 +1313,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                               type="button"
                               aria-label={`Settings for @${username}`}
                               onClick={() => setParticipantSheet(participant.user_id)}
-                              className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-[#0f0b1f] text-muted-foreground transition-colors hover:text-foreground"
+                              className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full border border-divider bg-surface-2 text-muted-foreground transition-colors hover:text-foreground"
                             >
                               <Volume2 className="h-3.5 w-3.5" />
                             </button>
@@ -1329,9 +1330,9 @@ export const VoiceCallView = memo(function VoiceCallView() {
                       type="button"
                       onClick={() => setMusicOpen(true)}
                       aria-label="Open music controls"
-                      className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-emerald-400/40 bg-emerald-400/[0.07] p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+                      className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-success bg-success p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <span className="absolute left-2 top-2 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-200">
+                      <span className="absolute left-2 top-2 rounded-full bg-success px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-success">
                         {!musicBot.track
                           ? "In call"
                           : musicBot.blocked
@@ -1341,10 +1342,10 @@ export const VoiceCallView = memo(function VoiceCallView() {
                               : "Paused"}
                       </span>
                       <Avatar
-                        className={`h-16 w-16 ${musicBot.singing ? "ring-2 ring-emerald-400" : ""}`}
+                        className={`h-16 w-16 ${musicBot.singing ? "ring-2 ring-success" : ""}`}
                       >
                         <AvatarImage src={musicBot.track?.artwork_url ?? undefined} alt="" />
-                        <AvatarFallback className="bg-emerald-500/25 text-emerald-100">
+                        <AvatarFallback className="bg-success text-success">
                           <Music className="h-6 w-6" aria-hidden="true" />
                         </AvatarFallback>
                       </Avatar>
@@ -1364,7 +1365,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                       aria-label="Remove MUSIC BOT from this call"
                       title="Remove bot"
                       onClick={() => setMusicBotDismissed(true)}
-                      className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-lg bg-black/40 text-white/70 transition-colors hover:bg-black/60 hover:text-white"
+                      className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-lg bg-overlay/40 text-foreground/70 transition-colors hover:bg-overlay/60 hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1381,7 +1382,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                         else setGamesOpen(true);
                       }}
                       aria-label={viewedSession ? "Open your game" : "Open the Games menu"}
-                      className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-primary/40 bg-primary/[0.07] p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+                      className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-primary/40 bg-primary/[0.07] p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span className="absolute left-2 top-2 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary">
                         {liveGame
@@ -1433,7 +1434,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                         gameBot.leave();
                         setGameBotHidden(true);
                       }}
-                      className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-lg bg-black/40 text-white/70 transition-colors hover:bg-black/60 hover:text-white"
+                      className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded-lg bg-overlay/40 text-foreground/70 transition-colors hover:bg-overlay/60 hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -1441,7 +1442,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                 )}
 
                 {!isLive && (musicBot.dismissed || gameHidden) && (
-                  <div className="col-span-full flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                  <div className="col-span-full flex flex-wrap items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.03] px-3 py-2">
                     <p className="min-w-0 flex-1 text-[11px] text-muted-foreground">
                       {musicBot.dismissed && gameHidden
                         ? "MUSIC BOT and GAME BOT were removed from this call."
@@ -1503,8 +1504,8 @@ export const VoiceCallView = memo(function VoiceCallView() {
         >
           {isLive && !liveRoom.isHost && !liveRoom.isOnStage ? (
             <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-2 rounded-2xl border border-white/10 bg-[#1a1530] px-3 py-2.5">
-                <Eye className="h-4 w-4 shrink-0 text-[#ff8a91]" />
+              <span className="flex min-w-0 items-center gap-2 rounded-2xl border border-divider bg-surface-2 px-3 py-2.5">
+                <Eye className="h-4 w-4 shrink-0 text-danger" />
                 <span className="min-w-0">
                   <span className="block text-[11px] font-bold text-foreground">Watching live</span>
                   <span className="block truncate text-[9px] text-muted-foreground">
@@ -1516,7 +1517,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                 type="button"
                 variant="outline"
                 onClick={openSettings}
-                className="h-11 shrink-0 rounded-2xl border-white/10 bg-white/[0.03] px-3 text-[11px] text-muted-foreground hover:text-foreground"
+                className="h-11 shrink-0 rounded-2xl border-divider bg-foreground/[0.03] px-3 text-[11px] text-muted-foreground hover:text-foreground"
               >
                 <Sliders className="h-3.5 w-3.5" /> Audio
               </Button>
@@ -1611,7 +1612,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
         />
         {/* Host Leave Confirmation Dialog */}{" "}
         <AlertDialog open={confirmLeaveOpen} onOpenChange={setConfirmLeaveOpen}>
-          <AlertDialogContent className="glass-strong border-white/10 max-w-sm">
+          <AlertDialogContent className="glass-strong border-divider max-w-sm">
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display">
                 {call.kind === "live" ? "End Live?" : "Leave & End Call?"}
@@ -1623,7 +1624,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="glass border-white/10">Stay</AlertDialogCancel>
+              <AlertDialogCancel className="glass border-divider">Stay</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
                   setConfirmLeaveOpen(false);
@@ -1669,9 +1670,9 @@ export const VoiceCallView = memo(function VoiceCallView() {
         <Sheet open={chatOpen} onOpenChange={setChatOpen}>
           <SheetContent
             side="right"
-            className="glass-strong border-white/10 w-full sm:max-w-md p-0 flex flex-col z-[140]"
+            className="glass-strong border-divider w-full sm:max-w-md p-0 flex flex-col z-[140]"
           >
-            <SheetHeader className="p-4 pr-12 border-b border-white/10 flex flex-row items-center justify-between">
+            <SheetHeader className="p-4 pr-12 border-b border-divider flex flex-row items-center justify-between">
               <SheetTitle className="font-display text-sm font-bold flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-primary" /> VC Text Chat
               </SheetTitle>

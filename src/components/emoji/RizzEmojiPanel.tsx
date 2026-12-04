@@ -397,7 +397,7 @@ function RizzEmojiPanelImpl({
           className={cn(
             "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold transition-colors",
             source === "smileys"
-              ? "bg-white/[0.1] text-foreground"
+              ? "bg-foreground/[0.1] text-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -410,14 +410,14 @@ function RizzEmojiPanelImpl({
           className={cn(
             "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold transition-colors",
             source === "realms"
-              ? "bg-white/[0.1] text-foreground"
+              ? "bg-foreground/[0.1] text-foreground"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
           <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
           Realms
           {hasRealmEmoji ? (
-            <span className="ml-0.5 rounded-full bg-white/[0.08] px-1.5 text-[10px] tabular-nums text-muted-foreground">
+            <span className="ml-0.5 rounded-full bg-foreground/[0.08] px-1.5 text-[10px] tabular-nums text-muted-foreground">
               {realmGroups.reduce((sum, group) => sum + group.cells.length, 0)}
             </span>
           ) : null}
@@ -442,7 +442,7 @@ function RizzEmojiPanelImpl({
           disabled={uploading}
           aria-label="Add images to your library"
           title="Add images to your library"
-          className="ml-auto inline-flex h-7 items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] px-2.5 text-[11.5px] font-semibold text-foreground transition-colors hover:bg-white/[0.1] disabled:opacity-60"
+          className="ml-auto inline-flex h-7 items-center gap-1 rounded-full border border-divider bg-foreground/[0.06] px-2.5 text-[11.5px] font-semibold text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-60"
         >
           {uploading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -465,14 +465,14 @@ function RizzEmojiPanelImpl({
               onChange={(event) => setLocalQuery(event.target.value)}
               placeholder={source === "smileys" ? "Search smileys" : "Search realm emoji"}
               aria-label="Search emoji"
-              className="h-9 w-full rounded-[10px] border border-white/[0.08] bg-white/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/25"
+              className="h-9 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-border"
               autoFocus={mode === "reactions"}
             />
             {searchValue && (
               <button
                 type="button"
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                 onClick={() => setLocalQuery("")}
               >
                 <X className="h-4 w-4" />

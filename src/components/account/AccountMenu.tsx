@@ -222,11 +222,11 @@ export function AccountMenu({
 
   const custom = selfPresence.customStatus;
   const rowCls =
-    "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-[#f2efe6] transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]";
+    "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-foreground transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   const countChip = (value: number) =>
     value > 0 ? (
-      <span className="ml-auto shrink-0 rounded-full bg-[#ff2d3f]/15 px-2 py-0.5 text-[11px] font-bold text-[#ff2d3f]">
+      <span className="ml-auto shrink-0 rounded-full bg-danger/15 px-2 py-0.5 text-[11px] font-bold text-danger">
         {formatCount(value)}
       </span>
     ) : null;
@@ -239,8 +239,8 @@ export function AccountMenu({
       className={cn(
         "grid h-7 w-7 shrink-0 place-items-center rounded-lg border",
         danger
-          ? "border-[#ff5d5d]/25 bg-[#ff5d5d]/10 text-[#ff5d5d]"
-          : "border-white/[0.07] bg-white/[0.04] text-muted-foreground",
+          ? "border-danger/25 bg-danger/10 text-danger"
+          : "border-divider bg-foreground/[0.04] text-muted-foreground",
       )}
     >
       <Icon className="h-3.5 w-3.5" />
@@ -284,7 +284,7 @@ export function AccountMenu({
     }
     return (
       <DropdownMenuItem key={to + label} asChild className="p-0 focus:bg-transparent">
-        <Link to={to} params={params as never} aria-label={ariaLabel} className={cn(rowCls, "focus:bg-white/[0.06]")}>
+        <Link to={to} params={params as never} aria-label={ariaLabel} className={cn(rowCls, "focus:bg-foreground/[0.06]")}>
           {linkInner(Icon, label, count)}
         </Link>
       </DropdownMenuItem>
@@ -300,7 +300,7 @@ export function AccountMenu({
     opts?: { danger?: boolean; ariaLabel?: string },
   ) => {
     const cls = opts?.danger
-      ? "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-[#ff5d5d] transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+      ? "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-danger transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       : rowCls;
     if (isMobile) {
       return (
@@ -318,11 +318,11 @@ export function AccountMenu({
           onAction();
         }}
         aria-label={opts?.ariaLabel ?? label}
-        className={cn("cursor-pointer focus:bg-white/[0.06]", opts?.danger && "focus:text-[#ff5d5d]")}
+        className={cn("cursor-pointer focus:bg-foreground/[0.06]", opts?.danger && "focus:text-danger")}
       >
         <span className="flex w-full items-center gap-3 px-3 py-0 text-sm">
           {rowIcon(Icon, opts?.danger)}
-          <span className={cn("min-w-0 flex-1 truncate text-left", opts?.danger && "text-[#ff5d5d]")}>{label}</span>
+          <span className={cn("min-w-0 flex-1 truncate text-left", opts?.danger && "text-danger")}>{label}</span>
         </span>
       </DropdownMenuItem>
     );
@@ -330,7 +330,7 @@ export function AccountMenu({
 
   // Desktop groups its rows into two columns, so separators are a phone-only
   // device there; the columns get headings and a hairline divider instead.
-  const sep = isMobile ? <div aria-hidden className="my-1 h-px bg-white/[0.06]" /> : null;
+  const sep = isMobile ? <div aria-hidden className="my-1 h-px bg-foreground/[0.06]" /> : null;
 
   const sectionLabel = (label: string) => (
     <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
@@ -343,7 +343,7 @@ export function AccountMenu({
       {/* The profile starts at the sheet's top edge: one hero cover using the
           same banner source as the profile tab, with the identity row sitting
           on its bottom scrim rather than on a solid band beneath it. */}
-      <div className="relative col-span-2 h-52 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#141416]">
+      <div className="relative col-span-2 h-52 overflow-hidden rounded-2xl border border-divider bg-surface-2">
         <div
           aria-hidden="true"
           className="absolute inset-0"
@@ -356,7 +356,7 @@ export function AccountMenu({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(4,4,6,0.24) 0%, rgba(4,4,6,0) 32%, rgba(7,7,9,0.2) 58%, rgba(7,7,9,0.82) 100%)",
+              "linear-gradient(180deg, color-mix(in srgb, var(--overlay) 24%, transparent) 0%, transparent 32%, color-mix(in srgb, var(--overlay) 20%, transparent) 58%, color-mix(in srgb, var(--overlay) 82%, transparent) 100%)",
           }}
         />
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-3">
@@ -365,19 +365,19 @@ export function AccountMenu({
             fallback={initial}
             size="lg"
             presence={custom?.emoji ? undefined : selfPresence.status}
-            className="rounded-full ring-4 ring-black/50"
+            className="rounded-full ring-4 border-divider"
           />
           <div className="min-w-0 flex-1 pb-0.5">
-            <p className="truncate text-[15px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            <p className="truncate text-[15px] font-bold text-media-text drop-shadow-[0_1px_2px_var(--shadow-strong)]">
               {displayName}
             </p>
-            <p className="truncate text-xs text-white/65">@{username}</p>
+            <p className="truncate text-xs text-foreground/65">@{username}</p>
           </div>
           <Link
             to="/u/$username"
             params={{ username }}
             onClick={() => setOpen(false)}
-            className="shrink-0 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/50"
+            className="shrink-0 rounded-full border border-border bg-overlay/35 px-3 py-1.5 text-[12px] font-semibold text-media-text backdrop-blur-sm transition-colors hover:bg-overlay/50"
           >
             View profile
           </Link>
@@ -417,7 +417,7 @@ export function AccountMenu({
           </span>
         </button>
         {statusExpanded && (
-          <div className="mt-0.5 space-y-0.5 rounded-xl border border-[#2a2a2e] bg-black/40 p-1">
+          <div className="mt-0.5 space-y-0.5 rounded-xl border border-divider bg-overlay/40 p-1">
             {PRESENCE_STATUSES.map((entry) => {
               const selected = selfPresence.status === entry.value;
               return (
@@ -432,26 +432,26 @@ export function AccountMenu({
                     });
                     setStatusExpanded(false);
                   }}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <StatusIcon status={entry.value} size={18} />
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block text-sm", selected ? "font-semibold text-[#f2efe6]" : "text-muted-foreground")}>
+                    <span className={cn("block text-sm", selected ? "font-semibold text-foreground" : "text-muted-foreground")}>
                       {entry.label}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">{entry.hint}</span>
                   </span>
-                  {selected && <Check className="h-4 w-4 shrink-0 text-[#ff2d3f]" aria-label="Selected" />}
+                  {selected && <Check className="h-4 w-4 shrink-0 text-danger" aria-label="Selected" />}
                 </button>
               );
             })}
             <button
               type="button"
               onClick={openStatusSheet}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Smile className="h-4 w-4 shrink-0 text-[#ff2d3f]" aria-hidden />
-              <span className="min-w-0 flex-1 truncate text-sm text-[#f2efe6]">
+              <Smile className="h-4 w-4 shrink-0 text-danger" aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                 {custom && (custom.emoji || custom.text)
                   ? `${custom.emoji ?? ""} ${custom.text ?? ""}`.trim()
                   : "Set a custom status"}
@@ -477,7 +477,7 @@ export function AccountMenu({
                       );
                     }
                   }}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-[#f2efe6]"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </span>
@@ -504,7 +504,7 @@ export function AccountMenu({
       <div
         className={cn(
           "space-y-0.5",
-          !isMobile && "col-start-2 row-start-3 self-start border-l border-white/[0.06] pl-2",
+          !isMobile && "col-start-2 row-start-3 self-start border-l border-divider pl-2",
         )}
       >
         {!isMobile && sectionLabel("More")}
@@ -523,7 +523,7 @@ export function AccountMenu({
           />
         </button>
         {accountsExpanded && (
-          <div className="mt-0.5 space-y-0.5 rounded-xl border border-[#2a2a2e] bg-black/40 p-1">
+          <div className="mt-0.5 space-y-0.5 rounded-xl border border-divider bg-overlay/40 p-1">
             {accounts.slice(0, MAX_SAVED_ACCOUNTS).map((entry) => {
               const isCurrent = entry.id === userId;
               return (
@@ -533,20 +533,20 @@ export function AccountMenu({
                   disabled={isCurrent}
                   onClick={() => void doSwitchAccount(entry)}
                   aria-label={isCurrent ? `${entry.username}, current account` : `Switch to ${entry.username}`}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.08] disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-foreground/[0.08] disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Avatar className="h-8 w-8 shrink-0">
                     <AvatarImage src={entry.avatarUrl ?? undefined} />
-                    <AvatarFallback className="bg-[#1c1c1f] text-xs font-bold text-[#f2efe6]">
+                    <AvatarFallback className="bg-surface-2 text-xs font-bold text-foreground">
                       {entry.displayName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-[#f2efe6]">{entry.displayName}</span>
+                    <span className="block truncate text-sm text-foreground">{entry.displayName}</span>
                     <span className="block truncate text-xs text-muted-foreground">@{entry.username}</span>
                   </span>
                   {isCurrent && (
-                    <span className="shrink-0 rounded-full bg-[#ff2d3f]/15 px-2 py-0.5 text-[11px] font-bold text-[#ff2d3f]">
+                    <span className="shrink-0 rounded-full bg-danger/15 px-2 py-0.5 text-[11px] font-bold text-danger">
                       Current
                     </span>
                   )}
@@ -556,7 +556,7 @@ export function AccountMenu({
             <button
               type="button"
               onClick={() => void doSwitchAccount()}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm text-[#f2efe6] transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {rowIcon(UserPlus)}
               Add account
@@ -564,30 +564,30 @@ export function AccountMenu({
           </div>
         )}
         {actionRow("copy-link", Link2, "Copy profile link", () => void copyLink())}
-        {!isMobile && <DropdownMenuSeparator className="my-1 bg-[#2a2a2e]" />}
+        {!isMobile && <DropdownMenuSeparator className="my-1 bg-surface-2" />}
         {destRow("/settings", undefined, Settings, "Settings")}
         {actionRow("help", HelpCircle, "Help & feedback", () => closeThen(() => setHelpOpen(true)))}
       </div>
 
       {/* Group 4: sign out, pinned to the bottom of the panel */}
-      <div className={cn(!isMobile && "col-span-2 mt-1 border-t border-white/[0.06] pt-1")}>
+      <div className={cn(!isMobile && "col-span-2 mt-1 border-t border-divider pt-1")}>
         {confirmSignOut ? (
           <div className="flex min-h-12 items-center justify-between gap-2 px-3" role="alert">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#ff5d5d]">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-danger">
               Sign out of @{username}?
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => void doSignOut()}
-                className="min-h-11 rounded-lg bg-[#ff5d5d]/20 px-3 text-xs font-bold text-[#ff5d5d] transition-colors hover:bg-[#ff5d5d]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+                className="min-h-11 rounded-lg bg-danger/20 px-3 text-xs font-bold text-danger transition-colors hover:bg-danger/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Sign out
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmSignOut(false)}
-                className="min-h-11 rounded-lg bg-white/5 px-3 text-xs text-muted-foreground transition-colors hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff2d3f]"
+                className="min-h-11 rounded-lg bg-foreground/5 px-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Cancel
               </button>
@@ -603,9 +603,9 @@ export function AccountMenu({
     </div>
   ) : (
     <div className="space-y-2 p-1" role="status" aria-label="Loading account">
-      <div className="h-11 animate-pulse rounded-xl bg-white/5" />
-      <div className="h-11 animate-pulse rounded-xl bg-white/5" />
-      <div className="h-11 animate-pulse rounded-xl bg-white/5" />
+      <div className="h-11 animate-pulse rounded-xl bg-foreground/5" />
+      <div className="h-11 animate-pulse rounded-xl bg-foreground/5" />
+      <div className="h-11 animate-pulse rounded-xl bg-foreground/5" />
     </div>
   );
 
@@ -681,7 +681,7 @@ export function AccountMenu({
             align="end"
             sideOffset={12}
             collisionPadding={12}
-            className="max-h-[min(85dvh,46rem)] w-[540px] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border border-[#2a2a2e] bg-[#141416] p-2.5 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)]"
+            className="max-h-[min(85dvh,46rem)] w-[540px] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-3xl border border-divider bg-surface-2 p-2.5 shadow-[var(--shadow-2)]"
           >
             {body}
           </DropdownMenuContent>
@@ -704,22 +704,22 @@ export function AccountMenu({
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
         <DialogContent
           hideClose
-          className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden rounded-3xl border-white/10 bg-[#141416] p-0"
+          className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden rounded-3xl border-divider bg-surface-2 p-0"
         >
           <DialogTitle className="sr-only">Help and feedback</DialogTitle>
           <div className="flex items-center justify-between gap-2 px-4 pt-4">
-            <h3 className="font-display text-base font-bold text-[#f2efe6]">Help & feedback</h3>
+            <h3 className="font-display text-base font-bold text-foreground">Help & feedback</h3>
             <CloseButton aria-label="Close help" onClick={() => setHelpOpen(false)} />
           </div>
           <div className="space-y-1 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
-            <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-sm text-muted-foreground">
-              Press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-[#f2efe6]">?</kbd>{" "}
+            <p className="rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-sm text-muted-foreground">
+              Press <kbd className="rounded bg-foreground/10 px-1.5 py-0.5 font-mono text-xs text-foreground">?</kbd>{" "}
               anywhere for keyboard shortcuts.
             </p>
             <Link
               to="/bots/developer"
               onClick={() => setHelpOpen(false)}
-              className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-[#f2efe6] transition-colors hover:bg-white/[0.06]"
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-foreground transition-colors hover:bg-foreground/[0.06]"
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center" aria-hidden>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -729,7 +729,7 @@ export function AccountMenu({
             <Link
               to="/settings/account"
               onClick={() => setHelpOpen(false)}
-              className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-[#f2efe6] transition-colors hover:bg-white/[0.06]"
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm text-foreground transition-colors hover:bg-foreground/[0.06]"
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center" aria-hidden>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />

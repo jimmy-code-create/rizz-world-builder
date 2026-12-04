@@ -67,10 +67,10 @@ export function WarnTakerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10 sm:max-w-md">
+      <DialogContent className="glass-strong border-divider sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
-            <AlertTriangle className="h-4 w-4 text-amber-300" />
+            <AlertTriangle className="h-4 w-4 text-warning" />
             Warn {workerName ? `@${workerName}` : "the taker"}
           </DialogTitle>
           <DialogDescription>
@@ -89,8 +89,8 @@ export function WarnTakerDialog({
                 aria-pressed={reason === value}
                 className={`min-h-10 rounded-lg border px-2 text-xs font-bold transition-colors ${
                   reason === value
-                    ? "border-amber-300/40 bg-amber-300/10 text-amber-100"
-                    : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                    ? "border-warning bg-warning text-warning"
+                    : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {WARNING_REASON_LABEL[value]}
@@ -103,7 +103,7 @@ export function WarnTakerDialog({
             onChange={(event) => setNote(event.target.value)}
             maxLength={500}
             placeholder="What happened? The taker sees this."
-            className="glass min-h-24 border-white/10"
+            className="glass min-h-24 border-divider"
           />
 
           {error && (
@@ -115,7 +115,7 @@ export function WarnTakerDialog({
           <Button
             onClick={() => void submit()}
             disabled={busy}
-            className="min-h-11 w-full border-0 bg-amber-300 text-black shadow-md"
+            className="min-h-11 w-full border-0 bg-warning text-primary-contrast shadow-md"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -172,7 +172,7 @@ export function AppealWarningDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10 sm:max-w-md">
+      <DialogContent className="glass-strong border-divider sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <ShieldAlert className="h-4 w-4 text-primary" />
@@ -185,7 +185,7 @@ export function AppealWarningDialog({
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[12px]">
+          <div className="rounded-xl border border-divider bg-foreground/[0.03] p-3 text-[12px]">
             <p className="font-bold">{WARNING_REASON_LABEL[warning.reason]}</p>
             {warning.note && <p className="text-muted-foreground">{warning.note}</p>}
           </div>
@@ -195,7 +195,7 @@ export function AppealWarningDialog({
             onChange={(event) => setMessage(event.target.value)}
             maxLength={500}
             placeholder="Why is this warning wrong? At least a sentence."
-            className="glass min-h-24 border-white/10"
+            className="glass min-h-24 border-divider"
           />
 
           {error && (
@@ -230,8 +230,8 @@ export function WarningBanner({
   const blocked = active.length >= 3;
 
   return (
-    <div className="mb-4 rounded-2xl border border-amber-300/30 bg-amber-300/[0.07] p-3">
-      <p className="flex items-center gap-2 text-sm font-bold text-amber-100">
+    <div className="mb-4 rounded-2xl border border-warning bg-warning p-3">
+      <p className="flex items-center gap-2 text-sm font-bold text-warning">
         <ShieldAlert className="h-4 w-4" />
         {blocked
           ? "Taking bounties is blocked"
@@ -246,7 +246,7 @@ export function WarningBanner({
         {active.map((warning) => (
           <li
             key={warning.id}
-            className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-2.5 py-2 text-[12px]"
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-divider bg-overlay/20 px-2.5 py-2 text-[12px]"
           >
             <span className="font-semibold">{WARNING_REASON_LABEL[warning.reason]}</span>
             {warning.note && <span className="text-muted-foreground">· {warning.note}</span>}
@@ -262,7 +262,7 @@ export function WarningBanner({
                 variant="outline"
                 size="sm"
                 onClick={() => onAppeal(warning)}
-                className="h-7 border-white/15 bg-white/[0.04] px-2 text-[11px] font-bold"
+                className="h-7 border-divider bg-foreground/[0.04] px-2 text-[11px] font-bold"
               >
                 Appeal
               </Button>

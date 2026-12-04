@@ -140,9 +140,9 @@ export function AppOverlays() {
             initial={{ y: -40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -40, opacity: 0 }}
-            className="fixed top-2 left-1/2 -translate-x-1/2 z-50 bg-card border border-amber-500/30 rounded-full px-3.5 py-1.5 text-xs font-medium flex items-center gap-2 shadow-lg"
+            className="fixed top-2 left-1/2 -translate-x-1/2 z-50 bg-card border border-warning rounded-full px-3.5 py-1.5 text-xs font-medium flex items-center gap-2 shadow-lg"
           >
-            <WifiOff className="h-3.5 w-3.5 text-amber-400" /> You're offline
+            <WifiOff className="h-3.5 w-3.5 text-warning" /> You're offline
           </motion.div>
         )}
       </AnimatePresence>

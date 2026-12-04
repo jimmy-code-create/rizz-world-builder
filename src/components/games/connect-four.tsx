@@ -93,7 +93,7 @@ export function ConnectFourGame({ players = 1 }: { players?: number }) {
     >
       <div className="flex w-full max-w-[min(100%,560px)] flex-col items-center gap-2">
         <div
-          className="grid w-full grid-cols-7 gap-1 rounded-2xl border border-white/10 bg-[#141416] p-2"
+          className="grid w-full grid-cols-7 gap-1 rounded-2xl border border-divider bg-surface-2 p-2"
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: COLS }).map((_, col) => (
@@ -102,7 +102,7 @@ export function ConnectFourGame({ players = 1 }: { players?: number }) {
               type="button"
               onClick={() => clickColumn(col)}
               aria-label={`Drop in column ${col + 1}`}
-              className="-mb-1 grid h-6 place-items-center rounded-full text-[10px] font-bold text-white/35 transition hover:text-primary disabled:opacity-30"
+              className="-mb-1 grid h-6 place-items-center rounded-full text-[10px] font-bold text-foreground/35 transition hover:text-primary disabled:opacity-30"
               disabled={!!winner || draw}
             >
               {col + 1}
@@ -119,7 +119,7 @@ export function ConnectFourGame({ players = 1 }: { players?: number }) {
                   type="button"
                   onClick={() => clickColumn(col)}
                   aria-label={`Column ${col + 1}, row ${row + 1}`}
-                  className="grid aspect-square place-items-center rounded-full bg-black/40"
+                  className="grid aspect-square place-items-center rounded-full bg-overlay/40"
                 >
                   <span
                     className={`h-[86%] w-[86%] rounded-full border transition ${
@@ -127,15 +127,15 @@ export function ConnectFourGame({ players = 1 }: { players?: number }) {
                         ? "border-primary/60 bg-primary"
                         : cell === 2
                           ? "border-[#3a3a3f] bg-[#e6e3d8]"
-                          : "border-white/[0.06] bg-white/[0.03]"
-                    } ${highlight ? "ring-2 ring-white" : ""}`}
+                          : "border-divider bg-foreground/[0.03]"
+                    } ${highlight ? "ring-2 ring-border" : ""}`}
                   />
                 </button>
               );
             }),
           )}
         </div>
-        <p className="flex items-center gap-1.5 text-[11px] text-white/50">
+        <p className="flex items-center gap-1.5 text-[11px] text-foreground/50">
           <Bot className="h-3.5 w-3.5" /> Engine plays white
         </p>
       </div>

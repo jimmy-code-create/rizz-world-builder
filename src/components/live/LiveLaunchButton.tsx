@@ -18,21 +18,17 @@ function LiveOrb({ size, onAir }: { size: "mobile" | "sidebar"; onAir: boolean }
   return (
     <span
       className={`live-orb relative grid shrink-0 place-items-center rounded-full border ${
-        onAir ? "live-orb--on-air border-[#ff5d68]/45" : "border-primary/40"
-      } ${
-        onAir
-          ? "shadow-[0_10px_30px_-12px_rgba(255,93,104,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]"
-          : "shadow-[0_10px_30px_-12px_rgba(201,255,61,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]"
-      } ${mobile ? "h-12 w-12" : "h-10 w-10"}`}
+        onAir ? "live-orb--on-air border-danger/45" : "border-primary/40"
+      } shadow-[var(--shadow-2)] ${mobile ? "h-12 w-12" : "h-10 w-10"}`}
     >
       <RizzLiveIcon
-        className={`relative ${onAir ? "text-[#ff5d68]" : "text-primary"} ${
+        className={`relative ${onAir ? "text-danger" : "text-primary"} ${
           mobile ? "h-6 w-6" : "h-5 w-5"
         }`}
       />
       <span
-        className={`live-signal-dot absolute rounded-full ring-2 ring-[#0a0a0b] ${
-          onAir ? "bg-[#ff5d68]" : "bg-primary"
+        className={`live-signal-dot absolute rounded-full ring-2 ring-background ${
+          onAir ? "bg-danger" : "bg-primary"
         } ${
           mobile ? "right-0.5 top-0.5 h-2 w-2" : "-right-0.5 -top-0.5 h-[7px] w-[7px]"
         }`}
@@ -68,7 +64,7 @@ export function LiveLaunchButton({
         </span>
         <span
           className={`text-[10px] font-black uppercase leading-[14px] tracking-[0.16em] ${
-            onAir ? "text-[#ff5d68]" : "text-primary"
+            onAir ? "text-danger" : "text-primary"
           }`}
         >
           {onAir ? "On air" : "Live"}
@@ -81,7 +77,7 @@ export function LiveLaunchButton({
     <button
       type="button"
       onClick={onClick}
-      className="group mb-4 flex w-full items-center gap-3 rounded-xl border border-primary/20 bg-[linear-gradient(135deg,rgba(201,255,61,0.08),rgba(255,255,255,0.015)_62%)] p-2.5 text-left transition-colors hover:border-primary/40 hover:bg-[linear-gradient(135deg,rgba(201,255,61,0.12),rgba(255,255,255,0.025)_62%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+      className="group mb-4 flex w-full items-center gap-3 rounded-xl border border-primary/20 bg-surface-2 p-2.5 text-left transition-colors hover:border-primary/40 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
     >
       <LiveOrb size="sidebar" onAir={onAir} />
       <span className="min-w-0 flex-1">

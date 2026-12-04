@@ -772,7 +772,8 @@ export function ChatStoryPlayer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[130] flex flex-col overflow-hidden bg-background"
+          data-immersive="true"
+          className="fixed inset-0 z-[130] flex flex-col overflow-hidden bg-background text-media-text"
         >
           <div
             aria-hidden="true"
@@ -880,7 +881,7 @@ export function ChatStoryPlayer({
 
             <div
               aria-hidden="true"
-              className="relative z-10 mx-4 mb-2 h-1 overflow-hidden rounded-full bg-white/10"
+              className="relative z-10 mx-4 mb-2 h-1 overflow-hidden rounded-full bg-foreground/10"
             >
               <div
                 className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
@@ -888,14 +889,14 @@ export function ChatStoryPlayer({
               />
             </div>
 
-            <div className="relative z-10 mx-4 mb-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-md">
+            <div className="relative z-10 mx-4 mb-3 flex items-center justify-between gap-3 rounded-xl border border-divider bg-overlay/25 px-3 py-2.5 backdrop-blur-md">
               <div className="min-w-0">
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-foreground/55">
                   Anime chat story
                 </p>
                 <p className="truncate text-xs font-semibold">{activeSceneLabel || hook}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold text-foreground/75">
+              <span className="shrink-0 rounded-full border border-divider bg-foreground/[0.06] px-2.5 py-1 text-[10px] font-semibold text-foreground/75">
                 Scene {sceneIndex + 1}
                 {scenes.length ? ` / ${scenes.length}` : ""}
               </span>
@@ -998,7 +999,7 @@ export function ChatStoryPlayer({
                       ) : (
                         <div
                           style={{ textShadow: "0 1px 7px rgba(0,0,0,.9)" }}
-                          className={`chat-bubble max-w-[88%] rounded-2xl px-4 py-3 text-[18px] font-medium leading-snug text-white whitespace-pre-wrap break-words ${line.speaker === "me" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-white/10 bg-[var(--surface-bubble)]"}`}
+                          className={`chat-bubble max-w-[88%] rounded-2xl px-4 py-3 text-[18px] font-medium leading-snug text-foreground whitespace-pre-wrap break-words ${line.speaker === "me" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-divider bg-[var(--surface-bubble)]"}`}
                         >
                           {line.speaker !== "me" && (
                             <p className="mb-1 text-[10px] font-bold uppercase tracking-wide opacity-70">
@@ -1014,7 +1015,7 @@ export function ChatStoryPlayer({
 
                 {typing && (
                   <div className={nextSpeaker === "me" ? "flex justify-end" : "flex justify-start"}>
-                    <div className="chat-bubble flex gap-1 rounded-2xl border border-white/10 bg-[var(--surface-bubble)] px-4 py-3">
+                    <div className="chat-bubble flex gap-1 rounded-2xl border border-divider bg-[var(--surface-bubble)] px-4 py-3">
                       {[0, 1, 2].map((index) => (
                         <span
                           key={index}

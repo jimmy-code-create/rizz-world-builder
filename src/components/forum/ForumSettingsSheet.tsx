@@ -369,7 +369,7 @@ export function ForumSettingsSheet({
 
         <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <Tabs defaultValue="identity" className="min-w-0">
-            <TabsList className="glass mb-3 flex-wrap border border-white/5">
+            <TabsList className="glass mb-3 flex-wrap border border-divider">
               <TabsTrigger value="identity" className="gap-1.5 text-[12px]">
                 <Palette className="h-3.5 w-3.5" aria-hidden /> Look
               </TabsTrigger>

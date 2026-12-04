@@ -111,7 +111,7 @@ function PollCardView({
               className={`relative block w-full overflow-hidden rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${
                 chosen
                   ? "border-primary/60 bg-primary/15"
-                  : "border-border bg-[var(--brand-ink-3)] hover:bg-secondary"
+                  : "border-border bg-surface-2 hover:bg-secondary"
               } ${closable ? "cursor-pointer" : "cursor-default"}`}
             >
               <span

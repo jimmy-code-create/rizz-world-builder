@@ -113,7 +113,8 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
         if (event.target === videoRef.current) void togglePlayback();
       }}
       onDoubleClick={(event) => event.stopPropagation()}
-      className={`rizz-video-player group relative isolate w-full overflow-hidden bg-[#090710] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${fullscreen ? "flex h-full flex-col justify-center" : ""}`}
+      data-immersive="true"
+      className={`rizz-video-player group relative isolate w-full overflow-hidden bg-media-bg text-media-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${fullscreen ? "flex h-full flex-col justify-center" : ""}`}
     >
       <video
         ref={videoRef}
@@ -141,34 +142,34 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
       {enhanced && !error && (
         <>
           {loading && (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/20" aria-live="polite">
-              <span className="h-9 w-9 animate-spin rounded-full border-2 border-white/25 border-t-primary" aria-label="Loading video" />
+            <div className="pointer-events-none absolute inset-0 grid place-items-center bg-overlay/20" aria-live="polite">
+              <span className="h-9 w-9 animate-spin rounded-full border-2 border-border border-t-primary" aria-label="Loading video" />
             </div>
           )}
           {!playing && !loading && (
             <button
               type="button"
               onClick={() => void togglePlayback()}
-              className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-black/35 text-white shadow-[0_8px_36px_rgba(0,0,0,.45)] backdrop-blur-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-overlay/35 text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
               aria-label="Play video"
             >
               <Play className="ml-0.5 h-6 w-6 fill-current" />
             </button>
           )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#08060e]/95 via-[#08060e]/65 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-overlay/95 via-overlay/65 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5 pt-7">
-            <div className="flex items-center gap-2.5 text-[11px] font-medium tabular-nums text-white/90">
+            <div className="flex items-center gap-2.5 text-[11px] font-medium tabular-nums text-foreground/90">
               <button
                 type="button"
                 onClick={() => void togglePlayback()}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-foreground/90 transition-colors hover:bg-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
                 aria-label={playing ? "Pause video" : "Play video"}
               >
                 {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
               </button>
               <span aria-live="off">{formatTime(currentTime)}</span>
-              <span className="text-white/35">/</span>
-              <span className="text-white/65">{formatTime(duration)}</span>
+              <span className="text-foreground/35">/</span>
+              <span className="text-foreground/65">{formatTime(duration)}</span>
               <div className="flex-1" />
               <button
                 type="button"
@@ -178,7 +179,7 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
                     return !value;
                   });
                 }}
-                className="grid h-8 w-8 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="grid h-8 w-8 place-items-center rounded-full text-foreground/90 transition-colors hover:bg-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
                 aria-label={muted ? "Unmute video" : "Mute video"}
                 aria-pressed={muted}
               >
@@ -187,7 +188,7 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
               <button
                 type="button"
                 onClick={() => void toggleFullscreen()}
-                className="grid h-8 w-8 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="grid h-8 w-8 place-items-center rounded-full text-foreground/90 transition-colors hover:bg-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border"
                 aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               >
                 <Maximize className="h-4 w-4" />
@@ -213,14 +214,14 @@ export function RizzVideoPlayer({ src, label = "Post video" }: { src: string; la
       )}
 
       {enhanced && error && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-12 grid place-items-center bg-[#090710]/85 p-5 text-center backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-12 grid place-items-center bg-surface-2/85 p-5 text-center backdrop-blur-sm">
           <div className="max-w-xs">
             <p className="font-display text-sm font-semibold">This video couldn’t load</p>
-            <p className="mt-1 text-xs leading-relaxed text-white/55">Check your connection and give it another try.</p>
+            <p className="mt-1 text-xs leading-relaxed text-foreground/55">Check your connection and give it another try.</p>
             <button
               type="button"
               onClick={handleRetry}
-              className="pointer-events-auto mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 text-xs font-semibold transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="pointer-events-auto mt-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-divider bg-foreground/[0.07] px-4 text-xs font-semibold transition-colors hover:bg-foreground/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Retry video

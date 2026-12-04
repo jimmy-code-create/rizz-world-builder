@@ -230,12 +230,12 @@ export function RealmSearchPage({
       aria-label={`Search ${realmName}`}
       aria-hidden={!open}
       className={cn(
-        "realm-search-page realm-fullpage fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-black",
+        "realm-search-page realm-fullpage fixed inset-0 z-[90] flex h-[100dvh] w-full flex-col bg-background",
         open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >
       <div
-        className="shrink-0 border-b border-white/[0.06] px-2 pb-2"
+        className="shrink-0 border-b border-divider px-2 pb-2"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
         <div className="flex items-center gap-1.5">
@@ -243,14 +243,14 @@ export function RealmSearchPage({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close search"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
 
-          <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-white/12 bg-white/[0.045] px-2.5">
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.045] px-2.5">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="flex shrink-0 items-center gap-1 rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[11px] font-semibold text-foreground/80">
+            <span className="flex shrink-0 items-center gap-1 rounded-md bg-foreground/[0.07] px-1.5 py-0.5 text-[11px] font-semibold text-foreground/80">
               <Hash className="h-3 w-3" aria-hidden="true" />
               {channelName}
             </span>
@@ -266,7 +266,7 @@ export function RealmSearchPage({
                 type="button"
                 onClick={() => setTerm("")}
                 aria-label="Clear search"
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-muted-foreground hover:text-foreground"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground/10 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -333,7 +333,7 @@ export function RealmSearchPage({
                   onOpenChange(false);
                   onJumpMessage(row.id);
                 }}
-                className="block w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.06]"
+                className="block w-full rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:bg-foreground/[0.06]"
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-[12px] font-semibold">
@@ -366,16 +366,16 @@ export function RealmSearchPage({
                   <h3 className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                     {ROLE_TITLES[role]} — {rows.length}
                   </h3>
-                  <div className="overflow-hidden rounded-2xl border border-white/[0.07]">
+                  <div className="overflow-hidden rounded-2xl border border-divider">
                     {rows.map((member) => (
                       <button
                         key={member.userId}
                         type="button"
                         onClick={() => onOpenMember(member.userId)}
-                        className="flex min-h-14 w-full items-center gap-3 border-b border-white/[0.05] bg-white/[0.025] px-3 py-2 text-left transition-colors last:border-b-0 hover:bg-white/[0.05]"
+                        className="flex min-h-14 w-full items-center gap-3 border-b border-divider bg-foreground/[0.025] px-3 py-2 text-left transition-colors last:border-b-0 hover:bg-foreground/[0.05]"
                       >
                         <span className="relative shrink-0">
-                          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/[0.08] text-[12px] font-bold">
+                          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-foreground/[0.08] text-[12px] font-bold">
                             {member.avatarUrl ? (
                               <img
                                 src={member.avatarUrl}
@@ -389,12 +389,12 @@ export function RealmSearchPage({
                           </span>
                           <span
                             className={cn(
-                              "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-black",
-                              member.status === "online" && "bg-emerald-500",
-                              member.status === "idle" && "bg-amber-400",
-                              member.status === "dnd" && "bg-rose-500",
+                              "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-divider",
+                              member.status === "online" && "bg-success",
+                              member.status === "idle" && "bg-warning",
+                              member.status === "dnd" && "bg-danger",
                               (member.status === "offline" || member.status === "invisible") &&
-                                "bg-zinc-500",
+                                "bg-surface-2",
                             )}
                             aria-hidden="true"
                           />
@@ -437,7 +437,7 @@ export function RealmSearchPage({
                       onOpenChange(false);
                       onJumpMessage(message.id);
                     }}
-                    className="relative aspect-square overflow-hidden rounded-xl bg-white/[0.05]"
+                    className="relative aspect-square overflow-hidden rounded-xl bg-foreground/[0.05]"
                     aria-label={`Photo from ${message.author}`}
                   >
                     <img
@@ -467,7 +467,7 @@ export function RealmSearchPage({
                       onOpenChange(false);
                       onJumpMessage(pin.id);
                     }}
-                    className="block w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.06]"
+                    className="block w-full rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:bg-foreground/[0.06]"
                   >
                     <span className="text-[11px] font-semibold text-muted-foreground">
                       {pin.author ?? "Member"}
@@ -503,7 +503,7 @@ export function RealmSearchPage({
                       onOpenChange(false);
                       onJumpMessage(message.id);
                     }}
-                    className="block w-full rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.06]"
+                    className="block w-full rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:bg-foreground/[0.06]"
                   >
                     <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                       <Link2 className="h-3 w-3" aria-hidden="true" />
@@ -532,9 +532,9 @@ export function RealmSearchPage({
                       onOpenChange(false);
                       onJumpMessage(message.id);
                     }}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.06]"
+                    className="flex w-full items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3 text-left transition-colors hover:bg-foreground/[0.06]"
                   >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.06]">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-foreground/[0.06]">
                       <FileText className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">

@@ -90,7 +90,7 @@ export function ReelPartySheet({
     >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-xl text-white">Reel party</h2>
+            <h2 className="font-display text-xl text-foreground">Reel party</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               One screen, one playhead. Watch the reels together.
             </p>
@@ -103,8 +103,8 @@ export function ReelPartySheet({
         {code ? (
           <div className="mt-5 space-y-3">
             {/* The roster is the point of this sheet: who is watching now. */}
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-              <header className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2.5">
+            <section className="overflow-hidden rounded-2xl border border-divider bg-foreground/[0.03]">
+              <header className="flex items-center justify-between gap-2 border-b border-divider px-3 py-2.5">
                 <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <Users className="h-3.5 w-3.5 text-primary" />
                   Watching now
@@ -133,7 +133,7 @@ export function ReelPartySheet({
                           username={member.username}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-white">
+                          <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
                             <span className="truncate">{member.name}</span>
                             {member.self && (
                               <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
@@ -161,8 +161,8 @@ export function ReelPartySheet({
             </section>
 
             {/* Invite: a code to read out, a link to paste. */}
-            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-black/30 p-2.5">
-              <span className="shrink-0 rounded-md bg-white/10 px-2 py-1 font-mono text-xs font-bold tracking-[0.24em] text-white">
+            <div className="flex items-center gap-2 rounded-2xl border border-divider bg-overlay/30 p-2.5">
+              <span className="shrink-0 rounded-md bg-foreground/10 px-2 py-1 font-mono text-xs font-bold tracking-[0.24em] text-foreground">
                 {code}
               </span>
               <Input
@@ -170,7 +170,7 @@ export function ReelPartySheet({
                 value={reelPartyInviteUrl(code)}
                 onFocus={(event) => event.currentTarget.select()}
                 aria-label="Party invite link"
-                className="h-8 min-w-0 flex-1 border-white/10 bg-white/5 font-mono text-[11px] text-white/70"
+                className="h-8 min-w-0 flex-1 border-divider bg-foreground/5 font-mono text-[11px] text-foreground/70"
               />
               <Button
                 type="button"
@@ -206,7 +206,7 @@ export function ReelPartySheet({
               type="button"
               variant="outline"
               onClick={onLeave}
-              className="h-11 w-full border-white/10 bg-white/[0.03] text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+              className="h-11 w-full border-divider bg-foreground/[0.03] text-destructive hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
             >
               <LogOut className="h-4 w-4" />
               Leave party
@@ -214,7 +214,7 @@ export function ReelPartySheet({
           </div>
         ) : (
           <div className="mt-5">
-            <div className="rounded-2xl border border-white/10 bg-[#141416] p-4">
+            <div className="rounded-2xl border border-divider bg-surface-2 p-4">
               <Button
                 type="button"
                 onClick={onStart}
@@ -236,10 +236,10 @@ export function ReelPartySheet({
 
             <div className="relative my-5">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-white/10" />
+                <span className="w-full border-t border-divider" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-background px-3 text-[10px] font-bold uppercase tracking-[0.25em] text-white/35">
+                <span className="bg-background px-3 text-[10px] font-bold uppercase tracking-[0.25em] text-foreground/35">
                   or join with a code
                 </span>
               </div>
@@ -261,12 +261,12 @@ export function ReelPartySheet({
                 autoCapitalize="characters"
                 autoComplete="off"
                 spellCheck={false}
-                className="glass h-11 border-white/10 font-mono uppercase tracking-[0.24em] placeholder:tracking-[0.3em] placeholder:text-white/25"
+                className="glass h-11 border-divider font-mono uppercase tracking-[0.24em] placeholder:tracking-[0.3em] placeholder:text-foreground/25"
               />
               <Button
                 type="submit"
                 disabled={!parsedJoinCode || !signedIn}
-                className="h-11 shrink-0 border-0 bg-white/10 px-5 text-white hover:bg-white/15"
+                className="h-11 shrink-0 border-0 bg-foreground/10 px-5 text-foreground hover:bg-foreground/15"
               >
                 Join
               </Button>

@@ -70,7 +70,7 @@ function PackIcon({ src, label }: { src: string; label: string }) {
   useEffect(() => setFailed(false), [src]);
   if (!src || failed) {
     return (
-      <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/[0.06] text-[10px] font-bold uppercase text-muted-foreground">
+      <span className="grid h-6 w-6 place-items-center rounded-lg bg-foreground/[0.06] text-[10px] font-bold uppercase text-muted-foreground">
         {label.slice(0, 1)}
       </span>
     );
@@ -472,7 +472,7 @@ export function GifPicker({
         side="bottom"
         hideClose
         style={sheetStyle}
-        className="flex flex-col gap-0 overflow-hidden rounded-t-[26px] border-t border-white/[0.08] bg-[#0e0f10] p-0 shadow-[0_-18px_50px_-18px_rgba(0,0,0,0.8)] data-[state=closed]:duration-150 data-[state=open]:duration-200"
+        className="flex flex-col gap-0 overflow-hidden rounded-t-[26px] border-t border-divider bg-surface p-0 shadow-[0_-18px_50px_-18px_var(--shadow-strong)] data-[state=closed]:duration-150 data-[state=open]:duration-200"
       >
         <SheetTitle className="sr-only">Emoji, GIFs and stickers</SheetTitle>
 
@@ -494,7 +494,7 @@ export function GifPicker({
             if (event.key === "Escape") setOpen(false);
           }}
         >
-          <div className="h-1 w-10 rounded-full bg-white/25" aria-hidden="true" />
+          <div className="h-1 w-10 rounded-full bg-foreground/25" aria-hidden="true" />
         </div>
 
         <div className="flex shrink-0 items-end gap-1 px-4">
@@ -522,7 +522,7 @@ export function GifPicker({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="mb-1 grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+            className="mb-1 grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -540,13 +540,13 @@ export function GifPicker({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={SEARCH_PLACEHOLDER[tab]}
               aria-label={SEARCH_PLACEHOLDER[tab]}
-              className="h-10 w-full rounded-[10px] border border-white/[0.08] bg-white/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-white/25"
+              className="h-10 w-full rounded-[10px] border border-divider bg-foreground/[0.04] pl-9 pr-10 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-border"
             />
             {query && (
               <button
                 type="button"
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                 onClick={() => setQuery("")}
               >
                 <X className="h-4 w-4" />
@@ -606,7 +606,7 @@ export function GifPicker({
                   {Array.from({ length: 6 }, (_, index) => (
                     <div
                       key={index}
-                      className="sticker-shimmer aspect-[4/3] rounded-xl border border-white/5"
+                      className="sticker-shimmer aspect-[4/3] rounded-xl border border-divider"
                     />
                   ))}
                 </div>

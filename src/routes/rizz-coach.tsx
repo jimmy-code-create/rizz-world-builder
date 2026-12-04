@@ -12,7 +12,6 @@ export const Route = createFileRoute("/rizz-coach")({
         name: "description",
         content: "A private, voice-first space to practice talking to people.",
       },
-      { name: "theme-color", content: "#100d17" },
     ],
   }),
 });

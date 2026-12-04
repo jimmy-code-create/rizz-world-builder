@@ -69,7 +69,7 @@ export function PurifyPaywallSheet() {
     <Sheet open={open} onOpenChange={close}>
       <SheetContent
         side="bottom"
-        className="glass-strong max-h-[86dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
+        className="glass-strong max-h-[86dvh] overflow-y-auto rounded-t-3xl border-divider pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
       >
         <SheetHeader className="px-1 text-left">
           <SheetTitle className="flex items-center gap-3 font-display text-lg">

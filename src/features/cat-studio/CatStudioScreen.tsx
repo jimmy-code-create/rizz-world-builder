@@ -33,7 +33,7 @@ import { CAT_ITEMS, RARITY_LABEL, getCatItem, type CatRarity, type CatSlotId } f
 import { catFromProfile, useCatStudio } from "./useCatStudio";
 
 const RARITY_BORDER: Record<CatRarity, string> = {
-  common: "border-white/12",
+  common: "border-divider",
   rare: "border-[#9be8ff]/40",
   epic: "border-[#c7a3ff]/45",
   legendary: "border-[#e8c15a]/45",
@@ -127,12 +127,12 @@ export function CatStudioScreen() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <header className="flex shrink-0 items-center gap-2 border-b border-white/8 px-2 py-1.5">
+      <header className="flex shrink-0 items-center gap-2 border-b border-divider px-2 py-1.5">
         <button
           type="button"
           onClick={() => nav({ to: "/settings/profile" })}
           aria-label="Close Cat Studio"
-          className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           <X className="h-5 w-5" />
         </button>
@@ -158,7 +158,7 @@ export function CatStudioScreen() {
       {/* Preview — never taller than 40% of the viewport. The 3D model is the
           default: drag it to turn, and Save captures exactly the pose shown. */}
       <div
-        className="shrink-0 border-b border-white/8 bg-surface-1 px-3 py-2"
+        className="shrink-0 border-b border-divider bg-surface-1 px-3 py-2"
         style={{ maxHeight: "40vh" }}
       >
         <div className="relative mx-auto h-[min(32vh,260px)] w-full max-w-[320px]">
@@ -175,12 +175,12 @@ export function CatStudioScreen() {
                 "flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold",
                 config.colourway === entry.id
                   ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/12 text-muted-foreground",
+                  : "border-divider text-muted-foreground",
               )}
             >
               <span
                 aria-hidden="true"
-                className="h-3 w-3 rounded-full border border-white/20"
+                className="h-3 w-3 rounded-full border border-border"
                 style={{ background: entry.swatch }}
               />
               {entry.name}
@@ -192,7 +192,7 @@ export function CatStudioScreen() {
 
       {/* Try-on / buy bar. */}
       {(triedItem || confirming) && (
-        <div className="shrink-0 border-b border-white/8 bg-surface-1 px-3 py-2.5">
+        <div className="shrink-0 border-b border-divider bg-surface-1 px-3 py-2.5">
           {confirming && triedItem ? (
             <div className="flex flex-col gap-2">
               <p className="text-[12.5px] leading-snug">
@@ -211,7 +211,7 @@ export function CatStudioScreen() {
                 <button
                   type="button"
                   onClick={() => setConfirming(null)}
-                  className="h-11 flex-1 rounded-[14px] border border-white/12 text-[13px] font-semibold text-muted-foreground"
+                  className="h-11 flex-1 rounded-[14px] border border-divider text-[13px] font-semibold text-muted-foreground"
                 >
                   Cancel
                 </button>
@@ -241,7 +241,7 @@ export function CatStudioScreen() {
               <button
                 type="button"
                 onClick={() => setTrying(null)}
-                className="h-11 rounded-[14px] border border-white/12 px-3 text-[12.5px] font-semibold text-muted-foreground"
+                className="h-11 rounded-[14px] border border-divider px-3 text-[12.5px] font-semibold text-muted-foreground"
               >
                 Clear
               </button>
@@ -251,7 +251,7 @@ export function CatStudioScreen() {
       )}
 
       {/* Tabs. */}
-      <div className="no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-white/8 px-2 py-1.5">
+      <div className="no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-divider px-2 py-1.5">
         {TABS.map((entry) => (
           <button
             key={entry.id}
@@ -341,7 +341,7 @@ export function CatStudioScreen() {
                       "h-11 rounded-full border px-3.5 text-[12.5px] font-semibold capitalize",
                       config.pattern === pattern
                         ? "border-primary/50 bg-primary/15 text-primary"
-                        : "border-white/12 bg-surface-1 text-muted-foreground",
+                        : "border-divider bg-surface-1 text-muted-foreground",
                     )}
                   >
                     {pattern}
@@ -369,7 +369,7 @@ export function CatStudioScreen() {
                       "h-11 rounded-full border px-3.5 text-[12.5px] font-semibold capitalize",
                       config.expression === expression
                         ? "border-primary/50 bg-primary/15 text-primary"
-                        : "border-white/12 bg-surface-1 text-muted-foreground",
+                        : "border-divider bg-surface-1 text-muted-foreground",
                     )}
                   >
                     {expression}
@@ -383,7 +383,7 @@ export function CatStudioScreen() {
 
         {tab === "wear" && (
           <div className="space-y-5">
-            <p className="rounded-[12px] border border-white/10 bg-surface-2 px-3 py-2 text-[11.5px] leading-snug text-muted-foreground">
+            <p className="rounded-[12px] border border-divider bg-surface-2 px-3 py-2 text-[11.5px] leading-snug text-muted-foreground">
               Items are kept with your cat, but the supplied model has no item sockets, so they are not drawn on it yet. Nothing is charged twice.
             </p>
             {(["hat", "eyewear", "neck", "back"] as CatSlotId[]).map((slot) => (
@@ -411,7 +411,7 @@ export function CatStudioScreen() {
       </div>
 
       {/* Controls. */}
-      <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-white/8 px-3 py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+      <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-divider px-3 py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         <button
           type="button"
           onClick={() => {
@@ -420,14 +420,14 @@ export function CatStudioScreen() {
             setConfig({ ...randomCatConfig((id) => studio.owned(id)), flex: config.flex });
             setTrying(null);
           }}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-white/12 text-[12.5px] font-semibold"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-divider text-[12.5px] font-semibold"
         >
           <Shuffle className="h-4 w-4" /> Randomize
         </button>
         <button
           type="button"
           onClick={() => commit(DEFAULT_CONFIG)}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-white/12 text-[12.5px] font-semibold"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-divider text-[12.5px] font-semibold"
         >
           <RotateCcw className="h-4 w-4" /> Reset
         </button>
@@ -441,7 +441,7 @@ export function CatStudioScreen() {
             setConfig(previous);
             setTrying(null);
           }}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-white/12 text-[12.5px] font-semibold disabled:opacity-40"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-[14px] border border-divider text-[12.5px] font-semibold disabled:opacity-40"
         >
           <Undo2 className="h-4 w-4" /> Undo
         </button>
@@ -474,11 +474,11 @@ function ColorPicker({
             aria-pressed={value.toLowerCase() === color.toLowerCase()}
             className={cn(
               "grid h-11 w-11 place-items-center rounded-[14px] border-2",
-              value.toLowerCase() === color.toLowerCase() ? "border-primary" : "border-white/12",
+              value.toLowerCase() === color.toLowerCase() ? "border-primary" : "border-divider",
             )}
             style={{ background: color }}
           >
-            {value.toLowerCase() === color.toLowerCase() && <Check className="h-4 w-4 text-black" />}
+            {value.toLowerCase() === color.toLowerCase() && <Check className="h-4 w-4 text-foreground" />}
           </button>
         ))}
       </div>
@@ -512,7 +512,7 @@ function ItemGrid({
           onClick={onNone}
           className={cn(
             "flex min-h-[112px] flex-col items-center justify-center gap-1 rounded-[14px] border px-2 py-2 text-[11px] font-semibold",
-            equipped === null ? "border-primary/50 bg-primary/10 text-primary" : "border-white/12 bg-surface-1 text-muted-foreground",
+            equipped === null ? "border-primary/50 bg-primary/10 text-primary" : "border-divider bg-surface-1 text-muted-foreground",
           )}
         >
           None
@@ -537,7 +537,7 @@ function ItemGrid({
                 colourway rather than a 2D drawing of a dressed cat. */}
             <span
               aria-hidden="true"
-              className="h-11 w-11 rounded-full border border-white/15"
+              className="h-11 w-11 rounded-full border border-divider"
               style={{ background: CAT_COLOURWAYS.find((entry) => entry.id === config.colourway)?.swatch }}
             />
             <span className="line-clamp-1 text-[10.5px] font-semibold leading-tight">{item.name}</span>

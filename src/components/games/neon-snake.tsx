@@ -403,7 +403,7 @@ export function NeonSnake({
   );
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#08080a]">
+    <div className="relative h-full w-full overflow-hidden bg-background">
       <canvas
         ref={canvasRef}
         {...pointerHandlers}
@@ -418,7 +418,7 @@ export function NeonSnake({
         <ArcadeChip label="alive" value={Number(stats.alive ?? 0)} />
         <ArcadeChip label="top" value={String(stats.top ?? "—")} />
         {!fullscreen && (
-          <span className="ml-auto rounded-lg border border-white/10 bg-black/45 px-2 py-1 text-[10px] font-semibold text-white/60 backdrop-blur">
+          <span className="ml-auto rounded-lg border border-divider bg-overlay/45 px-2 py-1 text-[10px] font-semibold text-foreground/60 backdrop-blur">
             Arrows / WASD · swipe to turn
           </span>
         )}
@@ -427,21 +427,21 @@ export function NeonSnake({
       <button
         type="button"
         onClick={() => setRound((value) => value + 1)}
-        className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur transition hover:text-white"
+        className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-foreground/70 backdrop-blur transition hover:text-foreground"
       >
         <RotateCcw className="h-3.5 w-3.5" /> New round
       </button>
 
       {dead && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="rounded-2xl border border-white/10 bg-black/70 px-5 py-4 text-center backdrop-blur">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
+          <div className="rounded-2xl border border-divider bg-overlay/70 px-5 py-4 text-center backdrop-blur">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/50">
               Wiped out
             </p>
-            <p className="mt-1 font-display text-lg font-bold text-[#f4f1e7]">
+            <p className="mt-1 font-display text-lg font-bold text-foreground">
               Respawn in a moment
             </p>
-            <p className="mt-0.5 text-xs text-white/60">Rivals keep the board warm.</p>
+            <p className="mt-0.5 text-xs text-foreground/60">Rivals keep the board warm.</p>
           </div>
         </div>
       )}

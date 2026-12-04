@@ -109,7 +109,7 @@ export function TicTacToeGame({ players = 1 }: { players?: number }) {
                 className={`grid aspect-square place-items-center rounded-2xl border text-[clamp(28px,10vw,64px)] font-bold transition ${
                   inWin
                     ? "border-primary bg-primary/20 text-primary"
-                    : "border-white/10 bg-white/[0.04] text-white"
+                    : "border-divider bg-foreground/[0.04] text-foreground"
                 } ${!cell && !win ? "hover:border-primary/50" : ""}`}
               >
                 {cell === "X" ? "✕" : cell === "O" ? "◯" : ""}
@@ -121,11 +121,11 @@ export function TicTacToeGame({ players = 1 }: { players?: number }) {
           <button
             type="button"
             onClick={() => restart(human === "X" ? "O" : "X")}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/70 transition hover:text-white"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-divider px-3 text-[11px] font-bold text-foreground/70 transition hover:text-foreground"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Play as {human === "X" ? "O" : "X"}
           </button>
-          <span className="text-[11px] text-white/45">
+          <span className="text-[11px] text-foreground/45">
             {players > 1 ? "Pass the phone between rounds" : "Perfect AI"}
           </span>
         </div>

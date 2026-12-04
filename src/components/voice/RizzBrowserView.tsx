@@ -135,12 +135,12 @@ export function RizzBrowserView({
   return (
     <div
       ref={stageRef}
-      className={`flex flex-col overflow-hidden border border-primary/20 bg-black/70 ${
+      className={`flex flex-col overflow-hidden border border-primary/20 bg-overlay/70 ${
         fullscreen ? "h-dvh rounded-none border-0" : "h-full rounded-xl"
       } ${className}`}
     >
       {/* RIZZ browser chrome */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-primary/15 bg-[#0d0d10] px-3 py-2">
+      <div className="flex shrink-0 items-center gap-2 border-b border-primary/15 bg-surface px-3 py-2">
         <GameIcon icon={icon} size="h-7 w-7" />
         <p className="min-w-0 flex-1 truncate font-display text-xs font-bold tracking-wide text-foreground">
           {title}
@@ -151,7 +151,7 @@ export function RizzBrowserView({
           aria-label={rotated ? "Rotate back to portrait" : "Rotate to landscape"}
           aria-pressed={rotated}
           title={rotated ? "Rotate back" : "Rotate screen"}
-          className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors hover:bg-white/10 ${
+          className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors hover:bg-foreground/10 ${
             rotated ? "bg-primary/20 text-primary" : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -162,7 +162,7 @@ export function RizzBrowserView({
           onClick={() => void toggleFullscreen()}
           aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
           title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
         >
           {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
         </button>
@@ -176,7 +176,7 @@ export function RizzBrowserView({
       {/* Game area — a size container, so the rotated layer can swap cq units */}
       <div
         data-rizz-game-surface
-        className="relative min-h-0 flex-1 overflow-hidden bg-[#0b0b0c] [container-type:size]"
+        className="relative min-h-0 flex-1 overflow-hidden bg-background [container-type:size]"
       >
         <div
           className={
@@ -192,7 +192,7 @@ export function RizzBrowserView({
               ref={iframeRef}
               src={url}
               title={title}
-              className={`h-full w-full border-0 bg-[#0b0b0c] ${
+              className={`h-full w-full border-0 bg-background ${
                 paused ? "pointer-events-none opacity-0" : ""
               }`}
               allow="fullscreen; clipboard-write; autoplay; gamepad; microphone; pointer-lock"
@@ -208,7 +208,7 @@ export function RizzBrowserView({
 
         {/* RIZZ loading */}
         {loading && !blocked && !paused && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-[#0b0b0c]">
+          <div className="absolute inset-0 z-10 grid place-items-center bg-background">
             <div className="flex flex-col items-center gap-3">
               <img
                 src="/brand/rizz-cat-logo.svg"
@@ -219,7 +219,7 @@ export function RizzBrowserView({
                   (e.target as HTMLImageElement).style.display = "none";
                 }}
               />
-              <div aria-hidden className="h-1 w-32 overflow-hidden rounded-full bg-white/10">
+              <div aria-hidden className="h-1 w-32 overflow-hidden rounded-full bg-foreground/10">
                 <div className="h-full w-1/2 animate-shimmer-sweep rounded-full bg-primary" />
               </div>
               <p className="font-display text-[11px] tracking-wide text-muted-foreground">
@@ -231,7 +231,7 @@ export function RizzBrowserView({
 
         {/* Paused overlay */}
         {paused && !blocked && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-black/75 backdrop-blur-[1px]">
+          <div className="absolute inset-0 z-10 grid place-items-center bg-overlay/75 backdrop-blur-[1px]">
             <div className="flex flex-col items-center gap-2 px-6 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-full border border-primary/40 bg-primary/15">
                 <Pause className="h-5 w-5 text-primary" />
@@ -246,9 +246,9 @@ export function RizzBrowserView({
 
         {/* Blocked embed */}
         {blocked && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-[#0b0b0c] p-6 text-center">
+          <div className="absolute inset-0 z-10 grid place-items-center bg-background p-6 text-center">
             <div className="flex max-w-xs flex-col items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-400/10 text-amber-200">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-warning text-warning">
                 <AlertTriangle className="h-5 w-5" />
               </span>
               <p className="font-display text-sm font-bold">{title} blocks embedding</p>
@@ -270,7 +270,7 @@ export function RizzBrowserView({
                   size="sm"
                   variant="outline"
                   onClick={reload}
-                  className="h-9 gap-2 border-white/10"
+                  className="h-9 gap-2 border-divider"
                 >
                   <RotateCw className="h-3.5 w-3.5" /> Retry
                 </Button>

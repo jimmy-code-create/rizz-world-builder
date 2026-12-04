@@ -153,7 +153,7 @@ export function ChessGame({ players = 1 }: { players?: number }) {
       }
     >
       <div className="flex w-full max-w-[min(100%,560px)] flex-col gap-2">
-        <div className="grid grid-cols-8 overflow-hidden rounded-xl border border-white/10 shadow-lg">
+        <div className="grid grid-cols-8 overflow-hidden rounded-xl border border-divider shadow-lg">
           {state.board.map((piece, square) => {
             const file = square % 8;
             const rank = Math.floor(square / 8);
@@ -169,7 +169,7 @@ export function ChessGame({ players = 1 }: { players?: number }) {
                 aria-label={`${squareName(square)}${piece ? ` ${piece}` : ""}`}
                 className={`relative aspect-square text-[clamp(18px,4.6vw,40px)] leading-none transition ${
                   dark ? "bg-[#3a3a3f]" : "bg-[#8d8b84]"
-                } ${isSelected ? "ring-2 ring-inset ring-primary" : ""} ${isHint ? "ring-2 ring-inset ring-amber-400" : ""}`}
+                } ${isSelected ? "ring-2 ring-inset ring-primary" : ""} ${isHint ? "ring-2 ring-inset ring-warning" : ""}`}
                 style={{ color: piece?.[0] === "w" ? "#fdfcf7" : "#141416" }}
               >
                 <span className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -192,18 +192,18 @@ export function ChessGame({ players = 1 }: { players?: number }) {
             type="button"
             onClick={() => setHint(bestMove(state, 2))}
             disabled={info.over || state.turn !== "w"}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/70 transition hover:text-white disabled:opacity-40"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-divider px-3 text-[11px] font-bold text-foreground/70 transition hover:text-foreground disabled:opacity-40"
           >
             <Lightbulb className="h-3.5 w-3.5" /> Hint
           </button>
           <button
             type="button"
             onClick={() => setDepth((value) => (value === 3 ? 2 : 3))}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/70 transition hover:text-white"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-divider px-3 text-[11px] font-bold text-foreground/70 transition hover:text-foreground"
           >
             <Bot className="h-3.5 w-3.5" /> Engine: {depth === 2 ? "casual" : "club"}
           </button>
-          <span className="ml-auto flex items-center gap-1.5 text-[11px] text-white/50">
+          <span className="ml-auto flex items-center gap-1.5 text-[11px] text-foreground/50">
             <Crown className="h-3.5 w-3.5 text-primary" />{" "}
             {flipped ? "White bottom" : "You are White"}
           </span>
@@ -211,9 +211,9 @@ export function ChessGame({ players = 1 }: { players?: number }) {
       </div>
 
       {promotion && (
-        <div className="absolute inset-0 z-10 grid place-items-center bg-black/70 p-4">
-          <div className="rounded-2xl border border-white/10 bg-[#141416] p-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/60">
+        <div className="absolute inset-0 z-10 grid place-items-center bg-overlay/70 p-4">
+          <div className="rounded-2xl border border-divider bg-surface-2 p-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-foreground/60">
               Promote to
             </p>
             <div className="mt-3 flex gap-2">
@@ -225,7 +225,7 @@ export function ChessGame({ players = 1 }: { players?: number }) {
                     push(promotion.from, promotion.to, choice);
                     setPromotion(null);
                   }}
-                  className="grid h-14 w-14 place-items-center rounded-xl border border-white/15 bg-black/40 text-3xl text-white transition hover:border-primary"
+                  className="grid h-14 w-14 place-items-center rounded-xl border border-divider bg-overlay/40 text-3xl text-foreground transition hover:border-primary"
                 >
                   {GLYPHS[choice].w}
                 </button>

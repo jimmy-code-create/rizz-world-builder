@@ -206,7 +206,7 @@ export function BannerGradientPicker({
           <span className="text-[10px] text-muted-foreground">3:1 · top anchored</span>
         </div>
         <div
-          className="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#1c1c1f] bg-cover bg-top"
+          className="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-2xl border border-divider bg-surface-2 bg-cover bg-top"
           style={
             imageUrl ? { backgroundImage: `url("${imageUrl.replace(/"/g, '\\"')}")` } : undefined
           }
@@ -218,14 +218,14 @@ export function BannerGradientPicker({
             </span>
           )}
           {imageUrl && (
-            <span className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/70 to-transparent p-2">
+            <span className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-overlay/70 to-transparent p-2">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 disabled={uploading}
                 onClick={() => fileRef.current?.click()}
-                className="h-11 border-white/20 bg-black/40"
+                className="h-11 border-border bg-overlay/40"
               >
                 {uploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -240,7 +240,7 @@ export function BannerGradientPicker({
                 variant="outline"
                 disabled={uploading}
                 onClick={() => void onRemoveImage()}
-                className="h-11 border-white/20 bg-black/40"
+                className="h-11 border-border bg-overlay/40"
               >
                 Remove
               </Button>
@@ -253,7 +253,7 @@ export function BannerGradientPicker({
             variant="outline"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="h-11 w-full border-white/10"
+            className="h-11 w-full border-divider"
           >
             {uploading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -290,18 +290,18 @@ export function BannerGradientPicker({
                 onClick={() => {
                   onGradientChange({ c1: preset.c1, c2: preset.c2, angle: preset.angle });
                 }}
-                className="group flex min-h-11 flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+                className="group flex min-h-11 flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span
                   className={cn(
-                    "relative block h-14 w-full rounded-xl border border-white/10 transition-transform group-hover:scale-[1.03]",
-                    selected && "ring-2 ring-[#c8ff3d] ring-offset-2 ring-offset-[#141416]",
+                    "relative block h-14 w-full rounded-xl border border-divider transition-transform group-hover:scale-[1.03]",
+                    selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
                   )}
                   style={{ background: gradientCss(preset) }}
                 >
                   {selected && (
-                    <span className="absolute inset-0 grid place-items-center rounded-xl bg-black/25">
-                      <Check className="h-4 w-4 text-white" strokeWidth={3} />
+                    <span className="absolute inset-0 grid place-items-center rounded-xl bg-overlay/25">
+                      <Check className="h-4 w-4 text-foreground" strokeWidth={3} />
                     </span>
                   )}
                 </span>
@@ -318,12 +318,12 @@ export function BannerGradientPicker({
             aria-pressed={!gradient}
             aria-label="No profile gradient"
             onClick={onClearGradient}
-            className="group flex min-h-11 flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+            className="group flex min-h-11 flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span
               className={cn(
-                "relative grid h-14 w-full place-items-center rounded-xl border border-white/10 bg-[#1c1c1f] transition-transform group-hover:scale-[1.03]",
-                !gradient && "ring-2 ring-[#c8ff3d] ring-offset-2 ring-offset-[#141416]",
+                "relative grid h-14 w-full place-items-center rounded-xl border border-divider bg-surface-2 transition-transform group-hover:scale-[1.03]",
+                !gradient && "ring-2 ring-primary ring-offset-2 ring-offset-background",
               )}
             >
               <Ban className="h-5 w-5 text-muted-foreground" />
@@ -336,7 +336,7 @@ export function BannerGradientPicker({
           type="button"
           variant="outline"
           onClick={openCustom}
-          className="mt-1 h-11 w-full justify-center gap-2 border-white/10"
+          className="mt-1 h-11 w-full justify-center gap-2 border-divider"
         >
           <Palette className="h-4 w-4" />
           Custom colors
@@ -346,30 +346,30 @@ export function BannerGradientPicker({
       <Dialog open={customOpen} onOpenChange={setCustomOpen}>
         <DialogContent
           hideClose
-          className="left-0 right-0 top-auto bottom-0 max-h-[92dvh] w-full translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-3xl border-white/10 bg-[#141416] p-0 sm:left-1/2 sm:right-auto sm:top-1/2 sm:bottom-auto sm:w-[400px] sm:max-w-[400px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
+          className="left-0 right-0 top-auto bottom-0 max-h-[92dvh] w-full translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-3xl border-divider bg-surface-2 p-0 sm:left-1/2 sm:right-auto sm:top-1/2 sm:bottom-auto sm:w-[400px] sm:max-w-[400px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
         >
           <DialogTitle className="sr-only">Custom profile gradient</DialogTitle>
           <div
-            className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25 sm:hidden"
+            className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/25 sm:hidden"
             aria-hidden
           />
           <div className="space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-base font-bold text-[#f2efe6]">
+              <h3 className="font-display text-base font-bold text-foreground">
                 Custom profile gradient
               </h3>
               <button
                 type="button"
                 aria-label="Close custom gradient"
                 onClick={() => setCustomOpen(false)}
-                className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+                className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div
-              className="h-16 w-full rounded-2xl border border-white/10"
+              className="h-16 w-full rounded-2xl border border-divider"
               style={{ background: gradientCss(draft) }}
               aria-label="Profile gradient preview"
             />
@@ -389,14 +389,14 @@ export function BannerGradientPicker({
                   aria-checked={active === id}
                   onClick={() => chooseActive(id)}
                   className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-xl border px-3 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]",
+                    "flex min-h-11 items-center gap-2 rounded-xl border px-3 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     active === id
-                      ? "border-[#c8ff3d]/60 bg-[#c8ff3d]/10"
-                      : "border-white/10 hover:bg-white/5",
+                      ? "border-primary/60 bg-primary/10"
+                      : "border-divider hover:bg-foreground/5",
                   )}
                 >
                   <span
-                    className="h-6 w-6 shrink-0 rounded-md border border-white/20"
+                    className="h-6 w-6 shrink-0 rounded-md border border-border"
                     style={{ background: hex }}
                     aria-hidden
                   />
@@ -439,7 +439,7 @@ export function BannerGradientPicker({
                 else return;
                 event.preventDefault();
               }}
-              className="relative h-40 w-full cursor-crosshair touch-none overflow-hidden rounded-2xl border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+              className="relative h-40 w-full cursor-crosshair touch-none overflow-hidden rounded-2xl border border-divider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               style={{
                 backgroundImage:
                   "linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(" +
@@ -449,7 +449,7 @@ export function BannerGradientPicker({
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
                 style={{
                   left: `${hsv.s * 100}%`,
                   top: `${(1 - hsv.v) * 100}%`,
@@ -470,7 +470,7 @@ export function BannerGradientPicker({
               />
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
+                className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border shadow-[0_0_0_1px_rgba(0,0,0,0.5)]"
                 style={{
                   left: `${(hsv.h / 360) * 100}%`,
                   background: hsvToHex(hsv.h, 1, 1),
@@ -522,10 +522,10 @@ export function BannerGradientPicker({
                 autoComplete="off"
                 spellCheck={false}
                 inputMode="text"
-                className="mt-1 h-11 border-white/10 bg-transparent font-mono"
+                className="mt-1 h-11 border-divider bg-transparent font-mono"
               />
               {!hexValid && (
-                <p className="mt-1 text-[11px] text-rose-300">Use a six-digit hex like #c8ff3d.</p>
+                <p className="mt-1 text-[11px] text-danger">Use a six-digit hex like #3b82f6.</p>
               )}
             </div>
 
@@ -543,10 +543,10 @@ export function BannerGradientPicker({
                     aria-pressed={activeHex.toLowerCase() === color}
                     onClick={() => setColor(color)}
                     className={cn(
-                      "min-h-11 w-full rounded-lg border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]",
+                      "min-h-11 w-full rounded-lg border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                       activeHex.toLowerCase() === color
-                        ? "border-white ring-2 ring-[#c8ff3d]"
-                        : "border-white/15",
+                        ? "border-border ring-2 ring-primary"
+                        : "border-divider",
                     )}
                     style={{ background: color }}
                   />
@@ -565,7 +565,7 @@ export function BannerGradientPicker({
                 setHsv(hexToHsv(nextDraft[nextActive]));
                 setHexText(nextDraft[nextActive]);
               }}
-              className="h-11 w-full border-white/10"
+              className="h-11 w-full border-divider"
             >
               <ArrowLeftRight className="h-4 w-4" />
               Swap primary and accent
@@ -592,7 +592,7 @@ export function BannerGradientPicker({
                   const angle = Number(event.target.value);
                   setDraft((current) => ({ ...current, angle }));
                 }}
-                className="mt-1 h-11 w-full accent-[#c8ff3d]"
+                className="mt-1 h-11 w-full accent-primary"
               />
               <div className="grid grid-cols-4 gap-2">
                 {ANGLE_PRESETS.map((preset) => (
@@ -603,10 +603,10 @@ export function BannerGradientPicker({
                     aria-pressed={Math.round(draft.angle) === preset.value}
                     onClick={() => setDraft((current) => ({ ...current, angle: preset.value }))}
                     className={cn(
-                      "min-h-11 rounded-xl border text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]",
+                      "min-h-11 rounded-xl border text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                       Math.round(draft.angle) === preset.value
-                        ? "border-[#c8ff3d]/60 bg-[#c8ff3d]/10 text-[#c8ff3d]"
-                        : "border-white/10 text-muted-foreground hover:bg-white/5",
+                        ? "border-primary/60 bg-primary/10 text-primary"
+                        : "border-divider text-muted-foreground hover:bg-foreground/5",
                     )}
                   >
                     {preset.label}

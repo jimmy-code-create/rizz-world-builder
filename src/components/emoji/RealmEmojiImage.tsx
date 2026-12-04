@@ -65,7 +65,7 @@ export function RealmEmojiImage({
     <span ref={rootRef} className={cn("emoji-media inline-grid place-items-center", className)}>
       {failed ? (
         // A muted chip with the shortcode: never the raw token or a uuid.
-        <span className="max-w-full truncate rounded bg-white/[0.06] px-1 font-mono text-[0.72em] leading-tight text-muted-foreground">
+        <span className="max-w-full truncate rounded bg-foreground/[0.06] px-1 font-mono text-[0.72em] leading-tight text-muted-foreground">
           :{shortcode ?? "emoji"}:
         </span>
       ) : video ? (

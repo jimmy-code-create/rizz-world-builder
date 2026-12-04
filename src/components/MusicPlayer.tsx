@@ -375,7 +375,7 @@ export function MusicPlayer({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
-          className="h-[90dvh] max-h-[900px] bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1e] border-t border-white/10 p-0"
+          className="h-[90dvh] max-h-[900px] bg-surface border-t border-divider p-0"
         >
           <div className="flex flex-col h-full">
             {/* Header */}
@@ -389,19 +389,19 @@ export function MusicPlayer({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowSearch(!showSearch)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                  className="h-9 w-9 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                 >
                   <SearchIcon className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => setShowQueue(!showQueue)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                  className="h-9 w-9 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                 >
                   <List className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => onOpenChange(false)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                  className="h-9 w-9 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -420,7 +420,7 @@ export function MusicPlayer({
                   placeholder="Search tracks..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-white/5 border-white/10"
+                  className="bg-foreground/5 border-divider"
                 />
               </motion.div>
             )}
@@ -436,7 +436,7 @@ export function MusicPlayer({
                       className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                         selectedCategory === cat
                           ? "bg-primary text-primary-foreground"
-                          : "bg-white/5 hover:bg-white/10"
+                          : "bg-foreground/5 hover:bg-foreground/10"
                       }`}
                     >
                       {cat}
@@ -491,7 +491,7 @@ export function MusicPlayer({
                             setShowQueue(false);
                             broadcastUpdate({ trackId: track.id, currentTime: 0, isPlaying: true });
                           }}
-                          className={`w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors ${
+                          className={`w-full flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-colors ${
                             isCurrentTrack ? "bg-primary/10 ring-1 ring-primary/30" : ""
                           }`}
                         >
@@ -508,7 +508,7 @@ export function MusicPlayer({
                           </div>
                           <div className="flex items-center gap-2">
                             {likedTracks.has(track.id) && (
-                              <Heart className="h-4 w-4 text-red-500" fill="currentColor" />
+                              <Heart className="h-4 w-4 text-danger" fill="currentColor" />
                             )}
                             <span className="text-sm text-muted-foreground">{formatTime(track.duration)}</span>
                           </div>
@@ -533,7 +533,7 @@ export function MusicPlayer({
                       <img
                         src={currentTrack?.coverUrl}
                         alt={currentTrack?.title}
-                        className="w-72 h-72 rounded-3xl shadow-2xl object-cover ring-1 ring-white/10"
+                        className="w-72 h-72 rounded-3xl shadow-2xl object-cover ring-1 ring-border"
                       />
                       {isPlaying && (
                         <motion.div
@@ -543,7 +543,7 @@ export function MusicPlayer({
                         />
                       )}
                       {channelId && (
-                        <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-sm flex items-center gap-1.5">
+                        <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-overlay/60 backdrop-blur-sm flex items-center gap-1.5">
                           <Radio className="h-3 w-3 text-primary" />
                           <span className="text-xs font-medium">Shared Session</span>
                         </div>
@@ -585,7 +585,7 @@ export function MusicPlayer({
                       <button
                         onClick={() => setIsShuffle(!isShuffle)}
                         className={`h-10 w-10 rounded-full grid place-items-center transition-colors ${
-                          isShuffle ? "text-primary bg-primary/10" : "hover:bg-white/10"
+                          isShuffle ? "text-primary bg-primary/10" : "hover:bg-foreground/10"
                         }`}
                       >
                         <Shuffle className="h-4 w-4" />
@@ -594,7 +594,7 @@ export function MusicPlayer({
                       <div className="flex items-center gap-4">
                         <button
                           onClick={handlePrevious}
-                          className="h-12 w-12 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                          className="h-12 w-12 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                         >
                           <SkipBack className="h-5 w-5" fill="currentColor" />
                         </button>
@@ -612,7 +612,7 @@ export function MusicPlayer({
 
                         <button
                           onClick={handleNext}
-                          className="h-12 w-12 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                          className="h-12 w-12 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                         >
                           <SkipForward className="h-5 w-5" fill="currentColor" />
                         </button>
@@ -621,7 +621,7 @@ export function MusicPlayer({
                       <button
                         onClick={() => setIsRepeat(!isRepeat)}
                         className={`h-10 w-10 rounded-full grid place-items-center transition-colors ${
-                          isRepeat ? "text-primary bg-primary/10" : "hover:bg-white/10"
+                          isRepeat ? "text-primary bg-primary/10" : "hover:bg-foreground/10"
                         }`}
                       >
                         <Repeat className="h-4 w-4" />
@@ -633,7 +633,7 @@ export function MusicPlayer({
                       <button
                         onClick={toggleLike}
                         className={`h-10 w-10 rounded-full grid place-items-center transition-colors ${
-                          isLiked ? "text-red-500" : "hover:bg-white/10"
+                          isLiked ? "text-danger" : "hover:bg-foreground/10"
                         }`}
                       >
                         <Heart className="h-5 w-5" fill={isLiked ? "currentColor" : "none"} />
@@ -642,7 +642,7 @@ export function MusicPlayer({
                       <div className="flex items-center gap-3 flex-1 max-w-xs mx-4">
                         <button
                           onClick={() => setIsMuted(!isMuted)}
-                          className="h-8 w-8 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                          className="h-8 w-8 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                         >
                           {isMuted || volume === 0 ? (
                             <VolumeX className="h-4 w-4" />
@@ -662,7 +662,7 @@ export function MusicPlayer({
 
                       <button 
                         onClick={shareCurrentTrack}
-                        className="h-10 w-10 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                        className="h-10 w-10 rounded-full hover:bg-foreground/10 grid place-items-center transition-colors"
                       >
                         <Share2 className="h-5 w-5" />
                       </button>

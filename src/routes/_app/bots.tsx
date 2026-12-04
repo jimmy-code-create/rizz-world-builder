@@ -31,7 +31,7 @@ function BotsShell() {
 
       <nav
         aria-label="Bot sections"
-        className="no-scrollbar mb-5 flex gap-2 overflow-x-auto rounded-2xl border border-white/10 glass p-1.5"
+        className="no-scrollbar mb-5 flex gap-2 overflow-x-auto rounded-2xl border border-divider glass p-1.5"
       >
         {TABS.map((tab) => {
           const active = tab.exact ? path === tab.to : path.startsWith(tab.to);
@@ -43,8 +43,8 @@ function BotsShell() {
               aria-current={active ? "page" : undefined}
               className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${
                 active
-                  ? "bg-primary/15 text-foreground ring-1 ring-primary/40"
-                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                  ? "bg-primary/15 text-primary-contrast ring-1 ring-primary/40"
+                  : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />

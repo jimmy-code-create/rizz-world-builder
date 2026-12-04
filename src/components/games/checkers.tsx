@@ -101,7 +101,7 @@ export function CheckersGame({ players = 1 }: { players?: number }) {
       }
     >
       <div className="flex w-full max-w-[min(100%,560px)] flex-col items-center gap-2">
-        <div className="grid w-full grid-cols-8 overflow-hidden rounded-xl border border-white/10 shadow-lg">
+        <div className="grid w-full grid-cols-8 overflow-hidden rounded-xl border border-divider shadow-lg">
           {state.board.map((cell, square) => {
             const file = square % 8;
             const rank = Math.floor(square / 8);
@@ -121,8 +121,8 @@ export function CheckersGame({ players = 1 }: { players?: number }) {
                   <span
                     className={`absolute inset-[14%] grid place-items-center rounded-full border-2 text-[clamp(10px,2.6vw,20px)] font-bold shadow ${
                       sideOf(cell) === "r"
-                        ? "border-primary/60 bg-primary text-[#0a0a0b]"
-                        : "border-[#3a3a3f] bg-[#e6e3d8] text-[#0a0a0b]"
+                        ? "border-primary/60 bg-primary text-primary-contrast"
+                        : "border-[#3a3a3f] bg-[#e6e3d8] text-primary-contrast"
                     }`}
                   >
                     {isKing(cell) ? <span className="text-[1.4em] leading-none">♛</span> : ""}
@@ -137,7 +137,7 @@ export function CheckersGame({ players = 1 }: { players?: number }) {
             );
           })}
         </div>
-        <p className="flex items-center gap-1.5 text-[11px] text-white/50">
+        <p className="flex items-center gap-1.5 text-[11px] text-foreground/50">
           <Bot className="h-3.5 w-3.5" /> Computer plays black
           <Flag className="ml-2 h-3.5 w-3.5" /> {legal.length} legal{" "}
           {legal.length === 1 ? "move" : "moves"} for you

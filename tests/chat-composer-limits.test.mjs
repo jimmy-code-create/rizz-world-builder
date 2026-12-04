@@ -55,7 +55,7 @@ await check("one compact composer bar, not a stack of bars", () => {
     );
   }
   assert.ok(composer.includes("minHeight: 40"), "the composer is not compact");
-  assert.ok(composer.includes("bg-[#0a0a0a]"), "the composer is not a solid bar");
+  assert.ok(composer.includes("bg-background"), "the composer is a solid theme bar");
 });
 
 await check("smiley opens the full picker and cat opens only cats", () => {

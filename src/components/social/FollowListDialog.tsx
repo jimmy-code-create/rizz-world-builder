@@ -44,7 +44,7 @@ export function FollowListDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong border-white/10 max-w-md">
+      <DialogContent className="glass-strong border-divider max-w-md">
         <DialogTitle className="font-display capitalize">{mode}</DialogTitle>
         <div className="max-h-[60vh] overflow-y-auto -mx-2">
           {loading && <p className="text-sm text-muted-foreground p-4">Loading…</p>}
@@ -57,7 +57,7 @@ export function FollowListDialog({
               to="/u/$username"
               params={{ username: p.username }}
               onClick={() => onOpenChange(false)}
-              className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/5"
+              className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-foreground/5"
             >
               <Avatar className="h-10 w-10">
                 <AvatarImage src={p.avatar_url ?? undefined} />

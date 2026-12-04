@@ -30,15 +30,15 @@ export function CatEmojiPicker({
             aria-label={`${e.label} ${e.shortcode}`}
             title={`${e.label} ${e.shortcode}`}
             onClick={() => onPick(e.shortcode)}
-            className={`relative grid min-h-[44px] min-w-[44px] place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d] ${
-              selected ? "bg-[#c8ff3d]/20 ring-1 ring-[#c8ff3d]" : "hover:bg-white/10"
+            className={`relative grid min-h-[44px] min-w-[44px] place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              selected ? "bg-primary/20 ring-1 ring-primary" : "hover:bg-foreground/10"
             }`}
           >
             <CatEmoji name={e.name} size={size} animate={locked ? "static" : "hover"} />
             {locked ? (
               <span
                 aria-hidden="true"
-                className="absolute right-0.5 top-0.5 grid h-3 w-3 place-items-center rounded-full border border-white/10 bg-black/70 text-primary"
+                className="absolute right-0.5 top-0.5 grid h-3 w-3 place-items-center rounded-full border border-divider bg-overlay/70 text-primary"
               >
                 <Lock className="h-[7px] w-[7px]" />
               </span>
@@ -88,7 +88,7 @@ export function CatAutocomplete({
     <div
       role="listbox"
       aria-label="Cat emoji"
-      className="absolute bottom-full left-0 z-50 mb-2 w-64 overflow-hidden rounded-xl border border-[#2a2a2e] bg-[#141416] shadow-2xl"
+      className="absolute bottom-full left-0 z-50 mb-2 w-64 overflow-hidden rounded-xl border border-divider bg-surface-2 shadow-2xl"
     >
       {hits.slice(0, 6).map((e, i) => (
         <button
@@ -101,10 +101,10 @@ export function CatAutocomplete({
             ev.preventDefault();
             onPick(e.shortcode);
           }}
-          className={`flex w-full min-h-[44px] items-center gap-2 px-2 text-left ${i === active ? "bg-white/10" : ""}`}
+          className={`flex w-full min-h-[44px] items-center gap-2 px-2 text-left ${i === active ? "bg-foreground/10" : ""}`}
         >
           <CatEmoji name={e.name as CatEmojiName} size={20} animate="hover" />
-          <span className="min-w-0 flex-1 truncate text-[13px] text-[#f2efe6]">{e.shortcode}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{e.shortcode}</span>
           <span className="text-[11px] text-muted-foreground">{e.label}</span>
         </button>
       ))}

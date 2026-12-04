@@ -144,7 +144,7 @@ export function ProfileHeader({
           // The compact sheet (profile preview) gets a flatter cover so the
           // identity row and its Message / Follow actions stay on screen.
           aspectRatio: compact ? "4 / 1" : "3 / 1",
-          background: banner.background ?? "var(--profile-banner-fallback, #141416)",
+          background: banner.background ?? "var(--profile-banner-fallback, var(--surface-2))",
         }}
         onPointerDown={onBannerPointerDown}
       >
@@ -157,10 +157,10 @@ export function ProfileHeader({
           className="pointer-events-none absolute inset-0 z-10 rounded-3xl"
           style={{
             background: [
-              "linear-gradient(180deg, rgba(4,4,6,0.34) 0%, rgba(4,4,6,0) 26%)",
-              "radial-gradient(95% 115% at 50% 6%, rgba(4,4,6,0) 40%, rgba(4,4,6,0.6) 100%)",
+              "linear-gradient(180deg, color-mix(in srgb, var(--overlay) 34%, transparent) 0%, transparent 26%)",
+              "linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--overlay) 60%, transparent) 100%)",
             ].join(", "),
-            boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
+            boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--media-text) 6%, transparent)",
           }}
         />
 
@@ -238,7 +238,7 @@ export function ProfileHeader({
             )}
             <Avatar className="relative z-[1] h-full w-full">
               <AvatarImage src={avatarSrc} />
-              <AvatarFallback className="bg-[var(--brand-ink-3,#1c1c1f)] font-semibold text-[var(--brand-paper,#f4f1e7)]">
+              <AvatarFallback className="bg-surface-2 font-semibold text-foreground">
                 {initial}
               </AvatarFallback>
             </Avatar>
@@ -292,7 +292,7 @@ export function ProfileHeader({
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
-                <h1 className="min-w-0 truncate font-display text-[clamp(20px,5.4cqw,28px)] font-bold leading-tight tracking-tight text-[#f2efe6]">
+                <h1 className="min-w-0 truncate font-display text-[clamp(20px,5.4cqw,28px)] font-bold leading-tight tracking-tight text-foreground">
                   <Nameplate name={displayName} className="block truncate" />
                 </h1>
                 {featuredBadge && (

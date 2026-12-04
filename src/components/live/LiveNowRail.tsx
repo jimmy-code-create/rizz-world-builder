@@ -44,7 +44,7 @@ export function LiveNowRail({ className = "" }: { className?: string }) {
         <RizzLiveIcon className="h-4 w-4 text-primary" />
         <h2 className="font-display text-sm font-semibold text-foreground">Live now</h2>
         {rooms.length > 0 && (
-          <span className="rounded-full border border-[#ff5d68]/30 bg-[#ff5d68]/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-[#ff5d68]">
+          <span className="rounded-full border border-danger/30 bg-danger/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-danger">
             {rooms.length} on air
           </span>
         )}
@@ -55,7 +55,7 @@ export function LiveNowRail({ className = "" }: { className?: string }) {
             key={room.id}
             to="/live/$roomId"
             params={{ roomId: room.id }}
-            className="group flex min-h-[52px] w-[224px] shrink-0 items-center gap-2.5 rounded-xl border border-white/10 bg-card px-2.5 py-2 transition-colors hover:border-[#ff5d68]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+            className="group flex min-h-[52px] w-[224px] shrink-0 items-center gap-2.5 rounded-xl border border-divider bg-card px-2.5 py-2 transition-colors hover:border-danger/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
           >
             <span className="relative shrink-0">
               <UserAvatar
@@ -76,7 +76,7 @@ export function LiveNowRail({ className = "" }: { className?: string }) {
                 @{room.host?.username ?? "host"} is live
               </span>
             </span>
-            <span className="shrink-0 rounded-md border border-[#ff5d68]/40 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.12em] text-[#ff5d68]">
+            <span className="shrink-0 rounded-md border border-danger/40 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.12em] text-danger">
               Live
             </span>
           </Link>

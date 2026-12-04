@@ -60,7 +60,7 @@ export function EmbedBuilder({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#c8ff3d]/30 bg-black/30 p-3">
+    <div className="space-y-3 rounded-2xl border border-primary/30 bg-overlay/30 p-3">
       <div className="flex items-center gap-2">
         <p className="flex-1 text-sm font-bold">Embed builder</p>
         <Button type="button" size="sm" variant="ghost" onClick={onClose} aria-label="Close builder" className="h-9">
@@ -100,7 +100,7 @@ export function EmbedBuilder({
       <div className="space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Live preview</p>
         {preview.every((p) => !p.embed) && (
-          <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-muted-foreground">
+          <p className="rounded-xl border border-divider bg-foreground/[0.03] p-3 text-xs text-muted-foreground">
             Fill in a title, description or field to see the card.
           </p>
         )}
@@ -113,7 +113,7 @@ export function EmbedBuilder({
           value={roomId}
           onChange={(e) => setRoomId(e.target.value)}
           aria-label="Test channel"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-transparent px-2 text-sm text-foreground"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-divider bg-transparent px-2 text-sm text-foreground"
         >
           <option value="">Main channel</option>
           {rooms.map((room) => (
@@ -152,11 +152,11 @@ export function EmbedForm({
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+    <div className="space-y-2 rounded-xl border border-divider bg-foreground/[0.02] p-2.5">
       <div className="flex items-center gap-2">
         <p className="flex-1 text-xs font-bold">{label ?? `Embed ${index + 1}`}</p>
         {onRemove && (
-          <Button type="button" size="sm" variant="ghost" onClick={onRemove} aria-label={`Remove embed ${index + 1}`} className="h-9 text-rose-300">
+          <Button type="button" size="sm" variant="ghost" onClick={onRemove} aria-label={`Remove embed ${index + 1}`} className="h-9 text-danger">
             <Minus className="h-4 w-4" />
           </Button>
         )}
@@ -176,15 +176,15 @@ export function EmbedForm({
         <Paintbrush className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           type="color"
-          value={/^#[0-9a-fA-F]{6}$/.test(embed.color ?? "") ? embed.color : "#c8ff3d"}
+          value={/^#[0-9a-fA-F]{6}$/.test(embed.color ?? "") ? embed.color : "#71717a"}
           onChange={(e) => set({ color: e.target.value })}
           aria-label="Embed bar color"
-          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-transparent"
+          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-divider bg-transparent"
         />
         <Input
           value={embed.color ?? ""}
           onChange={(e) => set({ color: e.target.value })}
-          placeholder="#c8ff3d"
+          placeholder="#71717a"
           aria-label="Embed bar color hex"
           maxLength={7}
           className="h-11 font-mono"
@@ -198,16 +198,16 @@ export function EmbedForm({
 
       {/* Fields */}
       {fields.map((field, fi) => (
-        <div key={fi} className="space-y-1.5 rounded-lg border border-white/5 p-2">
+        <div key={fi} className="space-y-1.5 rounded-lg border border-divider p-2">
           <div className="flex items-center gap-1.5">
             <Input value={field.name} onChange={(e) => setField(fi, { name: e.target.value })} maxLength={EMBED_LIMITS.fieldName} placeholder="Field name" aria-label={`Field ${fi + 1} name`} className="h-10 flex-1" />
-            <Button type="button" size="icon" variant="ghost" onClick={() => onPatch({ ...embed, fields: fields.filter((_, j) => j !== fi) })} aria-label={`Remove field ${fi + 1}`} className="h-10 w-10 shrink-0 text-rose-300">
+            <Button type="button" size="icon" variant="ghost" onClick={() => onPatch({ ...embed, fields: fields.filter((_, j) => j !== fi) })} aria-label={`Remove field ${fi + 1}`} className="h-10 w-10 shrink-0 text-danger">
               <X className="h-4 w-4" />
             </Button>
           </div>
           <Input value={field.value} onChange={(e) => setField(fi, { value: e.target.value })} maxLength={EMBED_LIMITS.fieldValue} placeholder="Field value" aria-label={`Field ${fi + 1} value`} className="h-10" />
           <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" checked={!!field.inline} onChange={(e) => setField(fi, { inline: e.target.checked })} className="h-4 w-4 accent-[#c8ff3d]" />
+            <input type="checkbox" checked={!!field.inline} onChange={(e) => setField(fi, { inline: e.target.checked })} className="h-4 w-4 accent-primary" />
             Inline (up to 3 per row)
           </label>
         </div>

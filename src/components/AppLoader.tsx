@@ -9,7 +9,7 @@ export function AppLoader() {
     <div
       role="status"
       aria-label="Loading RIZZ"
-      className="grid min-h-dvh place-items-center bg-[#0b0b0c]"
+      className="grid min-h-dvh place-items-center bg-background"
     >
       <div className="flex flex-col items-center gap-4">
         <img
@@ -20,9 +20,9 @@ export function AppLoader() {
         />
         <div
           aria-hidden
-          className="h-1 w-32 overflow-hidden rounded-full bg-white/10"
+          className="h-1 w-32 overflow-hidden rounded-full bg-foreground/10"
         >
-          <div className="h-full w-1/2 rounded-full bg-[#c8ff3d] animate-shimmer-sweep" />
+          <div className="h-full w-1/2 rounded-full bg-primary animate-shimmer-sweep" />
         </div>
       </div>
     </div>

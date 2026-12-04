@@ -109,7 +109,7 @@ export function MemoryMatchGame() {
               className={`rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                 pairs === count
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-white/15 text-white/65 hover:text-white"
+                  : "border-divider text-foreground/65 hover:text-foreground"
               }`}
             >
               {count} pairs
@@ -133,14 +133,14 @@ export function MemoryMatchGame() {
                   card.matched
                     ? "border-primary/60 bg-primary/15"
                     : faceUp
-                      ? "border-white/20 bg-white/[0.08]"
-                      : "border-white/10 bg-[#1c1c1f] hover:border-primary/40"
+                      ? "border-border bg-foreground/[0.08]"
+                      : "border-divider bg-surface-2 hover:border-primary/40"
                 }`}
               >
                 {faceUp ? (
                   <GameIcon icon={card.icon} size={pairs <= 8 ? 34 : 26} />
                 ) : (
-                  <span className="text-lg text-white/20">?</span>
+                  <span className="text-lg text-foreground/20">?</span>
                 )}
               </button>
             );

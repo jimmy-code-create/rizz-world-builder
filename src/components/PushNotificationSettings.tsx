@@ -86,7 +86,7 @@ export function PushNotificationSettings() {
   const setupMissing = prefsQuery.isError || subscriptionQuery.isError;
 
   return (
-    <section className="glass rounded-3xl border border-white/5 p-5 space-y-5">
+    <section className="glass rounded-3xl border border-divider p-5 space-y-5">
       <div className="flex items-start gap-3">
         <Bell className="mt-0.5 h-5 w-5 text-primary" />
         <div className="min-w-0 flex-1">
@@ -98,7 +98,7 @@ export function PushNotificationSettings() {
       </div>
 
       {!supported ? (
-        <p className="rounded-xl border border-white/10 p-3 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-divider p-3 text-sm text-muted-foreground">
           {t("push_unsupported")}
         </p>
       ) : (
@@ -107,7 +107,7 @@ export function PushNotificationSettings() {
             <>
               <Button
                 variant="outline"
-                className="glass border-white/10"
+                className="glass border-divider"
                 disabled={busy !== null}
                 onClick={() => void withBusy("disable", () => disablePushNotifications(user.id))}
               >
@@ -116,7 +116,7 @@ export function PushNotificationSettings() {
               </Button>
               <Button
                 variant="outline"
-                className="glass border-white/10"
+                className="glass border-divider"
                 disabled={busy !== null}
                 onClick={() => void withBusy("test", sendTestPush)}
               >
@@ -134,18 +134,18 @@ export function PushNotificationSettings() {
                             {t("push_enable")}
             </Button>
           )}
-          {hasSubscription && <span className="text-xs text-emerald-400">{tp("push_enabled_one", "push_enabled_other", subscriptionQuery.data?.length ?? 0)}</span>}
+          {hasSubscription && <span className="text-xs text-success">{tp("push_enabled_one", "push_enabled_other", subscriptionQuery.data?.length ?? 0)}</span>}
         </div>
       )}
 
       {setupMissing && (
-        <p className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-100">
+        <p className="rounded-xl border border-warning bg-warning p-3 text-xs text-warning">
           Notification tables are not available yet. Apply <code>10_push.sql</code> in Lovable and configure the Worker before enabling push.
         </p>
       )}
 
       {prefs && !prefsQuery.isError && (
-        <div className="space-y-4 border-t border-white/10 pt-4">
+        <div className="space-y-4 border-t border-divider pt-4">
           <PrefRow label="Direct messages" checked={prefs.dms} onChange={(dms) => void patchPrefs({ dms })} />
           <PrefRow label="Calls" checked={prefs.calls} onChange={(calls) => void patchPrefs({ calls })} />
           <PrefRow label="Group mentions" checked={prefs.group_mentions} onChange={(group_mentions) => void patchPrefs({ group_mentions })} />
@@ -156,7 +156,7 @@ export function PushNotificationSettings() {
                 type="time"
                 value={prefs.quiet_start?.slice(0, 5) ?? ""}
                 onChange={(event) => void patchPrefs({ quiet_start: event.target.value ? `${event.target.value}:00` : null })}
-                className="mt-1 w-full rounded-xl border border-white/10 bg-transparent px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-divider bg-transparent px-3 py-2 text-sm"
               />
             </div>
             <div>
@@ -165,18 +165,18 @@ export function PushNotificationSettings() {
                 type="time"
                 value={prefs.quiet_end?.slice(0, 5) ?? ""}
                 onChange={(event) => void patchPrefs({ quiet_end: event.target.value ? `${event.target.value}:00` : null })}
-                className="mt-1 w-full rounded-xl border border-white/10 bg-transparent px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-divider bg-transparent px-3 py-2 text-sm"
               />
             </div>
           </div>
           {(prefs.quiet_start && !prefs.quiet_end) || (!prefs.quiet_start && prefs.quiet_end) ? (
-            <p className="text-[11px] text-amber-200">Set both quiet-hour times, or clear both to turn quiet hours off.</p>
+            <p className="text-[11px] text-warning">Set both quiet-hour times, or clear both to turn quiet hours off.</p>
           ) : null}
           {prefs.muted_conversations.length > 0 && (
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground">{t("push_muted_convos")}</Label>
               {prefs.muted_conversations.map((conversationId) => (
-                <div key={conversationId} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2">
+                <div key={conversationId} className="flex items-center gap-2 rounded-xl border border-divider px-3 py-2">
                   <span className="min-w-0 flex-1 truncate text-xs">{conversationId}</span>
                   <button
                     type="button"

@@ -182,9 +182,9 @@ function RealmSettingsPage() {
       </header>
 
       {settings.isError && (
-        <div role="alert" className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+        <div role="alert" className="mb-4 rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
           <p className="font-semibold">Couldn&apos;t load these settings</p>
-          <p className="mt-1 text-amber-100/85">
+          <p className="mt-1 text-warning">
             {(settings.error instanceof Error && settings.error.message) || "Try again in a moment."}
           </p>
         </div>
@@ -417,7 +417,7 @@ function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+    <div className="flex min-h-12 items-center gap-3 rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{label}</p>
         {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
@@ -429,7 +429,7 @@ function ToggleRow({
 
 function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-muted-foreground">{children}</p>
+    <p className="rounded-2xl border border-divider bg-foreground/[0.03] p-4 text-sm text-muted-foreground">{children}</p>
   );
 }
 
@@ -478,13 +478,13 @@ function OverviewSection({
     <Panel title="Overview" description="The name, icon and description everyone sees.">
       <div className="space-y-3">
         <Field label="Realm name">
-          <Input value={name} maxLength={40} disabled={!canManage} onChange={(e) => setName(e.target.value)} className="glass border-white/10" />
+          <Input value={name} maxLength={40} disabled={!canManage} onChange={(e) => setName(e.target.value)} className="glass border-divider" />
         </Field>
         <Field label="Description">
-          <Textarea value={topic} maxLength={160} rows={3} disabled={!canManage} onChange={(e) => setTopic(e.target.value)} className="glass border-white/10" placeholder="What is this realm about?" />
+          <Textarea value={topic} maxLength={160} rows={3} disabled={!canManage} onChange={(e) => setTopic(e.target.value)} className="glass border-divider" placeholder="What is this realm about?" />
         </Field>
         <Field label="Icon URL" hint="https:// link to an image">
-          <Input value={iconUrl} disabled={!canManage} onChange={(e) => setIconUrl(e.target.value)} className="glass border-white/10" placeholder="https://…" />
+          <Input value={iconUrl} disabled={!canManage} onChange={(e) => setIconUrl(e.target.value)} className="glass border-divider" placeholder="https://…" />
         </Field>
         <Field label="Accent colour">
           <div className="flex items-center gap-3">
@@ -494,9 +494,9 @@ function OverviewSection({
               disabled={!canManage}
               aria-label="Accent colour"
               onChange={(e) => setAccent(e.target.value)}
-              className="h-11 w-14 cursor-pointer rounded-xl border border-white/10 bg-transparent"
+              className="h-11 w-14 cursor-pointer rounded-xl border border-divider bg-transparent"
             />
-            <Input value={accent} disabled={!canManage} onChange={(e) => setAccent(e.target.value)} className="glass border-white/10 font-mono" />
+            <Input value={accent} disabled={!canManage} onChange={(e) => setAccent(e.target.value)} className="glass border-divider font-mono" />
           </div>
         </Field>
         <div className="settings-savebar">
@@ -581,7 +581,7 @@ function RolesSection({
             type="button"
             variant="outline"
             size="sm"
-            className="h-10 shrink-0 border-white/10 bg-white/5"
+            className="h-10 shrink-0 border-divider bg-foreground/5"
             onClick={onOpenPermissions}
           >
             <Lock className="h-4 w-4" /> Per-channel
@@ -590,7 +590,7 @@ function RolesSection({
       >
         <div className="space-y-4">
           {(["mod", "member"] as const).map((role) => (
-            <div key={role} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <div key={role} className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
               <div className="mb-3 flex items-center gap-3">
                 <span
                   aria-hidden="true"
@@ -613,7 +613,7 @@ function RolesSection({
                   onChange={(e) =>
                     setDraft((current) => ({ ...current, [role]: { ...current[role], color: e.target.value } }))
                   }
-                  className="h-10 w-12 cursor-pointer rounded-xl border border-white/10 bg-transparent"
+                  className="h-10 w-12 cursor-pointer rounded-xl border border-divider bg-transparent"
                 />
               </div>
 
@@ -621,7 +621,7 @@ function RolesSection({
                 {PERMISSION_LABELS.map((permission) => (
                   <label
                     key={permission.key}
-                    className="flex min-h-11 items-center gap-3 rounded-xl px-2 transition-colors hover:bg-white/5"
+                    className="flex min-h-11 items-center gap-3 rounded-xl px-2 transition-colors hover:bg-foreground/5"
                   >
                     <input
                       type="checkbox"
@@ -757,7 +757,7 @@ function MembersSection({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search members…"
-          className="h-11 border-white/10 glass pl-9"
+          className="h-11 border-divider glass pl-9"
         />
       </div>
 
@@ -769,9 +769,9 @@ function MembersSection({
           const timedOut = state?.timeout_until ? new Date(state.timeout_until).getTime() > Date.now() : false;
           const key = `m:${member.user_id}`;
           return (
-            <li key={member.user_id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <li key={member.user_id} className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
               <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
+                <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border">
                   <AvatarImage src={member.profile?.avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">
                     {name.charAt(0).toUpperCase()}
@@ -779,7 +779,7 @@ function MembersSection({
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
-                    {name} {isOwner && <Crown className="ml-1 inline h-3.5 w-3.5 text-amber-300" aria-label="Owner" />}
+                    {name} {isOwner && <Crown className="ml-1 inline h-3.5 w-3.5 text-warning" aria-label="Owner" />}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {isOwner ? "Owner" : member.role}
@@ -801,7 +801,7 @@ function MembersSection({
                       )
                     }
                   >
-                    <SelectTrigger className="glass h-10 w-32 border-white/10" aria-label={`Role for ${name}`}>
+                    <SelectTrigger className="glass h-10 w-32 border-divider" aria-label={`Role for ${name}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -815,7 +815,7 @@ function MembersSection({
                     variant="outline"
                     size="sm"
                     disabled={busy === key}
-                    className="h-10 border-white/10 bg-white/5"
+                    className="h-10 border-divider bg-foreground/5"
                     onClick={() =>
                       void run(
                         key,
@@ -835,7 +835,7 @@ function MembersSection({
                     variant="outline"
                     size="sm"
                     disabled={busy === key}
-                    className="h-10 border-white/10 bg-white/5"
+                    className="h-10 border-divider bg-foreground/5"
                     onClick={() =>
                       void run(key, () => timeoutRealmMember(realmId, member.user_id, 10, "From realm settings"), `${name} timed out for 10 minutes`)
                     }
@@ -849,7 +849,7 @@ function MembersSection({
                       variant="outline"
                       size="sm"
                       disabled={busy === key}
-                      className="h-10 border-white/10 bg-white/5"
+                      className="h-10 border-divider bg-foreground/5"
                       onClick={() => void run(key, () => clearRealmWarns(realmId, member.user_id), `Cleared ${name}'s warns`)}
                     >
                       <X className="h-4 w-4" /> Clear
@@ -861,7 +861,7 @@ function MembersSection({
                     variant="outline"
                     size="sm"
                     disabled={busy === key}
-                    className="h-10 border-white/10 bg-white/5"
+                    className="h-10 border-divider bg-foreground/5"
                     onClick={() => void run(key, () => kickRealmMember(realmId, member.user_id), `${name} was kicked`)}
                   >
                     <UserMinus className="h-4 w-4" /> Kick
@@ -885,7 +885,7 @@ function MembersSection({
       </ul>
 
       <AlertDialog open={!!banTarget} onOpenChange={(open) => { if (!open) setBanTarget(null); }}>
-        <AlertDialogContent className="glass-strong border-white/10">
+        <AlertDialogContent className="glass-strong border-divider">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display">Ban {banTarget?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -1105,12 +1105,12 @@ function ChannelsSection({
     >
       <div className="space-y-2.5">
         {canManage && (
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          <div className="overflow-hidden rounded-2xl border border-divider bg-foreground/[0.03]">
             <button
               type="button"
               onClick={() => setCreatingOpen((open) => !open)}
               aria-expanded={creatingOpen}
-              className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex min-h-[52px] w-full items-center gap-2.5 px-3 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
                 <Plus className="h-4 w-4" />
@@ -1127,7 +1127,7 @@ function ChannelsSection({
             </button>
 
             {creatingOpen && (
-              <div className="space-y-2.5 border-t border-white/10 p-3">
+              <div className="space-y-2.5 border-t border-divider p-3">
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   {(["text", "voice", "forum", "announcement"] as const).map((kind) => (
                     <button
@@ -1138,7 +1138,7 @@ function ChannelsSection({
                       className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-[12px] font-semibold transition-colors ${
                         newKind === kind
                           ? "border-primary/60 bg-primary/15 text-primary"
-                          : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                          : "border-divider bg-foreground/[0.03] text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <RoomKindIcon kind={kind} className="h-4 w-4" />
@@ -1155,7 +1155,7 @@ function ChannelsSection({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void create();
                   }}
-                  className="glass h-11 border-white/10"
+                  className="glass h-11 border-divider"
                 />
 
                 <label className="flex min-h-10 items-center gap-2 text-xs text-muted-foreground">
@@ -1194,28 +1194,28 @@ function ChannelsSection({
             <div
               key={room.id}
               className={`overflow-hidden rounded-2xl border transition-colors ${
-                expanded ? "border-primary/30 bg-white/[0.04]" : "border-white/10 bg-white/[0.02]"
+                expanded ? "border-primary/30 bg-foreground/[0.04]" : "border-divider bg-foreground/[0.02]"
               }`}
             >
               <div className="flex items-center gap-1.5 p-2">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/5 text-foreground/80">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground/5 text-foreground/80">
                   <RoomKindIcon kind={room.kind} className="h-4 w-4" />
                 </span>
                 <button
                   type="button"
                   onClick={() => setExpandedId(expanded ? null : room.id)}
                   aria-expanded={expanded}
-                  className="min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-w-0 flex-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-sm font-semibold">{room.name}</span>
                     {room.is_default && (
-                      <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                         Default
                       </span>
                     )}
                     {entry.isPrivate && (
-                      <Lock className="h-3 w-3 shrink-0 text-amber-300" aria-label="Private channel" />
+                      <Lock className="h-3 w-3 shrink-0 text-warning" aria-label="Private channel" />
                     )}
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
@@ -1231,7 +1231,7 @@ function ChannelsSection({
                     aria-label={`Move ${room.name} up`}
                     disabled={!canManage || index === 0 || busy === "order"}
                     onClick={() => void move(index, -1)}
-                    className="grid h-6 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground disabled:opacity-30"
+                    className="grid h-6 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -1240,7 +1240,7 @@ function ChannelsSection({
                     aria-label={`Move ${room.name} down`}
                     disabled={!canManage || index === ordered.length - 1 || busy === "order"}
                     onClick={() => void move(index, 1)}
-                    className="grid h-6 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground disabled:opacity-30"
+                    className="grid h-6 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -1250,7 +1250,7 @@ function ChannelsSection({
                   onClick={() => setExpandedId(expanded ? null : room.id)}
                   aria-label={`${expanded ? "Close" : "Manage"} ${room.name}`}
                   aria-expanded={expanded}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <ChevronDown
                     aria-hidden="true"
@@ -1260,7 +1260,7 @@ function ChannelsSection({
               </div>
 
               {expanded && (
-                <div className="space-y-2.5 border-t border-white/10 p-3">
+                <div className="space-y-2.5 border-t border-divider p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input
                       value={entry.name}
@@ -1268,7 +1268,7 @@ function ChannelsSection({
                       disabled={!canManage}
                       aria-label={`Name of ${room.name}`}
                       onChange={(e) => update(room.id, { name: e.target.value })}
-                      className="glass h-10 border-white/10"
+                      className="glass h-10 border-divider"
                     />
                     <Input
                       value={entry.topic}
@@ -1277,7 +1277,7 @@ function ChannelsSection({
                       disabled={!canManage}
                       aria-label={`Topic of ${room.name}`}
                       onChange={(e) => update(room.id, { topic: e.target.value })}
-                      className="glass h-10 border-white/10"
+                      className="glass h-10 border-divider"
                     />
                   </div>
 
@@ -1291,7 +1291,7 @@ function ChannelsSection({
                         disabled={!canManage}
                         aria-label={`Slowmode for ${room.name}`}
                         onChange={(e) => update(room.id, { slowmode: Number(e.target.value) || 0 })}
-                        className="glass h-10 border-white/10"
+                        className="glass h-10 border-divider"
                       />
                       <span className="shrink-0 text-[11px] text-muted-foreground">s slowmode</span>
                     </div>
@@ -1330,7 +1330,7 @@ function ChannelsSection({
                       disabled={!!busy || !!blocked}
                       title={blocked ?? `Delete #${room.name}`}
                       onClick={() => setDeleteTarget(room)}
-                      className="h-9 gap-1.5 rounded-lg px-2 text-[12px] text-[#ff5d5d] hover:bg-[#ff5d5d]/14 hover:text-[#ff5d5d]"
+                      className="h-9 gap-1.5 rounded-lg px-2 text-[12px] text-danger hover:bg-danger/14 hover:text-danger"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </Button>
@@ -1446,7 +1446,7 @@ function AutomodSection({
             disabled={!canManage}
             onChange={(e) => setWords(e.target.value)}
             placeholder="slur, scam, …"
-            className="glass border-white/10"
+            className="glass border-divider"
           />
         </Field>
 
@@ -1466,7 +1466,7 @@ function AutomodSection({
             value={mentionLimit}
             disabled={!canManage}
             onChange={(e) => setMentionLimit(Number(e.target.value) || 0)}
-            className="glass h-11 border-white/10"
+            className="glass h-11 border-divider"
           />
         </Field>
 
@@ -1486,13 +1486,13 @@ function AutomodSection({
             value={minAge}
             disabled={!canManage}
             onChange={(e) => setMinAge(Number(e.target.value) || 0)}
-            className="glass h-11 border-white/10"
+            className="glass h-11 border-divider"
           />
         </Field>
 
         <Field label="Verification level">
           <Select value={level} onValueChange={setLevel} disabled={!canManage}>
-            <SelectTrigger className="glass h-11 border-white/10">
+            <SelectTrigger className="glass h-11 border-divider">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1507,7 +1507,7 @@ function AutomodSection({
 
         <Field label="Mod log channel" hint="Every moderation action is posted here as a system line.">
           <Select value={modLog} onValueChange={setModLog} disabled={!canManage}>
-            <SelectTrigger className="glass h-11 border-white/10">
+            <SelectTrigger className="glass h-11 border-divider">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1530,7 +1530,7 @@ function AutomodSection({
               value={threshold}
               disabled={!canManage}
               onChange={(e) => setThreshold(Number(e.target.value) || 0)}
-              className="glass h-11 border-white/10"
+              className="glass h-11 border-divider"
             />
           </Field>
           <Field label="Auto-timeout length" hint="Minutes">
@@ -1541,7 +1541,7 @@ function AutomodSection({
               value={timeoutMinutes}
               disabled={!canManage}
               onChange={(e) => setTimeoutMinutes(Number(e.target.value) || 0)}
-              className="glass h-11 border-white/10"
+              className="glass h-11 border-divider"
             />
           </Field>
         </div>
@@ -1595,12 +1595,12 @@ function ReportsSection({ realmId, canModerate }: { realmId: string; canModerate
     <Panel title="Reports" description="Reports members filed. Remove the message and mark it actioned, or dismiss it.">
       <ul className="space-y-2">
         {(reports.data ?? []).map((report) => (
-          <li key={report.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <li key={report.id} className="rounded-2xl border border-divider bg-foreground/[0.03] p-3">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
               {report.reporter ?? "someone"} reported {report.author ?? "a message"}
               {report.deleted ? " · message already deleted" : ""}
             </p>
-            <p className="mt-1 rounded-xl border border-white/10 bg-black/30 p-2 text-sm">
+            <p className="mt-1 rounded-xl border border-divider bg-overlay/30 p-2 text-sm">
               {report.body || "(no longer available)"}
             </p>
             {report.reason && <p className="mt-1 text-[11px] text-muted-foreground">Reason: {report.reason}</p>}
@@ -1610,7 +1610,7 @@ function ReportsSection({ realmId, canModerate }: { realmId: string; canModerate
                 variant="outline"
                 size="sm"
                 disabled={busy === report.id || report.deleted || !report.message_id}
-                className="h-10 border-white/10 bg-white/5"
+                className="h-10 border-divider bg-foreground/5"
                 onClick={() =>
                   void run(
                     report.id,
@@ -1660,8 +1660,8 @@ function BansSection({ realmId, canManage }: { realmId: string; canManage: boole
     <Panel title="Bans" description="Banned people cannot rejoin until you unban them.">
       <ul className="space-y-2">
         {(bans.data ?? []).map((ban) => (
-          <li key={ban.user_id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-            <Avatar className="h-9 w-9 shrink-0 ring-1 ring-white/10">
+          <li key={ban.user_id} className="flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
+            <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border">
               <AvatarImage src={ban.avatar_url ?? undefined} alt="" />
               <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">
                 {(ban.display_name || ban.username || "?").charAt(0).toUpperCase()}
@@ -1679,7 +1679,7 @@ function BansSection({ realmId, canManage }: { realmId: string; canManage: boole
               variant="outline"
               size="sm"
               disabled={!canManage || busy === ban.user_id}
-              className="h-10 shrink-0 border-white/10 bg-white/5"
+              className="h-10 shrink-0 border-divider bg-foreground/5"
               onClick={() => {
                 setBusy(ban.user_id);
                 void unbanRealmMember(realmId, ban.user_id)
@@ -1735,7 +1735,7 @@ function InvitesSection({ realmId, canManage }: { realmId: string; canManage: bo
             value={days}
             disabled={!canManage}
             onChange={(e) => setDays(Number(e.target.value) || 0)}
-            className="glass h-11 border-white/10"
+            className="glass h-11 border-divider"
           />
         </Field>
         <Field label="Max uses" hint="0 = unlimited">
@@ -1745,7 +1745,7 @@ function InvitesSection({ realmId, canManage }: { realmId: string; canManage: bo
             value={uses}
             disabled={!canManage}
             onChange={(e) => setUses(Number(e.target.value) || 0)}
-            className="glass h-11 border-white/10"
+            className="glass h-11 border-divider"
           />
         </Field>
         <div className="flex items-end">
@@ -1764,7 +1764,7 @@ function InvitesSection({ realmId, canManage }: { realmId: string; canManage: bo
         {(invites.data ?? []).map((invite) => {
           const state = inviteState(invite);
           return (
-            <li key={invite.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <li key={invite.id} className="flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-mono text-sm">{invite.code}</p>
                 <p className="text-[11px] text-muted-foreground">
@@ -1777,7 +1777,7 @@ function InvitesSection({ realmId, canManage }: { realmId: string; canManage: bo
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-10 shrink-0 border-white/10 bg-white/5"
+                className="h-10 shrink-0 border-divider bg-foreground/5"
                 onClick={() => {
                   const link = `${window.location.origin}/join-realm/${invite.code}`;
                   void navigator.clipboard.writeText(link).then(
@@ -1830,10 +1830,10 @@ function BotsSection({ realmId, realmName, installed, isOwner, canModerate }: { 
 // ---------------------------------------------------------------- audit
 
 const AUDIT_TONES: Record<string, string> = {
-  "member.warn": "text-amber-200",
-  "member.timeout": "text-orange-300",
-  "message.delete": "text-rose-300",
-  "report.resolved": "text-emerald-300",
+  "member.warn": "text-warning",
+  "member.timeout": "text-warning",
+  "message.delete": "text-danger",
+  "report.resolved": "text-success",
   "report.dismissed": "text-muted-foreground",
 };
 
@@ -1856,7 +1856,7 @@ function AuditSection({ realmId, canView }: { realmId: string; canView: boolean 
     <Panel title="Audit log" description="Every moderation action, newest first. The mod-log channel gets the same lines live.">
       <ul className="space-y-1.5">
         {(audit.data ?? []).map((entry) => (
-          <li key={entry.id} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+          <li key={entry.id} className="rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2">
             <p className={`text-sm ${AUDIT_TONES[entry.action] ?? "text-foreground"}`}>
               {entry.detail || entry.action}
             </p>
@@ -1901,7 +1901,7 @@ function DangerSection({
         {isOwner ? (
           <div className="flex flex-col gap-2 sm:flex-row">
             <Select value={transferTo} onValueChange={setTransferTo}>
-              <SelectTrigger className="glass h-11 border-white/10">
+              <SelectTrigger className="glass h-11 border-divider">
                 <SelectValue placeholder="Choose a member" />
               </SelectTrigger>
               <SelectContent>
@@ -1952,7 +1952,7 @@ function DangerSection({
       </Panel>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent className="glass-strong border-white/10">
+        <AlertDialogContent className="glass-strong border-divider">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display flex items-center gap-2">
               <Trash2 className="h-5 w-5 text-destructive" /> Delete “{realmName}”?
@@ -2073,7 +2073,7 @@ function WelcomeSection({
             disabled={!canManage}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Say hi, read the rules, and grab a role below 👋"
-            className="glass border-white/10"
+            className="glass border-divider"
           />
           <Button
             type="button"
@@ -2176,7 +2176,7 @@ function EmojiSection({ realmId, canManage }: { realmId: string; canManage: bool
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {(emoji.data ?? []).map((row) => (
-          <div key={row.id} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-2">
+          <div key={row.id} className="flex items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.03] p-2">
             <img
               src={row.url}
               alt={`:${row.name}:`}
@@ -2200,14 +2200,14 @@ function EmojiSection({ realmId, canManage }: { realmId: string; canManage: bool
       {(emoji.data ?? []).length === 0 && <EmptyState>No custom emoji yet.</EmptyState>}
 
       {canManage && (
-        <div className="mt-3 space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+        <div className="mt-3 space-y-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
           <Field label="Name" hint="Used as :name: — a-z, 0-9 and _ only.">
             <Input
               value={name}
               maxLength={32}
               onChange={(e) => setName(e.target.value)}
               placeholder="rizz_smile"
-              className="glass h-11 border-white/10 font-mono"
+              className="glass h-11 border-divider font-mono"
             />
           </Field>
           <Field label="Upload an image" hint="PNG, GIF or WebP up to a couple of megabytes.">
@@ -2222,7 +2222,7 @@ function EmojiSection({ realmId, canManage }: { realmId: string; canManage: bool
                 if (!file || !user) return;
                 void runAdd(async () => add(await uploadRealmEmoji(file, user.id, cleanName || "emoji")));
               }}
-              className="w-full rounded-xl border border-white/10 bg-transparent p-2 text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-foreground"
+              className="w-full rounded-xl border border-divider bg-transparent p-2 text-xs text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-foreground/10 file:px-3 file:py-2 file:text-foreground"
             />
           </Field>
           <Field label="Or paste an https image link">
@@ -2231,7 +2231,7 @@ function EmojiSection({ realmId, canManage }: { realmId: string; canManage: bool
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://…"
-                className="glass h-11 border-white/10"
+                className="glass h-11 border-divider"
               />
               <Button
                 type="button"
@@ -2276,8 +2276,8 @@ function ReactionRolesSection({ realmId, canManage }: { realmId: string; canMana
     >
       <ul className="space-y-2">
         {(roles.data ?? []).map((row) => (
-          <li key={row.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/30 text-lg">{row.emoji}</span>
+          <li key={row.id} className="flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-overlay/30 text-lg">{row.emoji}</span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold capitalize">Grants {row.role === "mod" ? "Moderator" : "Member"}</p>
               <p className="truncate text-[11px] text-muted-foreground">
@@ -2289,7 +2289,7 @@ function ReactionRolesSection({ realmId, canManage }: { realmId: string; canMana
               variant="outline"
               size="sm"
               disabled={!canManage || busy === row.id}
-              className="h-10 shrink-0 border-white/10 bg-white/5"
+              className="h-10 shrink-0 border-divider bg-foreground/5"
               onClick={() => void remove(row)}
             >
               Remove

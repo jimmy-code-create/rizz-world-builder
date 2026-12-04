@@ -98,7 +98,8 @@ export function VoiceActivityOverlay({
   };
 
   return (
-    <div className="fixed inset-0 z-[135] flex flex-col bg-[#08080a]" style={{ height: "100dvh" }}>
+    <div data-immersive="true"
+    className="fixed inset-0 z-[135] flex flex-col bg-background text-media-text" style={{ height: "100dvh" }}>
       {/* The game *is* the background; everything else floats over it. */}
       <div ref={stage.ref} className="absolute inset-0">
         <div data-rizz-game-surface className="absolute inset-0">
@@ -106,11 +107,11 @@ export function VoiceActivityOverlay({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/75 via-black/25 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-overlay/75 via-overlay/25 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-overlay/85 via-overlay/35 to-transparent"
         />
       </div>
 
@@ -119,11 +120,11 @@ export function VoiceActivityOverlay({
         className="relative z-10 flex flex-wrap items-start gap-2 p-2"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-white/10 bg-black/55 p-2 backdrop-blur">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-divider bg-overlay/55 p-2 backdrop-blur">
           <GameIcon icon={activity.gameIcon} size={24} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-white">{activity.gameName}</p>
-            <p className="truncate text-[10px] text-white/60">
+            <p className="truncate text-xs font-bold text-foreground">{activity.gameName}</p>
+            <p className="truncate text-[10px] text-foreground/60">
               {activity.startedByName} started this · {Math.max(1, playingCount)} playing ·{" "}
               {entry?.source === "builtin" ? "everyone in the call can join" : "voice stays on"}
             </p>
@@ -191,7 +192,7 @@ export function VoiceActivityOverlay({
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.5rem)" }}
       >
         {dockOpen ? (
-          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-black/60 p-2 backdrop-blur-lg">
+          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 rounded-2xl border border-divider bg-overlay/60 p-2 backdrop-blur-lg">
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
               {participants.map((participant) => {
                 const isMe = participant.user_id === user?.id;
@@ -214,7 +215,7 @@ export function VoiceActivityOverlay({
                     className={`relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border transition-all ${
                       talking
                         ? "border-primary shadow-[0_0_0_2px_var(--primary)]"
-                        : "border-white/10"
+                        : "border-divider"
                     }`}
                     title={`@${participant.user?.username ?? "member"}${participant.muted ? " · muted" : ""}`}
                   >
@@ -223,20 +224,20 @@ export function VoiceActivityOverlay({
                     ) : (
                       <Avatar className="h-full w-full rounded-none">
                         <AvatarImage src={participant.user?.avatar_url ?? undefined} />
-                        <AvatarFallback className="rounded-none bg-primary/25 text-xs font-bold text-foreground">
+                        <AvatarFallback className="rounded-none bg-primary/25 text-xs font-bold text-primary-contrast">
                           {initials}
                         </AvatarFallback>
                       </Avatar>
                     )}
                     {participant.muted && (
-                      <span className="absolute bottom-0 right-0 grid h-4 w-4 place-items-center rounded-tl-md bg-black/80">
+                      <span className="absolute bottom-0 right-0 grid h-4 w-4 place-items-center rounded-tl-md bg-overlay/80">
                         <MicOff className="h-2.5 w-2.5 text-destructive" />
                       </span>
                     )}
                   </span>
                 );
               })}
-              <span className="ml-1 hidden items-center gap-1 text-[11px] text-white/60 sm:flex">
+              <span className="ml-1 hidden items-center gap-1 text-[11px] text-foreground/60 sm:flex">
                 <Users className="h-3.5 w-3.5" />
                 {participants.length} in call
               </span>
@@ -269,7 +270,7 @@ export function VoiceActivityOverlay({
                 type="button"
                 onClick={() => setDockOpen(false)}
                 aria-label="Hide voice controls"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 text-white/60 transition hover:text-white"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-divider text-foreground/60 transition hover:text-foreground"
               >
                 <ChevronDown className="h-4 w-4" />
               </button>
@@ -279,7 +280,7 @@ export function VoiceActivityOverlay({
           <button
             type="button"
             onClick={() => setDockOpen(true)}
-            className="mx-auto flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-xs font-semibold text-white/75 backdrop-blur-lg transition hover:text-white"
+            className="mx-auto flex items-center gap-2 rounded-full border border-divider bg-overlay/60 px-4 py-2 text-xs font-semibold text-foreground/75 backdrop-blur-lg transition hover:text-foreground"
           >
             <Expand className="h-3.5 w-3.5" />
             Voice · {participants.length} in call {muted ? "· muted" : ""}
@@ -310,7 +311,7 @@ function OverlayButton({
       className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border backdrop-blur transition ${
         destructive
           ? "border-destructive/40 bg-destructive/20 text-destructive hover:bg-destructive/30"
-          : "border-white/10 bg-black/55 text-white/70 hover:text-white"
+          : "border-divider bg-overlay/55 text-foreground/70 hover:text-foreground"
       }`}
     >
       {icon}
@@ -338,7 +339,7 @@ function DockButton({
       className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition ${
         active
           ? "border-primary/40 bg-primary/15 text-primary"
-          : "border-white/10 text-white/60 hover:text-white"
+          : "border-divider text-foreground/60 hover:text-foreground"
       }`}
     >
       {icon}

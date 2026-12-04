@@ -75,8 +75,8 @@ export function KnockThreadCard({
         className={cn(
           "flex w-full max-w-sm flex-col gap-2 rounded-2xl border px-3.5 py-2.5 backdrop-blur-sm",
           openForMe
-            ? "border-[var(--brand-signal,#c9ff3d)]/40 bg-[var(--brand-signal,#c9ff3d)]/[0.07]"
-            : "border-white/10 bg-white/[0.03]",
+            ? "border-primary/40 bg-primary/[0.07]"
+            : "border-divider bg-foreground/[0.03]",
         )}
       >
         <button
@@ -89,7 +89,7 @@ export function KnockThreadCard({
           className="flex w-full items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
         >
           <span
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-[var(--brand-signal,#c9ff3d)]"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-primary"
             aria-hidden="true"
           >
             <DoorOpen className="h-4 w-4" />
@@ -106,7 +106,7 @@ export function KnockThreadCard({
             </p>
           </div>
           {answer && (
-            <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-foreground/90">
+            <span className="shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10px] font-semibold text-foreground/90">
               {answer}
             </span>
           )}
@@ -164,9 +164,9 @@ export function KnockThreadCard({
         })} · with ${peerName}`}
       >
         <div className="space-y-3 pb-1">
-          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.04] px-3.5 py-3">
             <span
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--brand-signal,#c9ff3d)]/12 text-[var(--brand-signal,#c9ff3d)]"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary"
               aria-hidden="true"
             >
               <DoorOpen className="h-5 w-5" />
@@ -186,7 +186,7 @@ export function KnockThreadCard({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 px-3.5 py-3">
+          <div className="rounded-2xl border border-divider bg-overlay/20 px-3.5 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               {knock.note ? "The note" : "Status"}
             </p>
@@ -195,7 +195,7 @@ export function KnockThreadCard({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-black/20 px-3.5 py-3">
+          <div className="rounded-2xl border border-divider bg-overlay/20 px-3.5 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Answer
             </p>

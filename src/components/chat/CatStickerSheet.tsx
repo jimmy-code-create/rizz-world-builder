@@ -35,11 +35,11 @@ export function CatStickerSheet({
       <SheetContent
         side="bottom"
         hideClose
-        className="glass-strong z-[110] rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+        className="glass-strong z-[110] rounded-t-3xl border-divider pb-[max(env(safe-area-inset-bottom),0.75rem)]"
       >
         <SheetTitle className="sr-only">Cat emojis</SheetTitle>
-        <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+        <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-foreground/20" aria-hidden="true" />
+        <div className="flex items-center justify-between border-b border-divider pb-2">
           <div>
             <p className="font-display text-lg font-bold">Cat emojis</p>
             <p className="text-[11px] text-muted-foreground">The RIZZ pack · tap to drop one in</p>
@@ -84,12 +84,12 @@ export function CatStickerSheet({
                 onOpenChange(false);
               }}
               className={cn(
-                "flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border border-white/[0.08] bg-[#161616]",
-                "transition-colors hover:border-white/20 hover:bg-[#1d1d1d] active:scale-95",
+                "flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl border border-divider bg-surface-2",
+                "transition-colors hover:border-border hover:bg-surface-3 active:scale-95",
               )}
             >
               <CatEmoji name={entry.name as CatEmojiName} size={40} animate={false} />
-              <span className="text-[10px] text-[#9a9a9a]">{entry.shortcode}</span>
+              <span className="text-[10px] text-muted-foreground">{entry.shortcode}</span>
             </button>
           ))}
         </div>

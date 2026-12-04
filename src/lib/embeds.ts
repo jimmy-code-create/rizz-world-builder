@@ -31,7 +31,7 @@ export type EmbedData = {
   title?: string;
   url?: string;
   description?: string;
-  /** Hex like "#c8ff3d". */
+  /** Hex like "#RRGGBB". */
   color?: string;
   author?: { name?: string; icon_url?: string; url?: string };
   thumbnail?: { url?: string };
@@ -120,7 +120,7 @@ export function sanitizeEmbed(
   if (description) embed.description = take(description);
 
   if (input.color !== undefined && !isHexColor(input.color)) {
-    return { error: "Embed color must be a hex like #c8ff3d" };
+    return { error: "Embed color must be a six-digit hex like #RRGGBB" };
   }
   if (isHexColor(input.color)) embed.color = input.color;
 

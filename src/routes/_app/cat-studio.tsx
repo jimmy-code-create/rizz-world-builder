@@ -34,11 +34,11 @@ function CatStudioRoute() {
   return (
     <>
       {!availability.available && (
-        <div className="flex shrink-0 items-start gap-2 border-b border-[#e8c15a]/30 bg-[#e8c15a]/10 px-3 py-2 text-[11.5px] leading-snug text-[#f0d79a]">
+        <div className="flex shrink-0 items-start gap-2 border-b border-warning/30 bg-warning/10 px-3 py-2 text-[11.5px] leading-snug text-warning">
           <span className="font-bold">Preview.</span>
           <span className="min-w-0 flex-1">
             The cat tables aren&apos;t in this database yet, so buying and saving are off. Apply
-            <code className="mx-1 rounded bg-black/30 px-1">supabase/migrations/pending_catstudio.sql</code>
+            <code className="mx-1 rounded bg-overlay/30 px-1">supabase/migrations/pending_catstudio.sql</code>
             to unlock them.
           </span>
           <button

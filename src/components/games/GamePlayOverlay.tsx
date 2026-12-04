@@ -23,17 +23,18 @@ export function GamePlayOverlay({ entry, onClose }: { entry: GameEntry; onClose:
         role="dialog"
         aria-modal="true"
         aria-label={entry.name}
-        className="fixed inset-0 z-[150] flex flex-col bg-[#08080a]"
+        data-immersive="true"
+        className="fixed inset-0 z-[150] flex flex-col bg-background text-media-text"
         style={{ height: "100dvh" }}
       >
         <div
-          className="flex shrink-0 items-center gap-2 border-b border-white/[0.06] bg-black/70 px-3 py-2"
+          className="flex shrink-0 items-center gap-2 border-b border-divider bg-overlay/70 px-3 py-2"
           style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
         >
           <GameIcon icon={entry.icon} size={24} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-bold text-white">{entry.name}</span>
-            <span className="flex items-center gap-1.5 truncate text-[11px] text-white/60">
+            <span className="block truncate text-sm font-bold text-foreground">{entry.name}</span>
+            <span className="flex items-center gap-1.5 truncate text-[11px] text-foreground/60">
               <Zap className="h-3 w-3 text-primary" />
               Instant play · no sign-up · {entry.players}{" "}
               {entry.players === "1" ? "player" : "players"}
@@ -45,7 +46,7 @@ export function GamePlayOverlay({ entry, onClose }: { entry: GameEntry; onClose:
               onClick={stage.toggle}
               aria-label={stage.isFullscreen ? "Leave fullscreen" : "Play fullscreen"}
               title={stage.isFullscreen ? "Leave fullscreen" : "Play fullscreen"}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-black/50 text-white/70 transition hover:text-white"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-divider bg-overlay/50 text-foreground/70 transition hover:text-foreground"
             >
               {stage.isFullscreen ? (
                 <Minimize2 className="h-4 w-4" />
@@ -58,7 +59,7 @@ export function GamePlayOverlay({ entry, onClose }: { entry: GameEntry; onClose:
             type="button"
             onClick={onClose}
             aria-label="Close game"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-black/50 text-white/70 transition hover:text-white"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-divider bg-overlay/50 text-foreground/70 transition hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>

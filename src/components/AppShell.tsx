@@ -197,8 +197,8 @@ const navItem = (active: boolean) =>
 const navTile = (active: boolean) =>
   `flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
     active
-      ? "border-white/[0.16] bg-white/[0.08] text-foreground font-semibold"
-      : "border-white/[0.06] bg-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+      ? "border-divider bg-foreground/[0.08] text-foreground font-semibold"
+      : "border-divider bg-transparent text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
   }`;
 
 const mobileTabs = [
@@ -223,11 +223,11 @@ function AppShellSkeleton() {
       className="relative flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-background md:pl-64"
       aria-hidden
     >
-      <div className="fixed inset-y-0 left-0 hidden w-64 border-r border-white/5 bg-card/60 md:block" />
+      <div className="fixed inset-y-0 left-0 hidden w-64 border-r border-divider bg-card/60 md:block" />
       <div className="flex-1 space-y-3 p-4">
-        <div className="h-10 w-40 animate-pulse rounded-xl bg-white/[0.05]" />
-        <div className="h-32 animate-pulse rounded-3xl bg-white/[0.035]" />
-        <div className="h-44 animate-pulse rounded-3xl bg-white/[0.035]" />
+        <div className="h-10 w-40 animate-pulse rounded-xl bg-foreground/[0.05]" />
+        <div className="h-32 animate-pulse rounded-3xl bg-foreground/[0.035]" />
+        <div className="h-44 animate-pulse rounded-3xl bg-foreground/[0.035]" />
       </div>
     </div>
   );
@@ -625,7 +625,7 @@ export function AppShell() {
       {!isConversation && (
         <header
           data-hidden={headerHidden}
-          className="shell-header chrome chrome-auto-hide md:hidden absolute inset-x-0 top-0 z-40 flex items-center gap-2 border-b-0 bg-black px-3 pb-2"
+          className="shell-header chrome chrome-auto-hide md:hidden absolute inset-x-0 top-0 z-40 flex items-center gap-2 border-b-0 bg-background px-3 pb-2"
           style={{
             minHeight: "var(--chrome-top)",
             paddingTop: "max(var(--safe-top), 0.5rem)",
@@ -646,7 +646,7 @@ export function AppShell() {
           <Link
             to="/explore"
             aria-label="Search and Explore RIZZ"
-            className="flex h-11 min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-full px-2 text-left text-sm text-muted-foreground transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-11 min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-full px-2 text-left text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{t("search_placeholder")}</span>
@@ -707,7 +707,7 @@ export function AppShell() {
       {/* Mobile bottom nav — five slots, lime active tile, oversized create FAB.
           Matches the docked bar design: icon over label, one accent per row. */}
       {!isConversation && (
-        <nav className="shell-nav md:hidden z-30 shrink-0 border-t border-white/[0.06] bg-[#0b0b0c] px-1.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.25rem)]">
+        <nav className="shell-nav md:hidden z-30 shrink-0 border-t border-divider bg-background px-1.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.25rem)]">
           <div className="mx-auto flex max-w-[560px] items-center justify-between gap-0.5">
             {mobileTabs.slice(0, 2).map((tab) => {
               const label = t(tab.label);
@@ -826,7 +826,7 @@ export function AppShell() {
         {/* What's happening */}
         <Link
           to="/pulse"
-          className="mt-3 flex min-h-[64px] items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-3 flex min-h-[64px] items-center gap-3 rounded-2xl border border-divider bg-foreground/[0.02] p-3 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
             <Activity className="h-5 w-5" />
@@ -844,7 +844,7 @@ export function AppShell() {
         <Link
           to="/u/$username"
           params={{ username: profile?.username ?? "" }}
-          className="mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-transparent p-3 transition-colors hover:bg-white/[0.04] min-h-[56px]"
+          className="mt-3 flex items-center gap-3 rounded-2xl border border-divider bg-transparent p-3 transition-colors hover:bg-foreground/[0.04] min-h-[56px]"
         >
           <UserAvatar
             src={profile?.avatar_url}
@@ -867,7 +867,7 @@ export function AppShell() {
           <div className="mt-4 space-y-3">
             {pinnedDests.length > 0 && (
               <section>
-                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-400">
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                   <Pin className="h-3 w-3" /> {t("pinned")}
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
@@ -883,7 +883,7 @@ export function AppShell() {
         {/* Grouped destinations */}
         {moreGroups.map((group) => (
           <section key={group.titleKey} className="mt-4">
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-400">
+            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
               {t(group.titleKey)}
             </h3>
             <div className="grid grid-cols-4 gap-2">
@@ -933,13 +933,13 @@ export function AppShell() {
       </SwipeSheet>
 
       <AlertDialog open={mobileSignOutConfirm} onOpenChange={setMobileSignOutConfirm}>
-        <AlertDialogContent className="glass-strong border-white/10 rounded-2xl max-w-sm">
+        <AlertDialogContent className="glass-strong border-divider rounded-2xl max-w-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display">{t("sign_out_title")}</AlertDialogTitle>
             <AlertDialogDescription>{t("sign_out_desc")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:gap-2">
-            <AlertDialogCancel className="h-10 rounded-xl glass border-white/10">
+            <AlertDialogCancel className="h-10 rounded-xl glass border-divider">
               {t("cancel")}
             </AlertDialogCancel>
             <AlertDialogAction

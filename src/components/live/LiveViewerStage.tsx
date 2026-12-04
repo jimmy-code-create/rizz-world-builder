@@ -214,14 +214,15 @@ export function LiveViewerStage({
   };
 
   return (
-    <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-black text-white">
+    <div data-immersive="true"
+    className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-media-bg text-media-text">
       {/* The host is the page. A camera-off room still needs a face, so the
           avatar sits behind a soft lime wash instead of a blank rectangle. */}
       <div className="absolute inset-0">
         {hostStream ? (
           <VideoTile stream={hostStream} className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_20%_0%,rgba(201,255,61,0.16),transparent_55%),radial-gradient(90%_80%_at_90%_100%,rgba(139,124,246,0.18),transparent_60%)]">
+          <div className="grid h-full w-full place-items-center bg-surface-2">
             <Avatar className="h-24 w-24 ring-2 ring-primary/60">
               <AvatarImage src={host.avatarUrl ?? undefined} />
               <AvatarFallback className="bg-primary text-3xl font-black text-primary-foreground">
@@ -230,12 +231,12 @@ export function LiveViewerStage({
             </Avatar>
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/5 to-black/85" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-overlay/70 via-overlay/5 to-overlay/85" />
       </div>
 
       {/* ---------- top row ---------- */}
       <div className="relative z-20 flex items-start justify-between gap-2 px-3 pt-3">
-        <div className="flex min-w-0 items-center gap-2 rounded-full bg-black/55 py-1 pl-1 pr-1.5 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2 rounded-full bg-overlay/55 py-1 pl-1 pr-1.5 backdrop-blur-md">
           <Avatar className="h-9 w-9 ring-2 ring-primary">
             <AvatarImage src={host.avatarUrl ?? undefined} />
             <AvatarFallback className="bg-primary text-sm font-black text-primary-foreground">
@@ -246,8 +247,8 @@ export function LiveViewerStage({
             <p className="max-w-[7.5rem] truncate text-[12px] font-bold leading-tight">
               {host.name}
             </p>
-            <p className="flex items-center gap-1 text-[10px] leading-tight text-white/70">
-              <Heart className="h-2.5 w-2.5 fill-[#ff5d8f] text-[#ff5d8f]" />
+            <p className="flex items-center gap-1 text-[10px] leading-tight text-foreground/70">
+              <Heart className="h-2.5 w-2.5 fill-danger text-danger" />
               <span className="tabular-nums">{compact(live.heartCount)}</span>
             </p>
           </div>
@@ -257,7 +258,7 @@ export function LiveViewerStage({
               onClick={() => void toggleFollow()}
               className={`ml-1 inline-flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-bold transition-colors ${
                 following
-                  ? "border border-white/25 bg-white/10 text-white"
+                  ? "border border-border bg-foreground/10 text-foreground"
                   : "bg-primary text-primary-foreground"
               }`}
             >
@@ -273,18 +274,18 @@ export function LiveViewerStage({
               {viewers.slice(0, 3).map((person, index) => (
                 <Avatar
                   key={person.id}
-                  className="h-7 w-7 border-2 border-black"
+                  className="h-7 w-7 border-2 border-divider"
                   style={{ marginLeft: index === 0 ? 0 : -10, zIndex: 3 - index }}
                 >
                   <AvatarImage src={person.avatarUrl ?? undefined} />
-                  <AvatarFallback className="bg-[#2a2a2a] text-[9px] font-bold text-white">
+                  <AvatarFallback className="bg-surface-2 text-[9px] font-bold text-foreground">
                     {initial(person.name)}
                   </AvatarFallback>
                 </Avatar>
               ))}
             </div>
           ) : null}
-          <span className="inline-flex h-7 items-center gap-1 rounded-full bg-black/55 px-2.5 text-[11px] font-semibold backdrop-blur-md">
+          <span className="inline-flex h-7 items-center gap-1 rounded-full bg-overlay/55 px-2.5 text-[11px] font-semibold backdrop-blur-md">
             <Users className="h-3 w-3" />
             <span className="tabular-nums">{compact(live.viewerCount)}</span>
           </span>
@@ -292,7 +293,7 @@ export function LiveViewerStage({
             type="button"
             onClick={onClose}
             aria-label="Minimize live"
-            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+            className="grid h-9 w-9 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/10 hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -301,11 +302,11 @@ export function LiveViewerStage({
 
       {/* ---------- live badge + title ---------- */}
       <div className="relative z-20 mt-2 flex min-w-0 items-center gap-2 px-3">
-        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-[#ff2d55] px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-white">
-          <span className="live-dot h-1.5 w-1.5 bg-white" />
+        <span className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-danger-contrast">
+          <span className="live-dot h-1.5 w-1.5 bg-surface" />
           Live
         </span>
-        <h1 className="truncate text-[12px] font-semibold text-white/90">{title}</h1>
+        <h1 className="truncate text-[12px] font-semibold text-foreground/90">{title}</h1>
       </div>
 
       {/* ---------- hearts ---------- */}
@@ -316,7 +317,7 @@ export function LiveViewerStage({
             className="live-heart-float absolute bottom-0 right-2"
             style={{ marginRight: heart.drift }}
           >
-            <Heart className="h-6 w-6 fill-[#ff4d6d] text-[#ff4d6d] drop-shadow-[0_2px_8px_rgba(255,77,109,0.5)]" />
+            <Heart className="h-6 w-6 fill-danger text-danger" />
           </span>
         ))}
       </div>
@@ -324,18 +325,18 @@ export function LiveViewerStage({
       {/* ---------- pinned bounty, comments ---------- */}
       <div className="relative z-20 mt-auto flex min-h-0 flex-col gap-2 px-3 pb-2">
         {live.pinnedBounty ? (
-          <div className="rounded-2xl border border-primary/70 bg-black/55 p-2.5 backdrop-blur-md">
+          <div className="rounded-2xl border border-primary/70 bg-overlay/55 p-2.5 backdrop-blur-md">
             <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
               <PawPrint className="h-3 w-3" />
               Pinned
             </p>
             <div className="mt-1 flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 text-[15px] font-black leading-tight text-white">
+                <p className="flex items-center gap-1 text-[15px] font-black leading-tight text-foreground">
                   <PawPrint className="h-4 w-4 text-primary" />
                   <span className="tabular-nums">{compact(live.pinnedBounty.paws)}</span>
                 </p>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-white/75">
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-foreground/75">
                   {live.pinnedBounty.title}
                 </p>
               </div>
@@ -366,17 +367,17 @@ export function LiveViewerStage({
               ) : (
                 <div
                   key={message.id}
-                  className="live-comment-in flex w-fit max-w-full items-center gap-1.5 rounded-full bg-black/55 py-1 pl-1 pr-2.5 text-[11px] backdrop-blur-md"
+                  className="live-comment-in flex w-fit max-w-full items-center gap-1.5 rounded-full bg-overlay/55 py-1 pl-1 pr-2.5 text-[11px] backdrop-blur-md"
                   style={{ animationDelay: `${index * 20}ms` }}
                 >
                   <Avatar className="h-5 w-5 shrink-0">
                     <AvatarImage src={message.avatarUrl ?? undefined} />
-                    <AvatarFallback className="bg-[#2a2a2a] text-[8px] font-bold text-white">
+                    <AvatarFallback className="bg-surface-2 text-[8px] font-bold text-foreground">
                       {initial(message.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="shrink-0 font-bold text-white/80">{message.name}</span>
-                  <span className="truncate text-white">
+                  <span className="shrink-0 font-bold text-foreground/80">{message.name}</span>
+                  <span className="truncate text-foreground">
                     <EmojiText text={message.body} className="truncate" />
                   </span>
                 </div>
@@ -399,7 +400,7 @@ export function LiveViewerStage({
             disabled={!live.canChat}
             enterKeyHint="send"
             aria-label="Say something in live chat"
-            className="h-11 w-full rounded-full border border-white/[0.14] bg-black/55 px-3.5 text-[13px] text-white placeholder:text-white/55 backdrop-blur-md focus:border-primary/70 focus:outline-none disabled:opacity-60"
+            className="h-11 w-full rounded-full border border-divider bg-overlay/55 px-3.5 text-[13px] text-foreground placeholder:text-foreground/55 backdrop-blur-md focus:border-primary/70 focus:outline-none disabled:opacity-60"
           />
           {draft.trim() ? (
             <button type="submit" className="sr-only">
@@ -412,7 +413,7 @@ export function LiveViewerStage({
           type="button"
           onClick={() => setTipOpen(true)}
           aria-label="Send a Paws gift"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#8b7cf6]/50 bg-[#8b7cf6]/20 text-[#d9ccff] backdrop-blur-md transition active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-accent/50 bg-accent/20 text-foreground backdrop-blur-md transition active:scale-95"
         >
           <Gift className="h-5 w-5" />
         </button>
@@ -420,7 +421,7 @@ export function LiveViewerStage({
           type="button"
           onClick={() => void live.copyInvite()}
           aria-label="Share live"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/[0.14] bg-black/55 text-white backdrop-blur-md transition active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground backdrop-blur-md transition active:scale-95"
         >
           <Share2 className="h-5 w-5" />
         </button>
@@ -428,7 +429,7 @@ export function LiveViewerStage({
           type="button"
           onClick={tapHeart}
           aria-label="Send a heart"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#ff4d6d] text-white transition active:scale-90"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-danger-contrast transition active:scale-90"
         >
           <Heart className="h-5 w-5 fill-current" />
         </button>
@@ -439,10 +440,10 @@ export function LiveViewerStage({
         <SheetContent
           side="bottom"
           hideClose
-          className="glass-strong z-[140] rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
+          className="glass-strong z-[140] rounded-t-3xl border-divider pb-[max(env(safe-area-inset-bottom),1rem)]"
         >
           <SheetTitle className="sr-only">Send a Paws gift</SheetTitle>
-          <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
+          <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-foreground/20" aria-hidden="true" />
           <div className="flex items-center gap-2">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 text-primary">
               <PawPrint className="h-5 w-5" />
@@ -464,15 +465,15 @@ export function LiveViewerStage({
                 className={`h-12 rounded-2xl border text-sm font-black tabular-nums transition-colors ${
                   tipAmount === amount
                     ? "border-primary bg-primary/15 text-primary"
-                    : "border-white/12 bg-white/[0.04] text-foreground hover:bg-white/[0.08]"
+                    : "border-divider bg-foreground/[0.04] text-foreground hover:bg-foreground/[0.08]"
                 }`}
               >
                 {amount}
               </button>
             ))}
           </div>
-          <div className="mt-6 border-t border-white/10 pt-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 mb-3">
+          <div className="mt-6 border-t border-divider pt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/60 mb-3">
               Luxury Flexes
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -483,11 +484,11 @@ export function LiveViewerStage({
                   onClick={() => void sendLuxuryGift(gift)}
                   disabled={tipping}
                   aria-label={`Send ${gift.name} (${gift.pawsPrice} Paws)`}
-                  className="flex flex-col items-center gap-1 h-16 rounded-2xl border border-white/10 bg-black/40 px-2 py-2 text-xs font-black transition-colors disabled:opacity-50 disabled:pointer-events-none"
+                  className="flex flex-col items-center gap-1 h-16 rounded-2xl border border-divider bg-overlay/40 px-2 py-2 text-xs font-black transition-colors disabled:opacity-50 disabled:pointer-events-none"
                 >
                   <span className="text-[24px]">{gift.emoji}</span>
-                  <span className="truncate text-[10px] leading-tight text-white">{gift.name}</span>
-                  <span className="text-[10px] text-[#c9ff3d]">{gift.pawsPrice}</span>
+                  <span className="truncate text-[10px] leading-tight text-foreground">{gift.name}</span>
+                  <span className="text-[10px] text-primary">{gift.pawsPrice}</span>
                 </button>
               ))}
             </div>

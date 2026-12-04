@@ -159,7 +159,7 @@ function BotDeveloperPage() {
 
   if (!user) {
     return (
-      <div className="rounded-3xl border border-white/10 glass p-5 text-sm text-muted-foreground">
+      <div className="rounded-3xl border border-divider glass p-5 text-sm text-muted-foreground">
         <p className="font-display text-lg font-bold text-foreground">Sign in to build a bot</p>
         <p className="mt-1">Bots belong to an account, so you need one before you can create one.</p>
         <Button asChild className="mt-4 h-11 border-0 bg-primary text-primary-foreground">
@@ -192,21 +192,21 @@ function BotDeveloperPage() {
       {bots.isLoading && (
         <div className="space-y-3" aria-busy="true">
           {[0, 1].map((row) => (
-            <div key={row} className="h-28 animate-pulse rounded-3xl bg-white/5" />
+            <div key={row} className="h-28 animate-pulse rounded-3xl bg-foreground/5" />
           ))}
         </div>
       )}
 
       {bots.isError && (
-        <div role="alert" className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+        <div role="alert" className="rounded-2xl border border-warning bg-warning p-4 text-sm text-warning">
           <p className="font-semibold">Couldn&apos;t load your bots</p>
-          <p className="mt-1 text-amber-100/85">
+          <p className="mt-1 text-warning">
             {(bots.error instanceof Error && bots.error.message) ||
               "Apply the latest Supabase migration, then try again."}
           </p>
           <Button
             variant="outline"
-            className="mt-3 h-11 w-full border-amber-300/40 bg-transparent text-amber-100 hover:bg-amber-300/10"
+            className="mt-3 h-11 w-full border-warning bg-transparent text-warning hover:bg-warning"
             onClick={() => void bots.refetch()}
           >
             Retry
@@ -215,7 +215,7 @@ function BotDeveloperPage() {
       )}
 
       {!bots.isLoading && !bots.isError && myBots.length === 0 && (
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="rounded-3xl border border-divider bg-foreground/[0.03] p-5">
           <p className="font-display font-bold">No bots yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             A bot answers slash commands inside realms where it is installed. Create one, register a
@@ -232,10 +232,10 @@ function BotDeveloperPage() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(index * 0.03, 0.2) }}
-            className="rounded-3xl border border-white/10 glass p-4"
+            className="rounded-3xl border border-divider glass p-4"
           >
             <div className="flex items-start gap-3">
-              <Avatar className="h-12 w-12 shrink-0 ring-1 ring-white/10">
+              <Avatar className="h-12 w-12 shrink-0 ring-1 ring-border">
                 <AvatarImage src={bot.avatar_url ?? undefined} alt="" />
                 <AvatarFallback className="bg-primary text-primary-foreground font-bold text-primary-foreground">
                   {bot.name.charAt(0).toUpperCase()}
@@ -246,7 +246,7 @@ function BotDeveloperPage() {
                 <p className="flex flex-wrap items-center gap-2 font-display font-bold">
                   {bot.name}
                   {bot.is_public && (
-                    <span className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wider text-emerald-200">
+                    <span className="rounded-md border border-success bg-success px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-wider text-success">
                       Listed
                     </span>
                   )}
@@ -273,7 +273,7 @@ function BotDeveloperPage() {
                   <span
                     key={command.id}
                     title={command.description}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-foreground/80"
+                    className="inline-flex items-center gap-1 rounded-full border border-divider bg-foreground/5 px-2 py-0.5 font-mono text-[10px] text-foreground/80"
                   >
                     /{command.name}
                     <button
@@ -300,7 +300,7 @@ function BotDeveloperPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-10 border-white/10 bg-white/5"
+                className="h-10 border-divider bg-foreground/5"
                 onClick={() => setCommandFor(bot)}
               >
                 <Plus className="h-4 w-4" /> Command
@@ -309,7 +309,7 @@ function BotDeveloperPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-10 border-white/10 bg-white/5"
+                className="h-10 border-divider bg-foreground/5"
                 onClick={() =>
                   setDraft({
                     botId: bot.bot_id,
@@ -328,7 +328,7 @@ function BotDeveloperPage() {
                 variant="outline"
                 size="sm"
                 disabled={busy === `token:${bot.bot_id}`}
-                className="h-10 border-white/10 bg-white/5"
+                className="h-10 border-divider bg-foreground/5"
                 onClick={() => void onRegenerate(bot)}
               >
                 <RefreshCw className="h-4 w-4" /> New token
@@ -415,7 +415,7 @@ function BotFormDialog({
 
   return (
     <Dialog open={!!draft} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="glass-strong max-h-[88dvh] overflow-y-auto border-white/10">
+      <DialogContent className="glass-strong max-h-[88dvh] overflow-y-auto border-divider">
         <DialogHeader>
           <DialogTitle className="font-display">
             {draft?.botId ? "Edit bot" : "Create a bot"}
@@ -434,7 +434,7 @@ function BotFormDialog({
                 maxLength={32}
                 onChange={(event) => update({ name: event.target.value })}
                 placeholder="Ping Bot"
-                className="glass border-white/10"
+                className="glass border-divider"
               />
             </div>
 
@@ -449,7 +449,7 @@ function BotFormDialog({
                 rows={2}
                 onChange={(event) => update({ description: event.target.value })}
                 placeholder="What does it do?"
-                className="glass border-white/10"
+                className="glass border-divider"
               />
             </div>
 
@@ -462,7 +462,7 @@ function BotFormDialog({
                 value={draft.avatarUrl}
                 onChange={(event) => update({ avatarUrl: event.target.value })}
                 placeholder="https://…"
-                className="glass border-white/10"
+                className="glass border-divider"
               />
             </div>
 
@@ -478,7 +478,7 @@ function BotFormDialog({
                   const delivery = event.target.value as BotDelivery;
                   update({ delivery, webhookUrl: delivery === "webhook" ? draft.webhookUrl : "" });
                 }}
-                className="h-11 w-full rounded-xl border border-white/10 bg-card px-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                className="h-11 w-full rounded-xl border border-divider bg-card px-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
               >
                 <option value="webhook">Webhook</option>
                 <option value="gateway">Gateway</option>
@@ -500,7 +500,7 @@ function BotFormDialog({
                   value={draft.webhookUrl}
                   onChange={(event) => update({ webhookUrl: event.target.value })}
                   placeholder="https://your-bot.example.com/rizz"
-                  className="glass border-white/10"
+                  className="glass border-divider"
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Only HTTPS URLs are accepted. This URL is never shown to other members.
@@ -512,7 +512,7 @@ function BotFormDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 flex-1 border-white/10 bg-white/5"
+                className="h-11 flex-1 border-divider bg-foreground/5"
                 onClick={onClose}
                 disabled={saving}
               >
@@ -594,7 +594,7 @@ function CommandDialog({
         }
       }}
     >
-      <DialogContent className="glass-strong max-h-[88dvh] overflow-y-auto border-white/10">
+      <DialogContent className="glass-strong max-h-[88dvh] overflow-y-auto border-divider">
         <DialogHeader>
           <DialogTitle className="font-display">New command for {bot?.name ?? "bot"}</DialogTitle>
         </DialogHeader>
@@ -612,7 +612,7 @@ function CommandDialog({
                 maxLength={32}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="ping"
-                className="glass border-white/10"
+                className="glass border-divider"
               />
             </div>
           </div>
@@ -627,7 +627,7 @@ function CommandDialog({
               maxLength={160}
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Pong and a little attitude"
-              className="glass border-white/10"
+              className="glass border-divider"
             />
           </div>
 
@@ -640,7 +640,7 @@ function CommandDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-9 border-white/10 bg-white/5"
+                className="h-9 border-divider bg-foreground/5"
                 onClick={() =>
                   setOptions((current) => [...current, { name: "", type: "string", required: true }])
                 }
@@ -650,14 +650,14 @@ function CommandDialog({
             </div>
 
             {options.length === 0 && (
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-muted-foreground">
+              <p className="rounded-xl border border-divider bg-foreground/[0.03] p-3 text-[11px] text-muted-foreground">
                 No arguments. Members can still type extra words after the command — they arrive as
                 the raw argument string.
               </p>
             )}
 
             {options.map((option, index) => (
-              <div key={index} className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <div key={index} className="space-y-2 rounded-xl border border-divider bg-foreground/[0.03] p-3">
                 <div className="flex items-center gap-2">
                   <Input
                     value={option.name}
@@ -669,7 +669,7 @@ function CommandDialog({
                         current.map((entry, i) => (i === index ? { ...entry, name: event.target.value } : entry)),
                       )
                     }
-                    className="glass h-10 border-white/10"
+                    className="glass h-10 border-divider"
                   />
                   <Select
                     value={option.type ?? "string"}
@@ -681,7 +681,7 @@ function CommandDialog({
                       )
                     }
                   >
-                    <SelectTrigger className="glass h-10 w-32 border-white/10" aria-label="Argument type">
+                    <SelectTrigger className="glass h-10 w-32 border-divider" aria-label="Argument type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -695,7 +695,7 @@ function CommandDialog({
                     type="button"
                     aria-label={`Remove argument ${index + 1}`}
                     onClick={() => setOptions((current) => current.filter((_, i) => i !== index))}
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/10 text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-divider text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -713,7 +713,7 @@ function CommandDialog({
                         ),
                       )
                     }
-                    className="glass h-10 border-white/10"
+                    className="glass h-10 border-divider"
                   />
                   <label className="flex shrink-0 items-center gap-2 text-[11px] text-muted-foreground">
                     Required
@@ -736,7 +736,7 @@ function CommandDialog({
             <Button
               type="button"
               variant="outline"
-              className="h-11 flex-1 border-white/10 bg-white/5"
+              className="h-11 flex-1 border-divider bg-foreground/5"
               onClick={() => { reset(); onClose(); }}
               disabled={saving}
             >
@@ -768,7 +768,7 @@ function TokenDialog({
 
   return (
     <Dialog open={!!token} onOpenChange={(open) => { if (!open) { setCopied(false); onClose(); } }}>
-      <DialogContent className="glass-strong border-white/10">
+      <DialogContent className="glass-strong border-divider">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-primary" /> {token?.name} token
@@ -780,7 +780,7 @@ function TokenDialog({
           generate a new one.
         </p>
 
-        <code className="block break-all rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-xs text-foreground">
+        <code className="block break-all rounded-xl border border-divider bg-overlay/40 p-3 font-mono text-xs text-foreground">
           {token?.token}
         </code>
 
@@ -788,7 +788,7 @@ function TokenDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-11 flex-1 border-white/10 bg-white/5"
+            className="h-11 flex-1 border-divider bg-foreground/5"
             onClick={() => {
               if (!token) return;
               void navigator.clipboard.writeText(token.token).then(
@@ -833,7 +833,7 @@ function ApiDocsCard() {
   -d '${JSON.stringify({ action, payload: payloadFor(action) }, null, 0)}'`;
 
   return (
-    <section className="rounded-3xl border border-white/10 glass p-4">
+    <section className="rounded-3xl border border-divider glass p-4">
       <h2 className="flex items-center gap-2 font-display text-lg font-bold">
         <Webhook className="h-5 w-5 text-muted-foreground" /> Talking to RIZZ
       </h2>
@@ -850,8 +850,8 @@ function ApiDocsCard() {
             onClick={() => setAction(entry.action)}
             className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors ${
               action === entry.action
-                ? "border-primary/50 bg-primary/15 text-foreground"
-                : "border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+                ? "border-primary/50 bg-primary/15 text-primary-contrast"
+                : "border-divider bg-foreground/5 text-muted-foreground hover:text-foreground"
             }`}
           >
             {entry.action}
@@ -863,7 +863,7 @@ function ApiDocsCard() {
         {ACTIONS.find((entry) => entry.action === action)?.detail}
       </p>
 
-      <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-foreground/85">
+      <pre className="mt-3 overflow-x-auto rounded-xl border border-divider bg-overlay/40 p-3 font-mono text-[11px] leading-relaxed text-foreground/85">
         {sample}
       </pre>
 

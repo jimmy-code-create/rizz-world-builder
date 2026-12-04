@@ -39,7 +39,6 @@ export function ForumHero({
   const [bannerFailed, setBannerFailed] = useState(false);
   useEffect(() => setBannerFailed(false), [config.banner_url]);
 
-  const accent = config.accent_color || undefined;
   const icon = config.icon_emoji || "🗂️";
 
   return (
@@ -47,9 +46,9 @@ export function ForumHero({
       <div
         className="relative h-40 w-full overflow-hidden sm:h-52"
         style={{
-          background: accent
-            ? `linear-gradient(135deg, ${accent}44, transparent 70%), var(--forum-surface-sunken)`
-            : "linear-gradient(135deg, var(--forum-accent-soft), transparent 70%), var(--forum-surface-sunken)",
+          background: config.accent_color
+            ? `color-mix(in srgb, ${config.accent_color} 24%, var(--forum-surface-sunken))`
+            : "var(--forum-surface-sunken)",
         }}
       >
         {config.banner_url && !bannerFailed && (
@@ -66,16 +65,16 @@ export function ForumHero({
         <div aria-hidden className="forum-hero-scrim absolute inset-0" />
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4">
           <span
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-[var(--forum-radius-sm)] border border-white/15 bg-black/45 text-2xl backdrop-blur-sm sm:h-16 sm:w-16 sm:text-3xl"
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-[var(--forum-radius-sm)] border border-divider bg-overlay/45 text-2xl backdrop-blur-sm sm:h-16 sm:w-16 sm:text-3xl"
             aria-hidden
           >
             {icon}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
               {realmName}
             </p>
-            <h1 className="truncate font-display text-xl font-bold leading-tight text-white sm:text-2xl">
+            <h1 className="truncate font-display text-xl font-bold leading-tight text-foreground sm:text-2xl">
               {name}
             </h1>
           </div>

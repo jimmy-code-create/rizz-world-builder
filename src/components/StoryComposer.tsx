@@ -139,8 +139,8 @@ type Overlay = {
 };
 
 /** 32px hit targets used by the layer panel's nudge pad and steppers. */
-const NUDGE = "grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground active:scale-95";
-const STEP = "grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-foreground transition-colors hover:bg-white/[0.09] active:scale-95";
+const NUDGE = "grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground active:scale-95";
+const STEP = "grid h-8 w-8 place-items-center rounded-lg border border-divider bg-foreground/[0.04] text-foreground transition-colors hover:bg-foreground/[0.09] active:scale-95";
 
 const STICKER_TABS: StickerTab[] = ["Emoji", "Icons", "Mood", "Gen Z", "Hinglish", "Desi pop"];
 const TEXT_COLORS = ["#ffffff","#000000","#c8ff3d","#8a8a92","#22d3ee","#fde047","#f97316","#10b981"];
@@ -913,7 +913,8 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
     <FullScreenLayer open={open}>
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-black flex flex-col overscroll-none"
+      data-immersive="true"
+      className="fixed inset-0 z-[100] bg-media-bg text-media-text flex flex-col overscroll-none"
       style={{ height: "100dvh" }}
     >
       <div className="flex items-center justify-between px-3 py-2 shrink-0" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
@@ -940,7 +941,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
           onPointerCancel={onStagePointerUp}
-          className="relative max-h-full max-w-full flex-none rounded-2xl border border-white/10 shadow-md overflow-hidden select-none touch-none"
+          className="relative max-h-full max-w-full flex-none rounded-2xl border border-divider shadow-md overflow-hidden select-none touch-none"
           style={{
             aspectRatio: "9 / 16",
             background: mediaUrl ? "#000" : bg,
@@ -968,7 +969,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 // Filled photo slot: double-tap swaps the picture, like Instagram's frame.
                 if (ov.kind === "image" && ov.src) { setSelected(ov.id); fileRef.current?.click(); }
               }}
-              className={`absolute touch-none ${editingId===ov.id ? "cursor-text" : "cursor-grab active:cursor-grabbing"} ${selected===ov.id ? "outline outline-2 outline-white/70 rounded-md" : ""}`}
+              className={`absolute touch-none ${editingId===ov.id ? "cursor-text" : "cursor-grab active:cursor-grabbing"} ${selected===ov.id ? "outline outline-2 outline-foreground rounded-md" : ""}`}
               style={{
                 left: `${ov.x * 100}%`, top: `${ov.y * 100}%`,
                 transform: `translate(-50%,-50%) rotate(${ov.rotate}deg) scale(${ov.scale})`,
@@ -997,7 +998,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     // and template slots looked dead. The slot owns its press.
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => { e.stopPropagation(); setSelected(ov.id); fileRef.current?.click(); }}
-                    className="grid h-full w-full place-items-center rounded-lg border-2 border-dashed border-primary/60 bg-white/5 text-xs font-bold text-primary"
+                    className="grid h-full w-full place-items-center rounded-lg border-2 border-dashed border-primary/60 bg-foreground/5 text-xs font-bold text-primary"
                     style={{ maxWidth: "100%", maxHeight: "100%" }}
                   >
                     + photo
@@ -1026,7 +1027,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     onDragOverlay(ov.id, true)(e);
                     textEditorRef.current?.blur();
                   }}
-                  className="mb-1.5 flex min-h-[40px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-white/25 bg-black/75 px-3 text-[12px] font-bold text-white active:cursor-grabbing"
+                  className="mb-1.5 flex min-h-[40px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-border bg-overlay/75 px-3 text-[12px] font-bold text-foreground active:cursor-grabbing"
                 >
                   <Move className="h-4 w-4" />
                   Drag to move
@@ -1064,7 +1065,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 >{ov.value}</span>
                 {/* Fine nudges: 1% of the stage per tap, so text can be centred
                     exactly without fighting a 360px-wide drag. */}
-                <span className="mt-1 flex touch-none items-center gap-0.5 rounded-full border border-white/20 bg-black/70 p-0.5">
+                <span className="mt-1 flex touch-none items-center gap-0.5 rounded-full border border-border bg-overlay/70 p-0.5">
                   {([["left", ChevronLeft, -0.02, 0], ["up", ChevronUp, 0, -0.02], ["down", ChevronDown, 0, 0.02], ["right", ChevronRight, 0.02, 0]] as const).map(
                     ([dir, Icon, dx, dy]) => (
                       <button
@@ -1086,7 +1087,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                             ),
                           );
                         }}
-                        className="grid h-7 w-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15"
+                        className="grid h-7 w-7 place-items-center rounded-full text-foreground transition-colors hover:bg-foreground/15"
                       >
                         <Icon className="h-4 w-4" />
                       </button>
@@ -1144,13 +1145,13 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
           )}
           {frame === "film" && (
             <>
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[5%] bg-black" />
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[5%] bg-black" />
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[5%] bg-media-bg" />
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[5%] bg-media-bg" />
             </>
           )}
 
           {/* Trash drop zone (visible while dragging) */}
-          <div id="story-trash" className={`absolute left-1/2 bottom-4 -translate-x-1/2 h-14 w-14 rounded-full grid place-items-center transition-all ${selected ? "opacity-100" : "opacity-0 pointer-events-none"} ${dragOverTrash ? "bg-destructive scale-125" : "bg-black/50 border border-white/20"}`}>
+          <div id="story-trash" className={`absolute left-1/2 bottom-4 -translate-x-1/2 h-14 w-14 rounded-full grid place-items-center transition-all ${selected ? "opacity-100" : "opacity-0 pointer-events-none"} ${dragOverTrash ? "bg-destructive scale-125" : "bg-overlay/50 border border-border"}`}>
             <Trash2 className="h-5 w-5" />
           </div>
 
@@ -1158,12 +1159,12 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="absolute inset-0 grid place-items-center text-white/90"
+              className="absolute inset-0 grid place-items-center text-foreground/90"
             >
               <div className="flex flex-col items-center gap-2">
                 <div className="h-14 w-14 rounded-full glass-strong grid place-items-center"><ImageIcon className="h-6 w-6" /></div>
                 <span className="text-sm font-medium">Tap to add media</span>
-                <span className="text-xs text-white/70">or just decorate the gradient</span>
+                <span className="text-xs text-foreground/70">or just decorate the gradient</span>
               </div>
             </button>
           )}
@@ -1180,16 +1181,16 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
         <div className="shrink-0 px-2 pb-1">
           <div className="glass-strong rounded-2xl p-1.5">
             <div className="flex items-center gap-1.5 px-0.5">
-              <span className="rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="rounded-md bg-foreground/[0.07] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {sel.kind === "text" ? "Text" : sel.kind === "image" ? "Photo" : "Sticker"}
               </span>
-              <span className={`truncate text-[10px] font-semibold tabular-nums ${sel.locked ? "text-amber-300" : "text-muted-foreground"}`}>
+              <span className={`truncate text-[10px] font-semibold tabular-nums ${sel.locked ? "text-warning" : "text-muted-foreground"}`}>
                 {sel.locked ? "locked · " : ""}{Math.round(sel.scale * 100)}% · {Math.round(sel.rotate)}°
               </span>
             </div>
 
             {sel.kind === "text" && (
-              <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl bg-black/30 p-0.5" role="tablist" aria-label="Text tools">
+              <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl bg-overlay/30 p-0.5" role="tablist" aria-label="Text tools">
                 {([
                   ["move", "Move", Move],
                   ["font", "Font", Type],
@@ -1202,7 +1203,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     aria-selected={editTab === id}
                     onClick={() => setEditTab(id)}
                     className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                      editTab === id ? "bg-white/15 text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                      editTab === id ? "bg-foreground/15 text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -1214,7 +1215,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
 
             {(sel.kind !== "text" || editTab === "move") && (
               <div className="mt-2 flex items-center gap-2">
-                <div className="grid shrink-0 grid-cols-3 gap-0.5 rounded-xl border border-white/10 bg-black/25 p-1" aria-label="Move layer">
+                <div className="grid shrink-0 grid-cols-3 gap-0.5 rounded-xl border border-divider bg-overlay/25 p-1" aria-label="Move layer">
                   <span aria-hidden="true" className="h-8 w-8" />
                   <button type="button" onClick={() => nudgeSelected(0, -0.015)} aria-label="Move layer up" className={NUDGE}>
                     <ChevronUp className="h-4 w-4" />
@@ -1249,7 +1250,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     <button
                       type="button"
                       onClick={() => updateSelected({ rotate: 0 })}
-                      className="ml-auto rounded-lg border border-white/10 px-1.5 py-1 text-[10px] font-bold text-muted-foreground transition-colors hover:text-foreground"
+                      className="ml-auto rounded-lg border border-divider px-1.5 py-1 text-[10px] font-bold text-muted-foreground transition-colors hover:text-foreground"
                     >
                       0°
                     </button>
@@ -1290,7 +1291,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {TEXT_COLORS.map((c) => (
                   <button key={c} onClick={() => updateSelected({ color: c })}
                     aria-pressed={sel.color === c}
-                    className={`h-8 flex-1 rounded-lg border-2 transition-transform ${sel.color===c ? "scale-105 border-white" : "border-white/15"}`}
+                    className={`h-8 flex-1 rounded-lg border-2 transition-transform ${sel.color===c ? "scale-105 border-border" : "border-divider"}`}
                     style={{ background: c }} aria-label={`Text colour ${c}`} />
                 ))}
               </div>
@@ -1301,7 +1302,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   onClick={() => updateSelected({ live: !sel.live })}
                   aria-pressed={!!sel.live}
-                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-[10px] font-bold ${sel.live ? "border-primary/60 bg-primary/15 text-primary" : "border-white/10 text-muted-foreground"}`}
+                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-[10px] font-bold ${sel.live ? "border-primary/60 bg-primary/15 text-primary" : "border-divider text-muted-foreground"}`}
                 >
                   <Sparkle className="h-3 w-3" /> Living text
                 </button>
@@ -1315,7 +1316,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {TEXT_STYLES.map((s) => (
                   <button key={s.id} onClick={() => updateSelected({ style: s.id })}
                     aria-pressed={sel.style === s.id || (!sel.style && s.id === "classic")}
-                    className={`h-8 shrink-0 rounded-lg border px-2 text-[10px] font-semibold ${sel.style===s.id || (!sel.style && s.id==="classic") ? "bg-white/15 border-white/30" : "border-white/10 text-muted-foreground"}`}>
+                    className={`h-8 shrink-0 rounded-lg border px-2 text-[10px] font-semibold ${sel.style===s.id || (!sel.style && s.id==="classic") ? "bg-foreground/15 border-border" : "border-divider text-muted-foreground"}`}>
                     {s.label}
                   </button>
                 ))}
@@ -1326,24 +1327,24 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {FONTS.map((f) => (
                   <button key={f.id} onClick={() => updateSelected({ font: f.id })}
                     aria-pressed={sel.font === f.id}
-                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-2.5 transition-colors ${sel.font===f.id ? "border-primary/60 bg-primary/12" : "border-white/10 bg-white/[0.03]"}`}>
+                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-2.5 transition-colors ${sel.font===f.id ? "border-primary/60 bg-primary/12" : "border-divider bg-foreground/[0.03]"}`}>
                     <span className="text-[17px] leading-none" style={{ fontFamily: f.stack }}>Aa</span>
                     <span className="truncate text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{f.label}</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="mt-2 flex items-center justify-end gap-1 border-t border-white/[0.06] pt-1.5">
-              <button type="button" onClick={() => reorderSelected(1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground" aria-label="Bring forward">
+            <div className="mt-2 flex items-center justify-end gap-1 border-t border-divider pt-1.5">
+              <button type="button" onClick={() => reorderSelected(1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Bring forward">
                 <ChevronUp className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => reorderSelected(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground" aria-label="Send back">
+              <button type="button" onClick={() => reorderSelected(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Send back">
                 <ChevronDown className="h-4 w-4" />
               </button>
-              <button type="button" onClick={toggleLockSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground" aria-label={sel.locked ? "Unlock layer" : "Lock layer"} aria-pressed={!!sel.locked}>
+              <button type="button" onClick={toggleLockSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label={sel.locked ? "Unlock layer" : "Lock layer"} aria-pressed={!!sel.locked}>
                 <Lock className="h-4 w-4" />
               </button>
-              <button type="button" onClick={duplicateSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground" aria-label="Duplicate">
+              <button type="button" onClick={duplicateSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Duplicate">
                 <Copy className="h-4 w-4" />
               </button>
               <button type="button" onClick={removeSelected} className="grid h-8 w-8 place-items-center rounded-lg text-destructive transition-colors hover:bg-destructive/20" aria-label="Delete">
@@ -1388,7 +1389,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               placeholder="Add a caption — @ to mention someone"
               aria-label="Story caption"
               maxLength={300}
-              className="h-11 border-white/10 bg-black/20"
+              className="h-11 border-divider bg-overlay/20"
             />
             <MentionAutocomplete value={caption} caret={captionCaret} onPick={(username) => {
               const next = replaceMention(caption, captionCaret, username);
@@ -1415,7 +1416,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl border px-2.5 text-left transition ${
                     audience === option.id
                       ? "border-primary/50 bg-primary/12"
-                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                      : "border-divider bg-foreground/[0.03] hover:bg-foreground/[0.06]"
                   }`}
                 >
                   <option.icon className="h-4 w-4 shrink-0 text-primary" />
@@ -1427,7 +1428,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-white/5 pt-3">
+            <div className="space-y-2 border-t border-divider pt-3">
               <p className="text-xs font-bold">Hide from</p>
               {hiddenFrom.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -1436,7 +1437,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                       key={person.id}
                       type="button"
                       onClick={() => setHiddenFrom((list) => list.filter((entry) => entry.id !== person.id))}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 text-[11px] font-semibold"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-divider bg-foreground/5 px-2 text-[11px] font-semibold"
                     >
                       @{person.username}
                       <X className="h-3 w-3" />
@@ -1449,7 +1450,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 onChange={(event) => setPeopleQuery(event.target.value)}
                 placeholder="Search a username to hide this story from"
                 aria-label="Search people to hide this story from"
-                className="h-10 border-white/10 bg-black/20"
+                className="h-10 border-divider bg-overlay/20"
               />
               {peopleHits.filter((hit) => !hiddenFrom.some((person) => person.id === hit.id)).length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -1464,7 +1465,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                           setHiddenFrom((list) => [...list, hit]);
                           setPeopleQuery("");
                         }}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 text-[11px]"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-full border border-divider bg-foreground/[0.04] px-2 text-[11px]"
                       >
                         @{hit.username}
                       </button>
@@ -1489,7 +1490,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   role="tab"
                   aria-selected={stickerTab === tab}
                   onClick={() => setStickerTab(tab)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${stickerTab === tab ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"}`}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${stickerTab === tab ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-muted-foreground"}`}
                 >
                   {tab}
                 </button>
@@ -1503,7 +1504,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     type="button"
                     aria-label={`Icon ${ICONS[name]?.label ?? name}`}
                     onClick={() => { addIconSticker(name); setPanel(null); }}
-                    className="grid h-11 place-items-center rounded-xl bg-white/5 hover:bg-white/10"
+                    className="grid h-11 place-items-center rounded-xl bg-foreground/5 hover:bg-foreground/10"
                   >
                     <IconThumb name={name} color="#c8ff3d" size={30} />
                   </button>
@@ -1536,7 +1537,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 stickerUploadArmed.current = true;
                 fileRef.current?.click();
               }}
-              className="mt-2 min-h-[44px] w-full rounded-xl border border-white/10 bg-white/5 text-xs font-bold"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-divider bg-foreground/5 text-xs font-bold"
             >
               Upload your own sticker
             </button>
@@ -1556,7 +1557,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   aria-pressed={templateId === t.id}
                   onClick={() => applyTemplate(t.id)}
-                  className={`rounded-xl border p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${templateId === t.id ? "border-primary/60 bg-primary/15" : "border-white/10 bg-white/5"}`}
+                  className={`rounded-xl border p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${templateId === t.id ? "border-primary/60 bg-primary/15" : "border-divider bg-foreground/5"}`}
                 >
                   <TemplateThumb def={t} />
                   <span className="mt-1 block truncate text-[10px] font-bold">{t.label}</span>
@@ -1575,7 +1576,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               {[...overlays].reverse().map((ov) => (
                 <div
                   key={ov.id}
-                  className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${selected === ov.id ? "bg-primary/15" : "bg-white/5"}`}
+                  className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${selected === ov.id ? "bg-primary/15" : "bg-foreground/5"}`}
                 >
                   <button
                     type="button"
@@ -1584,9 +1585,9 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   >
                     {ov.kind === "text" ? `Text: ${String(ov.value).slice(0, 24)}` : ov.kind === "image" ? `Photo${ov.src ? "" : " (empty slot)"}` : `Sticker${ov.icon ? ` (${ov.icon})` : ""}`}{ov.locked ? " 🔒" : ""}
                   </button>
-                  <button type="button" aria-label="Bring forward" onClick={() => { setSelected(ov.id); reorderSelected(1); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs font-bold hover:bg-white/10">▲</button>
-                  <button type="button" aria-label="Send back" onClick={() => { setSelected(ov.id); reorderSelected(-1); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs font-bold hover:bg-white/10">▼</button>
-                  <button type="button" aria-label={ov.locked ? "Unlock" : "Lock"} aria-pressed={!!ov.locked} onClick={() => { setSelected(ov.id); toggleLockSelected(); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs hover:bg-white/10">{ov.locked ? "🔒" : "🔓"}</button>
+                  <button type="button" aria-label="Bring forward" onClick={() => { setSelected(ov.id); reorderSelected(1); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs font-bold hover:bg-foreground/10">▲</button>
+                  <button type="button" aria-label="Send back" onClick={() => { setSelected(ov.id); reorderSelected(-1); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs font-bold hover:bg-foreground/10">▼</button>
+                  <button type="button" aria-label={ov.locked ? "Unlock" : "Lock"} aria-pressed={!!ov.locked} onClick={() => { setSelected(ov.id); toggleLockSelected(); }} className="grid h-8 w-8 place-items-center rounded-lg text-xs hover:bg-foreground/10">{ov.locked ? "🔒" : "🔓"}</button>
                 </div>
               ))}
             </div>
@@ -1600,7 +1601,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   toast.error("Copy failed.");
                 }
               }}
-              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 text-xs font-bold"
+              className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-divider bg-foreground/5 text-xs font-bold"
             >
               <Braces className="h-4 w-4" /> Copy story JSON
             </button>
@@ -1617,7 +1618,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   aria-pressed={brush === b.id}
                   onClick={() => setBrush(b.id)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${brush === b.id ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"}`}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${brush === b.id ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-muted-foreground"}`}
                 >
                   {b.label}
                 </button>
@@ -1631,7 +1632,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   aria-label={`Brush ${c}`}
                   onClick={() => setBrushColor(c)}
-                  className={`h-8 w-8 rounded-full border ${brushColor === c ? "border-white" : "border-white/20"}`}
+                  className={`h-8 w-8 rounded-full border ${brushColor === c ? "border-border" : "border-border"}`}
                   style={{ background: c }}
                 />
               ))}
@@ -1659,7 +1660,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     // Dismissed; keep the current color.
                   }
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg border border-white/10"
+                className="grid h-8 w-8 place-items-center rounded-lg border border-divider"
               >
                 <Pipette className="h-4 w-4" />
               </button>
@@ -1732,7 +1733,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   type="button"
                   aria-pressed={motionKind === m.id}
                   onClick={() => setMotionKind(m.id)}
-                  className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${motionKind === m.id ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"}`}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${motionKind === m.id ? "bg-primary text-primary-foreground" : "bg-foreground/5 text-muted-foreground"}`}
                 >
                   {m.label}
                 </button>
@@ -1771,7 +1772,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
         <div className="px-2 pb-1 shrink-0">
           <div className="glass-strong rounded-2xl p-2 flex gap-2 overflow-x-auto no-scrollbar">
             {BAKE_FILTERS.map((f) => (
-              <button key={f.id} onClick={() => { setFilter(f.css); setBakeId(f.id); }} className={`shrink-0 text-xs px-3 py-2 rounded-xl border ${bakeId===f.id ? "bg-white/15 border-white/30" : "border-white/10"}`}>
+              <button key={f.id} onClick={() => { setFilter(f.css); setBakeId(f.id); }} className={`shrink-0 text-xs px-3 py-2 rounded-xl border ${bakeId===f.id ? "bg-foreground/15 border-border" : "border-divider"}`}>
                 {f.label}
               </button>
             ))}
@@ -1790,7 +1791,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               "linear-gradient(135deg,#111,#333)",
               "linear-gradient(135deg,#fde047,#f97316)",
             ].map((g) => (
-              <button key={g} onClick={() => setBg(g)} className={`h-12 w-20 rounded-xl border ${bg===g ? "border-white" : "border-white/10"}`} style={{ background: g }} />
+              <button key={g} onClick={() => setBg(g)} className={`h-12 w-20 rounded-xl border ${bg===g ? "border-border" : "border-divider"}`} style={{ background: g }} />
             ))}
           </div>
         </div>
@@ -2058,7 +2059,7 @@ function TemplateThumb({ def }: { def: TemplateDef }) {
       {def.slots.map((s, i) => (
         <div
           key={i}
-          className="absolute rounded-[2px] border border-dashed border-primary/70 bg-white/10"
+          className="absolute rounded-[2px] border border-dashed border-primary/70 bg-foreground/10"
           style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${s.w * 100}%`, height: `${s.h * 100}%` }}
         />
       ))}
@@ -2104,9 +2105,9 @@ function ToolBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; la
       onClick={onClick}
       disabled={disabled}
       // min-w keeps the 44px touch target the brief asks for on a 375px screen.
-      className="flex min-w-[52px] shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 hover:bg-white/5 disabled:opacity-40 disabled:hover:bg-transparent"
+      className="flex min-w-[52px] shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 hover:bg-foreground/5 disabled:opacity-40 disabled:hover:bg-transparent"
     >
-      <span className="h-7 w-7 rounded-lg bg-white/5 grid place-items-center">{icon}</span>
+      <span className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">{icon}</span>
       <span className="text-[10px] text-muted-foreground">{label}</span>
     </button>
   );

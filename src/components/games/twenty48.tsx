@@ -20,17 +20,17 @@ import {
  * `@/lib/games/g2048`.
  */
 const TILE_STYLES: Record<number, string> = {
-  2: "bg-[#2a2a2e] text-white",
-  4: "bg-[#3a3a3f] text-white",
-  8: "bg-[#c9ff3d] text-[#0a0a0b]",
-  16: "bg-[#b6f36b] text-[#0a0a0b]",
-  32: "bg-[#ffb347] text-[#0a0a0b]",
-  64: "bg-[#ff9f1c] text-[#0a0a0b]",
-  128: "bg-[#ff8fab] text-[#0a0a0b]",
-  256: "bg-[#ff6b9d] text-[#0a0a0b]",
-  512: "bg-[#5ad8ff] text-[#0a0a0b]",
-  1024: "bg-[#7dd3fc] text-[#0a0a0b]",
-  2048: "bg-white text-[#0a0a0b]",
+  2: "bg-surface-2 text-foreground",
+  4: "bg-[#3a3a3f] text-foreground",
+  8: "bg-primary text-primary-contrast",
+  16: "bg-[#b6f36b] text-primary-contrast",
+  32: "bg-[#ffb347] text-primary-contrast",
+  64: "bg-[#ff9f1c] text-primary-contrast",
+  128: "bg-[#ff8fab] text-primary-contrast",
+  256: "bg-[#ff6b9d] text-primary-contrast",
+  512: "bg-[#5ad8ff] text-primary-contrast",
+  1024: "bg-[#7dd3fc] text-primary-contrast",
+  2048: "bg-surface text-primary-contrast",
 };
 
 export function Twenty48Game() {
@@ -118,12 +118,12 @@ export function Twenty48Game() {
           else move(dy > 0 ? "down" : "up");
         }}
       >
-        <div className="grid aspect-square w-full grid-cols-4 gap-1.5 rounded-2xl border border-white/10 bg-[#141416] p-2">
+        <div className="grid aspect-square w-full grid-cols-4 gap-1.5 rounded-2xl border border-divider bg-surface-2 p-2">
           {grid.map((value, index) => (
-            <div key={index} className="grid place-items-center rounded-xl bg-black/35">
+            <div key={index} className="grid place-items-center rounded-xl bg-overlay/35">
               <span
                 className={`grid h-full w-full place-items-center rounded-xl font-display text-[clamp(16px,5.4vw,38px)] font-bold ${
-                  value ? (TILE_STYLES[Math.min(value, 2048)] ?? "bg-white text-[#0a0a0b]") : ""
+                  value ? (TILE_STYLES[Math.min(value, 2048)] ?? "bg-surface text-primary-contrast") : ""
                 }`}
               >
                 {value || ""}
@@ -132,13 +132,13 @@ export function Twenty48Game() {
           ))}
         </div>
         {over && (
-          <div className="absolute inset-0 grid place-items-center rounded-2xl bg-black/70 p-4 backdrop-blur">
+          <div className="absolute inset-0 grid place-items-center rounded-2xl bg-overlay/70 p-4 backdrop-blur">
             <div className="text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-foreground/50">
                 Score {score}
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-white">Board locked</p>
-              <p className="mt-0.5 text-xs text-white/60">Biggest tile: {bestTile(grid)}</p>
+              <p className="mt-1 font-display text-2xl font-bold text-foreground">Board locked</p>
+              <p className="mt-0.5 text-xs text-foreground/60">Biggest tile: {bestTile(grid)}</p>
               <button
                 type="button"
                 onClick={restart}

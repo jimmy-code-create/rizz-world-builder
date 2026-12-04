@@ -35,7 +35,7 @@ export function EmojiGlyph({
     return (
       <span
         className={cn(
-          "inline-flex items-center rounded bg-white/[0.06] px-1 font-mono text-[0.85em] leading-none text-muted-foreground",
+          "inline-flex items-center rounded bg-foreground/[0.06] px-1 font-mono text-[0.85em] leading-none text-muted-foreground",
           fallbackClassName,
         )}
       >

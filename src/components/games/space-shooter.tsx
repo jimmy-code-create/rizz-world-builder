@@ -108,7 +108,7 @@ export function SpaceShooterGame({ fullscreen = false }: { fullscreen?: boolean 
         <ArcadeChip label="lives" value={Number(stats.lives ?? 3)} />
         <ArcadeChip label="wave" value={Number(stats.wave ?? 1)} />
         {!fullscreen && (
-          <span className="ml-auto rounded-lg border border-white/10 bg-black/45 px-2 py-1 text-[10px] font-semibold text-white/60 backdrop-blur">
+          <span className="ml-auto rounded-lg border border-divider bg-overlay/45 px-2 py-1 text-[10px] font-semibold text-foreground/60 backdrop-blur">
             Drag to fly · hold to fire
           </span>
         )}
@@ -118,7 +118,7 @@ export function SpaceShooterGame({ fullscreen = false }: { fullscreen?: boolean 
         onClick={() => {
           stateRef.current = createShooter();
         }}
-        className="absolute bottom-2 right-2 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[11px] font-semibold text-white/70 backdrop-blur transition hover:text-white"
+        className="absolute bottom-2 right-2 rounded-full border border-divider bg-overlay/50 px-3 py-1.5 text-[11px] font-semibold text-foreground/70 backdrop-blur transition hover:text-foreground"
       >
         New game
       </button>
