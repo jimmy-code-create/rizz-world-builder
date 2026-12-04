@@ -186,6 +186,7 @@ import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
+import { ChatSlideScreen, useChatSlideClose } from "@/components/chat/ChatSlideScreen";
 import { RealmServerMenu } from "@/components/realms/RealmServerMenu";
 import { RealmChannelsManager } from "@/components/realms/RealmChannelsManager";
 import { RealmSearchPage } from "@/components/realms/RealmSearchPage";
@@ -249,6 +250,9 @@ function RealmPage() {
 
   const qc = useQueryClient();
   const nav = useNavigate();
+  // The header sits inside the shared transition, so its back arrow can play
+  // the same slide-out as the swipe.
+  const closeChat = useChatSlideClose();
   const realm = useQuery({ queryKey: ["realm", slug], queryFn: () => fetchRealmBySlug(slug) });
   const messages = useQuery({
     queryKey: ["realm-messages", realm.data?.id],
@@ -267,9 +271,10 @@ function RealmPage() {
   const [openMessageView, setOpenMessageView] = useState<"actions" | "reactions">("actions");
   const [membersOpen, setMembersOpen] = useState(false);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
-  // `?channels=1` (a tap in the rooms list) opens the channel page from the
-  // very first paint, so the chat's messages never flash before the list.
-  const [channelHubOpen, setChannelHubOpen] = useState(search.channels === "1");
+  // Which pane is on screen. The channel list is always mounted underneath;
+  // `chatOpen` is whether the channel chat is pushed over it. `?channels=1`
+  // (a tap in the rooms list) starts on the list, a `?room=` link on the chat.
+  const [chatOpen, setChatOpen] = useState(() => search.channels !== "1" && !!search.room);
   // The "…" menu: server identity, search and the four server actions.
   const [serverMenuOpen, setServerMenuOpen] = useState(false);
   // The Channels page: create, group, reorder, rename and delete channels.
@@ -387,23 +392,23 @@ function RealmPage() {
     window.history.replaceState({ ...window.history.state, realmOverlay: undefined }, "");
   };
   const openChannelHub = () => {
+    // The channel list is the page itself now, so showing it is not an overlay
+    // entry: pushing one would make back need two taps to leave the realm.
     setServerMenuOpen(false);
-    setChannelHubOpen(true);
-    markOverlayHistory();
+    setChatOpen(false);
   };
   const openServerMenu = () => {
-    setChannelHubOpen(false);
     setServerMenuOpen(true);
     markOverlayHistory();
   };
   const closeRealmOverlays = () => {
-    setChannelHubOpen(false);
     setServerMenuOpen(false);
     clearOverlayHistory();
   };
   useEffect(() => {
+    // The channel list is the page, not an overlay, so browser back leaves the
+    // realm instead of toggling a sheet. Only menus need closing here.
     const onPop = () => {
-      setChannelHubOpen(false);
       setServerMenuOpen(false);
     };
     window.addEventListener("popstate", onPop);
@@ -471,7 +476,7 @@ function RealmPage() {
       setJoined(member);
       // A realm opened from Discover is not joined yet: the channel page has
       // nothing to show there, so it steps aside for the join screen.
-      if (!member) setChannelHubOpen(false);
+      if (!member) setChatOpen(false);
     });
   }, [realm.data, user]);
 
@@ -528,6 +533,9 @@ function RealmPage() {
    */
   const selectRoom = (roomId: string) => {
     setActiveRoomId(roomId);
+    // A channel chosen from the list is a push: the list shifts back and dims
+    // while the chat slides in over it.
+    setChatOpen(true);
     // The hub reopens on this channel next time, on this device.
     rememberChannel(realm.data?.id, roomId);
     void nav({ to: "/r/$slug", params: { slug }, search: { room: roomId }, replace: true });
@@ -793,6 +801,7 @@ function RealmPage() {
         if (cancelled || !data || data.realm_id !== realm.data?.id) return;
         if (data.realm_room_id && data.realm_room_id !== activeRoomId) {
           setActiveRoomId(data.realm_room_id);
+          setChatOpen(true);
           return; // the effect runs again once that channel's rows load
         }
         const timer = window.setInterval(() => {
@@ -815,8 +824,10 @@ function RealmPage() {
         {/* The channel page is the first thing on screen when the realm was
             opened from the rooms list — it does not wait for the chat below it. */}
         <RealmChannelHub
-          open={channelHubOpen}
-          onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
+          open={!chatOpen}
+          onOpenChange={(next) => {
+            if (next) openChannelHub();
+          }}
           onBack={() => {
             closeRealmOverlays();
             void nav({ to: "/realms" });
@@ -1210,6 +1221,8 @@ function RealmPage() {
       await deleteRealmRoom(id);
       if (activeRoomId === id) {
         setActiveRoomId(null);
+        // The channel is gone: fall back to the list, not to another room's chat.
+        setChatOpen(false);
         void nav({ to: "/r/$slug", params: { slug }, search: {}, replace: true });
       }
       await qc.invalidateQueries({ queryKey: ["realm-rooms", c.id] });
@@ -1280,8 +1293,64 @@ function RealmPage() {
     }
   };
 
+  // The channel list is the page the chat is pushed over. It keeps its own
+  // scroll and state, so closing a channel never rebuilds the list.
+  const channelPage = (
+    <RealmChannelHub
+      inline
+      open
+      onOpenChange={() => {}}
+      onBack={() => {
+        closeRealmOverlays();
+        void nav({ to: "/realms" });
+      }}
+      realmId={c.id}
+      realmName={c.name}
+      realmIconUrl={c.icon_url}
+      realmAccent={c.accent_color}
+      memberCount={c.member_count}
+      onlineCount={
+        (members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline")
+          .length
+      }
+      rooms={rooms.data ?? []}
+      categories={categories.data ?? []}
+      loading={rooms.isLoading}
+      activeRoomId={activeRoomId}
+      voiceByRoom={new Map(
+        [...channelCallsByRoom].map(([roomId, channelCall]) => [roomId, channelCall.participants]),
+      )}
+      activeCallRoomId={activeCall?.channelId ?? null}
+      speakingUserIds={speakingUserIds}
+      joiningVoice={joiningVoice}
+      canModerate={canModerate}
+      onSelectRoom={selectRoom}
+      onJoinVoice={(room) => {
+        if (activeCall?.channelId === room.id) {
+          selectRoom(room.id);
+          openCallView();
+        } else {
+          selectRoom(room.id);
+          joinChannel({ id: room.id, realmId: c.id, name: room.name });
+        }
+      }}
+      onSearch={() => setSearchOpen(true)}
+    />
+  );
+
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
+    <ChatSlideScreen
+      open={joined ? chatOpen : true}
+      label="Realm channel"
+      underlayLabel={`${c.name} channels`}
+      underlay={joined ? channelPage : null}
+      onExit={() => {
+        // Closing the chat reveals the list again; the URL stops naming a room
+        // so a reload lands on the channel page, not back in the chat.
+        setChatOpen(false);
+        void nav({ to: "/r/$slug", params: { slug }, search: {}, replace: true });
+      }}
+    >
       <div
         className="realm-deck__bar realm-deck__bar--top chrome relative z-20 flex shrink-0 items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-4"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
@@ -1292,10 +1361,10 @@ function RealmPage() {
         <button
           type="button"
           onClick={() => {
-            if (activeRoomId) openChannelHub();
+            if (chatOpen) closeChat();
             else void nav({ to: "/realms" });
           }}
-          aria-label={activeRoomId ? "Back to channels" : "Back to realms"}
+          aria-label={chatOpen ? "Back to channels" : "Back to realms"}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -1320,9 +1389,11 @@ function RealmPage() {
           <button
             type="button"
             aria-haspopup="dialog"
-            aria-expanded={channelHubOpen}
+            aria-expanded={!chatOpen}
             aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "general"}`}
-            onClick={openChannelHub}
+            onClick={() => {
+              if (chatOpen) closeChat();
+            }}
             className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-3 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
           >
             <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -1639,46 +1710,6 @@ function RealmPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-
-      <RealmChannelHub
-          open={channelHubOpen}
-          onOpenChange={(next) => (next ? openChannelHub() : closeRealmOverlays())}
-          onBack={() => {
-            closeRealmOverlays();
-            void nav({ to: "/realms" });
-          }}
-          realmId={c.id}
-          realmName={c.name}
-          realmIconUrl={c.icon_url}
-          realmAccent={c.accent_color}
-          memberCount={c.member_count}
-          onlineCount={
-            (members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline")
-              .length
-          }
-          rooms={rooms.data ?? []}
-          categories={categories.data ?? []}
-          loading={rooms.isLoading}
-          activeRoomId={activeRoomId}
-          voiceByRoom={new Map(
-            [...channelCallsByRoom].map(([roomId, channelCall]) => [roomId, channelCall.participants]),
-          )}
-          activeCallRoomId={activeCall?.channelId ?? null}
-          speakingUserIds={speakingUserIds}
-          joiningVoice={joiningVoice}
-          canModerate={canModerate}
-          onSelectRoom={selectRoom}
-          onJoinVoice={(room) => {
-            if (activeCall?.channelId === room.id) {
-              selectRoom(room.id);
-              openCallView();
-            } else {
-              selectRoom(room.id);
-              joinChannel({ id: room.id, realmId: c.id, name: room.name });
-            }
-          }}
-          onSearch={() => setSearchOpen(true)}
-        />
 
       {/* The server menu behind the "…": who this server is and the actions,
           without the channel list getting in the way. */}
@@ -2863,7 +2894,7 @@ function RealmPage() {
           onInputFocus={() => scrollChatToLatest(messageListRef.current)}
         />
       )}
-    </div>
+    </ChatSlideScreen>
   );
 }
 

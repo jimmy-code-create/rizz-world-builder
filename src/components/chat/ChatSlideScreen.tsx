@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   type ReactNode,
 } from "react";
@@ -13,12 +14,17 @@ import {
  * A conversation is a screen, not a page reload: it slides in from the right
  * (280ms, transform only, so it stays on the compositor), follows the finger
  * while you swipe it back, and springs back if the gesture was a false alarm.
- * The scrim behind it deepens as the screen leaves, so the surface underneath
- * reads as dimmed instead of vanished.
+ *
+ * When the screen has a `underlay` — the list it was opened from — that list is
+ * not hidden behind a flat page: it shifts left and dims as the chat arrives, so
+ * the chat reads as a layer pushed over the list rather than a new blank page.
+ * Swiping back drives the same values in reverse, so the list slides home under
+ * your finger.
  *
  * Only touch gestures are intercepted. Vertical scrolling, text selection and
  * anything marked `data-chat-slide-ignore` (inputs, carousels, message
- * actions) keep their own gestures. With reduced motion the screen fades.
+ * actions) keep their own gestures. With reduced motion the screen fades and
+ * the list simply dims.
  */
 
 const ChatSlideContext = createContext<(() => void) | null>(null);
@@ -51,11 +57,16 @@ export function ChatSlideBackButton({
 
 function noop() {}
 
+const OPEN_MS = 280;
 const CLOSE_MS = 240;
-/** Past this share of the width, letting go closes instead of springing back. */
-const CLOSE_FRACTION = 0.35;
 /** A fast flick closes even if it did not travel far (px per ms). */
 const CLOSE_VELOCITY = 0.4;
+/** Past this share of the width, letting go closes instead of springing back. */
+const CLOSE_FRACTION = 0.35;
+/** How far the list behind travels, as a share of its own width. */
+const UNDERLAY_SHIFT = 22;
+/** The dimming the list sits under once the chat is fully open. */
+const UNDERLAY_DIM = 0.45;
 
 function prefersReducedMotion() {
   return (
@@ -72,30 +83,67 @@ export function ChatSlideScreen({
   children,
   onExit,
   label = "Conversation",
+  underlay,
+  underlayLabel,
+  open = true,
 }: {
   children: ReactNode;
   /** Where the screen goes once the slide-out finishes. */
   onExit: () => void;
   label?: string;
+  /**
+   * The list this chat is pushed over. It stays mounted underneath, shifts left
+   * and dims while the chat is open, and comes back as the chat leaves.
+   */
+  underlay?: ReactNode;
+  underlayLabel?: string;
+  /**
+   * True while the chat covers the list. Flipping this to false lets the same
+   * transition run in reverse, which is how a channel list reopens without a
+   * page load.
+   */
+  open?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const underlayRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
   const exitRef = useRef(onExit);
   exitRef.current = onExit;
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  /** Put the list at `t` (0 = rest, 1 = fully pushed back) with an optional ease. */
+  const placeUnderlay = useCallback((t: number, animate: boolean) => {
+    const list = underlayRef.current;
+    const scrim = scrimRef.current;
+    if (list) {
+      // Desktop has no sideways push, and reduced motion keeps the list still:
+      // only the dim marks the layer in both cases.
+      const travel = prefersReducedMotion() || !isPhoneLayout() ? 0 : -UNDERLAY_SHIFT * t;
+      list.style.transition = animate ? `transform ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none";
+      list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
+    }
+    if (scrim) {
+      scrim.style.transition = animate ? `opacity ${OPEN_MS}ms ease-out` : "none";
+      scrim.style.opacity = String(UNDERLAY_DIM * t);
+    }
+  }, []);
 
   const close = useCallback(() => {
-    if (closingRef.current) return;
+    if (closingRef.current || !openRef.current) return;
     closingRef.current = true;
     const panel = panelRef.current;
     const done = () => exitRef.current();
 
-    // Reduced motion: a plain fade, no travel.
+    // Reduced motion and desktop: a plain fade, no travel.
     if (!panel || prefersReducedMotion() || !isPhoneLayout()) {
       if (panel) {
-        panel.style.transition = `opacity 160ms ease-out`;
+        panel.style.animation = "none";
+        panel.style.transition = "opacity 160ms ease-out";
         panel.style.opacity = "0";
       }
+      placeUnderlay(0, true);
       window.setTimeout(done, panel ? 170 : 0);
       return;
     }
@@ -104,9 +152,66 @@ export function ChatSlideScreen({
     panel.style.animation = "none";
     panel.style.transition = `transform ${CLOSE_MS}ms cubic-bezier(0.4, 0, 1, 1)`;
     panel.style.transform = "translate3d(100%, 0, 0)";
-    if (scrimRef.current) scrimRef.current.style.opacity = "0";
+    placeUnderlay(0, true);
     window.setTimeout(done, CLOSE_MS + 10);
-  }, []);
+  }, [placeUnderlay]);
+
+  // A closed panel is parked off the right edge and made unreachable. It stays
+  // mounted on purpose: its drafts, scroll and the sheets it owns survive a
+  // trip to the list, which is what makes reopening instant.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (!open) {
+      panel.style.animation = "none";
+      panel.style.transition = "none";
+      panel.style.transform = "translate3d(100%, 0, 0)";
+      panel.style.pointerEvents = "none";
+      panel.setAttribute("inert", "");
+      panel.setAttribute("aria-hidden", "true");
+    } else {
+      panel.style.pointerEvents = "";
+      panel.removeAttribute("inert");
+      panel.removeAttribute("aria-hidden");
+    }
+  }, [open]);
+
+  // Arrive: the list moves back and dims while the chat slides in over it.
+  useEffect(() => {
+    closingRef.current = false;
+    const panel = panelRef.current;
+    if (!open) {
+      placeUnderlay(0, true);
+      return;
+    }
+    if (panel) {
+      panel.style.opacity = "";
+      panel.style.transition = "none";
+      panel.style.transform = "translate3d(0, 0, 0)";
+      // The keyframe is what makes the arrival read as a push; without it the
+      // first frame paints at 0 and jumps to the right.
+      panel.style.animation = prefersReducedMotion()
+        ? "chat-slide-fade-in 160ms ease-out both"
+        : isPhoneLayout()
+          ? `chat-slide-in ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1) both`
+          : "none";
+    }
+    placeUnderlay(1, true);
+  }, [open, placeUnderlay]);
+
+  // The list under an open chat is a picture, not a target: no taps behind the
+  // screen and nothing for a screen reader to wander into.
+  useEffect(() => {
+    const list = underlayRef.current;
+    if (!list) return;
+    if (open) {
+      list.setAttribute("inert", "");
+      list.setAttribute("aria-hidden", "true");
+    } else {
+      list.removeAttribute("inert");
+      list.removeAttribute("aria-hidden");
+    }
+  }, [open, underlay]);
 
   // Interactive swipe-to-close. Native listeners so we can preventDefault the
   // horizontal move once (and only once) the gesture is clearly horizontal.
@@ -177,29 +282,29 @@ export function ChatSlideScreen({
       dx = Math.max(0, moveX);
       const width = panel.clientWidth || window.innerWidth;
       panel.style.transform = `translate3d(${dx}px, 0, 0)`;
-      if (scrimRef.current) {
-        scrimRef.current.style.opacity = String(Math.min(1, dx / width) * 0.6);
-      }
+      // The list comes home at the same rate the chat leaves.
+      placeUnderlay(Math.max(0, 1 - dx / width), false);
     };
 
     const onEnd = () => {
       const wasActive = active;
+      const travelled = dx;
+      const elapsed = Math.max(1, performance.now() - startT);
       tracking = false;
       active = false;
       if (!wasActive || closingRef.current) return;
 
       const width = panel.clientWidth || window.innerWidth;
-      const elapsed = Math.max(1, performance.now() - startT);
-      const velocity = dx / elapsed;
+      const velocity = travelled / elapsed;
 
-      if (dx > width * CLOSE_FRACTION || velocity > CLOSE_VELOCITY) {
+      if (travelled > width * CLOSE_FRACTION || velocity > CLOSE_VELOCITY) {
         close();
         return;
       }
 
       panel.style.transition = "transform 240ms cubic-bezier(0.32, 1.35, 0.55, 1)";
       panel.style.transform = "translate3d(0, 0, 0)";
-      if (scrimRef.current) scrimRef.current.style.opacity = "0";
+      placeUnderlay(1, true);
     };
 
     panel.addEventListener("touchstart", onStart, { passive: true });
@@ -212,19 +317,32 @@ export function ChatSlideScreen({
       panel.removeEventListener("touchend", onEnd);
       panel.removeEventListener("touchcancel", onEnd);
     };
-  }, [close]);
+  }, [close, placeUnderlay, open]);
 
   return (
     <ChatSlideContext.Provider value={close}>
-      <div className="chat-slide-shell h-full" data-chat-slide={label}>
+      <div
+        className="chat-slide-shell h-full"
+        data-chat-slide={label}
+        data-chat-slide-open={open ? "true" : "false"}
+      >
+        {underlay ? (
+          <div
+            ref={underlayRef}
+            className="chat-slide-underlay absolute inset-0 z-0 overflow-hidden bg-background will-change-transform"
+            aria-label={underlayLabel}
+          >
+            {underlay}
+          </div>
+        ) : null}
         <div
           ref={scrimRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-overlay opacity-0 transition-opacity duration-150 md:hidden"
+          className="pointer-events-none absolute inset-0 z-[5] bg-overlay opacity-0 md:hidden"
         />
         <div
           ref={panelRef}
-          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background will-change-transform md:static md:h-full md:w-full"
+          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background will-change-transform md:relative md:h-full md:w-full"
         >
           {children}
         </div>

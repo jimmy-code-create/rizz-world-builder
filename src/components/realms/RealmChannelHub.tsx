@@ -23,6 +23,12 @@ type VoiceRosterMember = Pick<CallParticipantRow, "user_id" | "muted" | "user">;
 
 type RealmChannelHubProps = {
   open: boolean;
+  /**
+   * Rendered as the page the chat is pushed over, not as a fixed overlay: it
+   * fills its parent, never slides up from the bottom, and picking a channel
+   * leaves it in place so the shared chat transition can move it.
+   */
+  inline?: boolean;
   onOpenChange: (open: boolean) => void;
   /** The page's own back arrow: leaves the realm's channel list. */
   onBack: () => void;
@@ -91,6 +97,7 @@ function memberLabel(member: VoiceRosterMember) {
  */
 export function RealmChannelHub({
   open,
+  inline = false,
   onOpenChange,
   onBack,
   realmId,
@@ -146,15 +153,16 @@ export function RealmChannelHub({
     setCollapsed(new Set(rememberedCollapsed(realmId)));
   }, [realmId]);
 
-  // A page behind a page should not scroll the chat underneath it.
+  // A page behind a page should not scroll the chat underneath it. Inline, the
+  // page owns only its own column, so the document keeps its scroll.
   useEffect(() => {
-    if (!open || typeof document === "undefined") return;
+    if (inline || !open || typeof document === "undefined") return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [open]);
+  }, [open, inline]);
 
   const toggleGroup = (key: string) => {
     setCollapsed((current) => {
@@ -168,7 +176,9 @@ export function RealmChannelHub({
 
   const selectRoom = (roomId: string) => {
     onSelectRoom(roomId);
-    onOpenChange(false);
+    // Inline the page stays: the chat slides in over it and the list is the
+    // thing that shifts, so closing it again never has to rebuild a page.
+    if (!inline) onOpenChange(false);
   };
 
   const accent = realmAccent || "var(--accent)";
@@ -302,13 +312,18 @@ export function RealmChannelHub({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
+      role={inline ? undefined : "dialog"}
+      aria-modal={inline ? undefined : "true"}
       aria-label={`${realmName} channels`}
-      aria-hidden={!open}
+      aria-hidden={inline ? undefined : !open}
       className={cn(
-        "realm-channels-page realm-fullpage fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col bg-background",
-        open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
+        "realm-channels-page flex w-full flex-col bg-background",
+        inline
+          ? "h-full min-h-0"
+          : cn(
+              "realm-fullpage fixed inset-0 z-[80] h-[100dvh]",
+              open ? "pointer-events-auto translate-y-0" : "pointer-events-none translate-y-full",
+            ),
       )}
     >
       <div

@@ -3226,6 +3226,21 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   animation: chat-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   touch-action: pan-y;
 }
+/* The list a chat is pushed over. It is a picture while the chat covers it:
+   no taps, no scrolling underneath, nothing for a screen reader to reach. */
+.chat-slide-underlay {
+  touch-action: pan-y;
+}
+[data-chat-slide-open="true"] .chat-slide-underlay {
+  pointer-events: none;
+}
+/* On desktop there is no sideways push: the list simply takes the pane when no
+   chat is open, so the closed panel must not keep a column of its own. */
+@media (min-width: 768px) {
+  [data-chat-slide-open="false"] .chat-slide-panel {
+    display: none;
+  }
+}
 @media (min-width: 768px) {
   .chat-slide-shell {
     position: static;
