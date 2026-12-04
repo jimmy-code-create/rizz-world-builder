@@ -79,10 +79,12 @@ export function SwipeSheet({
     <Sheet open={open} onOpenChange={changeOpen}>
       <SheetContent
         side="bottom"
+        variant="bare"
         hideClose
         className={cn(
           // The portal box is a frame only: transparent, no border or shadow.
-          // styles.css makes this win over the generic bottom-sheet glass.
+          // `variant="bare"` keeps the shared sheet from painting its own
+          // surface, so the draggable card below is the only visible layer.
           "swipe-sheet max-h-[86dvh] gap-0 overflow-visible border-0 bg-transparent p-0 shadow-none",
           fullHeight && "max-h-[94dvh]",
           className,

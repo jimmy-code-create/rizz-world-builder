@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { X, Gamepad2, Users, Trophy, ExternalLink, Share2, Plus, Search as SearchIcon, Filter } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth";
@@ -346,51 +346,46 @@ export function GameLauncher({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        className="z-[170] h-[90dvh] max-h-[900px] border-t border-white/10 bg-[#0f0f12] p-0"
-      >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <SheetHeader className="px-4 pt-4 pb-2 flex-row items-center justify-between space-y-0 shrink-0">
-            <div className="flex items-center gap-2">
-              <Gamepad2 className="h-5 w-5 text-primary" />
-              <SheetTitle className="text-lg font-display">
-                {isPlaying && selectedGame ? selectedGame.name : channelId ? "Shared Games" : "Game Activities"}
-              </SheetTitle>
-            </div>
-            <div className="flex items-center gap-2">
-              {isPlaying ? (
-                <>
-                  <button
-                    onClick={shareGameInvite}
-                    className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors flex items-center gap-1.5"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Invite
-                  </button>
-                  <button
-                    onClick={handleBackToList}
-                    className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors"
-                  >
-                    Back
-                  </button>
-                </>
-              ) : (
+        variant="full"
+        zIndex={170}
+        className="bg-[#0f0f12]"
+        title={
+          <span className="flex items-center gap-2">
+            <Gamepad2 className="h-5 w-5 text-primary" />
+            {isPlaying && selectedGame ? selectedGame.name : channelId ? "Shared Games" : "Game Activities"}
+          </span>
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            {isPlaying ? (
+              <>
                 <button
-                  onClick={() => setShowSearch(!showSearch)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+                  onClick={shareGameInvite}
+                  className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors flex items-center gap-1.5"
                 >
-                  <SearchIcon className="h-5 w-5" />
+                  <Share2 className="h-4 w-4" />
+                  Invite
                 </button>
-              )}
+                <button
+                  onClick={handleBackToList}
+                  className="h-9 px-3 rounded-full hover:bg-white/10 text-sm font-medium transition-colors"
+                >
+                  Back
+                </button>
+              </>
+            ) : (
               <button
-                onClick={() => onOpenChange(false)}
+                onClick={() => setShowSearch(!showSearch)}
                 className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
               >
-                <X className="h-5 w-5" />
+                <SearchIcon className="h-5 w-5" />
               </button>
-            </div>
-          </SheetHeader>
+            )}
+          </div>
+        }
+        bodyClassName="p-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="flex flex-col h-full">
 
           {/* Search Bar */}
           {showSearch && !isPlaying && (

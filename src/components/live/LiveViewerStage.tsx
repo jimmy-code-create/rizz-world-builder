@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { VideoTile } from "@/components/voice/VideoTile";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -436,13 +436,7 @@ export function LiveViewerStage({
 
       {/* ---------- Paws tip sheet ---------- */}
       <Sheet open={tipOpen} onOpenChange={setTipOpen}>
-        <SheetContent
-          side="bottom"
-          hideClose
-          className="glass-strong z-[140] rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
-        >
-          <SheetTitle className="sr-only">Send a Paws gift</SheetTitle>
-          <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
+        <SheetContent variant="compact" zIndex={140} title="Send a Paws gift">
           <div className="flex items-center gap-2">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 text-primary">
               <PawPrint className="h-5 w-5" />

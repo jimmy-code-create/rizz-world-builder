@@ -159,7 +159,8 @@ await check("the preview wears the effect on a real profile header", async () =>
   assert.ok(shop.includes("<ProfileHeader"), "the preview reuses the profile header");
   assert.ok(shop.includes("avatarDecoration={isAvatar ? effect.slug : wornAvatarSlug}"));
   assert.ok(shop.includes("profileEffect={isAvatar ? wornProfileSlug : effect.slug}"));
-  assert.ok(shop.includes("Dialog"), "the preview opens as a dialog");
+  assert.ok(shop.includes("<SheetContent"), "the preview opens as a sheet");
+  assert.ok(shop.includes('variant="full"'), "it is the full-height preview sheet");
 });
 
 await check("worn cosmetics show to everyone opening a profile", async () => {

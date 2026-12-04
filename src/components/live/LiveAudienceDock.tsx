@@ -19,13 +19,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useVoiceCallContext } from "@/components/voice/VoiceCallProvider";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -507,18 +501,17 @@ export function LiveAudienceDock({
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
-          side="bottom"
-          className="z-[150] flex h-[78dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 bg-[#100d17] p-0"
-        >
-          <SheetHeader className="shrink-0 border-b border-white/10 px-4 py-3 text-left">
-            <SheetTitle className="flex items-center gap-2 font-display text-base">
+          variant="full"
+          zIndex={150}
+          className="bg-[#100d17]"
+          title={
+            <span className="flex items-center gap-2">
               <span className="live-dot h-2 w-2" />
               Live room
-            </SheetTitle>
-            <SheetDescription className="sr-only">
-              Audience chat, stage and join requests
-            </SheetDescription>
-          </SheetHeader>
+            </span>
+          }
+          bodyClassName="flex min-h-0 flex-col p-0"
+        >
           <div className="flex min-h-0 flex-1 flex-col">{panel}</div>
         </SheetContent>
       </Sheet>
@@ -538,17 +531,13 @@ export function LiveAudienceDock({
       {variant === "rail" ? rail : mobileDock}
       <Sheet open={pinOpen} onOpenChange={setPinOpen}>
         <SheetContent
-          side="bottom"
-          className="z-[160] max-h-[80dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#100d17] pb-[max(1rem,env(safe-area-inset-bottom))]"
+          variant="compact"
+          zIndex={160}
+          className="bg-[#100d17]"
+          title="Pin a bounty"
+          description="The card sits over your stream with a Claim button until you clear it."
         >
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
-          <SheetHeader className="text-left">
-            <SheetTitle className="font-display text-xl">Pin a bounty</SheetTitle>
-            <SheetDescription>
-              The card sits over your stream with a Claim button until you clear it.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="mt-3 space-y-2">
+          <div className="space-y-2">
             {live.pinnedBounty ? (
               <button
                 type="button"
@@ -602,25 +591,19 @@ export function LiveAudienceDock({
       </Sheet>
       <Sheet open={requestOpen} onOpenChange={setRequestOpen}>
         <SheetContent
-          side="bottom"
-          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-white/10 bg-[#100d17] pb-[max(1rem,env(safe-area-inset-bottom))]"
-        >
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
-          <SheetHeader className="text-left">
-            <span className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-primary">
+          variant="compact"
+          zIndex={160}
+          className="bg-[#100d17]"
+          title="Wanna come on live?"
+          header={
+            <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-primary">
               <Sparkles className="h-3 w-3" />
               Stage request
             </span>
-            <SheetTitle className="font-display text-2xl leading-tight text-foreground">
-              Wanna come on live?
-            </SheetTitle>
-            <SheetDescription className="text-[12px] leading-relaxed text-muted-foreground">
-              Send the host a tiny hello. If they bring you up, unmute and join the
-              conversation — no pressure to turn your camera on.
-            </SheetDescription>
-          </SheetHeader>
-
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          }
+          description="Send the host a tiny hello. If they bring you up, unmute and join the conversation — no pressure to turn your camera on."
+        >
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex -space-x-2">
               <Avatar className="h-10 w-10 ring-2 ring-[#100d17]">
                 <AvatarImage src={profileAvatarFromParticipants(participants, liveCall?.hostId)} />

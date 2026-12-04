@@ -21,16 +21,8 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { CloseButton } from "@/components/ui/close-button";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { RizzLiveIcon } from "@/components/live/RizzLiveIcon";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/toast";
@@ -246,28 +238,18 @@ export function LiveStudioSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        hideClose
-        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-lg"
+        variant="full"
+        title={
+          <span className="flex items-center gap-2">
+            <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+              <RizzLiveIcon className="h-4 w-4" />
+              <span className="live-signal-dot absolute -right-0.5 -top-0.5 h-2 w-2" />
+            </span>
+            Live
+          </span>
+        }
+        description="Camera, screen and a room that talks back."
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
-        <div className="flex items-start justify-between gap-3">
-          <SheetHeader className="min-w-0 text-left">
-            <SheetTitle className="flex items-center gap-2 font-display text-xl text-white">
-              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                <RizzLiveIcon className="h-4 w-4" />
-                <span className="live-signal-dot absolute -right-0.5 -top-0.5 h-2 w-2" />
-              </span>
-              Live
-            </SheetTitle>
-            <SheetDescription className="text-sm text-muted-foreground">
-              Camera, screen and a room that talks back.
-            </SheetDescription>
-          </SheetHeader>
-          <SheetClose asChild>
-            <CloseButton className="-mr-2 -mt-2 shrink-0" />
-          </SheetClose>
-        </div>
 
         {live ? (
           <div className="mt-5 space-y-3">

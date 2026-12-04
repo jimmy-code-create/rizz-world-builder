@@ -13,7 +13,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -379,17 +379,37 @@ export function PostBountyDialog({
   const suggested = SUGGESTED_TAGS.filter((tag) => !tags.includes(tag)).slice(0, 6);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* A phone-height form: the dialog scrolls inside the viewport instead of
-          growing past it, and the last control clears the home indicator. */}
-      <DialogContent className="glass-strong max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain border-white/10 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="font-display">Post a bounty</DialogTitle>
-          <p className="text-xs text-muted-foreground">
-            Give the crew a clear job, a fair prize, and a look that stops the scroll.
-          </p>
-        </DialogHeader>
-
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      {/* The form is the scrolling body; the post button lives in the sheet's
+          own footer, so it can never be clipped by the scroll box. */}
+      <SheetContent
+        variant="full"
+        title="Post a bounty"
+        description="Give the crew a clear job, a fair prize, and a look that stops the scroll."
+        footer={
+          <Button
+            onClick={() => void submit()}
+            disabled={
+              busy ||
+              preparingCover ||
+              !title.trim() ||
+              (mode === "prize" && (!canPostPrize || shortfall > 0))
+            }
+            className="w-full bg-primary text-primary-foreground border-0 shadow-md"
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <Plus className="h-4 w-4" />
+                {mode === "prize"
+                  ? `Lock ${formatNumber(prizeValue)} Paws & post`
+                  : "Launch open call"}
+              </>
+            )}
+          </Button>
+        }
+      >
         <div className="space-y-4">
           {/* A small live preview: the same title colour, tags and cover the
               board will show, before any Paws leave the wallet. */}
@@ -870,31 +890,8 @@ export function PostBountyDialog({
             </p>
           </div>
 
-          <div className="sticky bottom-0 -mx-6 -mb-6 border-t border-white/10 bg-background/95 px-6 py-4 backdrop-blur">
-            <Button
-              onClick={() => void submit()}
-              disabled={
-                busy ||
-                preparingCover ||
-                !title.trim() ||
-                (mode === "prize" && (!canPostPrize || shortfall > 0))
-              }
-              className="w-full bg-primary text-primary-foreground border-0 shadow-md"
-            >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <Plus className="h-4 w-4" />
-                  {mode === "prize"
-                    ? `Lock ${formatNumber(prizeValue)} Paws & post`
-                    : "Launch open call"}
-                </>
-              )}
-            </Button>
-          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

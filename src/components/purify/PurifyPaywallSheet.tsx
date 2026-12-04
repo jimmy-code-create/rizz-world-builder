@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Loader2 } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/toast";
@@ -68,15 +68,14 @@ export function PurifyPaywallSheet() {
   return (
     <Sheet open={open} onOpenChange={close}>
       <SheetContent
-        side="bottom"
-        className="glass-strong max-h-[86dvh] overflow-y-auto rounded-t-3xl border-white/10 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]"
-      >
-        <SheetHeader className="px-1 text-left">
-          <SheetTitle className="flex items-center gap-3 font-display text-lg">
+        variant="full"
+        title={
+          <span className="flex items-center gap-3">
             <PurifyShield size={34} shimmer={false} />
             Purify unlocks this
-          </SheetTitle>
-        </SheetHeader>
+          </span>
+        }
+      >
 
         <div className="mt-1 px-1">
           {reason ? (

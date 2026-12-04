@@ -35,8 +35,7 @@ import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForPost } from "@/lib/share-to-chat";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { CloseButton } from "@/components/ui/close-button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
@@ -1400,27 +1399,21 @@ function CommentsSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        hideClose
-        className="glass-strong border-white/10 rounded-t-3xl h-[80dvh] max-h-[85dvh] flex flex-col p-0 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
+        variant="full"
+        title="Comments"
+        header={
+          readingWithHost ? (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/12 px-2 py-0.5 text-[10px] font-bold text-primary">
+              <span
+                className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"
+                aria-hidden="true"
+              />
+              Host is reading
+            </span>
+          ) : undefined
+        }
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <SheetTitle className="font-display text-lg">Comments</SheetTitle>
-            {readingWithHost && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/12 px-2 py-0.5 text-[10px] font-bold text-primary">
-                <span
-                  className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-                Host is reading
-              </span>
-            )}
-          </div>
-          <SheetClose asChild>
-            <CloseButton />
-          </SheetClose>
-        </div>
         {open && (
           <CommentSection
             postId={postId}

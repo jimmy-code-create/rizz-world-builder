@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Smile, X } from "lucide-react";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { CloseButton } from "@/components/ui/close-button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusIcon, StatusBubble } from "@/components/presence/StatusDot";
@@ -171,39 +170,23 @@ export function PresenceSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        hideClose
-        className="mx-auto flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border-white/10 glass-strong p-0 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] sm:max-w-sm sm:rounded-3xl sm:mb-4"
+        variant="center"
+        title={editorOpen ? "Custom status" : "Set status"}
+        description={editorOpen ? undefined : "Choose how you appear."}
+        actions={
+          editorOpen ? (
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              aria-label="Back to status"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#f2efe6]/70 hover:bg-white/10 hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          ) : undefined
+        }
       >
-        {/* Sticky chrome: handle + title + close stay pinned while content scrolls. */}
-        <div className="sticky top-0 z-10 shrink-0 bg-[#141416]/95 backdrop-blur">
-          <div className="mx-auto mb-2 mt-2.5 h-1.5 w-10 rounded-full bg-muted-foreground/40" aria-hidden />
-          <div className="flex items-center gap-3 px-4 pb-2">
-            {editorOpen && (
-              <button
-                type="button"
-                onClick={() => setEditorOpen(false)}
-                aria-label="Back to status"
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#f2efe6]/70 hover:bg-white/10 hover:text-[#f2efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff3d]"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-            )}
-            <div className="min-w-0 flex-1">
-              <SheetTitle className="font-display text-lg">{editorOpen ? "Custom status" : "Set status"}</SheetTitle>
-              {!editorOpen && (
-                <SheetDescription className="text-xs text-muted-foreground">
-                  Choose how you appear.
-                </SheetDescription>
-              )}
-            </div>
-            <SheetClose asChild>
-              <CloseButton />
-            </SheetClose>
-          </div>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4">
+        <div>
           {!editorOpen ? (
             <>
               <div className="mt-1 space-y-0.5" role="radiogroup" aria-label="Presence">

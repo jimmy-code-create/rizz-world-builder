@@ -19,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { toast } from "@/lib/toast";
@@ -775,16 +775,8 @@ function DMsPage() {
                     if (!nextOpen) setRowMenu(null);
                   }}
                 >
-                  <SheetContent
-                    side="bottom"
-                    className="bg-card border-border rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
-                  >
-                    <SheetHeader className="text-left">
-                      <SheetTitle className="font-display text-lg">
-                        {other.display_name || other.username}
-                      </SheetTitle>
-                    </SheetHeader>
-                    <div className="mt-4 space-y-2">
+                  <SheetContent variant="compact" title={other.display_name || other.username}>
+                    <div className="space-y-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -827,14 +819,25 @@ function DMsPage() {
 
       <Sheet open={groupSheetOpen} onOpenChange={setGroupSheetOpen}>
         <SheetContent
-          side="bottom"
-          className="glass-strong border-white/10 rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
+          variant="full"
+          title="New group"
+          footer={
+            <Button
+              onClick={() => void createTheGroup()}
+              disabled={creating || preparingPhoto || !groupName.trim() || selected.length < 1}
+              className="w-full min-h-12 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
+            >
+              {creating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Creating…
+                </>
+              ) : (
+                "Create group"
+              )}
+            </Button>
+          }
         >
-          <SheetHeader className="text-left">
-            <SheetTitle className="font-display text-xl">New group</SheetTitle>
-          </SheetHeader>
-
-          <div className="mt-4 max-h-[70dvh] space-y-5 overflow-y-auto overscroll-contain pr-1">
+          <div className="space-y-5">
             <div className="flex items-center gap-4">
               <button
                 type="button"
@@ -1003,19 +1006,6 @@ function DMsPage() {
               </div>
             </div>
 
-            <Button
-              onClick={() => void createTheGroup()}
-              disabled={creating || preparingPhoto || !groupName.trim() || selected.length < 1}
-              className="w-full min-h-12 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
-            >
-              {creating ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Creating…
-                </>
-              ) : (
-                "Create group"
-              )}
-            </Button>
           </div>
         </SheetContent>
       </Sheet>

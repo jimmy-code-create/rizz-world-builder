@@ -652,6 +652,7 @@ export function ProfilePreviewDialog({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
+          variant="bare"
           hideClose
           // The card is the dragged layer below, not this box: the tinted
           // surface, the cover and the content move as one object. When the

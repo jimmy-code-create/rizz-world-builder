@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot as BotIcon, Hash, Megaphone, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -377,8 +377,7 @@ export function RealmBotsSheet({
   );
   if (embedded) return content;
   return <Sheet open={open} onOpenChange={onOpenChange}>
-    <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto border-border bg-background">
-      <SheetHeader><SheetTitle>Bots · {realmName}</SheetTitle></SheetHeader>
+    <SheetContent variant="full" title={`Bots · ${realmName}`}>
       {content}
     </SheetContent>
   </Sheet>;

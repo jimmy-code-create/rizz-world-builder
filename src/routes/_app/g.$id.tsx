@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "@/lib/toast";
 import { chatUploadLimitBytes, formatUploadLimit } from "@/lib/purify";
 import { GifContent } from "@/components/GifContent";
@@ -631,9 +631,8 @@ function GroupRoom() {
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Members" className="text-muted-foreground hover:text-foreground"><Users className="h-5 w-5" /></Button>
           </SheetTrigger>
-          <SheetContent className="glass-strong border-white/10">
-            <SheetTitle className="font-display">Members</SheetTitle>
-            <div className="mt-4 space-y-2">
+          <SheetContent variant="compact" title="Members">
+            <div className="space-y-2">
               {(members.data ?? []).map((m: any) => (
                 <Link key={m.user_id} to="/u/$username" params={{ username: m.user?.username ?? "" }} className="flex min-h-12 items-center gap-3 p-2 rounded-xl hover:bg-white/5">
                   <AvatarWithStatus status={presence.statusOf(m.user_id)} dotSize={11}>

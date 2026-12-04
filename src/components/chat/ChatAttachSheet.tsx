@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Camera, Plus, X, type LucideIcon } from "lucide-react";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 /**
@@ -98,24 +98,7 @@ export function ChatAttachButton({
       </button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="bottom"
-          hideClose
-          className="glass-strong flex max-h-[82dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-white/10 p-0 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
-        >
-          <SheetTitle className="sr-only">Add to your message</SheetTitle>
-          <div className="mx-auto mb-2 mt-2 h-1 w-10 shrink-0 rounded-full bg-white/20" aria-hidden="true" />
-
-          <div className="flex shrink-0 items-center justify-end px-3">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close"
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+        <SheetContent variant="compact" title="Add to your message" bodyClassName="p-0">
 
           {showGrid && (
             <div className="rizz-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-2">

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -362,12 +362,15 @@ export function PostReactionsSheet({
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="glass-strong z-[100] rounded-t-3xl border-white/10 p-0 pb-[max(env(safe-area-inset-bottom),1rem)]">
-          <SheetHeader className="p-4 pr-12 border-b border-white/10 flex flex-row items-center justify-between">
-            <SheetTitle className="font-display text-base font-bold flex items-center gap-2">
+        <SheetContent
+          variant="full"
+          title={
+            <span className="flex items-center gap-2">
               <Smile className="h-4 w-4 text-primary" /> {t("reactions")} ({reactions.length})
-            </SheetTitle>
-          </SheetHeader>
+            </span>
+          }
+          bodyClassName="p-0"
+        >
           {content}
         </SheetContent>
       </Sheet>

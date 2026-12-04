@@ -1345,12 +1345,9 @@ function RealmPage() {
         >
           <MoreHorizontal className="h-5 w-5" />
         </Button>
-        <Dialog open={membersOpen} onOpenChange={setMembersOpen}>
-          <DialogContent className="glass-strong border-white/10">
-            <DialogHeader>
-              <DialogTitle className="font-display">Realm members</DialogTitle>
-            </DialogHeader>
-            <div className="max-h-[60dvh] space-y-2 overflow-y-auto">
+        <Sheet open={membersOpen} onOpenChange={setMembersOpen}>
+          <SheetContent variant="full" title="Realm members">
+            <div className="space-y-2">
               {members.isLoading && <div className="h-24 animate-pulse rounded-2xl glass" />}
               {!members.isLoading && (members.data ?? []).length > MEMBER_PAGE_SIZE && (
                 <p className="text-[11px] text-muted-foreground">
@@ -1459,8 +1456,8 @@ function RealmPage() {
                 </button>
               )}
             </div>
-          </DialogContent>
-        </Dialog>
+          </SheetContent>
+        </Sheet>
       </div>
 
       {c && (

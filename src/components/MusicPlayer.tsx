@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Repeat, Shuffle, Heart, MoreHorizontal, List, Music2, Share2, Radio, Search as SearchIcon, Plus } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -374,39 +374,33 @@ export function MusicPlayer({
       
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
-          side="bottom"
-          className="h-[90dvh] max-h-[900px] bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1e] border-t border-white/10 p-0"
+          variant="full"
+          className="bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1e]"
+          title={
+            <span className="flex items-center gap-2">
+              <Music2 className="h-5 w-5 text-primary" />
+              {channelId ? "Shared Music Player" : "Music Player"}
+            </span>
+          }
+          actions={
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowSearch(!showSearch)}
+                className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+              >
+                <SearchIcon className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setShowQueue(!showQueue)}
+                className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
+              >
+                <List className="h-5 w-5" />
+              </button>
+            </div>
+          }
+          bodyClassName="p-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           <div className="flex flex-col h-full">
-            {/* Header */}
-            <SheetHeader className="px-4 pt-4 pb-2 flex-row items-center justify-between space-y-0">
-              <div className="flex items-center gap-2">
-                <Music2 className="h-5 w-5 text-primary" />
-                <SheetTitle className="text-lg font-display">
-                  {channelId ? "Shared Music Player" : "Music Player"}
-                </SheetTitle>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowSearch(!showSearch)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
-                >
-                  <SearchIcon className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => setShowQueue(!showQueue)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
-                >
-                  <List className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => onOpenChange(false)}
-                  className="h-9 w-9 rounded-full hover:bg-white/10 grid place-items-center transition-colors"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </SheetHeader>
 
             {/* Search Bar */}
             {showSearch && (

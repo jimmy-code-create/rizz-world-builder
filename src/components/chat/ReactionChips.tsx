@@ -3,8 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import { toast } from "@/lib/toast";
-import { CloseButton } from "@/components/ui/close-button";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { fetchReactorProfiles, reactorsQueryKey, type ReactionGroup, type ReactionScope } from "@/lib/reactions";
 import { CatEmoji } from "@/components/emoji/CatEmoji";
@@ -277,18 +276,8 @@ function ReactorsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        hideClose
-        className="glass-strong z-[110] max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),1rem)]"
-      >
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <SheetTitle className="font-display text-lg">Reactions</SheetTitle>
-          <SheetClose asChild>
-            <CloseButton />
-          </SheetClose>
-        </div>
-        <div className="mt-3 space-y-4">
+      <SheetContent variant="compact" zIndex={110} title="Reactions">
+        <div className="space-y-4">
           {groups.map((group) => (
             <section key={group.emoji}>
               <h3 className="flex items-center gap-1.5 text-sm font-semibold">

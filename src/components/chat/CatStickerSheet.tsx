@@ -1,5 +1,4 @@
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { CloseButton } from "@/components/ui/close-button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { CatEmoji } from "@/components/emoji/CatEmoji";
 import { CAT_EMOJI_MANIFEST, type CatEmojiName } from "@/components/emoji/cat-emoji-manifest";
 import { cn } from "@/lib/utils";
@@ -33,19 +32,11 @@ export function CatStickerSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        hideClose
-        className="glass-strong z-[110] rounded-t-3xl border-white/10 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+        variant="compact"
+        zIndex={110}
+        title="Cat emojis"
+        description="The RIZZ pack · tap to drop one in"
       >
-        <SheetTitle className="sr-only">Cat emojis</SheetTitle>
-        <div className="mx-auto mb-3 mt-1 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <div>
-            <p className="font-display text-lg font-bold">Cat emojis</p>
-            <p className="text-[11px] text-muted-foreground">The RIZZ pack · tap to drop one in</p>
-          </div>
-          <CloseButton onClick={() => onOpenChange(false)} />
-        </div>
         {myCatUrl && (
           <button
             type="button"
