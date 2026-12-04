@@ -55,6 +55,8 @@ import { toast } from "@/lib/toast";
 import { useMediaViewer } from "@/components/media/useMediaViewer";
 import { translateText, detectSourceLang, LANGUAGE_NAMES } from "@/lib/translate";
 import { loadPrefs } from "@/lib/prefs";
+import { PostGallery } from "@/components/post/PostGallery";
+import { postImages } from "@/lib/post-quality";
 import { PostReactionsSheet } from "@/components/reactions/PostReactionsSheet";
 
 const REPORT_REASONS = ["Spam", "Harassment", "Nudity", "Hate speech", "Violence", "Other"];
@@ -627,6 +629,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
   };
 
   if (hidden) return null;
+  if (post.moderation_status === "removed") return <article className="mb-4 border border-border p-4"><h3 className="font-semibold">Post removed · RIZZ Official</h3><p className="mt-2 text-sm text-muted-foreground">{post.moderation_reason}</p><Button asChild variant="link"><Link to="/dm/$userId" params={{ userId: "dacc9709-7123-4ce2-af4f-ea0101c9ffc7" }}>View official alerts</Link></Button></article>;
 
   return (
     <motion.article
@@ -817,7 +820,8 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
         }
       />
 
-      {post.media_url && !mediaFailed && (
+      {post.media_type !== "video" && postImages(post).length > 0 && <PostGallery urls={postImages(post)} />}
+      {post.media_type === "video" && post.media_url && !mediaFailed && (
         <div
           className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-black/50"
           onClick={

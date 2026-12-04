@@ -1,6 +1,7 @@
 # Roadmap
 
 ## RIZZ post quality + multi-photo update — current request
+- [ ] Restore missing preview dependencies; package downloads currently fail.
 - [ ] Enforce low-effort post moderation on the trusted creation path; retain removed status and an exact reason.
 - [ ] Use the existing RIZZ account as an official, non-replyable identity with a dedicated badge.
 - [ ] Send a detailed official DM and in-app notification whenever a post is removed.

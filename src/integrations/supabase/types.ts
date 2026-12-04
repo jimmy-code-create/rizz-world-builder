@@ -2670,6 +2670,9 @@ export type Database = {
           like_count: number
           media_type: string | null
           media_url: string | null
+          media_urls: string[]
+          moderation_reason: string | null
+          moderation_status: string
           pinned_at: string | null
           quote_post_id: string | null
           reaction_count: number
@@ -2691,6 +2694,9 @@ export type Database = {
           like_count?: number
           media_type?: string | null
           media_url?: string | null
+          media_urls?: string[]
+          moderation_reason?: string | null
+          moderation_status?: string
           pinned_at?: string | null
           quote_post_id?: string | null
           reaction_count?: number
@@ -2711,6 +2717,9 @@ export type Database = {
           like_count?: number
           media_type?: string | null
           media_url?: string | null
+          media_urls?: string[]
+          moderation_reason?: string | null
+          moderation_status?: string
           pinned_at?: string | null
           quote_post_id?: string | null
           reaction_count?: number
@@ -5248,6 +5257,30 @@ export type Database = {
           },
         ]
       }
+      system_identities: {
+        Row: {
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_identities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_badges: {
         Row: {
           awarded_at: string
@@ -5733,6 +5766,15 @@ export type Database = {
         Returns: number
       }
       equip_profile_effect: { Args: { _slug: string }; Returns: Json }
+      evaluate_feed_quality: {
+        Args: {
+          _caption: string
+          _media_type: string
+          _media_url: string
+          _quote: string
+        }
+        Returns: string
+      }
       expire_taken_bounties: {
         Args: Record<PropertyKey, never>
         Returns: number

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { createPost, rollbackCreatedPost } from "@/lib/posts";
+import { MAX_POST_IMAGES, validatePostImages } from "@/lib/post-quality";
 import { createPoll } from "@/lib/polls";
 import { QuoteEmbed } from "@/components/post/QuoteEmbed";
 import { toast } from "@/lib/toast";
@@ -23,10 +24,8 @@ const DRAFT_KEY = "rizz:post-draft";
 export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
   const { user, profile } = useAuth();
   const qc = useQueryClient();
-  const [caption, setCaption] = useState<string>(() => {
-    if (typeof window === "undefined") return "";
-    return localStorage.getItem(DRAFT_KEY) ?? "";
-  });
+  const [caption, setCaption] = useState("");
+  useEffect(() => { setCaption(localStorage.getItem(DRAFT_KEY) ?? ""); }, []);
   const [caret, setCaret] = useState(0);
   const [pollOn, setPollOn] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
@@ -35,8 +34,9 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
   const { t } = useI18n();
   const [visibility, setVisibility] = useState<"public" | "close_friends">("public");
   const [quoteId, setQuoteId] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
+  const previewsRef = useRef<string[]>([]);
+  useEffect(() => () => { previewsRef.current.forEach((url) => URL.revokeObjectURL(url)); }, []);
   const fileRef = useRef<HTMLInputElement | null>(null);
   // The caption is a contenteditable field so a custom emoji draws inline; the
   // stored text is still `<:name:id>` (see ComposerInput).
@@ -53,33 +53,21 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
   const postBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const clearImage = () => {
-    setImagePreview((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    setImageFile(null);
-    if (fileRef.current) fileRef.current.value = "";
+    previewsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    previewsRef.current = [];
+    setImages([]);
   };
-
-  const pickImage = (file: File | null | undefined) => {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files can be attached here.");
-      return;
-    }
-    if (file.size > 50 * 1024 * 1024) {
-      toast.error("That image is over 50MB — pick a smaller one.");
-      return;
-    }
-    if (file.size === 0) {
-      toast.error("That file is empty. Pick another one.");
-      return;
-    }
-    setImagePreview((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
-    setImageFile(file);
+  const pickImages = (files: File[]) => {
+    try { validatePostImages([...images.map((image) => image.file), ...files]); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Invalid photos"); return; }
+    const added = files.map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    previewsRef.current.push(...added.map((image) => image.preview));
+    setImages((current) => [...current, ...added]);
+  };
+  const removeImage = (preview: string) => {
+    URL.revokeObjectURL(preview);
+    previewsRef.current = previewsRef.current.filter((url) => url !== preview);
+    setImages((current) => current.filter((image) => image.preview !== preview));
   };
 
   // Autosave caption draft to localStorage
@@ -99,7 +87,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
   const mut = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not signed in");
-       if (!caption.trim() && !quoteId && !pollOn && !imageFile) throw new Error("Write something or add an image before posting");
+       if (!caption.trim() && !quoteId && !pollOn && !images.length) throw new Error("Write something or add an image before posting");
       if (pollOn && pollOptions.filter((o) => o.trim()).length < 2) {
         throw new Error("A poll needs at least 2 options");
       }
@@ -108,14 +96,14 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
         caption,
         visibility,
         quotePostId: quoteId,
-        file: imageFile ?? undefined,
+        files: images.map((image) => image.file),
       });
-      if (pollOn && row?.id) {
+      if (pollOn && row?.id && row.moderation_status !== "removed") {
         try {
           await createPoll(row.id, pollQuestion || caption || "Poll", pollOptions, pollHours);
         } catch (error) {
           try {
-            await rollbackCreatedPost(row.id, row.media_url);
+            await rollbackCreatedPost(row.id, row.media_urls?.length ? row.media_urls : row.media_url);
           } catch (rollbackError) {
             const reason = error instanceof Error ? error.message : "Unknown poll error";
             throw new Error(`${reason}. ${rollbackError instanceof Error ? rollbackError.message : "The post cleanup also failed."}`);
@@ -125,7 +113,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
       }
       return row;
     },
-    onSuccess: () => {
+    onSuccess: (row) => {
       setCaption("");
       setQuoteId(null);
       setPollOn(false);
@@ -137,6 +125,9 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
       qc.invalidateQueries({ queryKey: ["feed"] });
       qc.invalidateQueries({ queryKey: ["user-posts"] });
       onPosted?.();
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["dm-threads"] });
+      if (row.moderation_status === "removed") { toast.error("Post removed — RIZZ Official sent you the reason."); return; }
       toast.success("Posted to RIZZ ✨");
       const r = postBtnRef.current?.getBoundingClientRect();
       confettiBurst(r ? r.left + r.width / 2 : undefined, r ? r.top : undefined);
@@ -196,29 +187,15 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
             </div>
           )}
 
-          {imagePreview && (
-            <div className="relative mt-2 inline-block">
-              <img
-                src={imagePreview}
-                alt="Attached image preview"
-                className="h-28 w-auto max-w-full rounded-2xl border border-white/10 object-cover"
-              />
-              {mut.isPending && (
-                <div className="absolute inset-0 grid place-items-center rounded-2xl bg-black/50 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Uploading…
-                  </span>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={clearImage}
-                disabled={mut.isPending}
-                className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full glass-strong hover:bg-destructive/20 disabled:opacity-50"
-                aria-label="Remove image"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+          {images.length > 0 && (
+            <div className="mt-3">
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {images.map((image, index) => <div key={image.preview} className="relative h-28 w-24 shrink-0">
+                  <img src={image.preview} alt={`Photo ${index + 1}`} className="h-full w-full rounded-md object-cover" />
+                  <Button type="button" size="icon" variant="secondary" className="absolute right-1 top-1 h-6 w-6" aria-label={`Remove photo ${index + 1}`} disabled={mut.isPending} onClick={() => removeImage(image.preview)}><X className="h-3 w-3" /></Button>
+                </div>)}
+              </div>
+              <span className="text-xs text-muted-foreground">{images.length}/{MAX_POST_IMAGES}</span>
             </div>
           )}
 
@@ -274,22 +251,26 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
                 ref={fileRef}
                 type="file"
                 accept="image/*"
+                multiple
                 className="hidden"
                 aria-label="Attach an image"
                 onChange={(e) => {
-                  pickImage(e.target.files?.[0]);
+                  pickImages(Array.from(e.target.files ?? []));
                   e.currentTarget.value = "";
                 }}
               />
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
+                disabled={mut.isPending || images.length >= MAX_POST_IMAGES}
                 onClick={() => fileRef.current?.click()}
-                className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/5 ${imageFile ? "text-primary bg-white/5" : "text-primary"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/5 ${images.length ? "text-primary bg-white/5" : "text-primary"}`}
                 aria-label="Attach an image"
-                aria-pressed={!!imageFile}
+                aria-pressed={!!images.length}
               >
                 <ImagePlus className="h-5 w-5" />
-              </button>
+              </Button>
               <GifPicker
                 onSelect={(marker) => {
                   const parsed = /^<(a?):([A-Za-z0-9_]+):([0-9a-fA-F-]{36})>$/.exec(marker);
@@ -331,7 +312,7 @@ export function PostComposer({ onPosted }: { onPosted?: () => void } = {}) {
               ref={postBtnRef}
               size="sm"
               onClick={() => mut.mutate()}
-               disabled={mut.isPending || (!caption.trim() && !quoteId && !pollOn && !imageFile)}
+               disabled={mut.isPending || (!caption.trim() && !quoteId && !pollOn && !images.length)}
               className="bg-primary text-primary-foreground border-0 shadow-md hover:opacity-90 px-5"
             >
               {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Send className="h-4 w-4 mr-1" /> {t("post")}</>}

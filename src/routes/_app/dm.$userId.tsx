@@ -113,6 +113,8 @@ import { MarkdownText } from "@/components/MarkdownText";
 import { EmojiText } from "@/components/emoji/EmojiText";
 import { useMentionLabels } from "@/lib/mention-tokens";
 import { scrollChatToLatest } from "@/lib/chat-scroll";
+import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
+import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // Quick and extended reaction sets live in @/lib/reactions so DMs, realm chat
@@ -149,12 +151,13 @@ export const Route = createFileRoute("/_app/dm/$userId")({
   validateSearch: (search: Record<string, unknown>): { message?: string } => ({
     message: typeof search.message === "string" && search.message ? search.message : undefined,
   }),
-  head: () => ({ meta: [{ title: "DM · RIZZ" }] }),
+  head: () => ({ meta: [{ title: "Direct messages · RIZZ" }, { name: "description", content: "Your RIZZ conversations and official alerts." }, { property: "og:title", content: "Direct messages · RIZZ" }, { property: "og:description", content: "Your RIZZ conversations and official alerts." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DMPage,
 });
 
 function DMPage() {
   const { userId } = Route.useParams();
+  const isOfficial = userId === RIZZ_OFFICIAL_ID;
   const search = Route.useSearch();
   const { user, profile } = useAuth();
   const qc = useQueryClient();
@@ -811,7 +814,7 @@ function DMPage() {
   };
 
   const send = () => {
-    if (!user) return;
+    if (!user || isOfficial) return;
 
     if (editing) {
       const nextText = body.trim();
@@ -1645,7 +1648,7 @@ function DMPage() {
                   params={{ username: other.data?.username ?? "" }}
                   className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <p className="dm-header__name truncate font-semibold">{headerName}</p>
+                  <p className="dm-header__name flex items-center gap-2 truncate font-semibold">{isOfficial ? "RIZZ" : headerName}{isOfficial && <OfficialRizzBadge />}</p>
                 </Link>
                 {!peerBlocked && !isDeleted && (
                   <div
@@ -1687,7 +1690,7 @@ function DMPage() {
             </div>
 
             <div className="chat-header__actions" role="group" aria-label="Conversation actions">
-              {!isDeleted && !isSelfChat && (
+              {!isDeleted && !isSelfChat && !isOfficial && (
                 <>
                   <button
                     type="button"
@@ -2505,7 +2508,7 @@ function DMPage() {
           </button>
         )}
 
-        <ChatComposer
+        {isOfficial ? <div className="border-t border-border bg-background px-4 py-5 text-center"><span className="text-xs font-bold text-primary">RIZZ · OFFICIAL</span><p className="mt-1 text-sm text-muted-foreground">Official alerts only. Replies and calls are unavailable.</p></div> : <ChatComposer
           value={body}
           onChange={(next, nextCaret) => {
             // The contenteditable paints the character itself, so the field is
@@ -2625,7 +2628,7 @@ function DMPage() {
               }}
             />
           }
-        />
+        />}
 
         <ShareToChatSheet
           open={!!forwardDraft}

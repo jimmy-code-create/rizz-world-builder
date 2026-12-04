@@ -29,6 +29,13 @@
       "when": 1796093093474,
       "tag": "0003_authorize_chat_typing_topics",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796343901154,
+      "tag": "0004_feed_quality_and_photo_galleries",
+      "breakpoints": true
     }
   ]
 }
