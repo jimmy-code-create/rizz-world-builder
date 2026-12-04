@@ -742,11 +742,13 @@ function DMsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
                       <p
-                        className={`min-w-0 flex-1 truncate text-[15px] text-foreground ${
+                        className={`flex min-w-0 flex-1 items-center gap-2 text-[15px] text-foreground ${
                           unread > 0 ? "font-semibold" : "font-medium"
                         }`}
                       >
-                        {other.id === RIZZ_OFFICIAL_ID ? OFFICIAL_HQ.name : other.display_name || other.username}
+                        <span className="truncate">
+                          {other.id === RIZZ_OFFICIAL_ID ? OFFICIAL_HQ.name : other.display_name || other.username}
+                        </span>
                         {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
                       </p>
                       <span className="shrink-0 font-mono text-xs text-muted-foreground">

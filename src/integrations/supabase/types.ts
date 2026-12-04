@@ -2672,6 +2672,7 @@ export type Database = {
           media_url: string | null
           media_urls: string[]
           moderation_reason: string | null
+          moderation_rule: string | null
           moderation_status: string
           pinned_at: string | null
           quote_post_id: string | null
@@ -2696,6 +2697,7 @@ export type Database = {
           media_url?: string | null
           media_urls?: string[]
           moderation_reason?: string | null
+          moderation_rule?: string | null
           moderation_status?: string
           pinned_at?: string | null
           quote_post_id?: string | null
@@ -2719,6 +2721,7 @@ export type Database = {
           media_url?: string | null
           media_urls?: string[]
           moderation_reason?: string | null
+          moderation_rule?: string | null
           moderation_status?: string
           pinned_at?: string | null
           quote_post_id?: string | null

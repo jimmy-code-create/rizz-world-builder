@@ -1656,7 +1656,10 @@ function DMPage() {
                   params={{ username: other.data?.username ?? "" }}
                   className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <p className="dm-header__name flex items-center gap-2 truncate font-semibold">{isOfficial ? OFFICIAL_HQ.name : headerName}{isOfficial && <OfficialRizzBadge />}</p>
+                  <p className="dm-header__name flex min-w-0 items-center gap-2 font-semibold">
+                    <span className="truncate">{isOfficial ? OFFICIAL_HQ.name : headerName}</span>
+                    {isOfficial && <OfficialRizzBadge />}
+                  </p>
                 </Link>
                 {!peerBlocked && !isDeleted && (
                   <div

@@ -15,7 +15,12 @@ export function OfficialRizzBadge({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 align-middle", className)}>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap align-middle",
+        className,
+      )}
+    >
       <span className="official-check" role="img" aria-label="Verified RIZZ HQ">
         <BadgeCheck aria-hidden="true" />
       </span>

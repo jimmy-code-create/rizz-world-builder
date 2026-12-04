@@ -14,6 +14,7 @@ export type FeedPost = {
   media_urls?: string[];
   moderation_status?: string;
   moderation_reason?: string | null;
+  moderation_rule?: string | null;
   media_type: "image" | "video" | "none" | null;
   like_count: number;
   comment_count: number;
@@ -36,13 +37,21 @@ export type FeedPost = {
 };
 
 const FEED_COLS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, moderation_rule, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 const FEED_COLS_WITHOUT_COUNTS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, moderation_rule, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 
 function isMissingCountColumn(error: { message?: string } | null) {
   const message = (error?.message ?? "").toLowerCase();
   return (message.includes("like_count") || message.includes("comment_count"))
+    && (message.includes("does not exist") || message.includes("schema cache") || message.includes("column"));
+}
+
+/** `moderation_rule` arrives with the AutoMod rule-tag migration; the feed
+ *  keeps loading without the tag until that SQL has been applied. */
+function isMissingModerationRule(error: { message?: string } | null) {
+  const message = (error?.message ?? "").toLowerCase();
+  return message.includes("moderation_rule")
     && (message.includes("does not exist") || message.includes("schema cache") || message.includes("column"));
 }
 
@@ -96,6 +105,9 @@ async function queryFeedPosts<T extends { id: string; like_count?: number; comme
 ) {
   let result = await query(FEED_COLS);
   if (isMissingCountColumn(result.error)) result = await query(FEED_COLS_WITHOUT_COUNTS);
+  if (isMissingModerationRule(result.error)) {
+    result = await query(FEED_COLS_WITHOUT_COUNTS.replace(" moderation_rule,", ""));
+  }
   if (result.error) throw result.error;
   return hydrateMissingCounts((result.data ?? []) as T[]);
 }

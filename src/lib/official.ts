@@ -43,6 +43,8 @@ export type OfficialUpdateCard = {
   title: string;
   body?: string;
   url?: string;
+  /** AutoMod rule code carried by a post-review card. */
+  rule?: string;
 };
 
 function isKind(value: unknown): value is OfficialUpdateKind {
@@ -70,5 +72,6 @@ export function asOfficialUpdateCard(card: unknown): OfficialUpdateCard | null {
     title: raw.title.slice(0, 140),
     body: typeof raw.body === "string" ? raw.body.slice(0, 4000) : undefined,
     url: typeof raw.url === "string" ? raw.url.slice(0, 2048) : undefined,
+    rule: typeof raw.rule === "string" ? raw.rule.slice(0, 40) : undefined,
   };
 }
