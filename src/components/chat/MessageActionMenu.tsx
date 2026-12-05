@@ -63,6 +63,12 @@ export type MessageActionMenuProps = {
    */
   detectPress?: boolean;
   /**
+   * Whether the wrapping trigger is a focusable "message actions" control.
+   * Consecutive messages from one author form a group and only its first row
+   * needs one; the rest still answer long-press and the hover toolbar.
+   */
+  accessibleTrigger?: boolean;
+  /**
    * Which pane opens first. The desktop hover toolbar's smiley opens straight
    * into the reaction picker, the way Discord's does, while every other route
    * into the menu still starts on the actions.
@@ -97,6 +103,7 @@ export function MessageActionMenu({
   onDoubleTap,
   preview,
   detectPress = true,
+  accessibleTrigger = true,
   initialView = "actions",
   className,
 }: MessageActionMenuProps) {
@@ -339,11 +346,17 @@ export function MessageActionMenu({
 
   const trigger = (
     <span
-      role={triggerRole}
-      tabIndex={0}
-      aria-label={triggerRole === "button" ? "Open message actions" : "Message actions"}
-      aria-haspopup="dialog"
-      aria-expanded={open}
+      role={accessibleTrigger ? triggerRole : undefined}
+      tabIndex={accessibleTrigger ? 0 : -1}
+      aria-label={
+        accessibleTrigger
+          ? triggerRole === "button"
+            ? "Open message actions"
+            : "Message actions"
+          : undefined
+      }
+      aria-haspopup={accessibleTrigger ? "dialog" : undefined}
+      aria-expanded={accessibleTrigger ? open : undefined}
       className={`inline-flex max-w-full rounded-[inherit] align-middle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className ?? ""}`}
       style={{ touchAction: "pan-y", WebkitTouchCallout: "none" }}
       onPointerDown={handlePointerDown}

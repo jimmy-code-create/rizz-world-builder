@@ -8,6 +8,7 @@ import {
   previewRealmInvite,
   acceptRealmInvite,
   extractRealmInviteCode,
+  displayRoomName,
 } from "@/lib/realms";
 import { updateRealmDetails } from "@/lib/realms.functions";
 import { OFFICIAL_REALMS, type OfficialRealm } from "@/lib/official-realms";
@@ -83,7 +84,6 @@ type MyScope = (typeof MY_SCOPES)[number]["key"];
 
 const DISCOVER_CATEGORIES = [
   { key: "all", label: "All", Icon: Compass },
-  { key: "official", label: "Official", Icon: BadgeCheck },
   { key: "text", label: "Text", Icon: Hash },
   { key: "voice", label: "Voice", Icon: Mic },
   { key: "announcement", label: "News", Icon: Megaphone },
@@ -136,7 +136,7 @@ function RealmArt({
   className?: string;
 }) {
   const accent = realmAccent(realm, official);
-  const initial = (realm.name || official?.name || "?").charAt(0).toUpperCase();
+  const initial = (official?.name || displayRoomName(realm.name)).charAt(0).toUpperCase();
   const image = realm.icon_url;
 
   return (
@@ -182,6 +182,7 @@ function RealmMeta({
   role,
   joined = false,
   fresh = false,
+  showMembers = true,
   className,
 }: {
   realm: RealmRow;
@@ -189,6 +190,8 @@ function RealmMeta({
   role?: Membership["role"];
   joined?: boolean;
   fresh?: boolean;
+  /** The spotlight already prints the count in its subtitle. */
+  showMembers?: boolean;
   className?: string;
 }) {
   const kind = KIND_LABEL[realm.kind] ?? "Room";
@@ -197,7 +200,9 @@ function RealmMeta({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] font-medium leading-4 text-muted-foreground",
+        // One line, never a wrapped "New" above the type: the leading badge and
+        // the type stay inline and the tail truncates instead.
+        "flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[10.5px] font-medium leading-4 text-muted-foreground",
         className,
       )}
     >
@@ -226,7 +231,15 @@ function RealmMeta({
           <MetaDot />
         </>
       ) : null}
-      <span>{kind}</span>
+      <span className="truncate">{kind}</span>
+      {showMembers ? (
+        <>
+          <MetaDot />
+          <span className="shrink-0 tabular-nums">
+            {memberLabel(realm.member_count ?? 0)}
+          </span>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -289,7 +302,7 @@ function RealmSpotlight({
         to="/r/$slug"
         params={{ slug: realm.slug }}
         search={{ channels: "1" }}
-        aria-label={`Open ${official?.name ?? realm.name}`}
+        aria-label={`Open ${official?.name ?? displayRoomName(realm.name)}`}
         className="absolute inset-0 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="relative flex h-12 w-full items-center gap-2.5 overflow-hidden rounded-full border border-divider bg-secondary pl-1.5 pr-2 transition-colors group-hover:border-divider">
@@ -300,7 +313,7 @@ function RealmSpotlight({
         />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-[14px] font-bold leading-tight tracking-[-0.02em]">
-            {official?.name ?? realm.name}
+            {official?.name ?? displayRoomName(realm.name)}
           </h3>
           <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-medium text-muted-foreground">
             <Users className="h-3 w-3 shrink-0" />
@@ -310,7 +323,14 @@ function RealmSpotlight({
             ) : null}
           </p>
         </div>
-        <RealmMeta realm={realm} official={official} role={role} joined={joined} fresh={fresh} />
+        <RealmMeta
+          realm={realm}
+          official={official}
+          role={role}
+          joined={joined}
+          fresh={fresh}
+          showMembers={false}
+        />
         <span className="shrink-0">
           {onJoin && !joined ? (
             <JoinButton joining={joining} onJoin={onJoin} compact />
@@ -351,13 +371,13 @@ function RealmRow({
         to="/r/$slug"
         params={{ slug: realm.slug }}
         search={{ channels: "1" }}
-        aria-label={`Open ${realm.name}`}
+        aria-label={`Open ${official?.name ?? displayRoomName(realm.name)}`}
         className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       />
       <RealmArt realm={realm} official={official} className="h-14 w-14" />
       <div className="min-w-0 flex-1">
         <h3 className="truncate font-display text-[17px] font-bold leading-tight tracking-[-0.02em]">
-          {official?.name ?? realm.name}
+          {official?.name ?? displayRoomName(realm.name)}
         </h3>
         <RealmMeta
           realm={realm}
@@ -579,14 +599,17 @@ function RealmsPage() {
     [realms.data],
   );
   const featuredIds = new Set(featured.map((entry) => entry.realm.id));
+  // RIZZ-run rooms are the Spotlight. There is no separate "Official" filter:
+  // one card must not be reachable under two labels.
   const shownFeatured = featured.filter(
-    (entry) => matchesSearch(entry.realm) && (category === "all" || category === "official"),
+    (entry) => matchesSearch(entry.realm) && category === "all",
   );
 
   const publicRealms = (realms.data ?? []).filter((realm) => {
-    if (!realm.is_public || featuredIds.has(realm.id)) return false;
+    if (!realm.is_public) return false;
+    // The spotlight carries the lead room; the other categories still list it.
+    if (category === "all" && featuredIds.has(realm.id)) return false;
     if (!matchesSearch(realm)) return false;
-    if (category === "official") return false;
     if (category === "text") return realm.kind === "text" || realm.kind === "drops";
     if (category !== "all" && realm.kind !== category) return false;
     return true;
@@ -1059,7 +1082,29 @@ function RealmsPage() {
               </div>
             ) : null}
 
-            {!myMemberships.isLoading && !myMemberships.isError && myShown.length === 0 ? (
+            {!myMemberships.isLoading && !myMemberships.isError && myRows.length === 0 ? (
+              <div className="mt-5">
+                <RealmsEmpty
+                  Icon={Globe}
+                  title="No realms yet"
+                  body="A realm is a room for your people — a place to talk, share and hang out."
+                >
+                  <EmptyButton variant="primary" onClick={() => setJoinOpen(true)}>
+                    <KeyRound className="h-3.5 w-3.5" />
+                    Join with a code
+                  </EmptyButton>
+                  <EmptyButton onClick={() => setCreateOpen(true)}>
+                    <Plus className="h-3.5 w-3.5" />
+                    Create a realm
+                  </EmptyButton>
+                </RealmsEmpty>
+              </div>
+            ) : null}
+
+            {!myMemberships.isLoading &&
+            !myMemberships.isError &&
+            myRows.length > 0 &&
+            myShown.length === 0 ? (
               <div className="mt-5">
                 <RealmsEmpty
                   Icon={realmScope === "owned" ? Crown : realmScope === "private" ? Lock : Globe}
@@ -1234,7 +1279,7 @@ function RealmsPage() {
 
                 {discoverRows.length > 0 ? (
                   <section className={discoverLead ? "mt-7" : "mt-5"}>
-                    <SectionHeading title="Open rooms" count={discoverRows.length} />
+                    <SectionHeading title="Open rooms" />
                     <div className="mt-2 border-t border-divider">
                       {discoverRows.map(({ realm, official }) => {
                         const joined = myRealmIds.has(realm.id);

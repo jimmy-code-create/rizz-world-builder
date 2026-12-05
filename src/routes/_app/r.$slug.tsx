@@ -55,6 +55,7 @@ import {
   deleteRealmCategory,
   updateRealmRoom,
   reorderRealmRooms,
+  displayRoomName,
   type RealmCategory,
 } from "@/lib/realms";
 import {
@@ -225,7 +226,8 @@ export const Route = createFileRoute("/_app/r/$slug")({
     // A mention notification points at one message: open its channel and land on it.
     message: typeof search.message === "string" && search.message ? search.message : undefined,
   }),
-  head: ({ params }) => ({ meta: [{ title: `#${params.slug} · RIZZ` }] }),
+  // The slug is an address, not a name. The loaded realm names the tab below.
+  head: () => ({ meta: [{ title: "Realm · RIZZ" }] }),
   component: RealmPage,
 });
 
@@ -336,7 +338,8 @@ function RealmPage() {
 
   const rooms = useQuery({
     queryKey: ["realm-rooms", realm.data?.id],
-    enabled: !!realm.data && joined,
+    // Readable without joining: the channel list is how someone decides to join.
+    enabled: !!realm.data,
     queryFn: () => fetchRealmRooms(realm.data!.id),
   });
 
@@ -344,12 +347,32 @@ function RealmPage() {
   // answers with an empty list, so the page keeps its built-in groups.
   const categories = useQuery({
     queryKey: ["realm-categories", realm.data?.id],
-    enabled: !!realm.data && joined,
+    enabled: !!realm.data,
     queryFn: () => fetchRealmCategories(realm.data!.id),
   });
 
   const activeRoom = (rooms.data ?? []).find((r) => r.id === activeRoomId) ?? null;
   const currentRoom = activeRoom ?? (rooms.data ?? []).find((room) => room.is_default) ?? null;
+
+  // The URL should name the channel the header shows. A realm opened from the
+  // rooms list arrives as `?channels=1` (start on the channel page); once the
+  // default room resolves, add it so the address and the UI agree.
+  useEffect(() => {
+    if (search.channels !== "1" || !currentRoom || search.room) return;
+    void nav({
+      to: "/r/$slug",
+      params: { slug },
+      search: { ...search, room: currentRoom.name },
+      replace: true,
+    });
+  }, [search.channels, search.room, currentRoom?.name, slug]);
+
+  // Tabs take the realm's own name, never its slug.
+  useEffect(() => {
+    if (typeof document === "undefined" || !realm.data?.name) return;
+    const channel = currentRoom ? ` · #${displayRoomName(currentRoom.name)}` : "";
+    document.title = `${displayRoomName(realm.data.name)}${channel} · RIZZ`;
+  }, [realm.data?.name, currentRoom?.name]);
   const CurrentRoomIcon = currentRoom
     ? (TYPE_ICON[currentRoom.kind as keyof typeof TYPE_ICON] ?? Hash)
     : Hash;
@@ -395,12 +418,31 @@ function RealmPage() {
     // The channel list is the page itself now, so showing it is not an overlay
     // entry: pushing one would make back need two taps to leave the realm.
     setServerMenuOpen(false);
+    setChannelsManagerOpen(false);
+    setSearchOpen(false);
     setChatOpen(false);
   };
   const openServerMenu = () => {
+    // One full-screen surface at a time: the menu never opens over the channel
+    // manager or the search page.
+    setChannelsManagerOpen(false);
+    setSearchOpen(false);
     setServerMenuOpen(true);
     markOverlayHistory();
   };
+
+  useEffect(() => {
+    if (!channelsManagerOpen) return;
+    setSearchOpen(false);
+    setServerMenuOpen(false);
+    // The channel list is a full page of its own; the manager replaces it.
+    setChatOpen(true);
+  }, [channelsManagerOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    setChannelsManagerOpen(false);
+  }, [searchOpen]);
   const closeRealmOverlays = () => {
     setServerMenuOpen(false);
     clearOverlayHistory();
@@ -833,7 +875,7 @@ function RealmPage() {
             void nav({ to: "/realms" });
           }}
           realmId={null}
-          realmName={slug}
+          realmName="Realm"
           memberCount={0}
           onlineCount={0}
           rooms={[]}
@@ -1305,7 +1347,7 @@ function RealmPage() {
         void nav({ to: "/realms" });
       }}
       realmId={c.id}
-      realmName={c.name}
+      realmName={displayRoomName(c.name)}
       realmIconUrl={c.icon_url}
       realmAccent={c.accent_color}
       memberCount={c.member_count}
@@ -1390,7 +1432,7 @@ function RealmPage() {
             type="button"
             aria-haspopup="dialog"
             aria-expanded={!chatOpen}
-            aria-label={`Open channels. Current channel: ${currentRoom?.name ?? "general"}`}
+            aria-label={`Open channels. Current channel: ${currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}`}
             onClick={() => {
               if (chatOpen) closeChat();
             }}
@@ -1398,13 +1440,22 @@ function RealmPage() {
           >
             <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="truncate text-sm font-semibold text-foreground">
-              {currentRoom?.kind === "voice" ? "" : "#"}
-              {currentRoom?.name ?? "general"}
+              {currentRoom ? (currentRoom.kind === "voice" ? "" : "#") : ""}
+              {currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}
             </span>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </button>
         </div>
 
+        {!joined && (
+          <Button
+            size="sm"
+            onClick={() => void handleJoin()}
+            className="h-8 shrink-0 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground hover:bg-primary/90"
+          >
+            Join
+          </Button>
+        )}
         <Button
           size="icon"
           variant="ghost"
@@ -1713,11 +1764,10 @@ function RealmPage() {
 
       {/* The server menu behind the "…": who this server is and the actions,
           without the channel list getting in the way. */}
-      {joined && (
-        <RealmServerMenu
+      <RealmServerMenu
           open={serverMenuOpen}
           onOpenChange={(next) => (next ? openServerMenu() : closeRealmOverlays())}
-          realmName={c.name}
+          realmName={displayRoomName(c.name)}
           realmIconUrl={c.icon_url}
           realmAccent={c.accent_color}
           memberCount={c.member_count}
@@ -1733,17 +1783,16 @@ function RealmPage() {
           onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
           onManageChannels={() => setChannelsManagerOpen(true)}
         />
-      )}
 
       {/* The Channels page: the whole management surface, replacing the old
           "Manage channels" dialog. */}
       <RealmChannelsManager
         open={channelsManagerOpen}
         onOpenChange={setChannelsManagerOpen}
-        realmName={c.name}
+        realmName={displayRoomName(c.name)}
         realmIconUrl={c.icon_url}
         realmAccent={c.accent_color}
-        roleLabel={myRole === "owner" ? "Owner" : "Moderator"}
+        roleLabel={canModerate ? (myRole === "owner" ? "Owner" : "Moderator") : ""}
         rooms={rooms.data ?? []}
         categories={categories.data ?? []}
         canModerate={canModerate}
@@ -2061,6 +2110,12 @@ function RealmPage() {
               // The old image-only placeholder is not a caption — hide it so a
               // photo does not come with the words “📷 Image” underneath.
               const bodyText = isMediaPlaceholderText(rawBodyText) ? "" : rawBodyText;
+              // Bot help lists arrive as one command per line. Backtick each
+              // command line so the shared markdown renderer draws code, not raw
+              // "/compliment". Plain prose lines are untouched.
+              const renderedBody = isBot
+                ? bodyText.replace(/^(\s*)(\/[^\n]*)$/gm, "$1`$2`")
+                : bodyText;
               const mentionsMe = Boolean(
                 user &&
                 m.sender_id !== user.id &&
@@ -2299,6 +2354,9 @@ function RealmPage() {
                         // avatar areas the trigger doesn't wrap); the menu keeps
                         // double-tap, context menu and keyboard.
                         detectPress={false}
+                        // One focusable "actions" target per author group, not one
+                        // per bubble; later rows still answer hover and long-press.
+                        accessibleTrigger={startsGroup || newDay}
                         // The quick bar mirrors the channel's reaction policy; the RPC
                         // and its trigger enforce it again server-side.
                         // A message that has not been saved yet has no id to react to.
@@ -2475,7 +2533,7 @@ function RealmPage() {
                                 }
                               />
                             ) : null}
-                          {renderGifSegments(bodyText).map((seg, si) => {
+                          {renderGifSegments(renderedBody).map((seg, si) => {
                             if (seg.isGif || seg.isSticker) {
                               return <GifContent key={si}>{seg.marker ?? ""}</GifContent>;
                             }
@@ -2847,6 +2905,25 @@ function RealmPage() {
           composerRef.current?.focus();
         }}
       />
+
+      {!joined && (
+        <div className="realm-deck__panel chrome flex shrink-0 items-center gap-3 px-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold">
+              Join {displayRoomName(c.name)}
+            </p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              Read the rooms and start chatting.
+            </p>
+          </div>
+          <Button
+            onClick={() => void handleJoin()}
+            className="min-h-10 shrink-0 gap-1.5 border-0 bg-primary px-4 text-[12px] font-bold text-primary-foreground shadow-md"
+          >
+            <UserPlus className="h-4 w-4" /> Join realm
+          </Button>
+        </div>
+      )}
 
       {activeRoom?.kind !== "forum" && (activeRoom?.kind !== "voice" || showVoiceChat) && (
         <RealmComposer

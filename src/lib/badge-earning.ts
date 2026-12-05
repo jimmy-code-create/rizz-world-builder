@@ -23,6 +23,13 @@ import { tf } from "@/lib/i18n";
 /** Refocus syncs are cheap but not free; this caps them at one per 5 minutes. */
 const SYNC_GAP_MS = 5 * 60_000;
 
+/**
+ * The RPC ships in `20261025000000_badge_earning.sql`. Until that migration is
+ * applied to the deployment, calling it answers 404 and fills the console, so
+ * the client stays quiet unless the capability is switched on explicitly.
+ */
+const SYNC_ENABLED = import.meta.env.VITE_BADGE_SYNC === "1";
+
 /** PostgREST's wording for "this function isn't deployed yet". */
 const MISSING_RPC = /could not find the function|schema cache|does not exist/i;
 
@@ -48,7 +55,7 @@ export function useBadgeSync(userId?: string | null) {
   const running = useRef(false);
 
   const run = useCallback(async () => {
-    if (!userId || running.current) return;
+    if (!userId || !SYNC_ENABLED || running.current) return;
     if (Date.now() - lastRun.current < SYNC_GAP_MS) return;
     running.current = true;
     lastRun.current = Date.now();
@@ -75,7 +82,7 @@ export function useBadgeSync(userId?: string | null) {
   }, [userId, qc]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !SYNC_ENABLED) return;
     void run();
     const onFocus = () => void run();
     window.addEventListener("focus", onFocus);

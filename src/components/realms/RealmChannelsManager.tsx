@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   ArrowDown,
@@ -105,6 +106,13 @@ export function RealmChannelsManager({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   // Reordering while the server reply is in flight would swap two rooms twice.
   const [moving, setMoving] = useState(false);
+  // The chat panel is a transformed layer: a `fixed inset-0` page inside it
+  // gets trapped and can sit under the channel list. Portal the page out.
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
 
   // Closing the page should land back on the list, not on a half-filled form.
   useEffect(() => {
@@ -224,7 +232,7 @@ export function RealmChannelsManager({
     }
   };
 
-  return (
+  const page = (
     <div
       role="dialog"
       aria-modal="true"
@@ -261,9 +269,11 @@ export function RealmChannelsManager({
           <h1 className="truncate font-display text-[17px] font-bold leading-tight">Channels</h1>
           <p className="truncate text-[11.5px] text-muted-foreground">{realmName}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.04em] text-primary">
-          {roleLabel}
-        </span>
+        {canModerate ? (
+          <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.04em] text-primary">
+            {roleLabel}
+          </span>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-4 [touch-action:pan-y]">
@@ -274,9 +284,12 @@ export function RealmChannelsManager({
 
         {!canModerate ? (
           <p className="mt-4 rounded-2xl border border-divider bg-foreground/[0.03] px-3 py-3 text-[12.5px] text-muted-foreground">
-            Only the owner and moderators can change this server&apos;s channels.
+            Only the owner and moderators can change this server&apos;s channels. You can still browse
+            them below.
           </p>
-        ) : (
+        ) : null}
+
+        {canModerate && (
           <>
             {/* Create a channel */}
             <section className="mt-4 overflow-hidden rounded-[18px] border border-divider bg-foreground/[0.025]">
@@ -508,9 +521,11 @@ export function RealmChannelsManager({
                 </p>
               </div>
             )}
+          </>
+        )}
 
-            {/* Every channel */}
-            <div className="mt-4 space-y-2">
+        {/* Every channel — read-only for everyone else */}
+        <div className="mt-4 space-y-2">
               <h3 className="px-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                 All channels · {orderedRooms.length}
               </h3>
@@ -558,6 +573,8 @@ export function RealmChannelsManager({
                         </p>
                       </div>
 
+                      {canModerate && (
+                      <>
                       <div className="flex shrink-0 flex-col">
                         <button
                           type="button"
@@ -591,9 +608,11 @@ export function RealmChannelsManager({
                           aria-hidden="true"
                         />
                       </button>
+                      </>
+                      )}
                     </div>
 
-                    {expanded && (
+                    {canModerate && expanded && (
                       <div className="space-y-2.5 border-t border-divider px-3 pb-3 pt-3">
                         <label className="block">
                           <span className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
@@ -699,13 +718,13 @@ export function RealmChannelsManager({
 
               {!loading && orderedRooms.length === 0 && (
                 <p className="rounded-[16px] border border-divider bg-foreground/[0.02] px-3 py-6 text-center text-[12.5px] text-muted-foreground">
-                  No channels yet — create the first one above.
+                  No channels yet.
                 </p>
               )}
-            </div>
-          </>
-        )}
+        </div>
       </div>
     </div>
   );
+
+  return portalTarget ? createPortal(page, portalTarget) : page;
 }

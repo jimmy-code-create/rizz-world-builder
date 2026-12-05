@@ -1,6 +1,15 @@
 import { supabase } from "@/integrations/supabase/client";
 import { untypedFrom } from "@/lib/untyped-db";
 
+/**
+ * A realm or channel name safe to show. Rows created before name checks could
+ * be "...", "," or an empty string; those read as an untitled room instead.
+ */
+export function displayRoomName(name: string | null | undefined): string {
+  const trimmed = (name ?? "").trim();
+  return trimmed && /[\p{L}\p{N}]/u.test(trimmed) ? trimmed : "Untitled room";
+}
+
 export type Realm = {
   id: string;
   slug: string;

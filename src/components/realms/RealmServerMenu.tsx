@@ -139,21 +139,18 @@ export function RealmServerMenu({
         </div>
       }
     >
-      {canModerate ? (
-        <button
-          type="button"
-          onClick={() => closeThen(onManageChannels)}
-          className="mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-[12px] px-2 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="grid h-5 w-5 place-items-center text-muted-foreground">
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="truncate">Manage Channels</span>
-          <ChevronRight className="ml-auto h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
-        </button>
-      ) : (
-        <div className="h-2" aria-hidden="true" />
-      )}
+      {/* Everyone gets the channel list; only moderators get the editor. */}
+      <button
+        type="button"
+        onClick={() => closeThen(onManageChannels)}
+        className="mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-[12px] px-2 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="grid h-5 w-5 place-items-center text-muted-foreground">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="truncate">{canModerate ? "Manage Channels" : "Channels"}</span>
+        <ChevronRight className="ml-auto h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+      </button>
     </SwipeSheet>
   );
 }
