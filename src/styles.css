@@ -3260,6 +3260,59 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
 .feed-post-card:focus-visible {
   outline: none;
 }
+/* The composer is an ink surface in every theme. It borrows the fixed media
+   ink values for a true black canvas, while the accent stays the theme's own
+   primary, so the Post pill and active icons still belong to the current look. */
+.post-composer-panel {
+  --bg: var(--media-bg);
+  --surface: color-mix(in srgb, var(--media-text) 5%, var(--media-bg));
+  --surface-2: color-mix(in srgb, var(--media-text) 8%, var(--media-bg));
+  --surface-3: color-mix(in srgb, var(--media-text) 12%, var(--media-bg));
+  --text: var(--media-text);
+  --text-muted: color-mix(in srgb, var(--media-text) 62%, transparent);
+  --text-faint: color-mix(in srgb, var(--media-text) 44%, transparent);
+  --border: color-mix(in srgb, var(--media-text) 28%, transparent);
+  --divider: color-mix(in srgb, var(--media-text) 14%, transparent);
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --input: color-mix(in srgb, var(--media-text) 14%, transparent);
+}
+@keyframes composer-slide-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes composer-slide-down {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+.post-composer-panel[data-state="open"] {
+  animation: composer-slide-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.post-composer-panel[data-state="closed"] {
+  animation: composer-slide-down 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.composer-sheet-panel {
+  animation: composer-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-composer-panel[data-state="open"],
+  .post-composer-panel[data-state="closed"],
+  .composer-sheet-panel {
+    animation: none;
+  }
+}
 /* A feed card is an ink surface in every mode: its background is the fixed
    --brand-ink-2 above, so it can't inherit the page's text palette. In Paper
    mode --foreground flips to ink and the display name and caption used to
@@ -3337,8 +3390,8 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   border-block: 1px solid var(--brand-line);
 }
 .feed-post-card > footer {
-  background: var(--brand-ink-2);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-paper) 5%, transparent);
+  background: transparent;
+  box-shadow: none;
 }
 .feed-post-card > footer > button {
   height: 2rem;
@@ -3355,13 +3408,6 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
 }
 .feed-post-card > footer > button:active {
   transform: scale(0.97);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .feed-post-card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--brand-paper) 24%, transparent);
-    box-shadow: var(--shadow-2);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .feed-post-card,
@@ -4063,7 +4109,8 @@ button:active .motion-emoji--hover .motion-emoji__body {
 
 /* Icons: a one-pixel lift on hover, a press that gives under the finger. */
 .motion-icon {
-  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 200ms ease;
   transform-origin: center;
 }
@@ -4126,8 +4173,12 @@ button:active > .motion-icon {
 
 @media (prefers-reduced-motion: reduce) {
   .motion-emoji__body,
-  .motion-emoji--pop::after { animation: none !important; }
-  .motion-icon { transition: none !important; }
+  .motion-emoji--pop::after {
+    animation: none !important;
+  }
+  .motion-icon {
+    transition: none !important;
+  }
   button:hover > .motion-icon,
   button:focus-visible > .motion-icon,
   a:hover > .motion-icon {
@@ -4135,7 +4186,9 @@ button:active > .motion-icon {
   }
 }
 [data-reduced-motion="true"] .motion-emoji__body,
-[data-reduced-motion="true"] .motion-emoji--pop::after { animation: none !important; }
+[data-reduced-motion="true"] .motion-emoji--pop::after {
+  animation: none !important;
+}
 [data-reduced-motion="true"] .motion-icon {
   transition: none !important;
 }
@@ -4690,11 +4743,21 @@ button:active > .motion-icon {
   font-variant-numeric: tabular-nums;
 }
 @keyframes live-chip-bar {
-  0%, 100% { transform: scaleY(0.42); opacity: 0.72; }
-  45% { transform: scaleY(1); opacity: 1; }
+  0%,
+  100% {
+    transform: scaleY(0.42);
+    opacity: 0.72;
+  }
+  45% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-chip__signal span { animation: none; transform: scaleY(0.78); }
+  .live-chip__signal span {
+    animation: none;
+    transform: scaleY(0.78);
+  }
 }
 [data-reduced-motion="true"] .live-chip__signal span {
   animation: none;
@@ -4855,14 +4918,30 @@ button:active > .motion-icon {
   animation: knock-door-rays 760ms ease-out both;
 }
 @keyframes knock-door-knock {
-  0%, 100% { transform: perspective(90px) rotateY(0deg); }
-  24% { transform: perspective(90px) rotateY(-34deg); }
-  48% { transform: perspective(90px) rotateY(-5deg); }
-  68% { transform: perspective(90px) rotateY(-24deg); }
+  0%,
+  100% {
+    transform: perspective(90px) rotateY(0deg);
+  }
+  24% {
+    transform: perspective(90px) rotateY(-34deg);
+  }
+  48% {
+    transform: perspective(90px) rotateY(-5deg);
+  }
+  68% {
+    transform: perspective(90px) rotateY(-24deg);
+  }
 }
 @keyframes knock-door-rays {
-  0%, 100% { opacity: 0.25; transform: scale(0.94); }
-  42% { opacity: 1; transform: scale(1.04); }
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.94);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 
 /* ============ SWIPE TO REPLY ============ */
@@ -4973,7 +5052,9 @@ button:active > .motion-icon {
 }
 .rizz-action-row {
   border-radius: 9px;
-  transition: background-color 110ms ease, color 110ms ease;
+  transition:
+    background-color 110ms ease,
+    color 110ms ease;
 }
 .rizz-action-row:active {
   transform: scale(0.992);
@@ -4990,7 +5071,9 @@ button:active > .motion-icon {
   background: var(--divider);
 }
 .rizz-action-icon {
-  transition: background-color 110ms ease, color 110ms ease;
+  transition:
+    background-color 110ms ease,
+    color 110ms ease;
 }
 .rizz-action-hint {
   letter-spacing: 0.005em;
@@ -5228,7 +5311,9 @@ body {
   box-shadow: var(--inset-shadow);
 }
 .soft-inset:focus-within {
-  box-shadow: var(--inset-shadow), 0 0 0 1px var(--primary);
+  box-shadow:
+    var(--inset-shadow),
+    0 0 0 1px var(--primary);
 }
 
 /* ------------------------------------------------------- ambient accent */
@@ -5238,12 +5323,11 @@ body {
   height: 70vh;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      55% 45% at 50% 0%,
-      color-mix(in srgb, var(--ambient-accent) var(--ambient-strength), transparent),
-      transparent 72%
-    );
+  background: radial-gradient(
+    55% 45% at 50% 0%,
+    color-mix(in srgb, var(--ambient-accent) var(--ambient-strength), transparent),
+    transparent 72%
+  );
 }
 @media (prefers-reduced-transparency: reduce) {
   .ambient-wash {
@@ -5279,12 +5363,24 @@ body {
 .motion-list > * {
   animation: shell-fade-up var(--dur-base) var(--ease-out) both;
 }
-.motion-list > *:nth-child(1) { animation-delay: 0ms; }
-.motion-list > *:nth-child(2) { animation-delay: 24ms; }
-.motion-list > *:nth-child(3) { animation-delay: 48ms; }
-.motion-list > *:nth-child(4) { animation-delay: 72ms; }
-.motion-list > *:nth-child(5) { animation-delay: 96ms; }
-.motion-list > *:nth-child(n + 6) { animation-delay: 120ms; }
+.motion-list > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.motion-list > *:nth-child(2) {
+  animation-delay: 24ms;
+}
+.motion-list > *:nth-child(3) {
+  animation-delay: 48ms;
+}
+.motion-list > *:nth-child(4) {
+  animation-delay: 72ms;
+}
+.motion-list > *:nth-child(5) {
+  animation-delay: 96ms;
+}
+.motion-list > *:nth-child(n + 6) {
+  animation-delay: 120ms;
+}
 
 /* A chrome layer that tucks away while reading and returns on the way up.
    The screen toggles data-hidden; this owns the motion only. */
@@ -5399,7 +5495,6 @@ body {
     padding-top: calc(var(--chrome-top) + 12px) !important;
   }
 }
-
 
 /* The top bar is edge-to-edge: the glass carries the bottom edge only. */
 .shell-header {
@@ -5599,7 +5694,13 @@ body {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
-  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
 }
 .voice-dock__scroll::-webkit-scrollbar {
   display: none;
@@ -5828,13 +5929,28 @@ body {
   animation-delay: 180ms;
 }
 @keyframes cat-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95%, 97% { transform: scaleY(0.08); }
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95%,
+  97% {
+    transform: scaleY(0.08);
+  }
 }
 @keyframes cat-ear-twitch {
-  0%, 90%, 100% { transform: rotate(0deg); }
-  93% { transform: rotate(-5deg); }
-  96% { transform: rotate(2deg); }
+  0%,
+  90%,
+  100% {
+    transform: rotate(0deg);
+  }
+  93% {
+    transform: rotate(-5deg);
+  }
+  96% {
+    transform: rotate(2deg);
+  }
 }
 
 /* Luxe: one slow metallic sweep, and only while the pointer is on the card. */
@@ -5859,7 +5975,9 @@ body {
   animation: cat-shimmer 1.9s linear;
 }
 @keyframes cat-shimmer {
-  to { transform: translateX(130%); }
+  to {
+    transform: translateX(130%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6602,4 +6720,3 @@ body {
   height: 9px;
   stroke-width: 3;
 }
-

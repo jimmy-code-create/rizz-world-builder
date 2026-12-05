@@ -1,79 +1,224 @@
-import { useEffect, useRef, useState } from "react";
-import { Music2, Pause, Play, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import type { PostMusic } from "@/lib/post-music";
 import { cn } from "@/lib/utils";
 
-const PLAY_EVENT = "rizz:post-music-play";
+const SOUND_KEY = "rizz:post-music-sound";
 
-/** Compact now-playing card; only one pill plays at a time across the app. */
-export function PostMusicPill({ music, onRemove, className }: { music: PostMusic; onRemove?: () => void; className?: string }) {
+let soundSnapshot: boolean | null = null;
+const soundListeners = new Set<() => void>();
+
+function readSoundPreference(): boolean {
+  if (soundSnapshot !== null) return soundSnapshot;
+  if (typeof window === "undefined") return false;
+  try {
+    soundSnapshot = window.sessionStorage.getItem(SOUND_KEY) === "on";
+  } catch {
+    soundSnapshot = false;
+  }
+  return soundSnapshot;
+}
+
+function subscribeSound(listener: () => void): () => void {
+  soundListeners.add(listener);
+  return () => {
+    soundListeners.delete(listener);
+  };
+}
+
+function setSoundPreference(next: boolean) {
+  soundSnapshot = next;
+  try {
+    window.sessionStorage.setItem(SOUND_KEY, next ? "on" : "off");
+  } catch {
+    // Private mode: the choice still lasts for this page.
+  }
+  for (const listener of soundListeners) listener();
+}
+
+function useSoundPreference(): boolean {
+  return useSyncExternalStore(subscribeSound, readSoundPreference, () => false);
+}
+
+/** Only one preview may play at a time, across every post and the composer. */
+let activeAudio: HTMLAudioElement | null = null;
+
+function claimPlayback(audio: HTMLAudioElement) {
+  if (activeAudio && activeAudio !== audio) activeAudio.pause();
+  activeAudio = audio;
+}
+
+function releasePlayback(audio: HTMLAudioElement) {
+  if (activeAudio === audio) activeAudio = null;
+}
+
+/**
+ * The slim song line under a post.
+ *
+ * It starts muted so every browser can autoplay it when the post is mostly in
+ * view. A tap on any speaker turns sound on for the rest of the session, and
+ * pauses the moment the post scrolls away. There is no play button, no
+ * progress bar and no artwork — just the mute control, title · artist and an
+ * optional remove chip in the composer.
+ */
+export function PostMusicPill({
+  music,
+  onRemove,
+  className,
+}: {
+  music: PostMusic;
+  onRemove?: () => void;
+  className?: string;
+}) {
+  const soundEnabled = useSoundPreference();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [mostlyVisible, setMostlyVisible] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
 
+  // Watch the whole post when this row is in the feed, and the row itself in
+  // the composer (where there is no article around it). A long post may never
+  // cover 55% of the screen, so the row is also a cue: if the label is mostly
+  // visible, the song is in the reader's view.
   useEffect(() => {
-    const onOther = (e: Event) => {
-      if ((e as CustomEvent).detail !== music.previewUrl) audioRef.current?.pause();
-    };
-    window.addEventListener(PLAY_EVENT, onOther);
-    return () => { window.removeEventListener(PLAY_EVENT, onOther); audioRef.current?.pause(); };
+    const node = rootRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setMostlyVisible(true);
+      return;
+    }
+    const targets = new Set<Element>([node]);
+    const article = node.closest("article");
+    if (article) targets.add(article);
+    const visible = new Map<Element, boolean>();
+    const update = () => setMostlyVisible([...visible.values()].some(Boolean));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visible.set(
+            entry.target,
+            Boolean(entry.isIntersecting && entry.intersectionRatio >= 0.55),
+          );
+        }
+        update();
+      },
+      { threshold: [0, 0.55, 1] },
+    );
+    for (const target of targets) {
+      visible.set(target, false);
+      observer.observe(target);
+    }
+    return () => observer.disconnect();
   }, [music.previewUrl]);
 
-  const toggle = async () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) {
-      window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: music.previewUrl }));
-      try { await a.play(); } catch { setPlaying(false); }
-    } else a.pause();
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = !soundEnabled;
+    if (!mostlyVisible || document.hidden) {
+      audio.pause();
+      return;
+    }
+    claimPlayback(audio);
+    void audio.play().catch(() => {
+      // Autoplay may still require a gesture for sound. The mute state and the
+      // session preference are kept; the next tap unlocks playback.
+    });
+  }, [mostlyVisible, soundEnabled, music.previewUrl]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onVisibility = () => {
+      if (document.hidden) {
+        audio.pause();
+      } else if (mostlyVisible) {
+        claimPlayback(audio);
+        void audio.play().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      audio.pause();
+      releasePlayback(audio);
+    };
+  }, [mostlyVisible]);
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundPreference(next);
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = !next;
+    if (next && mostlyVisible && !document.hidden) {
+      claimPlayback(audio);
+      void audio.play().catch(() => {});
+    }
   };
 
   return (
-    <div data-no-post-open className={cn("flex items-center gap-3 rounded-2xl border border-divider bg-surface-2/70 p-2 pr-3", className)}>
+    <div
+      ref={rootRef}
+      data-no-post-open
+      className={cn("flex min-h-11 items-center gap-2", className)}
+    >
       <audio
         ref={audioRef}
         src={music.previewUrl}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => { setPlaying(false); setProgress(0); }}
-        onTimeUpdate={(e) => {
-          const el = e.currentTarget;
-          setProgress(el.duration ? el.currentTime / el.duration : 0);
+        preload="auto"
+        muted={!soundEnabled}
+        onPlay={() => {
+          const audio = audioRef.current;
+          if (audio) claimPlayback(audio);
+          setPlaying(true);
         }}
+        onPause={() => {
+          const audio = audioRef.current;
+          if (audio) releasePlayback(audio);
+          setPlaying(false);
+        }}
+        onEnded={() => setPlaying(false)}
       />
       <button
         type="button"
-        onClick={(e) => { e.stopPropagation(); void toggle(); }}
-        aria-label={playing ? `Pause ${music.title}` : `Play ${music.title}`}
-        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface-2"
+        onClick={(event) => {
+          event.stopPropagation();
+          toggleSound();
+        }}
+        aria-label={soundEnabled ? `Mute ${music.title}` : `Unmute ${music.title}`}
+        aria-pressed={soundEnabled}
+        className={cn(
+          "relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 before:absolute before:-inset-1 before:content-['']",
+          soundEnabled && playing ? "text-primary" : "text-muted-foreground hover:text-foreground",
+        )}
       >
-        {music.artworkUrl
-          ? <img src={music.artworkUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-          : <Music2 className="m-auto h-5 w-5 text-primary" />}
-        <span className="absolute inset-0 grid place-items-center bg-background/40">
-          {playing ? <Pause className="h-5 w-5 text-foreground" /> : <Play className="h-5 w-5 text-foreground" />}
-        </span>
+        {soundEnabled ? (
+          <Volume2 aria-hidden className="h-[18px] w-[18px]" />
+        ) : (
+          <VolumeX aria-hidden className="h-[18px] w-[18px]" />
+        )}
       </button>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          {playing && (
-            <span className="flex h-3 items-end gap-0.5" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="w-0.5 animate-pulse rounded-full bg-primary" style={{ height: `${6 + i * 3}px`, animationDelay: `${i * 120}ms` }} />
-              ))}
-            </span>
-          )}
-          <p className="truncate text-sm font-semibold">{music.title}</p>
-        </div>
-        <p className="truncate text-xs text-muted-foreground">{music.artist}</p>
-        <div className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-foreground/10">
-          <div className="h-full bg-primary transition-[width]" style={{ width: `${progress * 100}%` }} />
-        </div>
-      </div>
+
+      <p className="min-w-0 flex-1 truncate text-[14px] leading-none">
+        <span className="font-semibold text-foreground">{music.title}</span>
+        <span aria-hidden className="mx-1.5 text-muted-foreground">
+          ·
+        </span>
+        <span className="text-muted-foreground">{music.artist}</span>
+      </p>
+
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label="Remove song" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-foreground/10">
-          <X className="h-3.5 w-3.5" />
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove();
+          }}
+          aria-label="Remove song"
+          className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground before:absolute before:-inset-1 before:content-[''] hover:text-foreground"
+        >
+          <X aria-hidden className="h-4 w-4" />
         </button>
       )}
     </div>

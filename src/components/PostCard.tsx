@@ -2,7 +2,32 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, Link2, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
+import {
+  Heart,
+  MessageCircle,
+  Smile,
+  Share2,
+  Bookmark,
+  MoreHorizontal,
+  Trash2,
+  Flag,
+  Link as LinkIcon,
+  Link2,
+  ExternalLink,
+  Pencil,
+  Copy,
+  EyeOff,
+  VolumeX,
+  Download,
+  Languages,
+  Pin,
+  PinOff,
+  Quote,
+  Ban,
+  Lock,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { BadgeRow } from "@/components/BadgeChip";
@@ -21,17 +46,34 @@ import { Nameplate } from "@/components/profile/Nameplate";
 import { ProfilePreviewTrigger } from "@/components/ProfilePreview";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
-  Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/auth";
 import {
-  toggleLike, addReaction, removeReaction, fetchReactions, toggleSuperReaction,
-  useSuperReactionsSupport, deletePost, reportPost, updatePostCaption, togglePinPost,
-  type FeedPost, type PostReactionRow,
+  toggleLike,
+  addReaction,
+  removeReaction,
+  fetchReactions,
+  toggleSuperReaction,
+  useSuperReactionsSupport,
+  deletePost,
+  reportPost,
+  updatePostCaption,
+  togglePinPost,
+  type FeedPost,
+  type PostReactionRow,
 } from "@/lib/posts";
 import { usePurify } from "@/lib/purify";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
@@ -67,7 +109,11 @@ const HIDDEN_KEY = "rizz:hidden-posts";
 const MUTED_KEY = "rizz:muted-authors";
 const readSet = (k: string): Set<string> => {
   if (typeof window === "undefined") return new Set();
-  try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); }
+  try {
+    return new Set(JSON.parse(localStorage.getItem(k) || "[]"));
+  } catch {
+    return new Set();
+  }
 };
 const writeSet = (k: string, s: Set<string>) => {
   if (typeof window === "undefined") return;
@@ -92,9 +138,7 @@ function PostCardImpl({
 }) {
   const isPinned = (post as any).is_pinned === true;
   const externalVideo =
-    post.media_type === "video" && post.media_url
-      ? parseExternalReelLink(post.media_url)
-      : null;
+    post.media_type === "video" && post.media_url ? parseExternalReelLink(post.media_url) : null;
   const { user } = useAuth();
   const purify = usePurify();
   const superSupport = useSuperReactionsSupport();
@@ -145,9 +189,12 @@ function PostCardImpl({
   const [imageLoaded, setImageLoaded] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  useEffect(() => () => {
-    if (burstTimer.current !== null) window.clearTimeout(burstTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (burstTimer.current !== null) window.clearTimeout(burstTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const hp = readSet(HIDDEN_KEY);
@@ -256,12 +303,14 @@ function PostCardImpl({
       void qc.invalidateQueries({ queryKey: ["reactions", post.id] });
       if (variables) {
         const delta = variables.mine ? -1 : 1;
-        qc.setQueriesData<{ id: string; reaction_count?: number }[]>({ queryKey: ["feed"] }, (posts) =>
-          posts?.map((entry) =>
-            entry.id === post.id
-              ? { ...entry, reaction_count: Math.max(0, (entry.reaction_count ?? 0) + delta) }
-              : entry,
-          ),
+        qc.setQueriesData<{ id: string; reaction_count?: number }[]>(
+          { queryKey: ["feed"] },
+          (posts) =>
+            posts?.map((entry) =>
+              entry.id === post.id
+                ? { ...entry, reaction_count: Math.max(0, (entry.reaction_count ?? 0) + delta) }
+                : entry,
+            ),
         );
       }
     },
@@ -271,12 +320,17 @@ function PostCardImpl({
       // reconcile the post list the same way a success would.
       void qc.invalidateQueries({ queryKey: ["reactions", post.id] });
       const mine = _variables?.mine;
-      qc.setQueriesData<{ id: string; reaction_count?: number }[]>({ queryKey: ["feed"] }, (posts) =>
-        posts?.map((entry) =>
-          entry.id === post.id
-            ? { ...entry, reaction_count: Math.max(0, (entry.reaction_count ?? 0) + (mine ? 1 : -1)) }
-            : entry,
-        ),
+      qc.setQueriesData<{ id: string; reaction_count?: number }[]>(
+        { queryKey: ["feed"] },
+        (posts) =>
+          posts?.map((entry) =>
+            entry.id === post.id
+              ? {
+                  ...entry,
+                  reaction_count: Math.max(0, (entry.reaction_count ?? 0) + (mine ? 1 : -1)),
+                }
+              : entry,
+          ),
       );
       toast.error(e.message);
     },
@@ -287,8 +341,13 @@ function PostCardImpl({
       return;
     }
     hapticReaction();
-    const current = qc.getQueryData<Awaited<ReturnType<typeof fetchReactions>>>(["reactions", post.id]) ?? reactions.data ?? [];
-    const mine = current.some((reaction) => reaction.emoji === emoji && reaction.user_id === user.id);
+    const current =
+      qc.getQueryData<Awaited<ReturnType<typeof fetchReactions>>>(["reactions", post.id]) ??
+      reactions.data ??
+      [];
+    const mine = current.some(
+      (reaction) => reaction.emoji === emoji && reaction.user_id === user.id,
+    );
     const mineCount = current.filter((reaction) => reaction.user_id === user.id).length;
     if (!mine && mineCount >= MAX_REACTIONS_PER_MESSAGE) {
       toast.error(`You can add up to ${MAX_REACTIONS_PER_MESSAGE} reactions to a post.`);
@@ -322,7 +381,9 @@ function PostCardImpl({
       const queryKey = ["reactions", post.id] as const;
       await qc.cancelQueries({ queryKey });
       const previous = qc.getQueryData<PostReactionRow[]>(queryKey) ?? reactions.data ?? [];
-      const mineRow = previous.find((reaction) => reaction.emoji === emoji && reaction.user_id === user?.id);
+      const mineRow = previous.find(
+        (reaction) => reaction.emoji === emoji && reaction.user_id === user?.id,
+      );
       const wasSuper = mineRow?.kind === "super";
       // One super per post. Picking a different emoji moves the existing super
       // instead of stacking a second one; picking the same super removes it.
@@ -354,7 +415,9 @@ function PostCardImpl({
         setSuperBurst({
           key: variables.emoji,
           seq: Date.now(),
-          at: rect ? { x: rect.left + Math.min(rect.width / 2, 96), y: rect.top + rect.height / 2 } : null,
+          at: rect
+            ? { x: rect.left + Math.min(rect.width / 2, 96), y: rect.top + rect.height / 2 }
+            : null,
         });
         setSuperFlash(true);
         window.setTimeout(() => setSuperFlash(false), 720);
@@ -369,17 +432,25 @@ function PostCardImpl({
   });
 
   const accent = post.author?.accent_color || "var(--brand-signal)";
-  const initial = (post.author?.display_name || post.author?.username || "?").charAt(0).toUpperCase();
+  const initial = (post.author?.display_name || post.author?.username || "?")
+    .charAt(0)
+    .toUpperCase();
 
   const bookmarkMut = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Sign in to save");
       const was = saved;
       setSaved(!was);
-      try { await toggleBookmark(post.id, user.id, was); }
-      catch (e) { setSaved(was); throw e; }
+      try {
+        await toggleBookmark(post.id, user.id, was);
+      } catch (e) {
+        setSaved(was);
+        throw e;
+      }
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["bookmarks"] }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["bookmarks"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -438,7 +509,9 @@ function PostCardImpl({
 
   const viewerLang = getActiveLanguage();
   const detectedSource = post.caption ? detectSourceLang(post.caption) : null;
-  const canTranslate = Boolean(post.caption?.trim() && (!detectedSource || detectedSource !== viewerLang));
+  const canTranslate = Boolean(
+    post.caption?.trim() && (!detectedSource || detectedSource !== viewerLang),
+  );
   const music = useMemo(() => parsePostMusic(post.music), [post.music]);
 
   const deleteMut = useMutation({
@@ -456,7 +529,10 @@ function PostCardImpl({
       if (!user) throw new Error("Sign in to report");
       await reportPost({ postId: post.id, reporterId: user.id, reason: reportReason });
     },
-    onSuccess: () => { toast.success("Report submitted — thanks"); setReportOpen(false); },
+    onSuccess: () => {
+      toast.success("Report submitted — thanks");
+      setReportOpen(false);
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -508,30 +584,39 @@ function PostCardImpl({
     if (now - lastTap.current < 280) {
       if (!liked) likeMut.mutate();
       setBurst((b) => b + 1);
-        if (burstTimer.current !== null) window.clearTimeout(burstTimer.current);
-        burstTimer.current = window.setTimeout(() => setBurst(0), 650);
+      if (burstTimer.current !== null) window.clearTimeout(burstTimer.current);
+      burstTimer.current = window.setTimeout(() => setBurst(0), 650);
     }
     lastTap.current = now;
   };
   const hideLocally = () => {
-    const s = readSet(HIDDEN_KEY); s.add(post.id); writeSet(HIDDEN_KEY, s);
-    setHidden(true); toast.success("Post hidden");
+    const s = readSet(HIDDEN_KEY);
+    s.add(post.id);
+    writeSet(HIDDEN_KEY, s);
+    setHidden(true);
+    toast.success("Post hidden");
   };
   const muteAuthor = () => {
     if (!post.author_id) return;
-    const s = readSet(MUTED_KEY); s.add(post.author_id); writeSet(MUTED_KEY, s);
+    const s = readSet(MUTED_KEY);
+    s.add(post.author_id);
+    writeSet(MUTED_KEY, s);
     if (user) muteUser(user.id, post.author_id).catch(() => {});
-    setHidden(true); toast.success(`Muted @${post.author?.username}`);
+    setHidden(true);
+    toast.success(`Muted @${post.author?.username}`);
   };
   const blockAuthor = async () => {
     if (!user || !post.author_id) return;
-    if (!confirm(`Block @${post.author?.username}? You won't see each other anywhere on RIZZ.`)) return;
+    if (!confirm(`Block @${post.author?.username}? You won't see each other anywhere on RIZZ.`))
+      return;
     try {
       await blockUser(user.id, post.author_id);
       setHidden(true);
       qc.invalidateQueries({ queryKey: ["feed"] });
       toast.success(`Blocked @${post.author?.username}`);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) {
+      toast.error(e.message);
+    }
   };
   const quoteThis = () => {
     window.dispatchEvent(
@@ -540,13 +625,17 @@ function PostCardImpl({
   };
   const copyText = () => {
     if (!post.caption) return toast.info("No caption to copy");
-    navigator.clipboard.writeText(post.caption); toast.success("Caption copied");
+    navigator.clipboard.writeText(post.caption);
+    toast.success("Caption copied");
   };
   const downloadMedia = () => {
     if (!post.media_url) return toast.info("No media to download");
     const a = document.createElement("a");
-    a.href = post.media_url; a.target = "_blank"; a.rel = "noopener";
-    a.click(); toast.success("Opening media");
+    a.href = post.media_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.click();
+    toast.success("Opening media");
   };
   const viewOriginal = () => {
     if (!externalVideo?.ok) return;
@@ -597,10 +686,20 @@ function PostCardImpl({
       });
     }
     if (externalVideo?.ok) {
-      items.push({ id: "original", label: "View original", icon: ExternalLink, onSelect: viewOriginal });
+      items.push({
+        id: "original",
+        label: "View original",
+        icon: ExternalLink,
+        onSelect: viewOriginal,
+      });
     }
     if (post.media_url && !externalVideo?.ok) {
-      items.push({ id: "download", label: "Download media", icon: Download, onSelect: downloadMedia });
+      items.push({
+        id: "download",
+        label: "Download media",
+        icon: Download,
+        onSelect: downloadMedia,
+      });
     }
     if (isMine) {
       items.push({
@@ -629,9 +728,25 @@ function PostCardImpl({
         },
       });
     } else {
-      items.push({ id: "hide", label: "Hide this post", icon: EyeOff, onSelect: hideLocally, separator: true });
-      items.push({ id: "mute", label: `Mute @${post.author?.username}`, icon: VolumeX, onSelect: muteAuthor });
-      items.push({ id: "block", label: `Block @${post.author?.username}`, icon: Ban, onSelect: blockAuthor });
+      items.push({
+        id: "hide",
+        label: "Hide this post",
+        icon: EyeOff,
+        onSelect: hideLocally,
+        separator: true,
+      });
+      items.push({
+        id: "mute",
+        label: `Mute @${post.author?.username}`,
+        icon: VolumeX,
+        onSelect: muteAuthor,
+      });
+      items.push({
+        id: "block",
+        label: `Block @${post.author?.username}`,
+        icon: Ban,
+        onSelect: blockAuthor,
+      });
       items.push({
         id: "report",
         label: "Report post",
@@ -652,8 +767,6 @@ function PostCardImpl({
       ref={cardRef}
       id={`post-${post.id}`}
       data-tour="post"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
       onClick={goToPost}
       className={cn(
         "feed-post-card relative isolate cursor-pointer overflow-hidden",
@@ -665,7 +778,9 @@ function PostCardImpl({
         <div className="flex-1 min-w-0">
           <AuthorNameLink post={post} />
           <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
-            <span className="truncate">@{post.author?.username} · {timeAgo(post.created_at)}</span>
+            <span className="truncate">
+              @{post.author?.username} · {timeAgo(post.created_at)}
+            </span>
             {(post as any).edited_at && <span className="text-[10px] italic">· edited</span>}
             {post.visibility === "close_friends" && (
               <span className="inline-flex items-center gap-0.5 rounded-full bg-success px-1.5 text-[9px] font-semibold text-success-contrast">
@@ -704,7 +819,12 @@ function PostCardImpl({
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-muted-foreground h-8 w-8" aria-label="More">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground h-8 w-8"
+                aria-label="More"
+              >
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -715,7 +835,9 @@ function PostCardImpl({
                   <DropdownMenuItem
                     onClick={item.onSelect}
                     disabled={item.id === "translate" && isTranslating}
-                    className={item.destructive ? "text-destructive focus:text-destructive" : undefined}
+                    className={
+                      item.destructive ? "text-destructive focus:text-destructive" : undefined
+                    }
                   >
                     <item.icon className="mr-2 h-4 w-4" /> {item.label}
                   </DropdownMenuItem>
@@ -731,7 +853,9 @@ function PostCardImpl({
           <div className="px-1 pb-1">
             {buildPostActions().map((item) => (
               <Fragment key={item.id}>
-                {item.separator ? <div aria-hidden className="my-1 h-px bg-foreground/[0.06]" /> : null}
+                {item.separator ? (
+                  <div aria-hidden className="my-1 h-px bg-foreground/[0.06]" />
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
@@ -765,30 +889,75 @@ function PostCardImpl({
 
       {post.caption && (
         <div className="px-3 pb-1.5">
-          <div className={cn("text-[15px] leading-snug", emojiTextClass(showTranslated && translatedCaption ? translatedCaption : post.caption))}>
-            {renderGifSegments(showTranslated && translatedCaption ? translatedCaption : post.caption).map((segment, segmentIndex) => segment.isGif || segment.isSticker
-              ? <GifContent key={`media-${segmentIndex}`}>{segment.marker ?? ""}</GifContent>
-              : <MarkdownText
+          <div
+            className={cn(
+              "text-[15px] leading-snug",
+              emojiTextClass(
+                showTranslated && translatedCaption ? translatedCaption : post.caption,
+              ),
+            )}
+          >
+            {renderGifSegments(
+              showTranslated && translatedCaption ? translatedCaption : post.caption,
+            ).map((segment, segmentIndex) =>
+              segment.isGif || segment.isSticker ? (
+                <GifContent key={`media-${segmentIndex}`}>{segment.marker ?? ""}</GifContent>
+              ) : (
+                <MarkdownText
                   key={`text-${segmentIndex}`}
                   text={segment.value}
-                  renderPlainText={(plain) => renderCaptionWithTags(plain).map((p, i) => {
-                    if (p.tag) {
-                      return <Link key={i} to="/tag/$tag" params={{ tag: p.tag }} className="text-primary hover:underline font-medium">{p.text}</Link>;
-                    }
-                    if (p.mention) {
-                      return <Link key={i} to="/u/$username" params={{ username: p.mention }} className="mention-highlight hover:underline font-medium">{p.text}</Link>;
-                    }
-                    if (p.url) {
-                      return <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-words">{p.text}</a>;
-                    }
-                    return <EmojiText key={i} text={p.text} />;
-                  })}
-                />)}
+                  renderPlainText={(plain) =>
+                    renderCaptionWithTags(plain).map((p, i) => {
+                      if (p.tag) {
+                        return (
+                          <Link
+                            key={i}
+                            to="/tag/$tag"
+                            params={{ tag: p.tag }}
+                            className="text-primary hover:underline font-medium"
+                          >
+                            {p.text}
+                          </Link>
+                        );
+                      }
+                      if (p.mention) {
+                        return (
+                          <Link
+                            key={i}
+                            to="/u/$username"
+                            params={{ username: p.mention }}
+                            className="mention-highlight hover:underline font-medium"
+                          >
+                            {p.text}
+                          </Link>
+                        );
+                      }
+                      if (p.url) {
+                        return (
+                          <a
+                            key={i}
+                            href={p.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline break-words"
+                          >
+                            {p.text}
+                          </a>
+                        );
+                      }
+                      return <EmojiText key={i} text={p.text} />;
+                    })
+                  }
+                />
+              ),
+            )}
           </div>
           {showTranslated && (
             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Languages className="h-3 w-3 text-primary" />
-              <span>{t("translated_to")} {LANGUAGE_NAMES[translatedLang] ?? translatedLang}</span>
+              <span>
+                {t("translated_to")} {LANGUAGE_NAMES[translatedLang] ?? translatedLang}
+              </span>
               <span>·</span>
               <button
                 type="button"
@@ -807,7 +976,9 @@ function PostCardImpl({
                 onClick={() => setShowTranslated(true)}
                 className="font-medium text-primary hover:underline focus-visible:outline-none"
               >
-                {tf("see_translation_as", { lang: LANGUAGE_NAMES[translatedLang] ?? translatedLang })}
+                {tf("see_translation_as", {
+                  lang: LANGUAGE_NAMES[translatedLang] ?? translatedLang,
+                })}
                 <span className="ml-1 rounded-full border border-primary/40 px-1 py-px text-[8px] font-semibold text-primary">
                   {t("beta")}
                 </span>
@@ -818,7 +989,8 @@ function PostCardImpl({
             const detectedSource = detectSourceLang(post.caption);
             const userLang = getActiveLanguage();
             const isDifferentLang = detectedSource !== userLang;
-            if (!isDifferentLang || translatedCaption || post.caption.trim().length <= 3) return null;
+            if (!isDifferentLang || translatedCaption || post.caption.trim().length <= 3)
+              return null;
             return (
               <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Languages className="h-3 w-3" />
@@ -828,7 +1000,9 @@ function PostCardImpl({
                   disabled={isTranslating}
                   className="font-medium text-muted-foreground hover:text-primary hover:underline focus-visible:outline-none"
                 >
-                  {isTranslating ? t("translating") : tf("translate_post_as", { lang: LANGUAGE_NAMES[userLang] || "Preferred" })}
+                  {isTranslating
+                    ? t("translating")
+                    : tf("translate_post_as", { lang: LANGUAGE_NAMES[userLang] || "Preferred" })}
                   <span className="ml-1 rounded-full border border-primary/40 px-1 py-px text-[8px] font-semibold text-primary">
                     {t("beta")}
                   </span>
@@ -836,6 +1010,12 @@ function PostCardImpl({
               </div>
             );
           })()}
+        </div>
+      )}
+
+      {music && (
+        <div className="px-3 pb-2">
+          <PostMusicPill music={music} />
         </div>
       )}
 
@@ -847,7 +1027,9 @@ function PostCardImpl({
         }
       />
 
-      {post.media_type !== "video" && postImages(post).length > 0 && <PostGallery urls={postImages(post)} />}
+      {post.media_type !== "video" && postImages(post).length > 0 && (
+        <PostGallery urls={postImages(post)} />
+      )}
       {post.media_type === "video" && post.media_url && !mediaFailed && (
         <div
           className="post-media-frame relative mb-2 max-h-[min(48dvh,390px)] overflow-hidden bg-surface-2"
@@ -864,9 +1046,15 @@ function PostCardImpl({
           {media.viewer}
           {post.media_type === "video" ? (
             externalVideo?.ok ? (
-              <ExternalVideoEmbed sourceUrl={post.media_url} className="aspect-video w-full rounded-xl border border-divider" />
+              <ExternalVideoEmbed
+                sourceUrl={post.media_url}
+                className="aspect-video w-full rounded-xl border border-divider"
+              />
             ) : (
-              <RizzVideoPlayer src={post.media_url} label={`Video by @${post.author?.username ?? "creator"}`} />
+              <RizzVideoPlayer
+                src={post.media_url}
+                label={`Video by @${post.author?.username ?? "creator"}`}
+              />
             )
           ) : (
             <div className="relative w-full overflow-hidden flex items-center justify-center bg-foreground/[0.02]">
@@ -906,12 +1094,6 @@ function PostCardImpl({
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
-      )}
-
-      {music && (
-        <div className="px-3 pb-2">
-          <PostMusicPill music={music} />
         </div>
       )}
 
@@ -990,9 +1172,7 @@ function PostCardImpl({
 
       <ShareToChatSheet open={shareOpen} onOpenChange={setShareOpen} draft={shareDraft} />
 
-      <AnimatePresence>
-        {showComments && <CommentsThread postId={post.id} />}
-      </AnimatePresence>
+      <AnimatePresence>{showComments && <CommentsThread postId={post.id} />}</AnimatePresence>
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="glass-strong border-divider">
@@ -1010,8 +1190,16 @@ function PostCardImpl({
             ))}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
-            <Button onClick={() => reportMut.mutate()} disabled={reportMut.isPending} className="bg-primary text-primary-foreground border-0">Submit report</Button>
+            <Button variant="ghost" onClick={() => setReportOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => reportMut.mutate()}
+              disabled={reportMut.isPending}
+              className="bg-primary text-primary-foreground border-0"
+            >
+              Submit report
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1019,12 +1207,27 @@ function PostCardImpl({
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="glass-strong border-divider">
           <DialogTitle className="font-display">Edit caption</DialogTitle>
-          <DialogDescription>Refine your post. The original media stays the same.</DialogDescription>
-          <Textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 2000))} rows={5} className="bg-transparent border-divider" />
+          <DialogDescription>
+            Refine your post. The original media stays the same.
+          </DialogDescription>
+          <Textarea
+            value={caption}
+            onChange={(e) => setCaption(e.target.value.slice(0, 2000))}
+            rows={5}
+            className="bg-transparent border-divider"
+          />
           <p className="text-[10px] text-muted-foreground text-right">{caption.length}/2000</p>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button onClick={() => editMut.mutate()} disabled={editMut.isPending} className="bg-primary text-primary-foreground border-0">Save</Button>
+            <Button variant="ghost" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => editMut.mutate()}
+              disabled={editMut.isPending}
+              className="bg-primary text-primary-foreground border-0"
+            >
+              Save
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1084,7 +1287,9 @@ function PostCardImpl({
                 <Sparkles
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    superMode && purify.allowed ? "text-[var(--super-violet)]" : "text-muted-foreground",
+                    superMode && purify.allowed
+                      ? "text-[var(--super-violet)]"
+                      : "text-muted-foreground",
                   )}
                 />
                 <span className="truncate">Super reaction</span>
