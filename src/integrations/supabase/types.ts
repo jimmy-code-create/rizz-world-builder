@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      automod_queue: {
+        Row: {
+          author_id: string
+          created_at: string
+          due_at: string
+          post_id: string
+          reason: string
+          rule: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          created_at?: string
+          due_at?: string
+          post_id: string
+          reason: string
+          rule?: string | null
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          due_at?: string
+          post_id?: string
+          reason?: string
+          rule?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automod_queue_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automod_queue_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           animated: boolean
@@ -2230,6 +2273,45 @@ export type Database = {
           },
         ]
       }
+      official_updates: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          published_by: string | null
+          title: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          published_by?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          published_by?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "official_updates_published_by_fkey"
+            columns: ["published_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       paw_transactions: {
         Row: {
           amount: number
@@ -2753,6 +2835,13 @@ export type Database = {
           {
             foreignKeyName: "posts_remix_of_fkey"
             columns: ["remix_of"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_thread_id_fkey"
+            columns: ["thread_id"]
             isOneToOne: false
             referencedRelation: "posts"
             referencedColumns: ["id"]
@@ -5618,6 +5707,10 @@ export type Database = {
       bounty_paw_reward: { Args: Record<PropertyKey, never>; Returns: number }
       bounty_trust_stats: { Args: { _user?: string }; Returns: Json }
       bounty_trust_stats_many: { Args: { _users: string[] }; Returns: Json }
+      broadcast_official_update: {
+        Args: { _body?: string; _kind: string; _title: string; _url?: string }
+        Returns: number
+      }
       buy_cat_item: { Args: { _item: string }; Returns: Json }
       can_join_chat_typing: { Args: { _topic: string }; Returns: boolean }
       can_manage_realm_bots: {
@@ -5785,6 +5878,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      feed_rule_code: { Args: { _reason: string }; Returns: string }
       forum_archive_stale: { Args: { _realm_id?: string }; Returns: number }
       forum_create_post: {
         Args: {
@@ -6050,6 +6144,10 @@ export type Database = {
           status: string
           topic: string
         }[]
+      }
+      process_automod_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       purchase_profile_effect: { Args: { _slug: string }; Returns: Json }
       rate_bot: {
