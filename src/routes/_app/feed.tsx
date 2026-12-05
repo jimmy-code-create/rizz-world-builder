@@ -2,10 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
-import { PostComposer } from "@/components/PostComposer";
+import { ComposerTrigger } from "@/components/post/ComposerTrigger";
+import { openPostComposer } from "@/lib/composer";
 import { PostCard } from "@/components/PostCard";
 import { StoriesStrip } from "@/components/StoriesStrip";
-import { fetchFeed, fetchMyLikes } from "@/lib/posts";
+import { fetchFeed, fetchMyLikes, groupFeedThreads, threadPositions } from "@/lib/posts";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -130,8 +131,10 @@ function FeedPage() {
   }, [qc]);
 
   const posts = feed.data ?? [];
-  const shown = useMemo(() => posts.slice(0, visible), [posts, visible]);
-  const remaining = posts.length - visible;
+  const orderedPosts = useMemo(() => groupFeedThreads(posts), [posts]);
+  const threadFor = useMemo(() => threadPositions(posts), [posts]);
+  const shown = useMemo(() => orderedPosts.slice(0, visible), [orderedPosts, visible]);
+  const remaining = orderedPosts.length - visible;
 
   // Count how many posts have dropped so far today
   const todayCount = useMemo(() => {
@@ -144,12 +147,7 @@ function FeedPage() {
 
   const name = profile?.display_name || profile?.username || "there";
 
-  const focusComposer = () => {
-    const el = document.getElementById("feed-composer");
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const area = el?.querySelector("textarea");
-    area?.focus();
-  };
+  const focusComposer = () => openPostComposer();
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start w-full">
@@ -185,8 +183,8 @@ function FeedPage() {
         </SafeSection>
 
         <SafeSection name="Composer">
-          <div id="feed-composer" data-tour="composer" className="scroll-mt-24">
-            <PostComposer />
+          <div data-tour="composer" className="scroll-mt-24">
+            <ComposerTrigger />
           </div>
         </SafeSection>
 
@@ -224,7 +222,7 @@ function FeedPage() {
         <div>
           {shown.map((p) => (
             <div key={p.id} className="feed-card-slot">
-              <PostCard post={p} liked={likes.data?.has(p.id)} />
+              <PostCard post={p} liked={likes.data?.has(p.id)} thread={threadFor.get(p.id)} />
             </div>
           ))}
         </div>

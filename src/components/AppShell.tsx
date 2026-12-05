@@ -46,7 +46,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import type { ComposerIntent } from "@/lib/composer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
@@ -239,6 +239,8 @@ export function AppShell() {
   const qc = useQueryClient();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [composerOpen, setComposerOpen] = useState(false);
+  const [composerIntent, setComposerIntent] = useState<ComposerIntent>(null);
+  const [composerQuoteId, setComposerQuoteId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
@@ -413,12 +415,28 @@ export function AppShell() {
     else if (!profile.tutorial_seen && path !== "/feed") nav({ to: "/feed" });
   }, [loading, user, profile, profileError, path, nav]);
 
-  // Allow the keyboard shortcut "n" to open the composer
+  // Open the composer from anywhere. A detail carries the tool to start with
+  // and a post to quote; a bare event (keyboard "n") is a blank composer.
   useEffect(() => {
-    const open = () => setComposerOpen(true);
+    const open = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ intent?: ComposerIntent; quoteId?: string | null }>
+      ).detail;
+      setComposerIntent(detail?.intent ?? null);
+      setComposerQuoteId(detail?.quoteId ?? null);
+      setComposerOpen(true);
+    };
     window.addEventListener("rizz:new-post", open);
     return () => window.removeEventListener("rizz:new-post", open);
   }, []);
+
+  const closeComposer = (next: boolean) => {
+    setComposerOpen(next);
+    if (!next) {
+      setComposerIntent(null);
+      setComposerQuoteId(null);
+    }
+  };
 
   const openSearch = () => window.dispatchEvent(new CustomEvent("rizz:command-palette"));
 
@@ -764,21 +782,26 @@ export function AppShell() {
         </nav>
       )}
 
-      <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
-        <DialogContent className="border-divider bg-card max-w-lg">
-          <DialogTitle className="font-display text-xl">{t("create_post")}</DialogTitle>
-          <Suspense fallback={<div className="h-24 rounded-2xl bg-surface-2 animate-pulse" />}>
-            <PostComposer onPosted={() => setComposerOpen(false)} />
-          </Suspense>
-        </DialogContent>
-      </Dialog>
+      <Suspense fallback={null}>
+        <PostComposer
+          open={composerOpen}
+          onOpenChange={closeComposer}
+          quoteId={composerQuoteId}
+          intent={composerIntent}
+          onPosted={() => closeComposer(false)}
+        />
+      </Suspense>
 
       <CreateSheet
         open={createOpen}
         onOpenChange={setCreateOpen}
         onAction={(action: CreateAction) => {
           setCreateOpen(false);
-          if (action === "post") setComposerOpen(true);
+          if (action === "post") {
+            setComposerIntent(null);
+            setComposerQuoteId(null);
+            setComposerOpen(true);
+          }
           else if (action === "story") setStoryOpen(true);
           else if (action === "live") setLiveOpen(true);
           else if (action === "reel") nav({ to: "/reels", search: { compose: "1" } });

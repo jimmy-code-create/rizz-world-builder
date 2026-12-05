@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, Link2, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchPostById } from "@/lib/posts";
+import { fetchPostById, fetchPostThread } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,13 @@ function PostPermalinkPage() {
     enabled: !!comment,
   });
 
+  const thread = useQuery({
+    queryKey: ["post-thread", post.data?.thread_id ?? post.data?.id ?? postId],
+    queryFn: () => fetchPostThread(post.data!),
+    enabled: !!post.data,
+    staleTime: 30_000,
+  });
+
   const goBack = () => {
     // `history.length` is not a perfect test, but a deep link opened in a fresh
     // tab should land on the feed rather than close the tab.
@@ -93,6 +100,8 @@ function PostPermalinkPage() {
   }
 
   const p = post.data;
+  const threadParts = thread.data ?? [];
+  const threadIndex = Math.max(0, threadParts.findIndex((part) => part.id === p.id));
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -104,6 +113,39 @@ function PostPermalinkPage() {
           Post
         </span>
       </div>
+
+      {threadParts.length > 1 && (
+        <nav
+          aria-label="Thread"
+          className="mb-2 flex items-center gap-2 overflow-x-auto rounded-2xl border border-divider bg-card/70 px-3 py-2 [scrollbar-width:none]"
+        >
+          <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">
+            Thread {threadIndex + 1}/{threadParts.length}
+          </span>
+          <span className="flex min-w-0 items-center gap-1">
+            {threadParts.map((part, index) => (
+              <Link
+                key={part.id}
+                to="/p/$postId"
+                params={{ postId: part.id }}
+                replace={part.id === p.id}
+                aria-current={part.id === p.id ? "page" : undefined}
+                className={
+                  part.id === p.id
+                    ? "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+                    : "grid h-7 w-7 shrink-0 place-items-center rounded-full border border-divider text-[11px] font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                }
+              >
+                {index + 1}
+              </Link>
+            ))}
+          </span>
+          <span className="truncate text-[11px] text-muted-foreground/80">
+            {threadParts[threadIndex]?.caption?.trim() || "Part of this thread"}
+          </span>
+        </nav>
+      )}
 
       <PostCard post={p} />
 

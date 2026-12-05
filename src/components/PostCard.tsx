@@ -2,7 +2,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
+import { Heart, MessageCircle, Smile, Share2, Bookmark, MoreHorizontal, Trash2, Flag, Link as LinkIcon, Link2, ExternalLink, Pencil, Copy, EyeOff, VolumeX, Download, Languages, Pin, PinOff, Quote, Ban, Lock, Sparkles, type LucideIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { BadgeRow } from "@/components/BadgeChip";
@@ -40,6 +40,7 @@ import { hapticReaction } from "@/lib/haptics";
 import { toggleBookmark } from "@/lib/bookmarks";
 import { PollBlock } from "@/components/post/PollBlock";
 import { QuoteEmbed } from "@/components/post/QuoteEmbed";
+import { PostMusicPill } from "@/components/post/PostMusicPill";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { GifContent } from "@/components/GifContent";
 import { renderGifSegments } from "@/lib/gif-content";
@@ -58,6 +59,7 @@ import { loadPrefs } from "@/lib/prefs";
 import { PostGallery } from "@/components/post/PostGallery";
 import { postImages } from "@/lib/post-quality";
 import { PostReactionsSheet } from "@/components/reactions/PostReactionsSheet";
+import { parsePostMusic } from "@/lib/post-music";
 
 const REPORT_REASONS = ["Spam", "Harassment", "Nudity", "Hate speech", "Violence", "Other"];
 
@@ -76,7 +78,18 @@ function timeAgo(iso: string) {
   return formatRelativeTime(iso);
 }
 
-function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post: FeedPost; liked?: boolean; saved?: boolean }) {
+function PostCardImpl({
+  post,
+  liked: initialLiked,
+  saved: initialSaved,
+  thread,
+}: {
+  post: FeedPost;
+  liked?: boolean;
+  saved?: boolean;
+  /** Position inside a thread, when this card is part of one. */
+  thread?: { index: number; total: number };
+}) {
   const isPinned = (post as any).is_pinned === true;
   const externalVideo =
     post.media_type === "video" && post.media_url
@@ -426,6 +439,7 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
   const viewerLang = getActiveLanguage();
   const detectedSource = post.caption ? detectSourceLang(post.caption) : null;
   const canTranslate = Boolean(post.caption?.trim() && (!detectedSource || detectedSource !== viewerLang));
+  const music = useMemo(() => parsePostMusic(post.music), [post.music]);
 
   const deleteMut = useMutation({
     mutationFn: () => deletePost(post.id),
@@ -520,8 +534,9 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
     } catch (e: any) { toast.error(e.message); }
   };
   const quoteThis = () => {
-    window.dispatchEvent(new CustomEvent("rizz:quote-post", { detail: { id: post.id } }));
-    window.dispatchEvent(new Event("rizz:new-post"));
+    window.dispatchEvent(
+      new CustomEvent("rizz:new-post", { detail: { intent: null, quoteId: post.id } }),
+    );
   };
   const copyText = () => {
     if (!post.caption) return toast.info("No caption to copy");
@@ -662,6 +677,17 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
                 <Pin className="h-2.5 w-2.5 fill-current" /> Pinned
               </span>
             )}
+            {(thread && thread.total > 1) || post.thread_id ? (
+              <Link
+                to="/p/$postId"
+                params={{ postId: post.thread_id ?? post.id }}
+                onClick={(event) => event.stopPropagation()}
+                className="inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.06] px-1.5 py-px text-[9px] font-semibold text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
+              >
+                <Link2 className="h-2.5 w-2.5" />
+                {thread && thread.total > 1 ? `Thread ${thread.index}/${thread.total}` : "Thread"}
+              </Link>
+            ) : null}
           </p>
         </div>
         {isMobile ? (
@@ -880,6 +906,12 @@ function PostCardImpl({ post, liked: initialLiked, saved: initialSaved }: { post
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+      )}
+
+      {music && (
+        <div className="px-3 pb-2">
+          <PostMusicPill music={music} />
         </div>
       )}
 

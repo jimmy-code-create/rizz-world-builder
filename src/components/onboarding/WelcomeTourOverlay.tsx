@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { getPendingInvitePath, setTourPending } from "@/lib/onboarding";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { openPostComposer } from "@/lib/composer";
 import "./welcome-tour.css";
 
 type Target = string | string[];
@@ -65,13 +66,8 @@ export function WelcomeTourOverlay({
         pose: "point",
         tryAction: {
           label: "Try the composer",
-          run: () => {
-            const input = document.querySelector<HTMLTextAreaElement>(
-              "#feed-composer textarea, [data-tour='composer'] textarea",
-            );
-            input?.focus({ preventScroll: true });
-          },
-          doneLabel: "Cursor is in — type",
+          run: () => openPostComposer(),
+          doneLabel: "Composer is open — type",
         },
       },
       {
