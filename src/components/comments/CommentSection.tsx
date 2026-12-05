@@ -41,12 +41,21 @@ export function CommentSection({
   maxLength = COMMENT_MAX_LENGTH,
   compact = false,
   showToolbar = true,
+  page = false,
+  composerPlaceholder,
   className,
 }: {
   postId: string;
   maxLength?: number;
   compact?: boolean;
   showToolbar?: boolean;
+  /**
+   * The thread is the page: no inner scroll box, and the composer is pinned
+   * to the bottom of the viewport while the post and replies scroll behind it.
+   * Reels, the feed card and the side pane keep the default boxed layout.
+   */
+  page?: boolean;
+  composerPlaceholder?: string;
   className?: string;
 }) {
   const { user } = useAuth();
@@ -239,8 +248,23 @@ export function CommentSection({
     [tree, visible],
   );
 
+  const composer = (
+    <CommentComposer
+      value={body}
+      onChange={setBody}
+      onSend={() => sendMut.mutate()}
+      pending={sendMut.isPending}
+      replyTo={replyTo}
+      onCancelReply={() => setReplyTo(null)}
+      maxLength={maxLength}
+      compact={compact}
+      textareaRef={bodyRef}
+      placeholder={composerPlaceholder}
+    />
+  );
+
   return (
-    <div className={cn("flex min-h-0 flex-col", className)}>
+    <div className={cn("flex flex-col", !page && "min-h-0", className)}>
       {showToolbar && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-divider px-4 py-2.5">
           <p className="truncate text-[12px] font-semibold text-muted-foreground">
@@ -293,9 +317,11 @@ export function CommentSection({
       <div
         className={cn(
           "overscroll-contain",
-          compact
-            ? "max-h-72 overflow-y-auto px-3 py-2"
-            : "min-h-0 flex-1 overflow-y-auto px-4 pb-3",
+          page
+            ? "px-4 pb-2"
+            : compact
+              ? "max-h-72 overflow-y-auto px-3 py-2"
+              : "min-h-0 flex-1 overflow-y-auto px-4 pb-3",
         )}
       >
         {comments.isLoading && (
@@ -364,17 +390,13 @@ export function CommentSection({
         )}
       </div>
 
-      <CommentComposer
-        value={body}
-        onChange={setBody}
-        onSend={() => sendMut.mutate()}
-        pending={sendMut.isPending}
-        replyTo={replyTo}
-        onCancelReply={() => setReplyTo(null)}
-        maxLength={maxLength}
-        compact={compact}
-        textareaRef={bodyRef}
-      />
+      {page ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto w-full max-w-2xl">{composer}</div>
+        </div>
+      ) : (
+        composer
+      )}
 
       <ConfirmDialog
         open={Boolean(pendingDelete)}

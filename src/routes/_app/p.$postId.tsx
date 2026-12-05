@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { RizzCat } from "@/components/RizzCat";
 import { formatRelativeTime } from "@/lib/i18n";
 import { EmojiText } from "@/components/emoji/EmojiText";
+import { UserAvatar } from "@/components/ui/avatar";
+import { formatCount } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/p/$postId")({
   validateSearch: (search: Record<string, unknown>): { comment?: string } => ({
@@ -73,7 +75,7 @@ function PostPermalinkPage() {
 
   if (post.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-2xl space-y-3">
+      <div className="mx-auto w-full max-w-2xl space-y-3 px-3 py-4">
         <div className="glass h-10 w-28 animate-pulse rounded-xl motion-reduce:animate-none" />
         <div className="glass aspect-square animate-pulse rounded-3xl motion-reduce:animate-none" />
         <div className="glass h-24 animate-pulse rounded-3xl motion-reduce:animate-none" />
@@ -83,7 +85,7 @@ function PostPermalinkPage() {
 
   if (post.isError || !post.data) {
     return (
-      <div className="mx-auto w-full max-w-2xl">
+      <div className="mx-auto w-full max-w-2xl px-3 py-4">
         <Button asChild variant="ghost" size="sm" className="mb-3 gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Link to="/feed">
             <ArrowLeft className="h-4 w-4" /> Back to feed
@@ -104,15 +106,38 @@ function PostPermalinkPage() {
   const threadIndex = Math.max(0, threadParts.findIndex((part) => part.id === p.id));
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" onClick={goBack} className="gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Button>
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          Post
-        </span>
-      </div>
+    <div className="flex h-full min-h-0 flex-col bg-background">
+      {/* The thread's own header: back, who wrote it, and how many replies.
+          The content below scrolls under it, the way Threads' thread does. */}
+      <header className="relative z-30 flex shrink-0 items-center gap-2 border-b border-divider bg-background px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)]">
+        <h1 className="sr-only">Thread</h1>
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="Back"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <UserAvatar
+          src={p.author?.avatar_url}
+          fallback={(p.author?.display_name || p.author?.username || "?")
+            .charAt(0)
+            .toUpperCase()}
+          size="sm"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-bold leading-tight">
+            {p.author?.display_name || p.author?.username || "Post"}
+          </p>
+          <p className="truncate text-[12px] text-muted-foreground">
+            Thread · {formatCount(p.comment_count ?? 0)} replies
+          </p>
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-28">
+        <div className="mx-auto w-full max-w-2xl px-3 pb-6 sm:px-4">
 
       {threadParts.length > 1 && (
         <nav
@@ -165,16 +190,19 @@ function PostPermalinkPage() {
         </div>
       )}
 
-      {/* The thread grows with its comments and only becomes a scroller once
-          it would take more than 62dvh. A fixed-height box used to sit here:
-          with one comment it left a screen of empty surface, and because the
-          box was itself a scroller, dragging over it never moved the page. */}
-      <section
-        aria-label="Comments"
-        className="mt-2 flex max-h-[62dvh] flex-col overflow-hidden border-t border-divider"
-      >
-        <CommentSection postId={p.id} className="min-h-0 flex-1" />
+      {/* Replies are the page: they scroll with the post, not inside a
+          fixed-height box, and the composer stays pinned at the bottom. */}
+      <section aria-label="Replies" className="mt-2 border-t border-divider">
+        <CommentSection
+          page
+          postId={p.id}
+          composerPlaceholder={
+            p.author?.username ? `Reply to @${p.author.username}` : undefined
+          }
+        />
       </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -259,7 +259,7 @@ export function AppShell() {
   // which is how someone else can tell "app open but away" from "app closed".
   usePresenceHeartbeat(!!user?.id);
   const isConversation =
-    /^\/(?:_app\/)?(?:dm\/|g\/|c\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
+    /^\/(?:_app\/)?(?:dm\/|g\/|c\/|p\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
   const isReels = path === "/reels" || path === "/_app/reels";
 
   /**
