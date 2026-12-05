@@ -175,7 +175,6 @@ function FeedPage() {
           </div>
         </div>
 
-        <SectionHeading title={t("stories")} tooltip={t("fresh_stories")} />
         <SafeSection name="Stories">
           <div data-tour="stories" className="scroll-mt-24">
             <StoriesStrip />
@@ -191,8 +190,6 @@ function FeedPage() {
         <SafeSection name="Trending tags">
           <TrendingTagsRail />
         </SafeSection>
-
-        <SectionHeading title={t("latest_drops")} tooltip={t("drops_subtitle")} />
 
         {feed.isLoading && (
           <div className="space-y-4">
@@ -266,14 +263,3 @@ function FeedPage() {
   );
 }
 
-/** A quiet section divider: a label, a tooltip, and a hairline that runs to the edge (12px above and below). */
-function SectionHeading({ title, tooltip }: { title: string; tooltip?: string }) {
-  return (
-    <div className="my-3 flex items-center gap-2" title={tooltip}>
-      <h2 className="shrink-0 font-display text-xs font-semibold text-muted-foreground">
-        {title}
-      </h2>
-      <span aria-hidden className="h-px flex-1 bg-border/60" />
-    </div>
-  );
-}

@@ -46,7 +46,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { ComposerIntent } from "@/lib/composer";
+import type { ComposerIntent, ComposerOpenDetail, ComposerOrigin } from "@/lib/composer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
@@ -241,6 +241,7 @@ export function AppShell() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerIntent, setComposerIntent] = useState<ComposerIntent>(null);
   const [composerQuoteId, setComposerQuoteId] = useState<string | null>(null);
+  const [composerOrigin, setComposerOrigin] = useState<ComposerOrigin | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
@@ -419,11 +420,10 @@ export function AppShell() {
   // and a post to quote; a bare event (keyboard "n") is a blank composer.
   useEffect(() => {
     const open = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{ intent?: ComposerIntent; quoteId?: string | null }>
-      ).detail;
+      const detail = (event as CustomEvent<Partial<ComposerOpenDetail>>).detail;
       setComposerIntent(detail?.intent ?? null);
       setComposerQuoteId(detail?.quoteId ?? null);
+      setComposerOrigin(detail?.origin ?? null);
       setComposerOpen(true);
     };
     window.addEventListener("rizz:new-post", open);
@@ -435,6 +435,7 @@ export function AppShell() {
     if (!next) {
       setComposerIntent(null);
       setComposerQuoteId(null);
+      setComposerOrigin(null);
     }
   };
 
@@ -788,6 +789,7 @@ export function AppShell() {
           onOpenChange={closeComposer}
           quoteId={composerQuoteId}
           intent={composerIntent}
+          origin={composerOrigin}
           onPosted={() => closeComposer(false)}
         />
       </Suspense>
@@ -800,6 +802,7 @@ export function AppShell() {
           if (action === "post") {
             setComposerIntent(null);
             setComposerQuoteId(null);
+            setComposerOrigin(null);
             setComposerOpen(true);
           }
           else if (action === "story") setStoryOpen(true);

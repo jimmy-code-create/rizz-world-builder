@@ -3313,6 +3313,61 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
     animation: none;
   }
 }
+/*
+ * The feed row is the composer's origin: when the composer is opened from it,
+ * the panel does not slide. Its avatar and identity block carry the motion
+ * instead (see the FLIP in PostComposer), so nothing else moves.
+ */
+.post-composer-panel.composer-from-feed[data-state="closed"] {
+  animation: none;
+}
+/* Veil the feed to black while the row's face and text fly into the header. */
+@keyframes composer-veil-in {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--background);
+  }
+}
+.post-composer-panel.composer-from-feed[data-state="open"] {
+  animation: composer-veil-in 300ms ease-out both;
+}
+@keyframes composer-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.post-composer-overlay {
+  animation: composer-overlay-in 300ms ease-out both;
+}
+/* The typed prompt's caret: a soft two-step blink, never a fade. */
+@keyframes composer-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+.composer-caret {
+  animation: composer-caret-blink 1.1s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-composer-overlay,
+  .post-composer-panel.composer-from-feed[data-state="open"] {
+    animation: none;
+  }
+  .composer-caret {
+    animation: none;
+    opacity: 1;
+  }
+}
 /* A feed card is an ink surface in every mode: its background is the fixed
    --brand-ink-2 above, so it can't inherit the page's text palette. In Paper
    mode --foreground flips to ink and the display name and caption used to

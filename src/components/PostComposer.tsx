@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
@@ -37,7 +45,7 @@ import { toast } from "@/lib/toast";
 import { tf, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { CloseButton } from "@/components/ui/close-button";
-import type { ComposerIntent } from "@/lib/composer";
+import type { ComposerIntent, ComposerOrigin } from "@/lib/composer";
 
 type AttachedImage = { id: string; file: File; preview: string };
 
@@ -91,6 +99,57 @@ function durationLabel(hours: number): string {
   return DURATIONS.find((option) => option.hours === hours)?.label ?? "1d";
 }
 
+function wantsReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** The transform that makes an element look like it is sitting on `from`. */
+function flipKeyframe(from: ComposerOrigin["avatar"], rect: DOMRect): string {
+  const scaleX = from.width / Math.max(1, rect.width);
+  const scaleY = from.height / Math.max(1, rect.height);
+  return `translate(${from.left - rect.left}px, ${from.top - rect.top}px) scale(${scaleX}, ${scaleY})`;
+}
+
+/**
+ * Shared-element FLIP between the feed row and the composer header.
+ *
+ * `in` starts on the row's box and lands on the header's own layout; `out`
+ * plays that backwards and holds the last frame until the dialog unmounts.
+ */
+function runFlip(
+  element: HTMLElement | null,
+  from: ComposerOrigin["avatar"] | undefined,
+  direction: "in" | "out",
+  onFinish?: () => void,
+): Animation | null {
+  if (!element || !from) {
+    onFinish?.();
+    return null;
+  }
+  const rect = element.getBoundingClientRect();
+  if (!rect.width || !rect.height) {
+    onFinish?.();
+    return null;
+  }
+  element.style.transformOrigin = "top left";
+  const atFeed = flipKeyframe(from, rect);
+  const frames =
+    direction === "in"
+      ? [{ transform: atFeed }, { transform: "none" }]
+      : [{ transform: "none" }, { transform: atFeed }];
+  const animation = element.animate(frames, {
+    duration: 320,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    fill: direction === "out" ? "forwards" : "none",
+  });
+  if (onFinish) animation.onfinish = () => onFinish();
+  return animation;
+}
+
 /**
  * The post composer, full screen.
  *
@@ -104,12 +163,15 @@ export function PostComposer({
   onOpenChange,
   quoteId: requestedQuoteId = null,
   intent = null,
+  origin = null,
   onPosted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   quoteId?: string | null;
   intent?: ComposerIntent;
+  /** The feed row the composer was opened from, for the shared-element move. */
+  origin?: ComposerOrigin | null;
   onPosted?: () => void;
 }) {
   const { user, profile } = useAuth();
@@ -152,6 +214,9 @@ export function PostComposer({
   const intentHandled = useRef(false);
   const published = useRef(false);
   const previewAudio = useRef<HTMLAudioElement | null>(null);
+  const headerAvatarRef = useRef<HTMLSpanElement | null>(null);
+  const headerIdentityRef = useRef<HTMLDivElement | null>(null);
+  const closingWithFlip = useRef(false);
 
   partsRef.current = parts;
 
@@ -293,14 +358,50 @@ export function PostComposer({
     }
     persistNow();
     setProgress(null);
-    onOpenChange(false);
+    closeWithFlip(() => onOpenChange(false));
+  }
+
+  /**
+   * Plays the row's motion backwards before the dialog leaves. The dialog stays
+   * open while the avatar and identity travel, so the panel cannot slide away
+   * underneath them.
+   */
+  function closeWithFlip(done: () => void) {
+    if (closingWithFlip.current) return;
+    const avatar = headerAvatarRef.current;
+    const identity = headerIdentityRef.current;
+    if (!origin || !avatar || wantsReducedMotion()) {
+      done();
+      return;
+    }
+    closingWithFlip.current = true;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      done();
+      window.setTimeout(() => {
+        closingWithFlip.current = false;
+      }, 60);
+    };
+    // A backgrounded tab that never paints the end still closes.
+    const guard = window.setTimeout(finish, 380);
+    const animation = runFlip(avatar, origin.avatar, "out", () => {
+      window.clearTimeout(guard);
+      finish();
+    });
+    runFlip(identity, origin.text, "out");
+    if (!animation) {
+      window.clearTimeout(guard);
+      finish();
+    }
   }
 
   function saveDraftAndClose() {
     persistNow();
     setCloseSheetOpen(false);
     setProgress(null);
-    onOpenChange(false);
+    closeWithFlip(() => onOpenChange(false));
   }
 
   function discardDraftAndClose() {
@@ -313,7 +414,7 @@ export function PostComposer({
     setActivePartId(null);
     setProgress(null);
     setSavedAt(null);
-    onOpenChange(false);
+    closeWithFlip(() => onOpenChange(false));
   }
 
   function handleOpenChange(next: boolean) {
@@ -437,6 +538,29 @@ export function PostComposer({
     const id = window.setTimeout(() => setSavedAt(null), 1000);
     return () => window.clearTimeout(id);
   }, [savedAt]);
+
+  // Shared-element open: the feed row's avatar and text fly into the header.
+  useLayoutEffect(() => {
+    if (!open || !origin || wantsReducedMotion()) return;
+    const animations = [
+      runFlip(headerAvatarRef.current, origin.avatar, "in"),
+      runFlip(headerIdentityRef.current, origin.text, "in"),
+    ].filter((animation): animation is Animation => Boolean(animation));
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [open, origin]);
+
+  // The keyboard comes up once the motion has landed, not during it. A tool
+  // intent owns its own focus (a poll question, a photo picker), so it is left
+  // alone.
+  useEffect(() => {
+    if (!open || intent) return;
+    const delay = origin && !wantsReducedMotion() ? 330 : 60;
+    const timer = window.setTimeout(() => {
+      const first = partsRef.current[0];
+      if (first) inputRefs.current.get(first.id)?.focus();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [open, origin, intent]);
 
   // Keep the composer above the on-screen keyboard. visualViewport is the only
   // measurement that shrinks on iOS; dvh is the fallback everywhere else.
@@ -658,9 +782,10 @@ export function PostComposer({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[90] bg-overlay/80" />
+        <DialogPrimitive.Overlay className="post-composer-overlay fixed inset-0 z-[90] bg-overlay/90" />
         <DialogPrimitive.Content
           aria-busy={publishing}
+          onOpenAutoFocus={(event) => event.preventDefault()}
           style={
             viewport ? { height: viewport.height, top: viewport.top, bottom: "auto" } : undefined
           }
@@ -678,7 +803,10 @@ export function PostComposer({
             event.preventDefault();
             if (!publishing) addImages(Array.from(event.dataTransfer.files));
           }}
-          className="post-composer-panel fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground outline-none"
+          className={cn(
+            "post-composer-panel fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col overflow-hidden bg-background text-foreground outline-none",
+            origin && "composer-from-feed",
+          )}
         >
           <header className="relative flex shrink-0 items-center justify-between px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)]">
             <CloseButton
@@ -729,18 +857,16 @@ export function PostComposer({
               />
 
               <div className="flex gap-3">
-                <UserAvatar
-                  src={profile?.avatar_url}
-                  fallback={initial}
-                  size="md"
-                  className="mt-0.5 shrink-0"
-                />
+                <span ref={headerAvatarRef} className="mt-0.5 inline-flex shrink-0">
+                  <UserAvatar src={profile?.avatar_url} fallback={initial} size="md" />
+                </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-bold leading-tight">
-                    @{profile?.username || "you"}
-                  </p>
-                  <button
+                  <div ref={headerIdentityRef} className="min-w-0">
+                    <p className="truncate text-[15px] font-bold leading-tight">
+                      @{profile?.username || "you"}
+                    </p>
+                    <button
                     type="button"
                     disabled={publishing}
                     onClick={() => {
@@ -758,8 +884,9 @@ export function PostComposer({
                     ) : (
                       <Globe aria-hidden className="h-3.5 w-3.5" strokeWidth={1.75} />
                     )}
-                    {visibility === "close_friends" ? t("audience_close") : t("audience_everyone")}
-                  </button>
+                      {visibility === "close_friends" ? t("audience_close") : t("audience_everyone")}
+                    </button>
+                  </div>
 
                   <div className="mt-1">
                     {parts.map((part, index) => {
@@ -800,7 +927,9 @@ export function PostComposer({
                               maxLength={2000}
                               enterKeyHint="enter"
                               ariaLabel={index === 0 ? "Post text" : `Post text ${index + 1}`}
-                              placeholder={index === 0 ? "What's new?" : "Continue the post…"}
+                              placeholder={
+                                index === 0 ? "Drop something hot..." : "Continue the post…"
+                              }
                               style={{ caretColor: "var(--primary)" }}
                               className={cn(
                                 "min-h-[88px] whitespace-pre-wrap break-words border-0 bg-transparent px-0 py-0 text-[20px] leading-[1.35] outline-none ring-0 focus-visible:ring-0",
@@ -1084,7 +1213,7 @@ export function PostComposer({
                           ? `Pause ${music.title}`
                           : `Preview ${music.title}`
                       }
-                      className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-surface-2 text-primary"
+                      className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-surface-2 text-foreground"
                     >
                       {music.artworkUrl ? (
                         <img
@@ -1122,7 +1251,7 @@ export function PostComposer({
                       aria-label={`Attach ${music.title}`}
                       className={cn(
                         "grid h-11 w-11 shrink-0 place-items-center rounded-full",
-                        selected ? "text-primary" : "text-muted-foreground",
+                        selected ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {selected ? (
@@ -1164,7 +1293,7 @@ export function PostComposer({
           {publishing && (
             <div className="absolute inset-0 z-[130] grid place-items-center bg-background/70">
               <div className="flex items-center gap-2 rounded-full bg-surface-2 px-4 py-2.5 text-sm font-semibold">
-                <Loader2 aria-hidden className="h-4 w-4 animate-spin text-primary" />
+                <Loader2 aria-hidden className="h-4 w-4 animate-spin text-muted-foreground" />
                 {progress?.stage === "uploading" ? "Uploading photos…" : "Posting…"}
               </div>
             </div>
@@ -1197,7 +1326,7 @@ function ComposerIcon({
       aria-pressed={active}
       className={cn(
         "grid h-11 w-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-35",
-        active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+        active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
@@ -1291,7 +1420,7 @@ function ComposerSheetRow({
         <span
           className={cn(
             "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2",
-            danger ? "text-danger" : selected ? "text-primary" : "text-muted-foreground",
+            danger ? "text-danger" : selected ? "text-foreground" : "text-muted-foreground",
           )}
         >
           {icon}
@@ -1303,7 +1432,7 @@ function ComposerSheetRow({
           <span className="block truncate text-[12px] text-muted-foreground">{description}</span>
         )}
       </span>
-      {selected && <Check aria-hidden className="h-5 w-5 shrink-0 text-primary" />}
+      {selected && <Check aria-hidden className="h-5 w-5 shrink-0 text-foreground" />}
     </button>
   );
 }
@@ -1360,7 +1489,7 @@ function ComposerPoll({
               aria-label={`Poll option ${index + 1}`}
               maxLength={80}
               disabled={disabled}
-              className="min-h-11 min-w-0 flex-1 rounded-full border border-divider bg-transparent px-4 text-[15px] outline-none placeholder:text-muted-foreground focus:border-primary disabled:opacity-40"
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-divider bg-transparent px-4 text-[15px] outline-none placeholder:text-muted-foreground focus:border-divider disabled:opacity-40"
             />
             {poll.options.length > 2 && (
               <ComposerIcon
@@ -1436,7 +1565,7 @@ function CharacterRing({ progress, remaining }: { progress: number; remaining: n
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - Math.min(1, Math.max(0, progress)))}
-          className={warning ? "text-danger" : "text-primary"}
+          className={warning ? "text-danger" : "text-foreground"}
         />
       </svg>
       <span
