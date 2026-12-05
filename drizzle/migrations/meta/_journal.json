@@ -36,6 +36,13 @@
       "when": 1796343901154,
       "tag": "0004_feed_quality_and_photo_galleries",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796429269763,
+      "tag": "0005_migration",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import type { PostMusic } from "@/lib/post-music";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Badge } from "@/lib/badges";
@@ -26,6 +27,8 @@ export type FeedPost = {
   remix_of?: string | null;
   edited_at?: string | null;
   has_poll?: boolean;
+  music?: unknown;
+  location?: string | null;
   author: {
     username: string;
     display_name: string | null;
@@ -37,9 +40,9 @@ export type FeedPost = {
 };
 
 const FEED_COLS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, like_count, comment_count, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, music, location, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 const FEED_COLS_WITHOUT_COUNTS =
-  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
+  "id, author_id, caption, media_url, media_urls, moderation_status, moderation_reason, media_type, reaction_count, created_at, visibility, quote_post_id, remix_of, edited_at, music, location, author:profiles!posts_author_id_fkey(username, display_name, avatar_url, accent_color)";
 
 function isMissingCountColumn(error: { message?: string } | null) {
   const message = (error?.message ?? "").toLowerCase();
@@ -192,6 +195,8 @@ export async function createPost(input: {
   visibility?: "public" | "close_friends";
   quotePostId?: string | null;
   remixOf?: string | null;
+  music?: PostMusic | null;
+  location?: string | null;
   onProgress?: (stage: "uploading" | "saving") => void;
 }) {
   const files = input.files ?? (input.file ? [input.file] : []);
@@ -271,6 +276,8 @@ export async function createPost(input: {
       visibility: input.visibility ?? "public",
       quote_post_id: input.quotePostId ?? null,
       remix_of: input.remixOf ?? null,
+      music: (input.music ?? null) as any,
+      location: input.location?.trim().slice(0, 80) || null,
     })
     .select()
     .single();

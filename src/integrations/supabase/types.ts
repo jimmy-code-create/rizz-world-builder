@@ -2750,12 +2750,14 @@ export type Database = {
           id: string
           is_pinned: boolean
           like_count: number
+          location: string | null
           media_type: string | null
           media_url: string | null
           media_urls: string[]
           moderation_reason: string | null
           moderation_rule: string | null
           moderation_status: string
+          music: Json | null
           pinned_at: string | null
           quote_post_id: string | null
           reaction_count: number
@@ -2776,12 +2778,14 @@ export type Database = {
           id?: string
           is_pinned?: boolean
           like_count?: number
+          location?: string | null
           media_type?: string | null
           media_url?: string | null
           media_urls?: string[]
           moderation_reason?: string | null
           moderation_rule?: string | null
           moderation_status?: string
+          music?: Json | null
           pinned_at?: string | null
           quote_post_id?: string | null
           reaction_count?: number
@@ -2801,12 +2805,14 @@ export type Database = {
           id?: string
           is_pinned?: boolean
           like_count?: number
+          location?: string | null
           media_type?: string | null
           media_url?: string | null
           media_urls?: string[]
           moderation_reason?: string | null
           moderation_rule?: string | null
           moderation_status?: string
+          music?: Json | null
           pinned_at?: string | null
           quote_post_id?: string | null
           reaction_count?: number
