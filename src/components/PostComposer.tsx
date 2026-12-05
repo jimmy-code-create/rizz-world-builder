@@ -290,8 +290,10 @@ export function PostComposer({
       setDurationPartId(null);
       setProgress(null);
       setSavedAt(null);
-      onOpenChange(false);
-      onPosted?.();
+      closeWithFlip(() => {
+        onOpenChange(false);
+        onPosted?.();
+      });
       qc.invalidateQueries({ queryKey: ["feed"] });
       qc.invalidateQueries({ queryKey: ["user-posts"] });
       qc.invalidateQueries({ queryKey: ["notifications"] });
