@@ -16,15 +16,18 @@ import {
  * while you swipe it back, and springs back if the gesture was a false alarm.
  *
  * When the screen has a `underlay` — the list it was opened from — that list is
- * not hidden behind a flat page: it shifts left and dims as the chat arrives, so
- * the chat reads as a layer pushed over the list rather than a new blank page.
+ * not hidden behind a flat page: it shifts left as the chat arrives, so the
+ * chat reads as a layer pushed over the list rather than a new blank page.
  * Swiping back drives the same values in reverse, so the list slides home under
- * your finger.
+ * your finger. No dim is drawn over the list: the push alone marks the layer.
  *
  * Only touch gestures are intercepted. Vertical scrolling, text selection and
  * anything marked `data-chat-slide-ignore` (inputs, carousels, message
- * actions) keep their own gestures. With reduced motion the screen fades and
- * the list simply dims.
+ * actions) keep their own gestures. With reduced motion the screen fades.
+ *
+ * A chat with nothing underneath leaves straight away instead of sliding out
+ * over the black shell: the next screen paints as soon as the back arrow is
+ * tapped, so no black frame flashes between the two.
  */
 
 const ChatSlideContext = createContext<(() => void) | null>(null);
@@ -65,8 +68,6 @@ const CLOSE_VELOCITY = 0.4;
 const CLOSE_FRACTION = 0.35;
 /** How far the list behind travels, as a share of its own width. */
 const UNDERLAY_SHIFT = 22;
-/** The dimming the list sits under once the chat is fully open. */
-const UNDERLAY_DIM = 0.45;
 
 function prefersReducedMotion() {
   return (
@@ -106,7 +107,6 @@ export function ChatSlideScreen({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const underlayRef = useRef<HTMLDivElement>(null);
-  const scrimRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
   const exitRef = useRef(onExit);
   exitRef.current = onExit;
@@ -116,18 +116,11 @@ export function ChatSlideScreen({
   /** Put the list at `t` (0 = rest, 1 = fully pushed back) with an optional ease. */
   const placeUnderlay = useCallback((t: number, animate: boolean) => {
     const list = underlayRef.current;
-    const scrim = scrimRef.current;
-    if (list) {
-      // Desktop has no sideways push, and reduced motion keeps the list still:
-      // only the dim marks the layer in both cases.
-      const travel = prefersReducedMotion() || !isPhoneLayout() ? 0 : -UNDERLAY_SHIFT * t;
-      list.style.transition = animate ? `transform ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none";
-      list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
-    }
-    if (scrim) {
-      scrim.style.transition = animate ? `opacity ${OPEN_MS}ms ease-out` : "none";
-      scrim.style.opacity = String(UNDERLAY_DIM * t);
-    }
+    if (!list) return;
+    // Desktop has no sideways push, and reduced motion keeps the list still.
+    const travel = prefersReducedMotion() || !isPhoneLayout() ? 0 : -UNDERLAY_SHIFT * t;
+    list.style.transition = animate ? `transform ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none";
+    list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
   }, []);
 
   const close = useCallback(() => {
@@ -135,6 +128,13 @@ export function ChatSlideScreen({
     closingRef.current = true;
     const panel = panelRef.current;
     const done = () => exitRef.current();
+
+    // Nothing is mounted behind this screen, so a slide-out would only show the
+    // black shell for 240ms. Close at once and let the next page paint.
+    if (!underlayRef.current) {
+      done();
+      return;
+    }
 
     // Reduced motion and desktop: a plain fade, no travel.
     if (!panel || prefersReducedMotion() || !isPhoneLayout()) {
@@ -335,11 +335,6 @@ export function ChatSlideScreen({
             {underlay}
           </div>
         ) : null}
-        <div
-          ref={scrimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5] bg-overlay opacity-0 md:hidden"
-        />
         <div
           ref={panelRef}
           className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background will-change-transform md:relative md:h-full md:w-full"
