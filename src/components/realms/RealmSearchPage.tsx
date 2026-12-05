@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -109,6 +110,15 @@ export function RealmSearchPage({
 }) {
   const [term, setTerm] = useState("");
   const [tab, setTab] = useState<TabKey>("messages");
+  // The chat panel is a transformed layer, which traps `position: fixed` and
+  // its stacking context: the composer could paint over the search page and
+  // the page started below the composer. Portal it to the body so it is a
+  // real full-screen screen, above the channel.
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -223,7 +233,7 @@ export function RealmSearchPage({
     [pins, needle],
   );
 
-  return (
+  const page = (
     <div
       role="dialog"
       aria-modal="true"
@@ -554,6 +564,8 @@ export function RealmSearchPage({
       </div>
     </div>
   );
+
+  return portalTarget ? createPortal(page, portalTarget) : page;
 }
 
 function EmptyTab({ icon: Icon, text }: { icon: typeof Users; text: string }) {
