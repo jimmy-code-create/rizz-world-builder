@@ -190,11 +190,15 @@ export function ChatSlideScreen({
       panel.style.transform = "translate3d(0, 0, 0)";
       // The keyframe is what makes the arrival read as a push; without it the
       // first frame paints at 0 and jumps to the right.
-      panel.style.animation = prefersReducedMotion()
-        ? "chat-slide-fade-in 160ms ease-out both"
-        : isPhoneLayout()
-          ? `chat-slide-in ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1) both`
-          : "none";
+      // With nothing underneath, sliding in would sweep a black band across
+      // the screen before the chat settles. Those chats simply appear at rest.
+      panel.style.animation = !underlayRef.current
+        ? "none"
+        : prefersReducedMotion()
+          ? "chat-slide-fade-in 160ms ease-out both"
+          : isPhoneLayout()
+            ? `chat-slide-in ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1) both`
+            : "none";
     }
     placeUnderlay(1, true);
   }, [open, placeUnderlay]);

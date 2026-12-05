@@ -566,16 +566,19 @@ function DMsPage() {
               See all ({filteredGroups.length})
             </button>
           </div>
-          <div className="no-scrollbar -mx-4 flex items-center gap-3 overflow-x-auto px-4 pb-1">
+          {/* A grid, not a scrolling rail: half a circle at the screen edge
+              read as broken. Every group circle fits whole, and See all opens
+              the full Groups tab. */}
+          <div className="grid grid-cols-5 gap-x-2 gap-y-3 pb-1 sm:grid-cols-6 md:grid-cols-8">
             <button
               type="button"
               onClick={() => setGroupSheetOpen(true)}
-              className="flex flex-col items-center gap-1.5 shrink-0 group"
+              className="group flex min-w-0 flex-col items-center gap-1.5"
             >
-              <div className="h-12 w-12 rounded-2xl border border-dashed border-divider bg-card group-hover:border-primary/50 group-hover:bg-surface-2 flex items-center justify-center transition-colors">
+              <div className="h-12 w-12 rounded-full border border-dashed border-divider bg-card group-hover:border-primary/50 group-hover:bg-surface-2 flex items-center justify-center transition-colors">
                 <Plus className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
               </div>
-              <span className="text-[11px] font-medium text-muted-foreground truncate max-w-16">
+              <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
                 New
               </span>
             </button>
@@ -584,7 +587,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="flex flex-col items-center gap-1.5 shrink-0 group"
+                className="group flex min-w-0 flex-col items-center gap-1.5"
               >
                 <div className="relative">
                   <span className="block rounded-full p-[2px] ring-1 ring-border transition-colors group-hover:ring-primary/40">
@@ -596,7 +599,7 @@ function DMsPage() {
                     {g.member_count}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-foreground truncate max-w-16 text-center">
+                <span className="w-full truncate text-center text-[11px] font-medium text-foreground">
                   {g.name}
                 </span>
               </button>
