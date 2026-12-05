@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
-import { CornerDownRight, Loader2, Send, X } from "lucide-react";
+import { ArrowUp, CornerDownRight, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -62,14 +62,14 @@ export function CommentComposer({
   return (
     <div
       className={cn(
-        "shrink-0 border-t border-divider bg-surface",
-        compact ? "px-3 py-2" : "p-3",
+        "shrink-0 border-t border-divider bg-background",
+        compact ? "px-3 py-2" : "px-3 pb-3 pt-2.5",
       )}
     >
       {replyTo && (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-primary/20 bg-primary/[0.07] px-2 py-1.5 text-[11px] text-muted-foreground">
+        <div className="mb-1.5 flex items-center justify-between gap-2 px-1 text-[12px] text-muted-foreground">
           <span className="flex min-w-0 items-center gap-1.5">
-            <CornerDownRight className="h-3 w-3 shrink-0 text-primary" />
+            <CornerDownRight className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">
               Replying to <span className="font-semibold text-foreground">@{replyTo.username}</span>
             </span>
@@ -78,7 +78,7 @@ export function CommentComposer({
             type="button"
             onClick={onCancelReply}
             aria-label="Cancel reply"
-            className="grid h-5 w-5 shrink-0 place-items-center rounded transition-colors hover:bg-foreground/10 hover:text-foreground"
+            className="grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors hover:bg-foreground/10 hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -88,14 +88,15 @@ export function CommentComposer({
       {signedIn ? (
         <>
           <div className="flex items-end gap-2">
-            <GifPicker
-              triggerClassName={compact ? "h-9 w-9" : "h-10 w-10"}
-              onSelect={(marker) =>
-                onChange(`${value}${value ? " " : ""}${marker}`.slice(0, maxLength))
-              }
-            />
-            <div className="flex min-w-0 flex-1 items-end gap-1 rounded-xl border border-divider bg-transparent pl-1.5 pr-1">
-              <Avatar className="my-1.5 h-6 w-6 shrink-0 ring-1 ring-border">
+            {/* Threads' composer: one soft pill with the face, the field and the
+                picker inside, and a round send beside it. */}
+            <div
+              className={cn(
+                "flex min-w-0 flex-1 items-end rounded-[24px] bg-foreground/[0.06] pl-1.5 pr-1 transition-colors focus-within:bg-foreground/[0.09]",
+                compact ? "py-0.5" : "py-1",
+              )}
+            >
+              <Avatar className={cn("my-1 shrink-0", compact ? "h-7 w-7" : "h-8 w-8")}>
                 <AvatarImage src={avatarSrc} alt="" />
                 <AvatarFallback className="bg-primary/20 text-[10px] font-bold text-primary">
                   {avatarLetter}
@@ -118,9 +119,15 @@ export function CommentComposer({
                 }
                 aria-label={replyTo ? `Reply to ${replyTo.username}` : "Write a comment"}
                 className={cn(
-                  "min-h-9 flex-1 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0",
-                  compact ? "text-[13px]" : "text-sm",
+                  "min-h-8 flex-1 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0",
+                  compact ? "text-[13px]" : "text-[14px]",
                 )}
+              />
+              <GifPicker
+                triggerClassName={compact ? "h-9 w-9" : "h-10 w-10"}
+                onSelect={(marker) =>
+                  onChange(`${value}${value ? " " : ""}${marker}`.slice(0, maxLength))
+                }
               />
             </div>
             <Button
@@ -129,7 +136,7 @@ export function CommentComposer({
               disabled={!value.trim() || pending}
               onClick={onSend}
               className={cn(
-                "shrink-0 border-0 bg-primary text-primary-foreground shadow-md",
+                "shrink-0 rounded-full border-0 bg-primary text-primary-foreground shadow-md",
                 compact ? "h-9 w-9" : "h-10 w-10",
               )}
               aria-label="Send comment"
@@ -137,7 +144,7 @@ export function CommentComposer({
               {pending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Send className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+                <ArrowUp className={compact ? "h-4 w-4" : "h-[18px] w-[18px]"} strokeWidth={2.4} />
               )}
             </Button>
           </div>

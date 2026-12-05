@@ -1,5 +1,14 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, CornerDownRight, Plus, SmilePlus, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  CornerDownRight,
+  Heart,
+  MessageCircle,
+  Plus,
+  SmilePlus,
+  Trash2,
+} from "lucide-react";
 import { MORE_REACTIONS, QUICK_REACTIONS, type ReactionGroup } from "@/lib/reactions";
 import { MAX_COMMENT_INDENT_DEPTH, type CommentTree } from "@/lib/comment-tree";
 import {
@@ -170,60 +179,48 @@ const CommentNodeView = memo(function CommentNodeView({
     <div data-comment-id={comment.id}>
       <div
         className={cn(
-          "-mx-1 flex gap-2 rounded-xl px-1 transition-colors",
-          compact ? "py-1.5" : "py-2",
-          replyingTo === comment.id && "bg-primary/[0.07] ring-1 ring-primary/25",
+          "flex gap-3 px-1 transition-colors",
+          compact ? "py-2" : "py-3",
+          replyingTo === comment.id && "rounded-2xl bg-primary/[0.06]",
         )}
       >
-        {!deleted && (
-          <button
-            type="button"
-            onClick={() => onVote(comment.id)}
-            aria-pressed={voted}
-            data-comment-vote
-            aria-label={voted ? "Remove your vote" : "Upvote this comment"}
-            className={cn(
-              "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border font-bold transition",
-              compact ? "h-8 w-7 text-[10px]" : "h-9 w-8 text-[11px]",
-              voted
-                ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-divider bg-foreground/[0.03] text-muted-foreground hover:border-divider hover:text-foreground",
-            )}
-          >
-            <ChevronUp className={cn("motion-icon", compact ? "h-3 w-3" : "h-3.5 w-3.5")} />
-            <span className="leading-none tabular-nums">{formatCount(voteCount)}</span>
-          </button>
-        )}
+        {/* Threads row: a big avatar in its own column, then the name, body and
+            icon actions all starting to its right. */}
+        <div className="flex shrink-0 flex-col items-center">
+          {deleted ? (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid place-items-center rounded-full border border-dashed border-divider text-[10px] text-muted-foreground",
+                compact ? "h-[30px] w-[30px]" : "h-9 w-9",
+              )}
+            >
+              ×
+            </span>
+          ) : (
+            <InteractiveAvatar
+              src={author?.avatar_url}
+              fallback={name.charAt(0).toUpperCase()}
+              size={compact ? 30 : 36}
+              userId={comment.author_id}
+              username={author?.username}
+            />
+          )}
+        </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             {deleted ? (
-              <span
-                aria-hidden="true"
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-divider text-[10px] text-muted-foreground"
-              >
-                ×
-              </span>
-            ) : (
-              <InteractiveAvatar
-                src={author?.avatar_url}
-                fallback={name.charAt(0).toUpperCase()}
-                size={compact ? 22 : 24}
-                userId={comment.author_id}
-                username={author?.username}
-              />
-            )}
-            {deleted ? (
-              <span className="text-xs italic text-muted-foreground">deleted</span>
+              <span className="text-[13px] italic text-muted-foreground">deleted</span>
             ) : (
               <ProfilePreviewTrigger
                 username={author?.username ?? null}
-                className="min-w-0 max-w-[12rem] truncate text-xs font-semibold"
+                className="min-w-0 max-w-[12rem] truncate text-[13px] font-semibold"
               >
                 {name}
               </ProfilePreviewTrigger>
             )}
-            <span className="shrink-0 text-[11px] text-muted-foreground">
+            <span className="shrink-0 text-[12px] text-muted-foreground">
               {timeAgo(comment.created_at)}
             </span>
           </div>
@@ -236,14 +233,14 @@ const CommentNodeView = memo(function CommentNodeView({
           )}
 
           {deleted ? (
-            <p className="mt-1 text-sm italic text-muted-foreground/80">
+            <p className="mt-0.5 text-[14px] italic text-muted-foreground/80">
               This comment was deleted.
             </p>
           ) : (
             <p
               className={cn(
-                "mt-1 whitespace-pre-wrap break-words leading-snug",
-                compact ? "text-[13px]" : "text-sm",
+                "mt-0.5 whitespace-pre-wrap break-words leading-[1.45]",
+                compact ? "text-[13px]" : "text-[14px]",
                 emojiTextClass(comment.body, "comment"),
               )}
             >
@@ -284,15 +281,40 @@ const CommentNodeView = memo(function CommentNodeView({
           )}
 
           {!deleted && (
-            <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+            <div className={cn("mt-1 flex flex-wrap items-center text-muted-foreground", compact ? "gap-3.5" : "gap-4")}>
+              <button
+                type="button"
+                onClick={() => onVote(comment.id)}
+                aria-pressed={voted}
+                data-comment-vote
+                aria-label={voted ? "Remove your like" : "Like this comment"}
+                className={cn(
+                  "flex h-8 items-center gap-1 rounded-full text-[12px] transition-colors hover:text-foreground",
+                  voted && "text-destructive",
+                )}
+              >
+                <Heart
+                  className={cn(
+                    "motion-icon",
+                    compact ? "h-[17px] w-[17px]" : "h-[19px] w-[19px]",
+                    voted && "fill-current",
+                  )}
+                  strokeWidth={1.8}
+                />
+                {voteCount > 0 && <span className="tabular-nums">{formatCount(voteCount)}</span>}
+              </button>
               {signedIn && (
                 <button
                   type="button"
                   onClick={() => onReply(comment)}
-                  className="flex items-center gap-1 py-0.5 transition-colors hover:text-primary"
+                  aria-label="Reply to this comment"
+                  className="flex h-8 items-center gap-1 rounded-full text-[12px] transition-colors hover:text-foreground"
                 >
-                  <CornerDownRight className="motion-icon h-3.5 w-3.5" />
-                  Reply
+                  <MessageCircle
+                    className={compact ? "h-[17px] w-[17px]" : "h-[19px] w-[19px]"}
+                    strokeWidth={1.8}
+                  />
+                  {branchSize > 0 && <span className="tabular-nums">{branchSize}</span>}
                 </button>
               )}
               {signedIn && (
@@ -300,30 +322,36 @@ const CommentNodeView = memo(function CommentNodeView({
                   type="button"
                   onClick={() => setPickerOpen((open) => !open)}
                   aria-expanded={pickerOpen}
+                  aria-label="React with an emoji"
                   className={cn(
-                    "flex items-center gap-1 py-0.5 transition-colors hover:text-primary",
+                    "flex h-8 items-center rounded-full transition-colors hover:text-foreground",
                     pickerOpen && "text-primary",
                   )}
                 >
-                  <SmilePlus className="motion-icon h-3.5 w-3.5" />
-                  React
+                  <SmilePlus
+                    className={compact ? "h-[17px] w-[17px]" : "h-[19px] w-[19px]"}
+                    strokeWidth={1.8}
+                  />
                 </button>
               )}
               {owned && (
                 <button
                   type="button"
                   onClick={() => onDelete(comment)}
-                  className="flex items-center gap-1 py-0.5 transition-colors hover:text-destructive"
+                  aria-label="Delete comment"
+                  className="flex h-8 items-center rounded-full transition-colors hover:text-destructive"
                 >
-                  <Trash2 className="motion-icon h-3.5 w-3.5" />
-                  Delete
+                  <Trash2
+                    className={compact ? "h-[17px] w-[17px]" : "h-[19px] w-[19px]"}
+                    strokeWidth={1.8}
+                  />
                 </button>
               )}
               {children.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setCollapsed((value) => !value)}
-                  className="flex items-center gap-1 py-0.5 transition-colors hover:text-foreground"
+                  className="ml-auto flex items-center gap-1 rounded-full py-0.5 text-[11px] font-medium transition-colors hover:text-foreground"
                 >
                   {collapsed ? (
                     <ChevronDown className="motion-icon h-3 w-3" />
@@ -354,7 +382,11 @@ const CommentNodeView = memo(function CommentNodeView({
         <div
           className={cn(
             "border-l border-divider",
-            depth < MAX_COMMENT_INDENT_DEPTH ? "ml-2 pl-2.5" : "ml-0 pl-0",
+            depth < MAX_COMMENT_INDENT_DEPTH
+              ? compact
+                ? "ml-[15px] pl-3"
+                : "ml-[18px] pl-3"
+              : "ml-0 pl-0",
           )}
         >
           {children.map((child) => (
@@ -385,7 +417,7 @@ const CommentNodeView = memo(function CommentNodeView({
 export function CommentThread(props: CommentThreadProps) {
   const { tree, visible } = props;
   return (
-    <div className="space-y-0.5" role="list">
+    <div className="[&>div+div]:border-t [&>div+div]:border-divider" role="list">
       {tree.roots
         .filter((root) => visible.has(root.id))
         .map((root) => (

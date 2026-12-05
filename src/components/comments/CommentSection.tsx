@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageSquare } from "lucide-react";
+import { AlignLeft, ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RizzCat } from "@/components/RizzCat";
@@ -242,9 +242,8 @@ export function CommentSection({
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
       {showToolbar && (
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-divider px-4 py-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-            <MessageSquare className="h-3.5 w-3.5" />
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-divider px-4 py-2.5">
+          <p className="truncate text-[12px] font-semibold text-muted-foreground">
             {visibleCount === 0
               ? "Comments"
               : `${capped ? `${visibleCount}+` : visibleCount} ${visibleCount === 1 ? "comment" : "comments"}`}
@@ -258,7 +257,7 @@ export function CommentSection({
             <div
               role="group"
               aria-label="Sort comments"
-              className="flex shrink-0 items-center gap-0.5 rounded-lg border border-divider bg-foreground/[0.04] p-0.5"
+              className="flex shrink-0 items-center gap-1.5"
             >
               {(
                 [
@@ -272,12 +271,17 @@ export function CommentSection({
                   aria-pressed={sort === id}
                   onClick={() => setSort(id)}
                   className={cn(
-                    "h-6 rounded-md px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     sort === id
-                      ? "bg-foreground/12 text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "border-divider bg-foreground/[0.08] text-foreground"
+                      : "border-divider text-muted-foreground hover:text-foreground",
                   )}
                 >
+                  {id === "top" ? (
+                    <ArrowUpDown className="h-3.5 w-3.5" strokeWidth={2} />
+                  ) : (
+                    <AlignLeft className="h-3.5 w-3.5" strokeWidth={2} />
+                  )}
                   {label}
                 </button>
               ))}
@@ -298,10 +302,10 @@ export function CommentSection({
           <div className="space-y-3 py-3" aria-label="Loading comments">
             {[0, 1, 2].map((row) => (
               <div key={row} className="flex animate-pulse motion-reduce:animate-none gap-2.5">
-                <div className="h-8 w-7 shrink-0 rounded-lg bg-foreground/[0.06]" />
+                <div className="h-9 w-9 shrink-0 rounded-full bg-foreground/[0.06]" />
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="h-2.5 w-24 rounded bg-foreground/[0.08]" />
-                  <div className="h-2.5 w-full max-w-[16rem] rounded bg-foreground/[0.05]" />
+                  <div className="h-2.5 w-24 rounded-full bg-foreground/[0.08]" />
+                  <div className="h-2.5 w-full max-w-[16rem] rounded-full bg-foreground/[0.05]" />
                 </div>
               </div>
             ))}
