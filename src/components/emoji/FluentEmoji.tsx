@@ -112,7 +112,7 @@ export const FluentEmoji = memo(function FluentEmoji({
         // Mark it here so the layered glyph in the picker hides immediately.
         if (node?.complete) node.dataset.loaded = "true";
       }}
-      alt={decorative ? "" : (label ?? glyph)}
+      alt={decorative ? "" : (label ?? glyph ?? "")}
       {...(decorative ? { "aria-hidden": true as const } : {})}
       width={size}
       height={size}

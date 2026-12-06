@@ -60,6 +60,7 @@ export type RealmComposerProps = {
   onPoll?: () => void;
   onSchedule?: (draft: string) => void;
   onInputFocus?: () => void;
+  onTypingChange?: (active: boolean) => void;
   /** Photos already in this channel, newest first: the attach sheet's library. */
   photos?: { id: string; url: string }[];
   /** Current member's avatar for the composer's sticker button. */
@@ -96,6 +97,7 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
       onPoll,
       onSchedule,
       onInputFocus,
+      onTypingChange,
       reply = null,
       scrollRef,
     },
@@ -353,6 +355,7 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
           value={body}
           onChange={(next, nextCaret) => {
             setBody(next);
+            onTypingChange?.(Boolean(next.trim()));
             setSlashHidden(false);
             setSlashIndex(0);
             setCaret(nextCaret);

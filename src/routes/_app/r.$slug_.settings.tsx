@@ -149,8 +149,9 @@ function RealmSettingsPage() {
     void nav({ to: "/r/$slug/settings", params: { slug }, search: next === "home" ? {} : { section: next } });
   };
   const copyInvite = async () => {
+    if (!realmId) return;
     try {
-      const code = await createRealmInvite({ realmId: realm.data.id, expiresInDays: 7 });
+      const code = await createRealmInvite({ realmId, expiresInDays: 7 });
       await navigator.clipboard.writeText(`${window.location.origin}/join-realm/${code}`);
       toast.success("7-day invite link copied");
     } catch (error) {

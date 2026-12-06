@@ -20,19 +20,25 @@ import {
   ChevronDown,
   FolderPlus,
   GripVertical,
+  SquarePen,
+  ArrowUpRight,
+  Folder,
+  Image as ImageIcon,
+  Mic,
+  Link as LinkIcon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
 import { AvatarStatusCutout, StatusIcon } from "@/components/presence/StatusDot";
-import { usePresenceMap } from "@/lib/presence";
+import { usePresenceMap, publicCustomStatus, statusShortLabel } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
 import { RizzCat } from "@/components/RizzCat";
@@ -41,7 +47,23 @@ import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
 
 export const Route = createFileRoute("/_app/dms")({
-  head: () => ({ meta: [{ title: "Messages · RIZZ" }] }),
+  head: () => ({
+    meta: [
+      { title: "Messages · RIZZ" },
+      {
+        name: "description",
+        content:
+          "Your RIZZ inbox: direct messages, group chats, live friends, and knocks in one place.",
+      },
+      { property: "og:title", content: "Messages · RIZZ" },
+      {
+        property: "og:description",
+        content: "Keep up with your people through RIZZ chats, groups, and knocks.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: DMsPage,
 });
 
@@ -76,6 +98,10 @@ function DMsPage() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
+  const [newMessageOpen, setNewMessageOpen] = useState(false);
+  const [newMessageQuery, setNewMessageQuery] = useState("");
+  const [showFolders, setShowFolders] = useState(false);
+  const reducedMotion = useReducedMotion();
   const [tab, setTab] = useState<"all" | "direct" | "groups" | "knocks">("all");
   /** A folder chip narrows the list; null is the whole inbox. */
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
@@ -215,7 +241,7 @@ function DMsPage() {
 
   const groups = useQuery({
     queryKey: ["my-groups", user?.id],
-    queryFn: () => listMyGroups(user!.id),
+    queryFn: () => (user ? listMyGroups(user.id) : Promise.resolve([])),
     enabled: !!user,
     retry: false,
   });
@@ -367,17 +393,14 @@ function DMsPage() {
   const onlinePeeps = useMemo(
     () =>
       activeThreads
-        .filter((thread) =>
-          ["online", "dnd", "around"].includes(presence.statusOf(thread.other.id)),
-        )
+        .filter((thread) => ["online", "dnd", "idle"].includes(presence.statusOf(thread.other.id)))
         .slice(0, 8),
     [activeThreads, presence],
   );
 
   const unreadForFolder = (chatIds: string[]) =>
     activeThreads.reduce(
-      (total, thread) =>
-        total + (chatIds.includes(thread.other.id) ? thread.unread : 0),
+      (total, thread) => total + (chatIds.includes(thread.other.id) ? thread.unread : 0),
       0,
     );
 
@@ -501,10 +524,10 @@ function DMsPage() {
   };
 
   return (
-    <div className="pb-2">
+    <div className="mx-auto w-full max-w-3xl pb-6">
       {selecting ? (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
+          initial={reducedMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-4 flex items-center gap-2 rounded-2xl glass border border-divider p-2"
         >
@@ -528,29 +551,57 @@ function DMsPage() {
       ) : (
         <>
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={reducedMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between gap-3 mb-3"
+            className="mb-5 flex items-center justify-between gap-3 pt-2"
           >
             <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
-                Messages
+              <h1 className="font-display text-2xl font-bold tracking-normal sm:text-3xl">
+                Messages<span className="text-primary">.</span>
               </h1>
-              <p className="text-xs text-muted-foreground">Start a conversation.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {activeThreads.reduce((sum, thread) => sum + thread.unread, 0) > 0
+                  ? `${activeThreads.reduce((sum, thread) => sum + thread.unread, 0)} unread · your people, right here`
+                  : "Your people, right here"}
+              </p>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setGroupSheetOpen(true)}
-              className="glass border-divider h-9 rounded-xl gap-1.5 shrink-0 text-xs"
-            >
-              <Plus className="h-3.5 w-3.5" /> New group
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Chat folders"
+                aria-label="Chat folders"
+                aria-expanded={showFolders}
+                onClick={() => setShowFolders((value) => !value)}
+                className={`h-11 w-11 rounded-full ${showFolders ? "bg-primary/10 text-primary" : "bg-surface-2 text-muted-foreground"}`}
+              >
+                <Folder className="h-5 w-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                title="New group"
+                aria-label="New group"
+                onClick={() => setGroupSheetOpen(true)}
+                className="h-11 w-11 rounded-full bg-surface-2"
+              >
+                <UsersRound className="h-5 w-5" />
+              </Button>
+              <Button
+                size="icon"
+                title="New message"
+                aria-label="New message"
+                onClick={() => setNewMessageOpen(true)}
+                className="h-11 w-11 rounded-full"
+              >
+                <SquarePen className="h-5 w-5" />
+              </Button>
+            </div>
           </motion.div>
         </>
       )}
 
-      <div className="relative mb-3">
+      <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           value={q}
@@ -562,8 +613,20 @@ function DMsPage() {
                 ? "Search messages…"
                 : "Search conversations…"
           }
-          className="pl-9 h-11 border-divider bg-card"
+          aria-label="Search conversations"
+          className="h-12 rounded-lg border-divider bg-surface-2 pl-10 pr-11 text-sm"
         />
+        {q && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Clear search"
+            onClick={() => setQ("")}
+            className="absolute right-1 top-1 h-10 w-10 rounded-full text-muted-foreground"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </div>
 
       {/* Segmented Filter Tabs */}
@@ -571,7 +634,7 @@ function DMsPage() {
         <div
           role="tablist"
           aria-label="Conversation filters"
-          className="mb-3 flex items-center gap-1 overflow-x-auto rounded-xl border border-divider bg-surface-2 p-1"
+          className="mb-5 grid grid-cols-4 border-b border-divider"
         >
           {(
             [
@@ -581,21 +644,28 @@ function DMsPage() {
               { id: "knocks", label: "Knocks", count: doorbell.knock ? 1 : 0 },
             ] as const
           ).map((item) => (
-            <button
+            <Button
+              variant="ghost"
               key={item.id}
               type="button"
               role="tab"
               aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
-              className={`flex min-h-8 shrink-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-colors ${
+              className={`relative h-11 min-w-0 gap-1.5 rounded-none px-1 text-xs font-semibold transition-colors ${
                 tab === item.id
-                  ? "border border-divider bg-card text-foreground shadow-sm"
+                  ? "text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {item.label}
-              {item.count > 0 && <span className="tabular-nums opacity-60">{item.count}</span>}
-            </button>
+              {item.count > 0 && (
+                <span
+                  className={`text-[10px] tabular-nums ${tab === item.id ? "text-primary" : "text-faint"}`}
+                >
+                  {item.count}
+                </span>
+              )}
+            </Button>
           ))}
         </div>
       )}
@@ -608,9 +678,7 @@ function DMsPage() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold">
-              {doorbell.knock.from?.display_name ||
-                doorbell.knock.from?.username ||
-                "Someone"}{" "}
+              {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}{" "}
               knocked
             </p>
             <p className="truncate text-[11px] text-muted-foreground">
@@ -635,47 +703,65 @@ function DMsPage() {
         </div>
       )}
 
-      {!selecting && tab !== "knocks" && onlinePeeps.length > 0 && (
-        <div className="mb-3">
-          <div className="mb-1.5 flex items-center justify-between">
-            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Peeps live
+      {!selecting && (tab === "all" || tab === "direct") && onlinePeeps.length > 0 && (
+        <section className="mb-5" aria-label="Friends around now">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-presence-online" /> Around now
             </h2>
-            <span className="text-[10.5px] text-muted-foreground">{onlinePeeps.length} around</span>
+            <span className="text-[11px] text-faint">{onlinePeeps.length} people</span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {onlinePeeps.map(({ other, unread }) => (
-              <button
-                key={other.id}
-                type="button"
-                onClick={() => nav({ to: "/dm/$userId", params: { userId: other.id } })}
-                className="flex w-14 shrink-0 flex-col items-center gap-1"
-              >
-                <span className="relative rounded-full p-[2px] ring-2 ring-primary/70 ring-offset-2 ring-offset-background">
-                  <Avatar className="h-11 w-11">
-                    <AvatarImage src={other.avatar_url ?? undefined} />
-                    <AvatarFallback className="bg-surface-2 text-[12px] font-semibold">
-                      {(other.username ?? "?").charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {unread > 0 && (
-                    <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-contrast">
-                      {unread}
+          <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
+            {onlinePeeps.map(({ other, unread }) => {
+              const status = presence.statusOf(other.id);
+              const note = publicCustomStatus(presence.rows[other.id], other.id === user?.id);
+              return (
+                <Button
+                  variant="ghost"
+                  key={other.id}
+                  type="button"
+                  aria-label={`Message ${other.display_name || other.username}, ${statusShortLabel(status)}`}
+                  onClick={() => nav({ to: "/dm/$userId", params: { userId: other.id } })}
+                  className="h-auto w-[72px] shrink-0 flex-col gap-1.5 rounded-lg p-0 hover:bg-transparent"
+                >
+                  <span className="relative">
+                    <Avatar
+                      className={`h-14 w-14 ring-2 ring-offset-2 ring-offset-background ${unread > 0 ? "ring-primary" : "ring-divider"}`}
+                    >
+                      <AvatarImage src={other.avatar_url ?? undefined} />
+                      <AvatarFallback className="bg-surface-2 text-sm font-semibold">
+                        {(other.username ?? "?").charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-background">
+                      <StatusIcon status={status} size={12} />
                     </span>
-                  )}
-                </span>
-                <span className="w-full truncate text-center text-[10px] text-muted-foreground">
-                  {(other.display_name || other.username || "?").split(" ")[0]}
-                </span>
-              </button>
-            ))}
+                  </span>
+                  <span className="w-full truncate text-center text-xs font-medium">
+                    {(other.display_name || other.username || "?").split(" ")[0]}
+                  </span>
+                  <span
+                    className="w-full truncate text-center text-[10px] font-normal text-muted-foreground"
+                    title={
+                      note
+                        ? [note.emoji, note.text].filter(Boolean).join(" ")
+                        : statusShortLabel(status)
+                    }
+                  >
+                    {note
+                      ? [note.emoji, note.text].filter(Boolean).join(" ")
+                      : statusShortLabel(status)}
+                  </span>
+                </Button>
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Folders: named, collapsible, reorderable, persisted per user. */}
-      {!selecting && tab !== "knocks" && (
-        <div className="mb-3">
+      {!selecting && tab !== "knocks" && (showFolders || folders.folders.length > 0) && (
+        <div className="mb-4">
           <div className="mb-1.5 flex items-center justify-between">
             <h2 className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               Folders
@@ -845,9 +931,7 @@ function DMsPage() {
       {tab === "all" && !selecting && !folderFilter && filteredGroups.length > 0 && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Groups
-            </h2>
+            <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">Groups</h2>
             <button
               type="button"
               onClick={() => setTab("groups")}
@@ -856,43 +940,22 @@ function DMsPage() {
               See all ({filteredGroups.length})
             </button>
           </div>
-          {/* A grid, not a scrolling rail: half a circle at the screen edge
-              read as broken. Every group circle fits whole, and See all opens
-              the full Groups tab. */}
-          <div className="grid grid-cols-5 gap-x-2 gap-y-3 pb-1 sm:grid-cols-6 md:grid-cols-8">
-            <button
-              type="button"
-              onClick={() => setGroupSheetOpen(true)}
-              className="group flex min-w-0 flex-col items-center gap-1.5"
-            >
-              <div className="h-12 w-12 rounded-full border border-dashed border-divider bg-card group-hover:border-primary/50 group-hover:bg-surface-2 flex items-center justify-center transition-colors">
-                <Plus className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-              </div>
-              <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
-                New
-              </span>
-            </button>
-            {filteredGroups.map((g) => (
-              <button
+          <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
+            {filteredGroups.slice(0, 4).map((g) => (
+              <Button
+                variant="ghost"
                 key={g.id}
-                type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="group flex min-w-0 flex-col items-center gap-1.5"
+                className="h-auto w-40 shrink-0 justify-start gap-2.5 rounded-lg border border-divider bg-card p-3 text-left hover:bg-surface-2"
               >
-                <div className="relative">
-                  <span className="block rounded-full p-[2px] ring-1 ring-border transition-colors group-hover:ring-primary/40">
-                    <span className="block overflow-hidden rounded-full">
-                      <GroupAvatar group={g} size="md" />
-                    </span>
+                <GroupAvatar group={g} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-semibold">{g.name}</span>
+                  <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
+                    {g.member_count} members
                   </span>
-                  <span className="absolute -bottom-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-3 px-1 text-[9px] font-bold text-foreground border border-divider">
-                    {g.member_count}
-                  </span>
-                </div>
-                <span className="w-full truncate text-center text-[11px] font-medium text-foreground">
-                  {g.name}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -902,7 +965,7 @@ function DMsPage() {
       {tab === "groups" && !selecting && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">
               Your Groups
             </h2>
             <Button
@@ -948,11 +1011,11 @@ function DMsPage() {
       )}
 
       {/* Direct messages list (shown on "all" and "direct") */}
-      {tab !== "groups" && (
+      {(tab === "all" || tab === "direct") && (
         <div className="-mx-3 sm:-mx-4">
           {tab === "all" && filteredGroups.length > 0 && activeThreads.length > 0 && (
-            <h2 className="px-4 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Direct Messages
+            <h2 className="px-4 pb-1 pt-1 text-xs font-semibold tracking-normal text-muted-foreground">
+              Chats
             </h2>
           )}
           {threads.isError && (
@@ -968,196 +1031,217 @@ function DMsPage() {
             </div>
           )}
           <div>
-          {visibleThreads.map(({ other, last, unread }) => {
-            const isSelected = selectedSet.has(other.id);
-            return (
-              <Fragment key={other.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const wasLongPress = endLongPress();
-                    if (wasLongPress) {
+            {visibleThreads.map(({ other, last, unread }) => {
+              const isSelected = selectedSet.has(other.id);
+              const preview = previewText(
+                officialPreviewText((last as { card?: unknown }).card) ?? last.body,
+              );
+              const PreviewIcon =
+                preview === "Photo" || preview === "GIF"
+                  ? ImageIcon
+                  : preview.startsWith("Voice note")
+                    ? Mic
+                    : preview.startsWith("Link:")
+                      ? LinkIcon
+                      : null;
+              return (
+                <Fragment key={other.id}>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      const wasLongPress = endLongPress();
+                      if (wasLongPress) {
+                        longPressFired.current = false;
+                        return;
+                      }
+                      handleRowTap(other);
+                    }}
+                    onPointerDown={(e) => startLongPress(other, { x: e.clientX, y: e.clientY })}
+                    onPointerUp={() => {
+                      endLongPress();
+                    }}
+                    onPointerCancel={() => {
+                      cancelLongPress();
                       longPressFired.current = false;
-                      return;
-                    }
-                    handleRowTap(other);
-                  }}
-                  onPointerDown={(e) => startLongPress(other, { x: e.clientX, y: e.clientY })}
-                  onPointerUp={() => {
-                    const wasLongPress = endLongPress();
-                    longPressFired.current = false;
-                  }}
-                  onPointerMove={(e) => cancelLongPress({ x: e.clientX, y: e.clientY })}
-                  onPointerLeave={() => {
-                    endLongPress();
-                    longPressFired.current = false;
-                  }}
-                  onContextMenu={(event) => {
-                    event.preventDefault();
-                    setRowMenu(other);
-                  }}
-                  aria-pressed={selecting ? isSelected : undefined}
-                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-divider/40 px-4 py-2.5 text-left transition-colors ${
-                    isSelected ? "bg-primary/10" : "hover:bg-muted/30 active:bg-muted/40"
-                  }`}
-                >
-                  <div className="relative shrink-0">
-                    {/* Instagram story ring for a hot conversation: unread or picked. */}
-                    <span
-                      className={`block rounded-full p-[2px] ${
-                        unread > 0 || isSelected
-                          ? "bg-primary"
-                          : "bg-transparent"
-                      }`}
-                    >
-                      <Avatar
-                        className={`h-11 w-11 border-2 ${isSelected ? "border-primary" : "border-background"}`}
-                      >
-                        <AvatarImage src={other.avatar_url ?? undefined} />
-                        <AvatarFallback className="bg-surface-2 text-foreground text-[13px] font-semibold">
-                          {(other.username ?? "?").charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </span>
-                    <span
-                      className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-[15px] w-[15px] place-items-center"
-                      aria-hidden="true"
-                    >
-                      <AvatarStatusCutout size={11} />
-                      <StatusIcon status={presence.statusOf(other.id)} size={11} />
-                    </span>
-                    {isSelected && (
-                      <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      </span>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
-                      <p
-                        className={`flex min-w-0 flex-1 items-center gap-2 text-[15px] text-foreground ${
-                          unread > 0 ? "font-semibold" : "font-medium"
+                    }}
+                    onPointerMove={(e) => cancelLongPress({ x: e.clientX, y: e.clientY })}
+                    onPointerLeave={() => {
+                      endLongPress();
+                      longPressFired.current = false;
+                    }}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      setRowMenu(other);
+                    }}
+                    aria-pressed={selecting ? isSelected : undefined}
+                    className={`flex h-auto min-h-[84px] w-full cursor-pointer items-center justify-start gap-3 rounded-none border-b border-divider/40 px-4 py-3 text-left transition-colors ${
+                      isSelected ? "bg-primary/10" : "hover:bg-surface-2 active:bg-surface-3"
+                    }`}
+                  >
+                    <div className="relative shrink-0">
+                      {/* Instagram story ring for a hot conversation: unread or picked. */}
+                      <span
+                        className={`block rounded-full p-[2px] ${
+                          unread > 0 || isSelected ? "bg-primary" : "bg-transparent"
                         }`}
                       >
-                        <span className="truncate">
-                          {other.id === RIZZ_OFFICIAL_ID ? OFFICIAL_HQ.name : other.display_name || other.username}
+                        <Avatar
+                          className={`h-12 w-12 border-2 ${isSelected ? "border-primary" : "border-background"}`}
+                        >
+                          <AvatarImage src={other.avatar_url ?? undefined} />
+                          <AvatarFallback className="bg-surface-2 text-foreground text-[13px] font-semibold">
+                            {(other.username ?? "?").charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </span>
+                      <span
+                        className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-[15px] w-[15px] place-items-center"
+                        aria-hidden="true"
+                      >
+                        <AvatarStatusCutout size={11} />
+                        <StatusIcon status={presence.statusOf(other.id)} size={11} />
+                      </span>
+                      {isSelected && (
+                        <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+                          <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
-                        {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
-                      </p>
-                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                        {fmtTime(last.created_at)}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-2">
-                      <p
-                        className={`min-w-0 flex-1 truncate text-sm ${
-                          unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"
-                        }`}
-                      >
-                        {previewText(
-                          officialPreviewText((last as { card?: unknown }).card) ?? last.body,
-                        )}
-                      </p>
-                      {unread > 0 && (
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-primary"
-                          aria-label={`${unread} unread`}
-                        />
                       )}
                     </div>
-                  </div>
-                </button>
-                <Sheet
-                  open={rowMenu?.id === other.id}
-                  onOpenChange={(nextOpen) => {
-                    if (!nextOpen) setRowMenu(null);
-                  }}
-                >
-                  <SheetContent
-                    side="bottom"
-                    className="bg-card border-divider rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
-                  >
-                    <SheetHeader className="text-left">
-                      <SheetTitle className="font-display text-lg">
-                        {other.display_name || other.username}
-                      </SheetTitle>
-                    </SheetHeader>
-                    <div className="mt-4 space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = other.username;
-                          setRowMenu(null);
-                          if (target) nav({ to: "/u/$username", params: { username: target } });
-                        }}
-                        className="w-full rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
-                      >
-                        View profile
-                      </button>
-                      <div className="rounded-xl border border-divider bg-surface-2 p-3">
-                        <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                          Folder
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-2">
+                        <p
+                          className={`flex min-w-0 flex-1 items-center gap-2 text-[15px] text-foreground ${
+                            unread > 0 ? "font-semibold" : "font-medium"
+                          }`}
+                        >
+                          <span className="truncate">
+                            {other.id === RIZZ_OFFICIAL_ID
+                              ? OFFICIAL_HQ.name
+                              : other.display_name || other.username}
+                          </span>
+                          {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
                         </p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {folders.folders.map((folder) => {
-                            const inside = folder.chatIds.includes(other.id);
-                            return (
-                              <button
-                                key={folder.id}
-                                type="button"
-                                onClick={() =>
-                                  folders.assign(other.id, inside ? null : folder.id)
-                                }
-                                aria-pressed={inside}
-                                className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
-                                  inside
-                                    ? "border-primary/40 bg-primary/15 text-foreground"
-                                    : "border-divider bg-card text-muted-foreground"
-                                }`}
-                              >
-                                {folder.name}
-                              </button>
-                            );
-                          })}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRowMenu(null);
-                              setFolderChatTarget(other.id);
-                              setFolderName("");
-                              setFolderSheetOpen(true);
-                            }}
-                            className="flex items-center gap-1 rounded-full border border-dashed border-divider px-2.5 py-1.5 text-[11px] font-semibold text-primary"
-                          >
-                            <FolderPlus className="h-3 w-3" /> New folder
-                          </button>
-                        </div>
+                        <span
+                          className={`shrink-0 text-[11px] tabular-nums ${unread > 0 ? "text-primary" : "text-faint"}`}
+                        >
+                          {fmtTime(last.created_at)}
+                        </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => void deleteThread(other)}
-                        className="w-full rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/20"
-                      >
-                        Delete chat
-                      </button>
-                      <p className="px-1 pt-1 text-[11px] text-muted-foreground">
-                        Deleting removes the messages you sent and hides this chat from your inbox.
-                      </p>
+                      <div className="mt-0.5 flex items-center gap-2">
+                        <p
+                          className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] ${
+                            unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {PreviewIcon && (
+                            <PreviewIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          )}
+                          <span className="truncate">{preview || "Message"}</span>
+                        </p>
+                        {unread > 0 && (
+                          <span
+                            className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+                            aria-label={`${unread} unread`}
+                          >
+                            {unread > 99 ? "99+" : unread}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </SheetContent>
-                </Sheet>
-              </Fragment>
-            );
-          })}
+                  </Button>
+                  <Sheet
+                    open={rowMenu?.id === other.id}
+                    onOpenChange={(nextOpen) => {
+                      if (!nextOpen) setRowMenu(null);
+                    }}
+                  >
+                    <SheetContent
+                      side="bottom"
+                      className="bg-card border-divider rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
+                    >
+                      <SheetHeader className="text-left">
+                        <SheetTitle className="font-display text-lg">
+                          {other.display_name || other.username}
+                        </SheetTitle>
+                      </SheetHeader>
+                      <div className="mt-4 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const target = other.username;
+                            setRowMenu(null);
+                            if (target) nav({ to: "/u/$username", params: { username: target } });
+                          }}
+                          className="w-full rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
+                        >
+                          View profile
+                        </button>
+                        <div className="rounded-xl border border-divider bg-surface-2 p-3">
+                          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                            Folder
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {folders.folders.map((folder) => {
+                              const inside = folder.chatIds.includes(other.id);
+                              return (
+                                <button
+                                  key={folder.id}
+                                  type="button"
+                                  onClick={() =>
+                                    folders.assign(other.id, inside ? null : folder.id)
+                                  }
+                                  aria-pressed={inside}
+                                  className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
+                                    inside
+                                      ? "border-primary/40 bg-primary/15 text-foreground"
+                                      : "border-divider bg-card text-muted-foreground"
+                                  }`}
+                                >
+                                  {folder.name}
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRowMenu(null);
+                                setFolderChatTarget(other.id);
+                                setFolderName("");
+                                setFolderSheetOpen(true);
+                              }}
+                              className="flex items-center gap-1 rounded-full border border-dashed border-divider px-2.5 py-1.5 text-[11px] font-semibold text-primary"
+                            >
+                              <FolderPlus className="h-3 w-3" /> New folder
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void deleteThread(other)}
+                          className="w-full rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/20"
+                        >
+                          Delete chat
+                        </button>
+                        <p className="px-1 pt-1 text-[11px] text-muted-foreground">
+                          Deleting removes the messages you sent and hides this chat from your
+                          inbox.
+                        </p>
+                      </div>
+                    </SheetContent>
+                  </Sheet>
+                </Fragment>
+              );
+            })}
           </div>
         </div>
       )}
 
       {!threads.isError &&
         !threads.isPending &&
-        tab !== "knocks" &&
-        (filtered.length === 0 || (!!selectedFolder && visibleThreads.length === 0)) && (
-          <div className="glass rounded-3xl p-8 text-center">
+        (tab === "all" || tab === "direct") &&
+        visibleThreads.length === 0 && (
+          <div className="px-6 py-8 text-center">
             <RizzCat mood={q ? "searching" : "peek"} size={112} className="mx-auto mb-1" />
             <p className="text-sm text-muted-foreground">
               {q
@@ -1168,6 +1252,72 @@ function DMsPage() {
             </p>
           </div>
         )}
+
+      <Sheet open={newMessageOpen} onOpenChange={setNewMessageOpen}>
+        <SheetContent
+          side="bottom"
+          className="rounded-t-2xl border-divider bg-card pb-[max(env(safe-area-inset-bottom),1rem)]"
+        >
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-display text-xl">New message</SheetTitle>
+          </SheetHeader>
+          <Input
+            autoFocus
+            value={newMessageQuery}
+            onChange={(event) => setNewMessageQuery(event.target.value)}
+            aria-label="Find a person"
+            placeholder="Find your people…"
+            className="my-4 h-12 rounded-lg bg-surface-2"
+          />
+          <div className="max-h-[50dvh] overflow-y-auto">
+            {(threads.data ?? [])
+              .filter(
+                ({ other }) =>
+                  !hiddenDms.includes(other.id) &&
+                  `${other.display_name ?? ""} ${other.username ?? ""}`
+                    .toLowerCase()
+                    .includes(newMessageQuery.trim().toLowerCase()),
+              )
+              .map(({ other }) => (
+                <Button
+                  key={other.id}
+                  variant="ghost"
+                  onClick={() => {
+                    setNewMessageOpen(false);
+                    nav({ to: "/dm/$userId", params: { userId: other.id } });
+                  }}
+                  className="h-auto min-h-16 w-full justify-start gap-3 rounded-lg px-2 py-3 text-left"
+                >
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={other.avatar_url ?? undefined} />
+                    <AvatarFallback>
+                      {(other.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">
+                      {other.display_name || other.username}
+                    </span>
+                    <span className="block truncate text-xs font-normal text-muted-foreground">
+                      @{other.username}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+                </Button>
+              ))}
+          </div>
+          <Button
+            variant="outline"
+            className="mt-4 h-11 w-full gap-2 rounded-lg"
+            onClick={() => {
+              setNewMessageOpen(false);
+              nav({ to: "/explore" });
+            }}
+          >
+            <Search className="h-4 w-4" /> Find more people <ArrowUpRight className="h-4 w-4" />
+          </Button>
+        </SheetContent>
+      </Sheet>
 
       <Sheet
         open={folderSheetOpen}

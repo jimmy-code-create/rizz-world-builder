@@ -38,3 +38,8 @@
 - [ ] Fix group invite RPC/cache, chat overlap, story fullscreen, premium chat/poll/toast polish, and mobile performance.
 - [x] Add distinct narrator/character voices across story playback and make valid group invites bypass mutual-friend gating.
 - [x] Let realm settings scroll on phones, fold channel permissions into the realm settings page, keep the music bot on voice channels with a working `/play`, and refresh the feed.
+
+## Messages redesign — December 6
+- [x] Compact dark-and-lime header, search, tabs, real presence notes, groups rail, and unread previews.
+- [x] Connect compose, group creation, folder controls, and chat navigation to existing flows.
+- [ ] Verify mobile/desktop inbox and existing interactions; preview currently missing dependencies.
