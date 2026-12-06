@@ -36,6 +36,13 @@ import {
   Download,
   ChevronUp,
   ChevronDown,
+  AtSign,
+  Bookmark,
+  Images,
+  Palette,
+  Pin,
+  Timer,
+  Sparkles,
 } from "lucide-react";
 import { ChatSlideBackButton, ChatSlideScreen } from "@/components/chat/ChatSlideScreen";
 import { ChatComposer, type PendingComposerFile } from "@/components/chat/MessageComposer";
@@ -120,6 +127,15 @@ import { BadgeCheck } from "lucide-react";
 import { OFFICIAL_HQ, asOfficialUpdateCard } from "@/lib/official";
 import { OfficialUpdateCard } from "@/components/official/OfficialUpdateCard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SharedMediaSheet } from "@/components/dm/SharedMediaSheet";
+import {
+  DM_THEMES,
+  DM_VANISH_PRESETS,
+  dmTheme,
+  playMentionPing,
+  useDmChatPrefs,
+  vanishLabel,
+} from "@/lib/dm-inbox";
 
 // Quick and extended reaction sets live in @/lib/reactions so DMs, realm chat
 // and group chat stay in sync.
@@ -258,6 +274,15 @@ function DMPage() {
   const [mutedUntil, setMutedUntil] = useState<number | null>(null);
   const lastMuteMinutesRef = useRef<number | null>(null);
   const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
+  // Per-chat identity and organisation. Local to this account and this chat so
+  // no other surface can inherit a DM nickname or header colour.
+  const { prefs, update: updatePrefs } = useDmChatPrefs(user?.id, userId);
+  const [chatLookOpen, setChatLookOpen] = useState(false);
+  const [sharedMediaOpen, setSharedMediaOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [nicknameDraft, setNicknameDraft] = useState("");
+  const [searchMentionsOnly, setSearchMentionsOnly] = useState(false);
+  const [unreadAnchor, setUnreadAnchor] = useState<{ id: string; count: number } | null>(null);
   // Forward opens the same "send to" picker posts, reels and realms use.
   const [forwardDraft, setForwardDraft] = useState<ShareDraft | null>(null);
   const [pendingFiles, setPendingFiles] = useState<ChatFileDraft[]>([]);
@@ -587,6 +612,16 @@ function DMPage() {
             if (!current || current.some((item) => item.id === row.id)) return current;
             return [...current, row].sort((a, b) => a.created_at.localeCompare(b.created_at));
           });
+          // A ping that makes no sound is not a ping. Muted chats stay quiet.
+          if (
+            row.sender_id !== user.id &&
+            row.recipient_id === user.id &&
+            !mutedUntil &&
+            profile?.username
+          ) {
+            const body = String(row.body ?? "").toLowerCase();
+            if (body.includes(`@${profile.username.toLowerCase()}`)) playMentionPing();
+          }
         },
       )
       .on(
@@ -613,7 +648,7 @@ function DMPage() {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, userId, qc]);
+  }, [user, userId, qc, mutedUntil, profile?.username]);
 
   const loadOlderMessages = async () => {
     if (!user || loadingOlderMessages || !hasOlderMessages) return;
@@ -741,6 +776,20 @@ function DMPage() {
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Freeze the first unread before the read receipt clears the flags. The
+  // divider then stays put while you read, and the chip can jump back to it.
+  useEffect(() => {
+    if (unreadAnchor || !user || !msgs.data || userId === user.id) return;
+    let count = 0;
+    let first: string | null = null;
+    for (const message of msgs.data as any[]) {
+      if (message.recipient_id !== user.id || message.read) continue;
+      count += 1;
+      first ??= String(message.id);
+    }
+    if (first) setUnreadAnchor({ id: first, count });
+  }, [msgs.data, user?.id, userId, unreadAnchor]);
 
   // Mark incoming messages as read when viewed
   useEffect(() => {
@@ -1230,6 +1279,11 @@ function DMPage() {
   const isDeleted = other.isFetched && !other.data;
   const peerBlocked = !!blockStatus.data;
   const headerName = isSelfChat ? "Notes to self (You)" : isDeleted ? "Deleted user" : peerName;
+  // Identity is a texture, not a settings pane: a nickname and a theme tint the
+  // one header you are already looking at.
+  const chatTheme = dmTheme(prefs.themeId);
+  const chatTitle = prefs.nickname.trim() || headerName;
+  const vanishText = vanishLabel(prefs.vanishSeconds);
 
   // One state for the dot AND the subline. The DM presence channel and the
   // heartbeat are both live-presence signals; the saved status only decides
@@ -1284,21 +1338,28 @@ function DMPage() {
 
   // Search keeps the whole thread on screen and marks the matches: filtering
   // to only hits loses the context that makes a search useful, and left the
-  // bar with no count or way to step through what it found.
+  // bar with no count or way to step through what it found. "Mentions" narrows
+  // the same matches to lines that ping you.
+  const mentionToken = profile?.username ? `@${profile.username.toLowerCase()}` : "";
   const searchMatches = useMemo(() => {
     const term = searchQ.trim().toLowerCase();
-    if (!term) return [] as string[];
+    if (!term && !searchMentionsOnly) return [] as string[];
     return (msgs.data ?? [])
-      .filter((m: any) => (m.body || "").toLowerCase().includes(term))
+      .filter((m: any) => {
+        const body = String(m.body ?? "").toLowerCase();
+        if (term && !body.includes(term)) return false;
+        if (searchMentionsOnly && (!mentionToken || !body.includes(mentionToken))) return false;
+        return true;
+      })
       .map((m: any) => String(m.id));
-  }, [msgs.data, searchQ]);
+  }, [msgs.data, searchQ, searchMentionsOnly, mentionToken]);
   const activeSearchIndex = searchMatches.length
     ? Math.min(searchIndex, searchMatches.length - 1)
     : 0;
 
   useEffect(() => {
     setSearchIndex(0);
-  }, [searchQ]);
+  }, [searchQ, searchMentionsOnly]);
 
   const jumpToMatch = (direction: 1 | -1) => {
     if (!searchMatches.length) return;
@@ -1562,6 +1623,50 @@ function DMPage() {
     await reactions.toggle(messageId, DOUBLE_TAP_REACTION);
   };
 
+  /**
+   * The empty-state icebreakers send on one tap. They go through the same
+   * optimistic row and delivery path as the composer, so a failed send shows
+   * Retry exactly like a typed message.
+   */
+  const sendIcebreaker = (text: string) => {
+    if (!user || isOfficial || !text.trim()) return;
+    hapticSend();
+    const pendingId = `pending-${crypto.randomUUID()}`;
+    const optimistic: CachedDirectMessage = {
+      id: pendingId,
+      sender_id: user.id,
+      recipient_id: userId,
+      body: text.trim(),
+      created_at: new Date().toISOString(),
+      read: false,
+      audio_url: null,
+      duration_ms: null,
+      reply_to: null,
+      story_id: null,
+      deleted_at: null,
+      delivery_status: "sending",
+      attachment_url: null,
+      card: null,
+    };
+    qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current = []) => [
+      ...current,
+      optimistic,
+    ]);
+    void deliverPendingMessage(pendingId, text.trim());
+  };
+
+  const icebreakers = (() => {
+    const name = (other.data?.display_name || other.data?.username || "you").split(" ")[0];
+    const interest = other.data?.interests?.[0];
+    return [
+      `Hey ${name} — what are you into lately?`,
+      interest ? `Okay, ${interest}. Tell me your best take.` : "What's your current obsession?",
+      "What's the vibe today?",
+    ];
+  })();
+  const firstLine = other.data?.bio?.split("\n")[0]?.trim() || other.data?.status_text?.trim() || null;
+  const vibe = (other.data?.interests ?? []).slice(0, 3);
+
   // Live "Call in progress · Join" state for this conversation.
   const peerInCall = usePeerInCall(userId);
 
@@ -1601,7 +1706,16 @@ function DMPage() {
             className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
           />
         )}
-        <header className="chat-header chat-header--dm">
+        <header
+          className="chat-header chat-header--dm"
+          style={
+            chatTheme
+              ? {
+                  backgroundImage: `linear-gradient(180deg, ${chatTheme.color}2e, transparent 88%)`,
+                }
+              : undefined
+          }
+        >
           <div className="chat-header__row">
             <ChatSlideBackButton label="Back to messages" className="chat-header__action">
               <ArrowLeft aria-hidden="true" />
@@ -1654,8 +1768,20 @@ function DMPage() {
                   className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <p className="dm-header__name flex min-w-0 items-center gap-2 font-semibold">
-                    <span className="truncate">{isOfficial ? OFFICIAL_HQ.name : headerName}</span>
+                    <span className="truncate" title={chatTitle}>
+                      {isOfficial ? OFFICIAL_HQ.name : chatTitle}
+                    </span>
                     {isOfficial && <OfficialRizzBadge />}
+                    {vanishText && !isOfficial ? (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground"
+                        title={`Vanishing messages · ${vanishText}`}
+                        aria-label={`Vanishing messages, ${vanishText}`}
+                      >
+                        <Timer className="h-3 w-3" aria-hidden="true" />
+                        {vanishText}
+                      </span>
+                    ) : null}
                   </p>
                 </Link>
                 {!peerBlocked && !isDeleted && (
@@ -1755,6 +1881,43 @@ function DMPage() {
                   >
                     <Search className="h-5 w-5" aria-hidden="true" />
                     <span>Search in chat</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setSharedMediaOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Images className="h-5 w-5" aria-hidden="true" />
+                    <span>Shared media</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setPinnedOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Pin className="h-5 w-5" aria-hidden="true" />
+                    <span>Pinned &amp; saved</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="my-1" />
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setNicknameDraft(prefs.nickname);
+                      setChatLookOpen(true);
+                    }}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Palette className="h-5 w-5" aria-hidden="true" />
+                    <span>Chat look &amp; nickname</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setNicknameDraft(prefs.nickname);
+                      setChatLookOpen(true);
+                    }}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Timer className="h-5 w-5" aria-hidden="true" />
+                    <span>
+                      Vanishing mode{vanishText ? ` · ${vanishText}` : ""}
+                    </span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="my-1" />
                   {peerInCall && (
@@ -1888,10 +2051,33 @@ function DMPage() {
                     onClick={() => {
                       setSearchOpen(false);
                       setSearchQ("");
+                      setSearchMentionsOnly(false);
                     }}
                     aria-label="Close search and clear"
                     className="shrink-0"
                   />
+                </div>
+                <div className="flex items-center gap-2 px-3 pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setSearchMentionsOnly((on) => !on)}
+                    aria-pressed={searchMentionsOnly}
+                    className={`flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
+                      searchMentionsOnly
+                        ? "border-primary/40 bg-primary/15 text-foreground"
+                        : "border-divider bg-card text-muted-foreground"
+                    }`}
+                  >
+                    <AtSign className="h-3.5 w-3.5" aria-hidden="true" />
+                    Mentions
+                  </button>
+                  <span className="text-[10.5px] text-muted-foreground">
+                    {searchMatches.length
+                      ? `${searchMatches.length} match${searchMatches.length === 1 ? "" : "es"}`
+                      : searchQ || searchMentionsOnly
+                        ? "No matches"
+                        : "Type to search"}
+                  </span>
                 </div>
               </motion.div>
             )}
@@ -1987,6 +2173,21 @@ function DMPage() {
           className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 pb-3"
         >
           {media.viewer}
+          {unreadAnchor && (
+            <div className="sticky top-0 z-20 flex justify-center px-4 pb-2">
+              <button
+                type="button"
+                onClick={() => jumpToMessage(unreadAnchor.id)}
+                className="flex min-h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary px-3 text-[11px] font-bold text-primary-foreground shadow-sm active:scale-95"
+              >
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                Jump to first unread
+                <span className="rounded-full bg-primary-foreground/20 px-1.5 text-[10px] tabular-nums">
+                  {unreadAnchor.count}
+                </span>
+              </button>
+            </div>
+          )}
           {/* The conversation column is capped and centred so the messages line
             up with the composer. Rows carry their own side padding (the same
             variable realm chat uses) so all three surfaces align identically. */}
@@ -2087,6 +2288,19 @@ function DMPage() {
                   return (
                     <div key={m.id} className="chat-message-slot space-y-1">
                       {newDay && <DateSeparator date={m.created_at} />}
+                      {unreadAnchor?.id === String(m.id) && (
+                        <div
+                          role="separator"
+                          aria-label={`${unreadAnchor.count} unread messages`}
+                          className="flex items-center gap-2 px-4 py-2"
+                        >
+                          <span className="h-px flex-1 bg-primary/40" />
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
+                            New · {unreadAnchor.count}
+                          </span>
+                          <span className="h-px flex-1 bg-primary/40" />
+                        </div>
+                      )}
                       {knockCards?.map((knock) => (
                         <KnockThreadCard
                           key={knock.id}
@@ -2117,6 +2331,7 @@ function DMPage() {
                           align={mine ? "right" : "left"}
                           triggerRole="group"
                           actions={audioActions}
+                          layout="grid"
                         >
                           <VoiceNoteBubble
                             path={audioPath}
@@ -2214,6 +2429,7 @@ function DMPage() {
                           onOpenChange={(o) => (o ? openMessageMenu(m.id) : setOpenMsg(null))}
                           initialView={openMsgView}
                           align={mine ? "right" : "left"}
+                          layout="grid"
                           // The row owns long-press; the menu keeps double-tap, keyboard
                           // and right-click. Two racing timers double-vibrated.
                           detectPress={false}
@@ -2277,6 +2493,34 @@ function DMPage() {
                                     attachmentUrl: m.attachment_url,
                                     author: mine ? profile?.username : other.data?.username,
                                   }),
+                                );
+                              },
+                            },
+                            {
+                              label: prefs.pinned.includes(String(m.id)) ? "Unpin" : "Pin",
+                              icon: Pin,
+                              onSelect: () => {
+                                const id = String(m.id);
+                                const next = prefs.pinned.includes(id)
+                                  ? prefs.pinned.filter((item) => item !== id)
+                                  : [...prefs.pinned, id];
+                                updatePrefs({ pinned: next });
+                                toast.success(
+                                  next.includes(id) ? "Pinned in this chat" : "Unpinned",
+                                );
+                              },
+                            },
+                            {
+                              label: prefs.saved.includes(String(m.id)) ? "Unsave" : "Save",
+                              icon: Bookmark,
+                              onSelect: () => {
+                                const id = String(m.id);
+                                const next = prefs.saved.includes(id)
+                                  ? prefs.saved.filter((item) => item !== id)
+                                  : [...prefs.saved, id];
+                                updatePrefs({ saved: next });
+                                toast.success(
+                                  next.includes(id) ? "Saved for later" : "Removed from saved",
                                 );
                               },
                             },
@@ -2502,6 +2746,58 @@ function DMPage() {
                 peerName={peerName}
               />
             ))}
+            {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
+              <div className="px-4 py-8">
+                <div className="rounded-3xl border border-divider bg-card/80 p-5 text-center shadow-sm">
+                  <Avatar className="mx-auto h-16 w-16">
+                    <AvatarImage src={other.data?.avatar_url ?? undefined} />
+                    <AvatarFallback className="bg-primary text-xl font-bold text-primary-foreground">
+                      {(other.data?.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <p className="mt-3 font-display text-lg font-bold">{chatTitle}</p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+                    {firstLine ?? "This is the very first line. Make it a good one."}
+                  </p>
+                  {vibe.length > 0 && (
+                    <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                      {vibe.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-full border border-divider bg-foreground/[0.03] px-2 py-1 text-[10.5px] font-medium text-muted-foreground"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/[0.06] p-3 text-left">
+                    <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-primary">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      Break the ice
+                    </p>
+                    <div className="mt-2 grid gap-1.5">
+                      {icebreakers.map((line) => (
+                        <button
+                          key={line}
+                          type="button"
+                          onClick={() => sendIcebreaker(line)}
+                          className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-divider bg-card px-3 text-left text-[12px] font-medium transition-colors hover:border-primary/40 hover:bg-primary/[0.06]"
+                        >
+                          <span className="min-w-0">{line}</span>
+                          <span className="shrink-0 text-[10px] font-bold uppercase text-primary">
+                            Send
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[10px] text-muted-foreground">
+                      One tap sends it. No typing needed.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div ref={endRef} />
             {peerTyping && (
               // Typing is the mascot at the keyboard, not a bubble: it sits in the
@@ -2672,6 +2968,187 @@ function DMPage() {
           }}
           draft={forwardDraft}
         />
+
+        <SharedMediaSheet
+          open={sharedMediaOpen}
+          onOpenChange={setSharedMediaOpen}
+          messages={filteredMsgs as any}
+          onJump={(id) => {
+            setSharedMediaOpen(false);
+            jumpToMessage(id);
+          }}
+          onForward={({ body, attachmentUrl }) => {
+            setForwardDraft(
+              shareDraftForMessage({
+                body,
+                attachmentUrl,
+                author: profile?.username ?? null,
+              }),
+            );
+          }}
+        />
+
+        <ResponsiveOverlay
+          open={chatLookOpen}
+          onOpenChange={setChatLookOpen}
+          title="Chat look"
+        >
+          <div className="space-y-5">
+            <div>
+              <label htmlFor="dm-nickname" className="text-xs font-semibold text-muted-foreground">
+                Nickname
+              </label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  id="dm-nickname"
+                  value={nicknameDraft}
+                  onChange={(event) => setNicknameDraft(event.target.value.slice(0, 32))}
+                  placeholder={peerName}
+                  className="glass border-divider"
+                />
+                <Button
+                  onClick={() => {
+                    updatePrefs({ nickname: nicknameDraft.trim() });
+                    toast.success("Nickname saved");
+                  }}
+                  className="shrink-0 rounded-xl bg-primary px-4 text-primary-foreground"
+                >
+                  Save
+                </Button>
+              </div>
+              <p className="mt-1 text-[10.5px] text-muted-foreground">
+                Only you see this name, only in this chat.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Header colour</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => updatePrefs({ themeId: null })}
+                  aria-pressed={!prefs.themeId}
+                  className={`min-h-9 rounded-full border px-3 text-[11px] font-semibold ${
+                    !prefs.themeId
+                      ? "border-primary/50 bg-primary/10"
+                      : "border-divider bg-card text-muted-foreground"
+                  }`}
+                >
+                  Plain
+                </button>
+                {DM_THEMES.map((theme) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => updatePrefs({ themeId: theme.id })}
+                    aria-label={theme.label}
+                    aria-pressed={prefs.themeId === theme.id}
+                    className={`grid h-9 w-9 place-items-center rounded-full border-2 transition-transform ${
+                      prefs.themeId === theme.id
+                        ? "scale-110 border-foreground"
+                        : "border-transparent"
+                    }`}
+                    style={{ background: theme.color }}
+                  >
+                    {prefs.themeId === theme.id && <Check className="h-4 w-4 text-black/70" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Vanishing mode</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {DM_VANISH_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => updatePrefs({ vanishSeconds: preset.seconds })}
+                    aria-pressed={prefs.vanishSeconds === preset.seconds}
+                    className={`min-h-10 rounded-xl border text-[11.5px] font-semibold ${
+                      prefs.vanishSeconds === preset.seconds
+                        ? "border-primary/50 bg-primary/10"
+                        : "border-divider bg-card text-muted-foreground"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <Timer className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                The timer shows as a small icon in the header. Turning it on does not delete
+                existing messages.
+              </p>
+            </div>
+          </div>
+        </ResponsiveOverlay>
+
+        <ResponsiveOverlay
+          open={pinnedOpen}
+          onOpenChange={setPinnedOpen}
+          title="Pinned & saved"
+        >
+          <div className="space-y-4">
+            {[
+              { label: "Pinned", ids: prefs.pinned },
+              { label: "Saved", ids: prefs.saved },
+            ].map((group) => (
+              <div key={group.label}>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {group.label}
+                </p>
+                {group.ids.length === 0 ? (
+                  <p className="mt-1 text-[12px] text-muted-foreground">
+                    Nothing {group.label.toLowerCase()} yet.
+                  </p>
+                ) : (
+                  <div className="mt-1.5 space-y-1.5">
+                    {group.ids.map((id) => {
+                      const message = (msgs.data ?? []).find(
+                        (row: any) => String(row.id) === id,
+                      );
+                      return (
+                        <div
+                          key={id}
+                          className="flex items-center gap-2 rounded-xl border border-divider px-3 py-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinnedOpen(false);
+                              jumpToMessage(id);
+                            }}
+                            className="min-w-0 flex-1 truncate text-left text-[12.5px] text-foreground"
+                          >
+                            {message?.body?.trim() || "Media message"}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove from ${group.label}`}
+                            onClick={() =>
+                              updatePrefs(
+                                group.label === "Pinned"
+                                  ? { pinned: prefs.pinned.filter((item) => item !== id) }
+                                  : { saved: prefs.saved.filter((item) => item !== id) },
+                              )
+                            }
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+            <p className="text-[10px] text-muted-foreground">
+              Pins and saves live in this chat on this device.
+            </p>
+          </div>
+        </ResponsiveOverlay>
 
         <WallpaperSheet
           open={wallpaperOpen}

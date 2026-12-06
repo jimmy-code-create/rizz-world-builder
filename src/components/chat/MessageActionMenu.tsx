@@ -79,6 +79,11 @@ export type MessageActionMenuProps = {
    * `w-full`; the inline trigger otherwise shrink-wraps the card.
    */
   className?: string;
+  /**
+   * "grid" is the DM long-press sheet: actions become an icon grid instead of
+   * a Discord settings list. Realms and groups keep the default "list".
+   */
+  layout?: "list" | "grid";
 };
 
 type PressOrigin = {
@@ -106,6 +111,7 @@ export function MessageActionMenu({
   accessibleTrigger = true,
   initialView = "actions",
   className,
+  layout = "list",
 }: MessageActionMenuProps) {
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressOrigin = useRef<PressOrigin | null>(null);
@@ -344,6 +350,47 @@ export function MessageActionMenu({
     </div>
   );
 
+  const renderGrid = () => (
+    <div
+      role="group"
+      aria-label="Available actions"
+      className="grid grid-cols-4 gap-1 px-1 pb-1"
+    >
+      {actions.map((action, index) => {
+        const Icon = action.icon;
+        return (
+          <button
+            key={`${action.label}-${index}`}
+            ref={index === 0 ? firstActionRef : undefined}
+            type="button"
+            onClick={() => select(action)}
+            className={`flex min-h-[74px] flex-col items-center justify-start gap-1.5 rounded-xl px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${
+              action.destructive
+                ? "text-danger hover:bg-danger/10"
+                : "text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground"
+            }`}
+          >
+            <span
+              className={`grid h-10 w-10 place-items-center rounded-full ${
+                action.destructive ? "bg-danger/10" : "bg-foreground/[0.06]"
+              }`}
+            >
+              <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
+            <span className="line-clamp-2 text-[10.5px] font-semibold leading-[13px]">
+              {action.label}
+            </span>
+          </button>
+        );
+      })}
+      {actions.length === 0 && (
+        <p className="col-span-4 px-2 py-3 text-center text-[13px] text-muted-foreground">
+          No actions available
+        </p>
+      )}
+    </div>
+  );
+
   const trigger = (
     <span
       role={accessibleTrigger ? triggerRole : undefined}
@@ -412,7 +459,7 @@ export function MessageActionMenu({
             <>
               {previewHeader}
               {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
-              {renderActions(false)}
+              {layout === "grid" ? renderGrid() : renderActions(false)}
             </>
           )}
         </SwipeSheet>
@@ -450,7 +497,7 @@ export function MessageActionMenu({
           <>
             {previewHeader}
             {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
-            {renderActions(true)}
+            {layout === "grid" ? renderGrid() : renderActions(true)}
           </>
         )}
       </PopoverContent>

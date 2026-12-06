@@ -7,15 +7,19 @@ export function VoiceNoteBubble({
   path,
   durationMs,
   mine,
+  transcript,
 }: {
   path: string;
   durationMs: number | null;
   mine: boolean;
+  /** Shown as a quiet line under the waveform when the sender attached one. */
+  transcript?: string | null;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [speed, setSpeed] = useState(1);
   const bars = waveformBars(path);
 
   useEffect(() => () => { audioRef.current?.pause(); }, []);
@@ -45,9 +49,16 @@ export function VoiceNoteBubble({
     }
   };
 
+  const cycleSpeed = () => {
+    const next = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
+    setSpeed(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
+  };
+
   return (
+    <div className={`flex max-w-[78%] flex-col gap-1 ${mine ? "items-end" : "items-start"}`}>
     <div
-      className={`flex max-w-[75%] items-center gap-3 rounded-2xl px-3 py-2 ${
+      className={`flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 ${
         mine ? "bg-primary text-primary-foreground shadow-md" : "glass border border-divider"
       }`}
     >
@@ -86,6 +97,20 @@ export function VoiceNoteBubble({
         {playing && <Volume2 aria-hidden="true" className="h-3 w-3" />}
         {formatDuration(durationMs ?? 0)}
       </span>
+      <button
+        type="button"
+        onClick={cycleSpeed}
+        aria-label={`Playback speed ${speed}x`}
+        className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums opacity-75 transition-opacity hover:opacity-100"
+      >
+        {speed}x
+      </button>
+    </div>
+    {transcript ? (
+      <p className="max-w-full px-2 text-[11px] leading-[15px] text-muted-foreground line-clamp-2">
+        {transcript}
+      </p>
+    ) : null}
     </div>
   );
 }

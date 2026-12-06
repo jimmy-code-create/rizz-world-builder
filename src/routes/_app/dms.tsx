@@ -15,6 +15,11 @@ import {
   Camera,
   Loader2,
   Plus,
+  AtSign,
+  BellRing,
+  ChevronDown,
+  FolderPlus,
+  GripVertical,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -28,6 +33,8 @@ import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
 import { AvatarStatusCutout, StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
+import { useDmFolders } from "@/lib/dm-inbox";
+import { useDoorbell } from "@/lib/knock";
 import { RizzCat } from "@/components/RizzCat";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
@@ -69,7 +76,14 @@ function DMsPage() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const [tab, setTab] = useState<"all" | "direct" | "groups">("all");
+  const [tab, setTab] = useState<"all" | "direct" | "groups" | "knocks">("all");
+  /** A folder chip narrows the list; null is the whole inbox. */
+  const [folderFilter, setFolderFilter] = useState<string | null>(null);
+  const [folderSheetOpen, setFolderSheetOpen] = useState(false);
+  const [folderName, setFolderName] = useState("");
+  const [dragFolder, setDragFolder] = useState<number | null>(null);
+  /** When set, the new folder is created with this chat already inside. */
+  const [folderChatTarget, setFolderChatTarget] = useState<string | null>(null);
   /** Long-pressed inbox row — opens the profile/delete sheet for that person. */
   const [rowMenu, setRowMenu] = useState<{
     id: string;
@@ -208,6 +222,10 @@ function DMsPage() {
 
   // One presence request for every conversation, kept fresh by realtime.
   const presence = usePresenceMap((threads.data ?? []).map((thread) => thread.other.id));
+  // Discord's request folder, RIZZ-labelled: a knock waits in its own shelf
+  // and never opens a chat on its own.
+  const doorbell = useDoorbell();
+  const folders = useDmFolders(user?.id);
 
   // Realtime replaces the old 15s poll: the thread list now refreshes when a
   // message actually lands. Two channels because each only filters one column.
@@ -334,6 +352,42 @@ function DMsPage() {
     () => filtered.filter(({ other }) => !hiddenDms.includes(other.id)),
     [filtered, hiddenDms],
   );
+
+  const selectedFolder = folders.folders.find((folder) => folder.id === folderFilter) ?? null;
+  const visibleThreads = useMemo(
+    () =>
+      selectedFolder
+        ? activeThreads.filter(({ other }) => selectedFolder.chatIds.includes(other.id))
+        : activeThreads,
+    [activeThreads, selectedFolder],
+  );
+
+  // "Peeps live": the people currently online among your conversations. A
+  // ring marks someone you are mid-conversation with; the tap opens the chat.
+  const onlinePeeps = useMemo(
+    () =>
+      activeThreads
+        .filter((thread) =>
+          ["online", "dnd", "around"].includes(presence.statusOf(thread.other.id)),
+        )
+        .slice(0, 8),
+    [activeThreads, presence],
+  );
+
+  const unreadForFolder = (chatIds: string[]) =>
+    activeThreads.reduce(
+      (total, thread) =>
+        total + (chatIds.includes(thread.other.id) ? thread.unread : 0),
+      0,
+    );
+
+  const createFolder = () => {
+    const id = folders.create(folderName, folderChatTarget);
+    setFolderName("");
+    setFolderChatTarget(null);
+    setFolderSheetOpen(false);
+    if (id) setFolderFilter(id);
+  };
 
   const exitSelection = () => {
     setSelecting(false);
@@ -514,45 +568,281 @@ function DMsPage() {
 
       {/* Segmented Filter Tabs */}
       {!selecting && (
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-2 border border-divider mb-4">
-          <button
-            type="button"
-            onClick={() => setTab("all")}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
-              tab === "all"
-                ? "bg-card text-foreground shadow-sm border border-divider"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+        <div
+          role="tablist"
+          aria-label="Conversation filters"
+          className="mb-3 flex items-center gap-1 overflow-x-auto rounded-xl border border-divider bg-surface-2 p-1"
+        >
+          {(
+            [
+              { id: "all", label: "All", count: activeThreads.length + filteredGroups.length },
+              { id: "direct", label: "Direct", count: activeThreads.length },
+              { id: "groups", label: "Groups", count: filteredGroups.length },
+              { id: "knocks", label: "Knocks", count: doorbell.knock ? 1 : 0 },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+              className={`flex min-h-8 shrink-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-colors ${
+                tab === item.id
+                  ? "border border-divider bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+              {item.count > 0 && <span className="tabular-nums opacity-60">{item.count}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Discord's request folder, RIZZ's door: never opens itself. */}
+      {!selecting && doorbell.knock && tab !== "knocks" && (
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-primary/25 bg-primary/[0.06] px-3 py-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+            <BellRing className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold">
+              {doorbell.knock.from?.display_name ||
+                doorbell.knock.from?.username ||
+                "Someone"}{" "}
+              knocked
+            </p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              Waiting at the door — open when you're ready.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => {
+              if (doorbell.knock) {
+                nav({ to: "/dm/$userId", params: { userId: doorbell.knock.from_user } });
+              }
+            }}
+            className="h-8 shrink-0 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground"
           >
-            All ({activeThreads.length + filteredGroups.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("direct")}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
-              tab === "direct"
-                ? "bg-card text-foreground shadow-sm border border-divider"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Direct ({activeThreads.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("groups")}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors ${
-              tab === "groups"
-                ? "bg-card text-foreground shadow-sm border border-divider"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Groups ({filteredGroups.length})
-          </button>
+            Open
+          </Button>
+          <CloseButton
+            onClick={() => doorbell.dismiss(doorbell.knock!.id)}
+            aria-label="Dismiss knock"
+          />
+        </div>
+      )}
+
+      {!selecting && tab !== "knocks" && onlinePeeps.length > 0 && (
+        <div className="mb-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Peeps live
+            </h2>
+            <span className="text-[10.5px] text-muted-foreground">{onlinePeeps.length} around</span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {onlinePeeps.map(({ other, unread }) => (
+              <button
+                key={other.id}
+                type="button"
+                onClick={() => nav({ to: "/dm/$userId", params: { userId: other.id } })}
+                className="flex w-14 shrink-0 flex-col items-center gap-1"
+              >
+                <span className="relative rounded-full p-[2px] ring-2 ring-primary/70 ring-offset-2 ring-offset-background">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={other.avatar_url ?? undefined} />
+                    <AvatarFallback className="bg-surface-2 text-[12px] font-semibold">
+                      {(other.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {unread > 0 && (
+                    <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-contrast">
+                      {unread}
+                    </span>
+                  )}
+                </span>
+                <span className="w-full truncate text-center text-[10px] text-muted-foreground">
+                  {(other.display_name || other.username || "?").split(" ")[0]}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Folders: named, collapsible, reorderable, persisted per user. */}
+      {!selecting && tab !== "knocks" && (
+        <div className="mb-3">
+          <div className="mb-1.5 flex items-center justify-between">
+            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Folders
+            </h2>
+            <button
+              type="button"
+              onClick={() => setFolderSheetOpen(true)}
+              className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+            >
+              <FolderPlus className="h-3.5 w-3.5" /> New
+            </button>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setFolderFilter(null)}
+              aria-pressed={!folderFilter}
+              className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold ${
+                !folderFilter
+                  ? "border-primary/40 bg-primary/10 text-foreground"
+                  : "border-divider bg-card text-muted-foreground"
+              }`}
+            >
+              Everything
+            </button>
+            {folders.folders.map((folder, index) => {
+              const unread = unreadForFolder(folder.chatIds);
+              const members = activeThreads
+                .filter((thread) => folder.chatIds.includes(thread.other.id))
+                .slice(0, 3);
+              return (
+                <div
+                  key={folder.id}
+                  draggable
+                  onDragStart={() => setDragFolder(index)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={() => {
+                    if (dragFolder !== null) folders.reorder(dragFolder, index);
+                    setDragFolder(null);
+                  }}
+                  className={`flex min-h-9 shrink-0 items-center rounded-full border transition-colors ${
+                    folderFilter === folder.id
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-divider bg-card"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFolderFilter(folder.id);
+                      if (folder.collapsed) folders.toggle(folder.id);
+                    }}
+                    aria-pressed={folderFilter === folder.id}
+                    className="flex min-h-9 items-center gap-1.5 pl-1.5"
+                  >
+                    <GripVertical
+                      className="h-3 w-3 cursor-grab text-muted-foreground/60"
+                      aria-hidden="true"
+                    />
+                    <span className="flex -space-x-1.5">
+                      {members.length ? (
+                        members.map(({ other }) => (
+                          <Avatar key={other.id} className="h-5 w-5 border border-card">
+                            <AvatarImage src={other.avatar_url ?? undefined} />
+                            <AvatarFallback className="bg-surface-2 text-[8px] font-bold">
+                              {(other.username ?? "?").charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        ))
+                      ) : (
+                        <span className="grid h-5 w-5 place-items-center rounded-full bg-surface-2 text-[9px] text-muted-foreground">
+                          ·
+                        </span>
+                      )}
+                    </span>
+                    <span className="max-w-24 truncate text-[11px] font-semibold">
+                      {folder.name}
+                    </span>
+                    {unread > 0 && (
+                      <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-contrast">
+                        {unread}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      folders.toggle(folder.id);
+                      // A collapsed group has no list to show; leave its filter so
+                      // the inbox never looks empty for no reason.
+                      if (folderFilter === folder.id) setFolderFilter(null);
+                    }}
+                    aria-label={
+                      folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
+                    }
+                    aria-expanded={!folder.collapsed}
+                    className="grid h-9 w-7 place-items-center rounded-r-full text-muted-foreground"
+                  >
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${folder.collapsed ? "-rotate-90" : ""}`}
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          {folderFilter && selectedFolder?.collapsed && (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {selectedFolder.name} is collapsed — its {selectedFolder.chatIds.length} chat
+              {selectedFolder.chatIds.length === 1 ? "" : "s"} are tucked away.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Knocks tab: the shelf on its own, no chat auto-opened. */}
+      {tab === "knocks" && !selecting && (
+        <div className="mb-4 rounded-2xl border border-divider bg-card p-4">
+          <div className="flex items-center gap-2">
+            <BellRing className="h-4 w-4 text-primary" aria-hidden="true" />
+            <h2 className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Knocks
+            </h2>
+          </div>
+          {doorbell.knock ? (
+            <div className="mt-3 flex items-center gap-3">
+              <Avatar className="h-12 w-12">
+                <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
+                <AvatarFallback className="bg-primary text-primary-foreground text-sm font-bold">
+                  {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">
+                  {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
+                </p>
+                <p className="text-[11.5px] text-muted-foreground">
+                  Knocked at your door — no chat has opened.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                onClick={() =>
+                  nav({
+                    to: "/dm/$userId",
+                    params: { userId: doorbell.knock!.from_user },
+                  })
+                }
+                className="h-9 shrink-0 rounded-full bg-primary px-3.5 text-[11.5px] font-bold text-primary-foreground"
+              >
+                Open
+              </Button>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Nobody at the door right now. Knocks wait here instead of opening a chat.
+            </p>
+          )}
+          <p className="mt-3 text-[10.5px] leading-relaxed text-muted-foreground">
+            A knock is a request, not a message. Answering it is your choice, and the consent flow
+            stays in the chat.
+          </p>
         </div>
       )}
 
       {/* "All" view: Groups Rail + Direct messages */}
-      {tab === "all" && !selecting && filteredGroups.length > 0 && (
+      {tab === "all" && !selecting && !folderFilter && filteredGroups.length > 0 && (
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -678,7 +968,7 @@ function DMsPage() {
             </div>
           )}
           <div>
-          {activeThreads.map(({ other, last, unread }) => {
+          {visibleThreads.map(({ other, last, unread }) => {
             const isSelected = selectedSet.has(other.id);
             return (
               <Fragment key={other.id}>
@@ -804,6 +1094,45 @@ function DMsPage() {
                       >
                         View profile
                       </button>
+                      <div className="rounded-xl border border-divider bg-surface-2 p-3">
+                        <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                          Folder
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {folders.folders.map((folder) => {
+                            const inside = folder.chatIds.includes(other.id);
+                            return (
+                              <button
+                                key={folder.id}
+                                type="button"
+                                onClick={() =>
+                                  folders.assign(other.id, inside ? null : folder.id)
+                                }
+                                aria-pressed={inside}
+                                className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
+                                  inside
+                                    ? "border-primary/40 bg-primary/15 text-foreground"
+                                    : "border-divider bg-card text-muted-foreground"
+                                }`}
+                              >
+                                {folder.name}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRowMenu(null);
+                              setFolderChatTarget(other.id);
+                              setFolderName("");
+                              setFolderSheetOpen(true);
+                            }}
+                            className="flex items-center gap-1 rounded-full border border-dashed border-divider px-2.5 py-1.5 text-[11px] font-semibold text-primary"
+                          >
+                            <FolderPlus className="h-3 w-3" /> New folder
+                          </button>
+                        </div>
+                      </div>
                       <button
                         type="button"
                         onClick={() => void deleteThread(other)}
@@ -824,14 +1153,63 @@ function DMsPage() {
         </div>
       )}
 
-      {!threads.isError && !threads.isPending && filtered.length === 0 && (
-        <div className="glass rounded-3xl p-8 text-center">
-          <RizzCat mood={q ? "searching" : "peek"} size={112} className="mx-auto mb-1" />
-          <p className="text-sm text-muted-foreground">
-            {q ? "No matches." : "No conversations yet. Go say hi from someone's profile."}
-          </p>
-        </div>
-      )}
+      {!threads.isError &&
+        !threads.isPending &&
+        tab !== "knocks" &&
+        (filtered.length === 0 || (!!selectedFolder && visibleThreads.length === 0)) && (
+          <div className="glass rounded-3xl p-8 text-center">
+            <RizzCat mood={q ? "searching" : "peek"} size={112} className="mx-auto mb-1" />
+            <p className="text-sm text-muted-foreground">
+              {q
+                ? "No matches."
+                : selectedFolder
+                  ? `Nothing in ${selectedFolder.name} yet. Long-press a chat to file it here.`
+                  : "No conversations yet. Go say hi from someone's profile."}
+            </p>
+          </div>
+        )}
+
+      <Sheet
+        open={folderSheetOpen}
+        onOpenChange={(open) => {
+          setFolderSheetOpen(open);
+          if (!open) setFolderChatTarget(null);
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          className="glass-strong border-divider rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
+        >
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-display text-xl">New folder</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Group chats the way you actually think of them — besties, school, the group chat.
+              Folders stay on this account and this device.
+            </p>
+            <Input
+              autoFocus
+              value={folderName}
+              onChange={(event) => setFolderName(event.target.value.slice(0, 32))}
+              placeholder="e.g. Besties"
+              className="glass border-divider"
+            />
+            {folderChatTarget && (
+              <p className="rounded-xl border border-divider bg-foreground/[0.03] px-3 py-2 text-[11px] text-muted-foreground">
+                This chat will be filed in the new folder.
+              </p>
+            )}
+            <Button
+              onClick={createFolder}
+              disabled={!folderName.trim()}
+              className="w-full min-h-12 rounded-xl border-0 bg-primary text-primary-foreground"
+            >
+              Create folder
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={groupSheetOpen} onOpenChange={setGroupSheetOpen}>
         <SheetContent
