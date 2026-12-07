@@ -73,7 +73,7 @@ export function KnockThreadCard({
     >
       <div
         className={cn(
-          "flex w-full max-w-sm flex-col gap-2 rounded-2xl border px-3.5 py-2.5 backdrop-blur-sm",
+          "knock-thread-card flex w-full max-w-sm flex-col gap-2 rounded-2xl border px-3.5 py-2.5 backdrop-blur-sm",
           openForMe
             ? "border-primary/40 bg-primary/[0.07]"
             : "border-divider bg-foreground/[0.03]",

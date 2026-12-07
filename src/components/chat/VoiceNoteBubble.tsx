@@ -8,12 +8,18 @@ export function VoiceNoteBubble({
   durationMs,
   mine,
   transcript,
+  bare = false,
 }: {
   path: string;
   durationMs: number | null;
   mine: boolean;
   /** Shown as a quiet line under the waveform when the sender attached one. */
   transcript?: string | null;
+  /**
+   * Draw only the player, without its own bubble. DMs put the player inside the
+   * shared MessageRow bubble so it gets the same radius, avatar and receipt.
+   */
+  bare?: boolean;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -56,17 +62,25 @@ export function VoiceNoteBubble({
   };
 
   return (
-    <div className={`flex max-w-[78%] flex-col gap-1 ${mine ? "items-end" : "items-start"}`}>
     <div
-      className={`flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 ${
-        mine ? "bg-primary text-primary-foreground shadow-md" : "glass border border-divider"
-      }`}
+      className={`voice-note flex flex-col gap-1 ${
+        bare ? "w-full max-w-full" : "max-w-[78%]"
+      } ${mine ? "voice-note--mine items-end" : "voice-note--in items-start"}`}
     >
+      <div
+        className={
+          bare
+            ? "voice-note__surface flex w-full items-center gap-2.5"
+            : `voice-note__bubble flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 ${
+                mine ? "bg-primary text-primary-foreground shadow-md" : "glass border border-divider"
+              }`
+        }
+      >
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? "Pause voice note" : "Play voice note"}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-overlay/25"
+        className="voice-note__play grid h-9 w-9 shrink-0 place-items-center rounded-full bg-overlay/25"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </button>
@@ -86,7 +100,7 @@ export function VoiceNoteBubble({
               className="min-w-[2px] flex-1 rounded-full transition-opacity duration-150"
               style={{
                 height: `${Math.max(22, Math.min(100, b * 100))}%`,
-                background: played ? "var(--brand-signal)" : "currentColor",
+                background: bare || !played ? "currentColor" : "var(--brand-signal)",
                 opacity: played ? 1 : 0.34,
               }}
             />

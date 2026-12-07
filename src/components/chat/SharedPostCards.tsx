@@ -18,7 +18,7 @@ export function SharedPostCards({ text }: { text?: string | null }) {
   const ids = sharedPostIds(text);
   if (ids.length === 0) return null;
   return (
-    <div className="mt-1.5 flex w-full max-w-[22rem] flex-col gap-2">
+    <div className="shared-post-cards mt-1.5 flex w-full max-w-[22rem] flex-col gap-2">
       {ids.map((id) => (
         <SharedPostCard key={id} postId={id} />
       ))}
@@ -58,7 +58,7 @@ function SharedPostCardView({ post }: { post: FeedPost }) {
     <Link
       to="/p/$postId"
       params={{ postId: post.id }}
-      className="block overflow-hidden rounded-xl border border-divider bg-surface-2 text-left transition-colors hover:border-divider hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+      className="shared-post-card block overflow-hidden rounded-xl border border-divider bg-surface-2 text-left transition-colors hover:border-divider hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       aria-label={`Open ${isVideo ? "reel" : "post"} by ${authorName}`}
     >
       <div className="flex items-center gap-2 px-3 pt-2.5">

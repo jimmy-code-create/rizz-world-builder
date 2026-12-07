@@ -1,5 +1,5 @@
-import { memo, useRef, type ReactNode } from "react";
-import { CornerUpLeft, MoreHorizontal, SmilePlus } from "lucide-react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { AlertCircle, CornerUpLeft, MoreHorizontal, SmilePlus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SwipeableMessage } from "@/components/chat/SwipeToReply";
 import { nameColorFor } from "@/lib/chat-appearance";
@@ -8,6 +8,8 @@ export type MessageRowAuthor = {
   /** Author user id — only used to pick a stable, readable name colour. */
   id?: string | null;
   name: string;
+  /** The @handle shown above the first incoming message in a DM group. */
+  username?: string | null;
   avatarUrl?: string | null;
   accentColor?: string | null;
 };
@@ -15,19 +17,40 @@ export type MessageRowAuthor = {
 export type MessageRowProps = {
   id: string;
   author: MessageRowAuthor;
-  /** Local clock label, e.g. "5:25 PM". */
+  /** Local clock label, e.g. "5:25 PM". Shown when the bubble is tapped. */
   time: string;
-  /** First message of an author burst: shows the avatar and the name header. */
+  /** First message of an author burst: shows the @handle above the bubble. */
   startsGroup: boolean;
   /**
+   * Last message of an author burst. In the DM transcript the avatar belongs
+   * to this row, not the first one — the face sits at the bottom of the pile.
+   */
+  endsGroup?: boolean;
+  /**
    * `flat` is the Discord-style row realms and groups use. `dm` is the
-   * Instagram-style transcript: incoming text sits on the background, outgoing
-   * messages get one tinted bubble, and only the first message of a burst
-   * carries an avatar.
+   * TikTok/Instagram-style transcript: both sides are bubbles, incoming bubbles
+   * are charcoal and outgoing bubbles are solid lime.
    */
   variant?: "flat" | "dm";
-  /** In the DM variant: draw the bubble on the right and tint it. */
+  /** In the DM variant: draw the bubble on the right and fill it with accent. */
   mine?: boolean;
+  /** A media/card-only message: the card owns its own charcoal frame. */
+  card?: boolean;
+  /** An unsent message. Consecutive unsent rows are collapsed by the route. */
+  unsent?: boolean;
+  /** How many consecutive unsent messages the collapsed row represents. */
+  unsentCount?: number;
+  /** Read receipt shown under the newest outgoing message. */
+  receipt?: "Sending" | "Sent" | "Seen" | null;
+  /** A failed optimistic send: red ! beside the bubble, tap to retry. */
+  failed?: boolean;
+  onRetry?: () => void;
+  /**
+   * The quoted message this one answers, drawn above the bubble. In DMs the
+   * composer's reply strip and the row's quote are the same sliver of context,
+   * so it lives outside the bubble instead of repeating inside it.
+   */
+  quote?: ReactNode;
   /** Renders under the body, outside the bubble (reaction chips, receipts). */
   below?: ReactNode;
   /**
@@ -74,8 +97,16 @@ function MessageRowBase({
   author,
   time,
   startsGroup,
+  endsGroup,
   variant = "flat",
   mine = false,
+  card = false,
+  unsent = false,
+  unsentCount = 1,
+  receipt = null,
+  failed = false,
+  onRetry,
+  quote,
   below,
   animateIn = false,
   lifted = false,
@@ -93,6 +124,17 @@ function MessageRowBase({
   const initial = (author.name || "?").charAt(0).toUpperCase();
   const color = nameColorFor(author.id ?? null, author.accentColor ?? null);
   const isDm = variant === "dm";
+  const groupEnds = endsGroup ?? startsGroup;
+  const [showTime, setShowTime] = useState(false);
+  const timeTimer = useRef<number | null>(null);
+  const suppressTap = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (timeTimer.current !== null) window.clearTimeout(timeTimer.current);
+    },
+    [],
+  );
 
   // Whole-row long press. A 320ms hold with a 20px movement allowance: finger
   // jitter on a phone is well under that, while a scroll drag always crosses it
@@ -113,12 +155,15 @@ function MessageRowBase({
     // reaction bar, an embed button…).
     if ((event.target as HTMLElement).closest("button, a, input, textarea, [data-interactive]")) return;
     clearPress();
+    suppressTap.current = false;
     const target = event.target as HTMLElement;
     pressOrigin.current = { x: event.clientX, y: event.clientY };
     pressTimer.current = window.setTimeout(() => {
       pressTimer.current = null;
       // A horizontal swipe cancels the hold even when it started slowly.
       if (target.closest('[data-swipe-active="true"]')) return;
+      // The release after a long press must not also toggle the timestamp.
+      suppressTap.current = true;
       if (typeof navigator !== "undefined" && navigator.vibrate) {
         try {
           navigator.vibrate(35);
@@ -133,6 +178,31 @@ function MessageRowBase({
     const origin = pressOrigin.current;
     if (!origin) return;
     if (Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 20) clearPress();
+  };
+
+  const toggleTime = () => {
+    if (suppressTap.current) {
+      suppressTap.current = false;
+      return;
+    }
+    if (timeTimer.current !== null) window.clearTimeout(timeTimer.current);
+    setShowTime((visible) => {
+      if (visible) return false;
+      timeTimer.current = window.setTimeout(() => setShowTime(false), 2200);
+      return true;
+    });
+  };
+
+  const onBubbleClick = (event: React.MouseEvent) => {
+    // Links, buttons, media and cards keep their own tap behaviour.
+    if (
+      (event.target as HTMLElement).closest(
+        "a, button, input, textarea, select, [data-interactive], [contenteditable='true'], .chat-media-frame, .chat-file-card, .chat-poll-card",
+      )
+    )
+      return;
+    if (unsent) return;
+    toggleTime();
   };
 
   const hoverActions = (onQuickReact || onMoreActions || onSwipeReply) && (
@@ -197,20 +267,27 @@ function MessageRowBase({
   };
 
   if (isDm) {
+    const authorHandle = author.username?.replace(/^@/, "").trim();
+    const unsentLabel =
+      unsentCount > 1 ? `${unsentCount} messages unsent` : "This message was unsent";
+
     return (
       <SwipeableMessage onReply={onSwipeReply ?? (() => {})} disabled={!onSwipeReply}>
         <div
           id={`msg-${id}`}
           {...pressProps}
-          className={`dm-row relative ${mine ? "dm-row--mine" : ""} ${
-            startsGroup ? "dm-row--group-start" : ""
-          } ${lifted ? "z-[41]" : ""} ${highlighted ? "chat-jump-highlight" : ""} ${
+          className={`dm-row relative ${mine ? "dm-row--mine" : "dm-row--theirs"} ${
+            startsGroup ? "dm-row--group-start" : "dm-row--continues"
+          } ${groupEnds ? "dm-row--group-end" : "dm-row--has-next"} ${
+            lifted ? "z-[41]" : ""
+          } ${highlighted ? "chat-jump-highlight" : ""} ${
             mentionsMe ? "realm-message--mentions-me" : ""
           } ${animateIn ? "chat-row-enter" : ""} ${className}`}
         >
           {hoverActions}
+
           {!mine ? (
-            startsGroup ? (
+            groupEnds ? (
               <button
                 type="button"
                 data-interactive="true"
@@ -229,9 +306,54 @@ function MessageRowBase({
               <span aria-hidden="true" className="dm-row__avatar-spacer" />
             )
           ) : null}
+
+          {mine && failed ? (
+            <button
+              type="button"
+              data-interactive="true"
+              onClick={(event) => {
+                event.stopPropagation();
+                onRetry?.();
+              }}
+              className="dm-row__failed shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              aria-label="Message failed to send. Tap to retry."
+              title="Tap to retry"
+            >
+              <AlertCircle aria-hidden="true" />
+            </button>
+          ) : null}
+
           <div className={`dm-stack ${mine ? "dm-stack--mine" : ""}`}>
-            <div className={mine ? "dm-bubble" : "dm-plain"}>{children}</div>
+            {!mine && startsGroup && authorHandle ? (
+              <span className="dm-row__handle">@{authorHandle}</span>
+            ) : null}
+
+            {quote && !unsent ? quote : null}
+
+            <div
+              className={`dm-bubble ${mine ? "dm-bubble--mine" : "dm-bubble--in"} ${
+                card ? "dm-bubble--card" : ""
+              } ${unsent ? "dm-bubble--unsent" : ""}`}
+              onClick={onBubbleClick}
+            >
+              {unsent ? (
+                <span className="dm-unsent">{unsentLabel}</span>
+              ) : (
+                <>
+                  {showTime ? (
+                    <span className="dm-bubble__time" role="status">
+                      {time}
+                    </span>
+                  ) : null}
+                  {children}
+                </>
+              )}
+            </div>
+
             {below ? <div className="dm-below">{below}</div> : null}
+            {receipt && !unsent ? (
+              <span className={`dm-receipt dm-receipt--${receipt.toLowerCase()}`}>{receipt}</span>
+            ) : null}
           </div>
         </div>
       </SwipeableMessage>

@@ -102,11 +102,12 @@ import {
   type ChatFileDraft,
 } from "@/lib/chat-files";
 import { ChatMessageMedia } from "@/components/chat/ChatMessageMedia";
-import { MessageRow } from "@/components/chat/MessageRow";
+import { MessageRow, type MessageRowProps } from "@/components/chat/MessageRow";
+import { DmTypingBubble } from "@/components/chat/DmTypingBubble";
 import { ReplyQuote } from "@/components/chat/ReplyQuote";
 import { replyPreviewText } from "@/lib/chat-reply";
 import { SharedPostCards } from "@/components/chat/SharedPostCards";
-import { withoutShareLinks } from "@/lib/share-links";
+import { sharedPostIds, withoutShareLinks } from "@/lib/share-links";
 import { extractInviteCode } from "@/lib/groups";
 import { GroupInviteMessageCard } from "@/components/chat/GroupInviteMessageCard";
 import { GifContent } from "@/components/GifContent";
@@ -1367,6 +1368,16 @@ function DMPage() {
 
   const filteredMsgs = msgs.data ?? [];
 
+  // Only the newest outgoing message wears a receipt, so it has to be found
+  // before the transcript maps. Deleted and unsent rows never count.
+  const newestMineId = useMemo(() => {
+    for (let i = filteredMsgs.length - 1; i >= 0; i -= 1) {
+      const row = filteredMsgs[i] as CachedDirectMessage;
+      if (row.sender_id === user?.id && !row.deleted_at) return String(row.id);
+    }
+    return null;
+  }, [filteredMsgs, user?.id]);
+
   // The pictures already in this conversation, newest first. The attach sheet
   // opens on them, so sending a photo you have both already seen is one tap.
   const recentPhotos = useMemo(() => {
@@ -1690,7 +1701,7 @@ function DMPage() {
           black void under the composer, so the shell's `h-dvh` plus the
           `interactive-widget=resizes-content` viewport do the job instead. */}
       <div
-        className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden"
+        className="dm-chat relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden"
         style={wallpaperStyle(wallpaper)}
       >
         {/* The dimmer exists for the phone's bottom sheet. On a desktop the menu
@@ -2250,31 +2261,175 @@ function DMPage() {
                   previous.sender_id !== m.sender_id ||
                   new Date(m.created_at).getTime() - new Date(previous.created_at).getTime() >
                     5 * 60 * 1000;
+                const next = filteredMsgs[index + 1];
+                // The avatar belongs to the bottom of an author burst, so the
+                // row needs to know whether the next message continues it.
+                const endsGroup =
+                  !next ||
+                  next.sender_id !== m.sender_id ||
+                  dayKey(next.created_at) !== dayKey(m.created_at) ||
+                  new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >
+                    5 * 60 * 1000;
+                const deletedAt = (m as CachedDirectMessage).deleted_at;
+                // Consecutive unsent rows collapse into one dashed line. Only
+                // the same sender and the same day are folded together, so a
+                // midnight divider is never swallowed.
+                const previousUnsent =
+                  Boolean(deletedAt) &&
+                  index > 0 &&
+                  Boolean((filteredMsgs[index - 1] as CachedDirectMessage).deleted_at) &&
+                  filteredMsgs[index - 1].sender_id === m.sender_id &&
+                  dayKey(filteredMsgs[index - 1].created_at) === dayKey(m.created_at);
+                let unsentCount = 1;
+                let unsentEndIndex = index;
+                if (deletedAt) {
+                  for (let j = index + 1; j < filteredMsgs.length; j += 1) {
+                    const row = filteredMsgs[j] as CachedDirectMessage;
+                    if (
+                      !row.deleted_at ||
+                      row.sender_id !== m.sender_id ||
+                      dayKey(row.created_at) !== dayKey(m.created_at)
+                    )
+                      break;
+                    unsentCount += 1;
+                    unsentEndIndex = j;
+                  }
+                }
+                const lastUnsent = filteredMsgs[unsentEndIndex];
+                const afterUnsent = filteredMsgs[unsentEndIndex + 1];
+                const unsentEndsGroup =
+                  !afterUnsent ||
+                  afterUnsent.sender_id !== m.sender_id ||
+                  dayKey(afterUnsent.created_at) !== dayKey(m.created_at) ||
+                  new Date(afterUnsent.created_at).getTime() -
+                    new Date(lastUnsent.created_at).getTime() >
+                    5 * 60 * 1000;
+                if (previousUnsent) return null;
                 const inviteUrl = rest?.match(/(?:https?:\/\/[^\s]+)?\/join\/[a-z0-9_-]+/i)?.[0];
                 const inviteCode = inviteUrl ? extractInviteCode(inviteUrl) : "";
                 const inviteText = inviteUrl ? rest?.replace(inviteUrl, "").trim() : "";
-                if (audioPath) {
-                  const audioActions = [
-                    {
-                      label: "Reply",
-                      icon: CornerUpLeft,
-                      onSelect: () => setReplyTo({ id: m.id, body: "Voice note", mine }),
-                    },
-                    ...(mine
-                      ? [
-                          {
-                            label: "Delete for everyone",
-                            icon: Trash2,
-                            destructive: true,
-                            onSelect: () => {
-                              void deleteMsg(m.id);
-                            },
+                const rowAuthor = {
+                  id: m.sender_id,
+                  name: mine
+                    ? profile?.display_name || profile?.username || "You"
+                    : other.data?.display_name || other.data?.username || "User",
+                  username: mine ? profile?.username : other.data?.username,
+                  avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
+                };
+                const rowTime = new Date(m.created_at).toLocaleTimeString([], {
+                  hour: "numeric",
+                  minute: "2-digit",
+                });
+                const rowReceipt =
+                  mine && newestMineId === String(m.id)
+                    ? deliveryStatus === "sending"
+                      ? ("Sending" as const)
+                      : deliveryStatus === "failed"
+                        ? null
+                        : m.read
+                          ? ("Seen" as const)
+                          : ("Sent" as const)
+                    : null;
+                const rowFailed = mine && deliveryStatus === "failed";
+                // A quote is context for the bubble, not text inside it: it sits
+                // above the lime or charcoal edge, Instagram-style, and either
+                // the new reply_to pointer or a legacy `↪` prefix can draw it.
+                const quoteNode = replyId ? (
+                  <ReplyQuote
+                    author={
+                      replySource
+                        ? replySource.sender_id === user?.id
+                          ? "You"
+                          : peerName
+                        : null
+                    }
+                    body={replySource?.body ?? null}
+                    attachmentUrl={replySource?.attachment_url ?? null}
+                    audioUrl={(replySource as any)?.audio_url ?? null}
+                    deleted={replyDeleted}
+                    className="dm-reply-quote"
+                    onJump={
+                      missingReplies.has(replyId) ? undefined : () => void jumpToReply(replyId)
+                    }
+                  />
+                ) : quote ? (
+                  <span
+                    role="button"
+                    tabIndex={quotedMessageId ? 0 : -1}
+                    data-swipe-ignore="true"
+                    aria-label={quotedMessageId ? "Jump to the replied message" : undefined}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (quotedMessageId) jumpToMessage(String(quotedMessageId));
+                    }}
+                    onKeyDown={(event) => {
+                      if (!quotedMessageId || (event.key !== "Enter" && event.key !== " "))
+                        return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      jumpToMessage(String(quotedMessageId));
+                    }}
+                    className="dm-reply-quote"
+                  >
+                    <CornerUpLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="dm-reply-quote__text">{quote}</span>
+                  </span>
+                ) : null;
+                // Everything except the body/card and the swipe callback is the
+                // same for text, cards and voice notes, so the three branches
+                // cannot drift apart.
+                const rowProps: Omit<
+                  MessageRowProps,
+                  "children" | "card" | "onSwipeReply"
+                > = {
+                  id: String(m.id),
+                  author: rowAuthor,
+                  time: rowTime,
+                  startsGroup,
+                  endsGroup,
+                  variant: "dm",
+                  mine,
+                  receipt: rowReceipt,
+                  failed: rowFailed,
+                  onRetry: () =>
+                    void deliverPendingMessage(m.id, m.body, undefined, {
+                      url: m.attachment_url,
+                      card: (m as { card?: unknown }).card ?? null,
+                    }),
+                  quote: quoteNode,
+                  animateIn: index === filteredMsgs.length - 1,
+                  lifted: openMsg === m.id,
+                  highlighted: highlighted === m.id,
+                  onLongPress: () => openMessageMenu(m.id),
+                  onQuickReact: () => openMessageMenu(m.id, "reactions"),
+                  onMoreActions: () => openMessageMenu(m.id),
+                  onAuthorClick: (mine ? profile?.username : other.data?.username)
+                    ? () =>
+                        void nav({
+                          to: "/u/$username",
+                          params: {
+                            username: (mine
+                              ? profile?.username
+                              : other.data?.username) as string,
                           },
-                        ]
-                      : []),
-                  ];
+                        })
+                    : undefined,
+                  below: (
+                    <ReactionChips
+                      scope="dm"
+                      messageId={m.id}
+                      groups={reactions.groupsFor(m.id)}
+                      reactorsFor={reactions.reactorsFor}
+                      align={mine ? "right" : "left"}
+                      hidden={!!deletedAt || String(m.id).startsWith("pending-")}
+                      pulse={reactions.lastPulse}
+                      onToggle={(emoji) => reactions.toggle(m.id, emoji)}
+                    />
+                  ),
+                };
+                if (deletedAt) {
                   return (
-                    <div key={m.id} className="chat-message-slot space-y-1">
+                    <div key={m.id} className="chat-message-slot">
                       {newDay && <DateSeparator date={m.created_at} />}
                       {unreadAnchor?.id === String(m.id) && (
                         <div
@@ -2297,45 +2452,125 @@ function DMPage() {
                           peerName={peerName}
                         />
                       ))}
-                      <div
-                        id={`msg-${m.id}`}
-                        className={`group flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}
+                      <MessageRow
+                        id={String(m.id)}
+                        author={rowAuthor}
+                        time={rowTime}
+                        startsGroup={startsGroup}
+                        endsGroup={unsentEndsGroup}
+                        variant="dm"
+                        mine={mine}
+                        unsent
+                        unsentCount={unsentCount}
+                        animateIn={index === filteredMsgs.length - 1}
+                        highlighted={highlighted === m.id}
+                      >
+                        {null}
+                      </MessageRow>
+                    </div>
+                  );
+                }
+                if (audioPath) {
+                  const audioActions = [
+                    {
+                      label: "Reply",
+                      icon: CornerUpLeft,
+                      onSelect: () => setReplyTo({ id: m.id, body: "Voice note", mine }),
+                    },
+                    ...(mine
+                      ? [
+                          {
+                            label: "Unsend",
+                            icon: Trash2,
+                            destructive: true,
+                            onSelect: () => {
+                              void deleteMsg(m.id);
+                            },
+                          },
+                        ]
+                      : []),
+                  ];
+                  return (
+                    <div key={m.id} className="chat-message-slot">
+                      {newDay && <DateSeparator date={m.created_at} />}
+                      {unreadAnchor?.id === String(m.id) && (
+                        <div
+                          role="separator"
+                          aria-label={`${unreadAnchor.count} unread messages`}
+                          className="flex items-center gap-2 px-4 py-2"
+                        >
+                          <span className="h-px flex-1 bg-primary/40" />
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
+                            New · {unreadAnchor.count}
+                          </span>
+                          <span className="h-px flex-1 bg-primary/40" />
+                        </div>
+                      )}
+                      {knockCards?.map((knock) => (
+                        <KnockThreadCard
+                          key={knock.id}
+                          knock={knock}
+                          mine={knock.from_user === user?.id}
+                          peerName={peerName}
+                        />
+                      ))}
+                      <MessageRow
+                        {...rowProps}
+                        card={false}
+                        onSwipeReply={
+                          deliveryStatus
+                            ? undefined
+                            : () => {
+                                setReplyTo({ id: m.id, body: "Voice note", mine });
+                                composerRef.current?.focus();
+                              }
+                        }
                       >
                         <MessageActionMenu
                           open={openMsg === m.id}
-                          onOpenChange={(open) => setOpenMsg(open ? m.id : null)}
+                          onOpenChange={(open) =>
+                            open ? openMessageMenu(m.id) : setOpenMsg(null)
+                          }
+                          initialView={openMsgView}
                           align={mine ? "right" : "left"}
                           triggerRole="group"
                           actions={audioActions}
                           layout="grid"
+                          detectPress={false}
+                          reactionBar={{
+                            onPick: (emoji) => {
+                              void react(m.id, emoji);
+                              setOpenMsg(null);
+                            },
+                          }}
+                          onDoubleTap={() => void doubleTapHeart(m.id)}
+                          preview={{
+                            author: mine
+                              ? "You"
+                              : other.data?.display_name || other.data?.username || "User",
+                            time: rowTime,
+                            body: "🎤 Voice note",
+                            avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
+                          }}
                         >
                           <VoiceNoteBubble
                             path={audioPath}
                             durationMs={(m as any).duration_ms ?? null}
                             mine={mine}
+                            bare
                           />
                         </MessageActionMenu>
-                        <ReactionChips
-                          scope="dm"
-                          messageId={m.id}
-                          groups={reactions.groupsFor(m.id)}
-                          reactorsFor={reactions.reactorsFor}
-                          align={mine ? "right" : "left"}
-                          hidden={
-                            String(m.id).startsWith("pending-") ||
-                            !!(m as CachedDirectMessage).deleted_at
-                          }
-                          pulse={reactions.lastPulse}
-                          onToggle={(emoji) => reactions.toggle(m.id, emoji)}
-                        />
-                      </div>
+                      </MessageRow>
                     </div>
                   );
                 }
-                const deletedAt = (m as CachedDirectMessage).deleted_at;
                 const fileCard = asChatFileCard((m as { card?: unknown }).card);
+                const sharedCard = sharedPostIds(m.body).length > 0;
+                const card = Boolean(
+                  m.attachment_url || fileCard || pollCard || updateCard || inviteCode || sharedCard,
+                );
                 return (
-                  <div key={m.id} className="chat-message-slot space-y-1">
+                  <div key={m.id} className="chat-message-slot">
                     {newDay && <DateSeparator date={m.created_at} />}
                     {knockCards?.map((knock) => (
                       <KnockThreadCard
@@ -2346,28 +2581,8 @@ function DMPage() {
                       />
                     ))}
                     <MessageRow
-                      id={String(m.id)}
-                      author={{
-                        id: m.sender_id,
-                        name: mine
-                          ? profile?.display_name || profile?.username || "You"
-                          : other.data?.display_name || other.data?.username || "User",
-                        avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
-                      }}
-                      time={new Date(m.created_at).toLocaleTimeString([], {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
-                      startsGroup={startsGroup}
-                      variant="dm"
-                      mine={mine}
-                      // One row animates on open, not thirty.
-                      animateIn={index === filteredMsgs.length - 1}
-                      lifted={openMsg === m.id}
-                      highlighted={highlighted === m.id}
-                      // Long-press anywhere in the row (avatar, name, photo, empty
-                      // space) opens this message's actions — the realm gesture.
-                      onLongPress={() => openMessageMenu(m.id)}
+                      {...rowProps}
+                      card={card}
                       onSwipeReply={
                         deletedAt || deliveryStatus
                           ? undefined
@@ -2383,37 +2598,8 @@ function DMPage() {
                               composerRef.current?.focus();
                             }
                       }
-                      // On a desktop the same two actions live on a hover toolbar,
-                      // Discord-style, so a mouse never has to hold a message down.
-                      onQuickReact={() => openMessageMenu(m.id, "reactions")}
-                      onMoreActions={() => openMessageMenu(m.id)}
-                      onAuthorClick={
-                        (mine ? profile?.username : other.data?.username)
-                          ? () =>
-                              void nav({
-                                to: "/u/$username",
-                                params: {
-                                  username: (mine
-                                    ? profile?.username
-                                    : other.data?.username) as string,
-                                },
-                              })
-                          : undefined
-                      }
-                      below={
-                        <ReactionChips
-                          scope="dm"
-                          messageId={m.id}
-                          groups={reactions.groupsFor(m.id)}
-                          reactorsFor={reactions.reactorsFor}
-                          align={mine ? "right" : "left"}
-                          hidden={!!deletedAt || String(m.id).startsWith("pending-")}
-                          pulse={reactions.lastPulse}
-                          onToggle={(emoji) => reactions.toggle(m.id, emoji)}
-                        />
-                      }
                     >
-                      {inviteCode && !deletedAt ? (
+                      {inviteCode ? (
                         <GroupInviteMessageCard code={inviteCode} message={inviteText ?? ""} />
                       ) : (
                         <MessageActionMenu
@@ -2538,7 +2724,7 @@ function DMPage() {
                             ...(mine && !deletedAt
                               ? [
                                   {
-                                    label: "Delete for everyone",
+                                    label: "Unsend",
                                     icon: Trash2,
                                     destructive: true,
                                     onSelect: () => {
@@ -2555,70 +2741,20 @@ function DMPage() {
                             }`}
                             style={{ WebkitTouchCallout: "none", touchAction: "pan-y" }}
                           >
-                            {replyId ? (
-                              <ReplyQuote
-                                author={
-                                  replySource
-                                    ? replySource.sender_id === user?.id
-                                      ? "You"
-                                      : peerName
-                                    : null
-                                }
-                                body={replySource?.body ?? null}
-                                attachmentUrl={replySource?.attachment_url ?? null}
-                                audioUrl={(replySource as any)?.audio_url ?? null}
-                                deleted={replyDeleted}
-                                onJump={
-                                  missingReplies.has(replyId)
-                                    ? undefined
-                                    : () => void jumpToReply(replyId)
-                                }
-                              />
-                            ) : null}
-                            {!replyId && quote && (
-                              <span
-                                role="button"
-                                tabIndex={quotedMessageId ? 0 : -1}
-                                data-swipe-ignore="true"
-                                aria-label={
-                                  quotedMessageId ? "Jump to the replied message" : undefined
-                                }
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (quotedMessageId) jumpToMessage(String(quotedMessageId));
-                                }}
-                                onKeyDown={(e) => {
-                                  if (!quotedMessageId || (e.key !== "Enter" && e.key !== " "))
-                                    return;
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  jumpToMessage(String(quotedMessageId));
-                                }}
-                                className="mb-1 flex w-fit max-w-full items-center gap-1 self-start border-l-2 border-divider pl-2 text-[11px] text-muted-foreground line-clamp-2"
-                              >
-                                <CornerUpLeft className="h-3 w-3 shrink-0" /> {quote}
-                              </span>
-                            )}
-                            {fileCard && !deletedAt ? (
+                            {fileCard ? (
                               <ChatFileCardView
                                 file={fileCard}
                                 className={hasText ? "mb-1" : ""}
                               />
-                            ) : m.attachment_url && !deletedAt ? (
+                            ) : m.attachment_url ? (
                               <ChatMessageMedia
                                 src={m.attachment_url}
                                 alt="Image shared in chat"
                                 className={hasText ? "mb-1" : ""}
                               />
                             ) : null}
-                            {updateCard && !deletedAt ? (
-                              <OfficialUpdateCard card={updateCard} />
-                            ) : null}
-                            {deletedAt ? (
-                              <span className="text-[13px] italic text-muted-foreground">
-                                This message was unsent
-                              </span>
-                            ) : !hasText || updateCard ? null : (
+                            {updateCard ? <OfficialUpdateCard card={updateCard} /> : null}
+                            {!hasText || updateCard ? null : (
                               <div
                                 className={
                                   m.attachment_url || fileCard || mediaOnly
@@ -2689,27 +2825,11 @@ function DMPage() {
                           </div>
                         </MessageActionMenu>
                       )}
-                      {deliveryStatus === "failed" ? (
-                        <button
-                          onClick={() =>
-                            void deliverPendingMessage(m.id, m.body, undefined, {
-                              url: m.attachment_url,
-                              card: (m as { card?: unknown }).card ?? null,
-                            })
-                          }
-                          disabled={sendingMessage}
-                          className="text-[10px] text-warning hover:text-warning"
-                        >
-                          Retry
-                        </button>
-                      ) : deliveryStatus === "sending" ? (
-                        <span className="text-[10px] text-muted-foreground">Sending…</span>
-                      ) : null}
-                      <SharedPostCards text={deletedAt ? null : m.body} />
+                      <SharedPostCards text={m.body} />
                       <MessageLinkPreviews
                         // Internal permalinks are cards now; previews stay for the
                         // outside web, so the same URL never renders twice.
-                        text={deletedAt ? null : messageText}
+                        text={messageText}
                         messageId={m.id}
                         scope="dm"
                         canHide={mine}
@@ -2770,20 +2890,8 @@ function DMPage() {
                 </div>
               </div>
             )}
+            {peerTyping && <DmTypingBubble />}
             <div ref={endRef} />
-            {peerTyping && (
-              // Typing is the mascot at the keyboard, not a bubble: it sits in the
-              // message flow at the same left edge as the rows above it.
-              <div
-                className="dm-typing px-4 py-1 text-[11px] text-muted-foreground"
-                aria-live="polite"
-              >
-                <TypingMascot size={26} />
-                <span className="dm-typing__label">
-                  {other.data?.display_name || other.data?.username || "They"} is typing…
-                </span>
-              </div>
-            )}
           </div>
         </div>
 
@@ -2812,6 +2920,7 @@ function DMPage() {
             <p className="official-hq-footer__lock">Replies · calls · knocks — off</p>
           </div>
         ) : <ChatComposer
+          variant="dm"
           value={body}
           onChange={(next, nextCaret) => {
             // The contenteditable paints the character itself, so the field is

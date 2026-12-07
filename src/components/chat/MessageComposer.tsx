@@ -18,6 +18,8 @@ import {
   type ChatPickerTab,
   type ChatPanelMode,
 } from "@/components/chat/ChatDockPanel";
+import { DmAttachSheet } from "@/components/chat/DmAttachSheet";
+import { toast } from "@/lib/toast";
 
 /**
  * The one chat composer used by DMs, groups and realm channels.
@@ -71,6 +73,12 @@ export type PendingComposerFile = {
 };
 
 export type ChatComposerProps = {
+  /**
+   * `dm` swaps the docked attach panel for the short five-action sheet and
+   * applies the Instagram-style pill, 44px controls and explicit recording
+   * controls. Groups and realms keep the shared dock.
+   */
+  variant?: "default" | "dm";
   value: string;
   onChange: (next: string, caret: number) => void;
   onSend: () => void;
@@ -123,6 +131,7 @@ export type ChatComposerProps = {
 };
 
 export function ChatComposer({
+  variant = "default",
   value,
   onChange,
   onSend,
@@ -177,8 +186,13 @@ export function ChatComposer({
   const hasText = value.trim().length > 0;
   const canSendNow = canSend ?? hasText;
 
+  const isDm = variant === "dm";
+  // Five 16px/1.3 lines plus the field's 10px top and bottom padding.
+  const maxInputHeight = isDm ? 124 : MAX_INPUT_HEIGHT;
+
   const [panel, setPanel] = useState<ChatPanelMode | null>(null);
   const [renderedPanel, setRenderedPanel] = useState<ChatPanelMode | null>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
   const [pickerTab, setPickerTab] = useState<ChatPickerTab>(() => readLastChatPickerTab());
   const [panelHeight, setPanelHeight] = useState(0);
   const closeHistoryRef = useRef(false);
@@ -305,6 +319,17 @@ export function ChatComposer({
   const openPanel = useCallback(
     (mode: ChatPanelMode, tab?: ChatPickerTab) => {
       if (disabled) return;
+      // DMs use the short action sheet for `+`, not the docked media panel.
+      // The source-level contract stays the same: the button calls
+      // openPanel("attach"), and this branch decides what that means.
+      if (isDm && mode === "attach") {
+        if (panel) closePanel();
+        rememberBottom();
+        setAttachOpen(true);
+        field.current?.blur();
+        return;
+      }
+      if (isDm) setAttachOpen(false);
       rememberBottom();
       if (tab) {
         setPickerTab(tab);
@@ -334,7 +359,7 @@ export function ChatComposer({
         }
       }
     },
-    [closePanel, disabled, field, panel, pickerTab, rememberBottom],
+    [closePanel, disabled, field, isDm, panel, pickerTab, rememberBottom],
   );
 
   const changeTab = useCallback((tab: ChatPickerTab) => {
@@ -367,10 +392,10 @@ export function ChatComposer({
     const node = field.current?.element();
     if (!node) return;
     node.style.height = "auto";
-    const next = Math.min(node.scrollHeight, MAX_INPUT_HEIGHT);
+    const next = Math.min(node.scrollHeight, maxInputHeight);
     node.style.height = `${next}px`;
-    node.style.overflowY = node.scrollHeight > MAX_INPUT_HEIGHT ? "auto" : "hidden";
-  }, [value, field]);
+    node.style.overflowY = node.scrollHeight > maxInputHeight ? "auto" : "hidden";
+  }, [value, field, maxInputHeight]);
 
   useEffect(() => {
     if (reply && !hadReply.current) {
@@ -424,6 +449,23 @@ export function ChatComposer({
 
   const openAttach = () => openPanel("attach");
 
+  const shareLocation = useCallback(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("Location isn't available on this device");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        onSendMarker(
+          `📍 Location\nhttps://maps.google.com/?q=${latitude.toFixed(5)},${longitude.toFixed(5)}`,
+        );
+      },
+      () => toast.error("Couldn't get your location"),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
+    );
+  }, [onSendMarker]);
+
   return (
     <div
       className={cn(
@@ -453,7 +495,21 @@ export function ChatComposer({
       />
       <input ref={filesRef} type="file" multiple hidden onChange={handleFileInput} />
 
-      <div className="mx-auto w-full max-w-3xl px-2.5 pt-1.5">
+      {isDm ? (
+        <DmAttachSheet
+          open={attachOpen}
+          onOpenChange={setAttachOpen}
+          onCamera={() => cameraRef.current?.click()}
+          onGallery={() => photosRef.current?.click()}
+          onFile={() => filesRef.current?.click()}
+          onVoice={() => onRecordStart?.()}
+          onLocation={shareLocation}
+          disabled={disabled}
+          canVoice={canRecord && !sending && Boolean(onRecordStart)}
+        />
+      ) : null}
+
+      <div className="dm-composer-inner mx-auto w-full max-w-3xl px-2.5 pt-1.5">
         {pendingFiles.length ? (
           <div className="mb-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
             {pendingFiles.map((file, index) => (
@@ -501,7 +557,7 @@ export function ChatComposer({
         {above}
 
         {reply ? (
-          <div className="chat-reply-strip mb-1.5 flex h-9 items-stretch overflow-hidden rounded-lg border border-divider bg-card">
+          <div className="chat-reply-strip dm-reply-strip mb-1.5 flex h-9 items-stretch overflow-hidden rounded-lg border border-divider bg-card">
             <span className="w-[3px] shrink-0 bg-primary" aria-hidden="true" />
             <button
               type="button"
@@ -531,7 +587,7 @@ export function ChatComposer({
           </div>
         ) : null}
 
-        <div className="flex items-center gap-1.5">
+        <div className="dm-composer-row flex items-center gap-1.5">
           {attach ?? (
             <button
               type="button"
@@ -539,16 +595,16 @@ export function ChatComposer({
               disabled={disabled}
               aria-label="Attach a photo or file"
               title="Attach"
-              aria-expanded={panel === "attach"}
+              aria-expanded={isDm ? attachOpen : panel === "attach"}
               className={cn(
-                "chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40",
-                panel === "attach" && "border-primary/60 text-primary",
+                "dm-composer-action dm-composer-attach chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40",
+                (isDm ? attachOpen : panel === "attach") && "border-primary/60 text-primary",
               )}
             >
               <Plus
                 className={cn(
                   "h-[18px] w-[18px] transition-transform duration-200 motion-reduce:transition-none",
-                  panel === "attach" && "rotate-45",
+                  (isDm ? attachOpen : panel === "attach") && "rotate-45",
                 )}
                 strokeWidth={2}
                 strokeLinecap="round"
@@ -558,29 +614,62 @@ export function ChatComposer({
 
           <div
             className={cn(
-              "relative flex min-w-0 flex-1 items-center rounded-[20px] border transition-colors duration-150",
+              "dm-composer-pill relative flex min-w-0 flex-1 items-center rounded-[20px] border transition-colors duration-150",
               "motion-reduce:transition-none",
               disabled
                 ? "border-divider bg-muted"
                 : "border-divider bg-card focus-within:border-foreground/25",
             )}
-            style={{ minHeight: 40 }}
+            style={isDm ? undefined : { minHeight: 40 }}
           >
             {recording ? (
-              <div className="flex h-10 w-full items-center gap-2.5 px-2.5" aria-live="polite">
-                <span className="composer-record-dot h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />
-                <span className="text-[13px] font-semibold tabular-nums text-foreground">
-                  {formatTimer(recordMs)}
-                </span>
-                <span
-                  className={cn(
-                    "ml-auto truncate text-[11px]",
-                    sliding ? "font-bold text-danger" : "text-muted-foreground",
-                  )}
-                >
-                  {sliding ? "Release to cancel" : "Slide to cancel"}
-                </span>
-              </div>
+              isDm ? (
+                <div className="dm-record-bar" aria-live="polite">
+                  <span className="composer-record-dot dm-record-bar__dot" />
+                  <span className="dm-record-bar__time">{formatTimer(recordMs)}</span>
+                  <span
+                    className={cn(
+                      "dm-record-bar__hint",
+                      sliding ? "dm-record-bar__hint--cancel" : "",
+                    )}
+                  >
+                    {sliding ? "Release to cancel" : "Recording"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onRecordCancel}
+                    disabled={disabled}
+                    aria-label="Cancel voice message"
+                    className="dm-record-bar__button"
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onRecordEnd}
+                    disabled={disabled}
+                    aria-label="Send voice message"
+                    className="dm-record-bar__button dm-record-bar__button--send"
+                  >
+                    <ArrowUp aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex h-10 w-full items-center gap-2.5 px-2.5" aria-live="polite">
+                  <span className="composer-record-dot h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />
+                  <span className="text-[13px] font-semibold tabular-nums text-foreground">
+                    {formatTimer(recordMs)}
+                  </span>
+                  <span
+                    className={cn(
+                      "ml-auto truncate text-[11px]",
+                      sliding ? "font-bold text-danger" : "text-muted-foreground",
+                    )}
+                  >
+                    {sliding ? "Release to cancel" : "Slide to cancel"}
+                  </span>
+                </div>
+              )
             ) : (
               <>
                 <button
@@ -594,7 +683,7 @@ export function ChatComposer({
                   aria-label="Emoji, GIFs and stickers"
                   title="Emoji, GIFs and stickers"
                   aria-expanded={panel === "picker"}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+                  className="dm-composer-pill__emoji grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
                 >
                   <Smile className="h-5 w-5" strokeWidth={2} />
                 </button>
@@ -606,12 +695,14 @@ export function ChatComposer({
                   onKeyUp={onKeyUp}
                   onClick={() => {
                     closePanel();
+                    setAttachOpen(false);
                     onTextareaClick?.();
                   }}
                   onPaste={(event) => onPaste?.(event)}
                   onPasteFiles={onPasteFiles}
                   onFocus={() => {
                     closePanel();
+                    setAttachOpen(false);
                     onFocus?.();
                   }}
                   onBlur={onBlur}
@@ -626,7 +717,7 @@ export function ChatComposer({
                   maxLength={maxLength}
                   enterKeyHint="send"
                   className={disabled ? "text-muted-foreground" : "text-foreground"}
-                  style={{ maxHeight: MAX_INPUT_HEIGHT }}
+                  style={{ maxHeight: maxInputHeight }}
                 />
               </>
             )}
@@ -644,7 +735,7 @@ export function ChatComposer({
             aria-label="Stickers and GIFs"
             title="Stickers and GIFs"
             aria-expanded={panel === "picker"}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary transition-transform active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="dm-composer-action dm-composer-sticker grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary transition-transform active:scale-[0.94] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {/* The dock's own mark, not the member's face: this opens art, not identity. */}
             <Sticker className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -657,12 +748,15 @@ export function ChatComposer({
               disabled={disabled || sending || !canSendNow}
               aria-label={sending ? "Sending message" : "Send"}
               className={cn(
-                "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground",
+                "dm-composer-action dm-composer-send grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground",
                 "transition-transform duration-150 active:scale-[0.94] motion-reduce:transition-none",
                 "disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               )}
             >
-              <span className="composer-action-swap grid place-items-center">
+              <span
+                key="send"
+                className="composer-action-swap dm-composer-action-swap grid place-items-center"
+              >
                 <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} />
               </span>
             </button>
@@ -679,13 +773,18 @@ export function ChatComposer({
               aria-label={recording ? "Release to send voice message" : "Voice message"}
               aria-pressed={recording}
               className={cn(
-                "grid shrink-0 touch-none place-items-center rounded-full bg-primary text-primary-foreground",
+                "dm-composer-action dm-composer-send grid shrink-0 touch-none place-items-center rounded-full bg-primary text-primary-foreground",
                 "transition-[width,height,transform] duration-150 active:scale-[0.94] motion-reduce:transition-none",
                 "disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 recording ? "h-12 w-12" : "h-10 w-10",
               )}
             >
-              <Mic className={recording ? "h-5 w-5" : "h-[18px] w-[18px]"} strokeWidth={2.5} />
+              <span
+                key="mic"
+                className="composer-action-swap dm-composer-action-swap grid place-items-center"
+              >
+                <Mic className={recording ? "h-5 w-5" : "h-[18px] w-[18px]"} strokeWidth={2.5} />
+              </span>
             </button>
           )}
         </div>
