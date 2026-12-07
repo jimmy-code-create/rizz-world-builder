@@ -6,7 +6,6 @@ import { useAuth } from "@/lib/auth";
 import { UserAvatar, Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { previewText } from "@/lib/formatters";
 import {
-  MessageCircle,
   Search,
   X,
   Check,
@@ -14,9 +13,6 @@ import {
   UsersRound,
   Camera,
   Loader2,
-  Plus,
-  AtSign,
-  BellRing,
   ChevronDown,
   FolderPlus,
   GripVertical,
@@ -32,16 +28,14 @@ import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { AvatarStatusCutout, StatusIcon } from "@/components/presence/StatusDot";
-import { usePresenceMap, publicCustomStatus, statusShortLabel } from "@/lib/presence";
+import { StatusIcon } from "@/components/presence/StatusDot";
+import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
-import { RizzCat } from "@/components/RizzCat";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
@@ -101,8 +95,7 @@ function DMsPage() {
   const [newMessageOpen, setNewMessageOpen] = useState(false);
   const [newMessageQuery, setNewMessageQuery] = useState("");
   const [showFolders, setShowFolders] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const [tab, setTab] = useState<"all" | "direct" | "groups" | "knocks">("all");
+  const [tab, setTab] = useState<"all" | "unread" | "groups" | "requests">("all");
   /** A folder chip narrows the list; null is the whole inbox. */
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [folderSheetOpen, setFolderSheetOpen] = useState(false);
@@ -388,14 +381,13 @@ function DMsPage() {
     [activeThreads, selectedFolder],
   );
 
-  // "Peeps live": the people currently online among your conversations. A
-  // ring marks someone you are mid-conversation with; the tap opens the chat.
-  const onlinePeeps = useMemo(
-    () =>
-      activeThreads
-        .filter((thread) => ["online", "dnd", "idle"].includes(presence.statusOf(thread.other.id)))
-        .slice(0, 8),
-    [activeThreads, presence],
+  const unreadTotal = useMemo(
+    () => activeThreads.reduce((total, thread) => total + thread.unread, 0),
+    [activeThreads],
+  );
+  const unreadThreads = useMemo(
+    () => activeThreads.filter((thread) => thread.unread > 0),
+    [activeThreads],
   );
 
   const unreadForFolder = (chatIds: string[]) =>
@@ -524,274 +516,164 @@ function DMsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-6">
+    // Full-bleed inside the padded shell: rows own their 16px gutters and the
+    // hairlines run edge to edge, the way a message list should.
+    <div className="mx-auto -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
       {selecting ? (
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4 flex items-center gap-2 rounded-2xl glass border border-divider p-2"
-        >
+        <div className="flex items-center gap-2 border-b border-divider px-4 py-2">
           <CloseButton
             onClick={exitSelection}
             aria-label="Cancel selection"
-            className="rounded-xl"
+            className="rounded-full"
           />
-          <span className="min-w-0 flex-1 text-sm font-semibold">
+          <span className="min-w-0 flex-1 text-[13px] font-semibold">
             {selected.length} selected{" "}
             <span className="font-normal text-muted-foreground">(max {MAX_GROUP_PICKS})</span>
           </span>
-          <Button
+          <button
+            type="button"
             onClick={() => setGroupSheetOpen(true)}
             disabled={selected.length < 1}
-            className="min-h-12 shrink-0 rounded-xl border-0 bg-primary text-primary-foreground shadow-md px-4"
+            className="min-h-10 shrink-0 rounded-full bg-foreground px-4 text-[12px] font-semibold text-background disabled:opacity-40"
           >
-            <UsersRound className="h-4 w-4" /> Create group
-          </Button>
-        </motion.div>
+            Create group
+          </button>
+        </div>
       ) : (
-        <>
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-5 flex items-center justify-between gap-3 pt-2"
-          >
-            <div className="min-w-0">
-              <h1 className="font-display text-2xl font-bold tracking-normal sm:text-3xl">
-                Messages<span className="text-primary">.</span>
-              </h1>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {activeThreads.reduce((sum, thread) => sum + thread.unread, 0) > 0
-                  ? `${activeThreads.reduce((sum, thread) => sum + thread.unread, 0)} unread · your people, right here`
-                  : "Your people, right here"}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                title="Chat folders"
-                aria-label="Chat folders"
-                aria-expanded={showFolders}
-                onClick={() => setShowFolders((value) => !value)}
-                className={`h-11 w-11 rounded-full ${showFolders ? "bg-primary/10 text-primary" : "bg-surface-2 text-muted-foreground"}`}
-              >
-                <Folder className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                title="New group"
-                aria-label="New group"
-                onClick={() => setGroupSheetOpen(true)}
-                className="h-11 w-11 rounded-full bg-surface-2"
-              >
-                <UsersRound className="h-5 w-5" />
-              </Button>
-              <Button
-                size="icon"
-                title="New message"
-                aria-label="New message"
-                onClick={() => setNewMessageOpen(true)}
-                className="h-11 w-11 rounded-full"
-              >
-                <SquarePen className="h-5 w-5" />
-              </Button>
-            </div>
-          </motion.div>
-        </>
+        <header className="flex items-start justify-between gap-3 px-4 pb-4 pt-5">
+          <div className="min-w-0">
+            <h1 className="font-display text-[32px] font-extrabold leading-none tracking-[-0.045em]">
+              Messages
+            </h1>
+            <p className="mt-2 text-[10.5px] font-semibold uppercase leading-4 tracking-[0.16em] text-muted-foreground">
+              {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}
+              {activeThreads.length + (groups.data ?? []).length} chats
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+            <button
+              type="button"
+              title="Chat folders"
+              aria-label="Chat folders"
+              aria-expanded={showFolders}
+              onClick={() => setShowFolders((value) => !value)}
+              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors active:bg-surface-3"
+            >
+              <Folder className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              title="New group"
+              aria-label="New group"
+              onClick={() => setGroupSheetOpen(true)}
+              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+            >
+              <UsersRound className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              title="New message"
+              aria-label="New message"
+              onClick={() => setNewMessageOpen(true)}
+              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+            >
+              <SquarePen className="h-5 w-5" strokeWidth={1.8} />
+            </button>
+          </div>
+        </header>
       )}
 
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={
-            tab === "groups"
-              ? "Search groups…"
-              : tab === "direct"
-                ? "Search messages…"
-                : "Search conversations…"
-          }
-          aria-label="Search conversations"
-          className="h-12 rounded-lg border-divider bg-surface-2 pl-10 pr-11 text-sm"
-        />
-        {q && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Clear search"
-            onClick={() => setQ("")}
-            className="absolute right-1 top-1 h-10 w-10 rounded-full text-muted-foreground"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
+      {/* One quiet pill, pinned while the list moves under it. */}
+      <div className="sticky top-0 z-30 bg-background px-4 pb-3 pt-1">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={
+              tab === "groups"
+                ? "Search groups"
+                : tab === "unread"
+                  ? "Search unread"
+                  : "Search messages"
+            }
+            aria-label="Search conversations"
+            className="h-10 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none"
+          />
+          {q && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQ("")}
+              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Segmented Filter Tabs */}
+      {/* Discord's tab clarity, Instagram's restraint: words, one underline. */}
       {!selecting && (
         <div
           role="tablist"
           aria-label="Conversation filters"
-          className="mb-5 grid grid-cols-4 border-b border-divider"
+          className="flex items-stretch gap-6 border-b border-divider px-4"
         >
           {(
             [
-              { id: "all", label: "All", count: activeThreads.length + filteredGroups.length },
-              { id: "direct", label: "Direct", count: activeThreads.length },
-              { id: "groups", label: "Groups", count: filteredGroups.length },
-              { id: "knocks", label: "Knocks", count: doorbell.knock ? 1 : 0 },
+              { id: "all", label: "All" },
+              { id: "unread", label: "Unread" },
+              { id: "groups", label: "Groups" },
+              { id: "requests", label: "Requests" },
             ] as const
-          ).map((item) => (
-            <Button
-              variant="ghost"
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
-              className={`relative h-11 min-w-0 gap-1.5 rounded-none px-1 text-xs font-semibold transition-colors ${
-                tab === item.id
-                  ? "text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {item.label}
-              {item.count > 0 && (
-                <span
-                  className={`text-[10px] tabular-nums ${tab === item.id ? "text-primary" : "text-faint"}`}
-                >
-                  {item.count}
-                </span>
-              )}
-            </Button>
-          ))}
-        </div>
-      )}
-
-      {/* Discord's request folder, RIZZ's door: never opens itself. */}
-      {!selecting && doorbell.knock && tab !== "knocks" && (
-        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-primary/25 bg-primary/[0.06] px-3 py-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
-            <BellRing className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold">
-              {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}{" "}
-              knocked
-            </p>
-            <p className="truncate text-[11px] text-muted-foreground">
-              Waiting at the door — open when you're ready.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => {
-              if (doorbell.knock) {
-                nav({ to: "/dm/$userId", params: { userId: doorbell.knock.from_user } });
-              }
-            }}
-            className="h-8 shrink-0 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground"
-          >
-            Open
-          </Button>
-          <CloseButton
-            onClick={() => doorbell.dismiss(doorbell.knock!.id)}
-            aria-label="Dismiss knock"
-          />
-        </div>
-      )}
-
-      {!selecting && (tab === "all" || tab === "direct") && onlinePeeps.length > 0 && (
-        <section className="mb-5" aria-label="Friends around now">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-presence-online" /> Around now
-            </h2>
-            <span className="text-[11px] text-faint">{onlinePeeps.length} people</span>
-          </div>
-          <div className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
-            {onlinePeeps.map(({ other, unread }) => {
-              const status = presence.statusOf(other.id);
-              const note = publicCustomStatus(presence.rows[other.id], other.id === user?.id);
-              return (
-                <Button
-                  variant="ghost"
-                  key={other.id}
-                  type="button"
-                  aria-label={`Message ${other.display_name || other.username}, ${statusShortLabel(status)}`}
-                  onClick={() => nav({ to: "/dm/$userId", params: { userId: other.id } })}
-                  className="h-auto w-[72px] shrink-0 flex-col gap-1.5 rounded-lg p-0 hover:bg-transparent"
-                >
-                  <span className="relative">
-                    <Avatar
-                      className={`h-14 w-14 ring-2 ring-offset-2 ring-offset-background ${unread > 0 ? "ring-primary" : "ring-divider"}`}
-                    >
-                      <AvatarImage src={other.avatar_url ?? undefined} />
-                      <AvatarFallback className="bg-surface-2 text-sm font-semibold">
-                        {(other.username ?? "?").charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-background">
-                      <StatusIcon status={status} size={12} />
-                    </span>
-                  </span>
-                  <span className="w-full truncate text-center text-xs font-medium">
-                    {(other.display_name || other.username || "?").split(" ")[0]}
-                  </span>
+          ).map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`relative min-h-11 pb-2.5 pt-1 text-[15px] transition-colors ${
+                  active
+                    ? "font-bold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary"
+                    : "font-medium text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+                {item.id === "unread" && unreadTotal > 0 ? (
                   <span
-                    className="w-full truncate text-center text-[10px] font-normal text-muted-foreground"
-                    title={
-                      note
-                        ? [note.emoji, note.text].filter(Boolean).join(" ")
-                        : statusShortLabel(status)
-                    }
-                  >
-                    {note
-                      ? [note.emoji, note.text].filter(Boolean).join(" ")
-                      : statusShortLabel(status)}
-                  </span>
-                </Button>
-              );
-            })}
-          </div>
-        </section>
+                    aria-hidden="true"
+                    className="ml-1.5 inline-block h-[6px] w-[6px] rounded-full bg-primary align-[2px]"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      {/* Folders: named, collapsible, reorderable, persisted per user. */}
-      {!selecting && tab !== "knocks" && (showFolders || folders.folders.length > 0) && (
-        <div className="mb-4">
-          <div className="mb-1.5 flex items-center justify-between">
-            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Folders
-            </h2>
-            <button
-              type="button"
-              onClick={() => setFolderSheetOpen(true)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-            >
-              <FolderPlus className="h-3.5 w-3.5" /> New
-            </button>
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
+      {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
+      {!selecting && tab !== "requests" && (showFolders || folders.folders.length > 0) && (
+        <>
+          <div className="flex items-center gap-2 overflow-x-auto border-b border-divider px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setFolderFilter(null)}
               aria-pressed={!folderFilter}
-              className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold ${
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                 !folderFilter
-                  ? "border-primary/40 bg-primary/10 text-foreground"
-                  : "border-divider bg-card text-muted-foreground"
+                  ? "border-foreground text-foreground"
+                  : "border-divider text-muted-foreground hover:text-foreground"
               }`}
             >
               Everything
             </button>
             {folders.folders.map((folder, index) => {
               const unread = unreadForFolder(folder.chatIds);
-              const members = activeThreads
-                .filter((thread) => folder.chatIds.includes(thread.other.id))
-                .slice(0, 3);
+              const active = folderFilter === folder.id;
               return (
                 <div
                   key={folder.id}
@@ -802,10 +684,8 @@ function DMsPage() {
                     if (dragFolder !== null) folders.reorder(dragFolder, index);
                     setDragFolder(null);
                   }}
-                  className={`flex min-h-9 shrink-0 items-center rounded-full border transition-colors ${
-                    folderFilter === folder.id
-                      ? "border-primary/40 bg-primary/10"
-                      : "border-divider bg-card"
+                  className={`flex shrink-0 items-center rounded-full border transition-colors ${
+                    active ? "border-foreground text-foreground" : "border-divider"
                   }`}
                 >
                   <button
@@ -814,36 +694,16 @@ function DMsPage() {
                       setFolderFilter(folder.id);
                       if (folder.collapsed) folders.toggle(folder.id);
                     }}
-                    aria-pressed={folderFilter === folder.id}
-                    className="flex min-h-9 items-center gap-1.5 pl-1.5"
+                    aria-pressed={active}
+                    className="flex min-h-8 items-center gap-1.5 pl-2.5 pr-1 text-[12px] font-semibold"
                   >
-                    <GripVertical
-                      className="h-3 w-3 cursor-grab text-muted-foreground/60"
-                      aria-hidden="true"
-                    />
-                    <span className="flex -space-x-1.5">
-                      {members.length ? (
-                        members.map(({ other }) => (
-                          <Avatar key={other.id} className="h-5 w-5 border border-card">
-                            <AvatarImage src={other.avatar_url ?? undefined} />
-                            <AvatarFallback className="bg-surface-2 text-[8px] font-bold">
-                              {(other.username ?? "?").charAt(0).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                        ))
-                      ) : (
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-surface-2 text-[9px] text-muted-foreground">
-                          ·
-                        </span>
-                      )}
-                    </span>
-                    <span className="max-w-24 truncate text-[11px] font-semibold">
-                      {folder.name}
-                    </span>
+                    <GripVertical className="h-3 w-3 cursor-grab opacity-40" aria-hidden="true" />
+                    <span className="max-w-28 truncate">{folder.name}</span>
                     {unread > 0 && (
-                      <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-contrast">
-                        {unread}
-                      </span>
+                      <span
+                        aria-label={`${unread} unread`}
+                        className="h-[5px] w-[5px] shrink-0 rounded-full bg-primary"
+                      />
                     )}
                   </button>
                   <button
@@ -858,7 +718,7 @@ function DMsPage() {
                       folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
                     }
                     aria-expanded={!folder.collapsed}
-                    className="grid h-9 w-7 place-items-center rounded-r-full text-muted-foreground"
+                    className="grid h-8 w-7 place-items-center rounded-r-full opacity-60"
                   >
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform ${folder.collapsed ? "-rotate-90" : ""}`}
@@ -867,171 +727,128 @@ function DMsPage() {
                 </div>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setFolderSheetOpen(true)}
+              className="flex shrink-0 items-center gap-1 px-2 text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <FolderPlus className="h-3.5 w-3.5" /> New
+            </button>
           </div>
           {folderFilter && selectedFolder?.collapsed && (
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="px-4 pt-2 text-[12px] text-muted-foreground">
               {selectedFolder.name} is collapsed — its {selectedFolder.chatIds.length} chat
               {selectedFolder.chatIds.length === 1 ? "" : "s"} are tucked away.
             </p>
           )}
-        </div>
+        </>
       )}
 
-      {/* Knocks tab: the shelf on its own, no chat auto-opened. */}
-      {tab === "knocks" && !selecting && (
-        <div className="mb-4 rounded-2xl border border-divider bg-card p-4">
-          <div className="flex items-center gap-2">
-            <BellRing className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Knocks
-            </h2>
-          </div>
+      {/* Requests: one calm shelf, no chat opens by itself. */}
+      {tab === "requests" && !selecting && (
+        <section aria-label="Requests">
           {doorbell.knock ? (
-            <div className="mt-3 flex items-center gap-3">
-              <Avatar className="h-12 w-12">
-                <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-sm font-bold">
-                  {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+            <div className="flex items-center gap-3 border-b border-divider px-4 py-3">
+              <div className="relative shrink-0">
+                <Avatar className="h-[52px] w-[52px]">
+                  <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
+                  <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
+                    {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
+                <p className="truncate text-[16px] font-semibold leading-5 text-foreground">
                   {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
                 </p>
-                <p className="text-[11.5px] text-muted-foreground">
+                <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
                   Knocked at your door — no chat has opened.
                 </p>
               </div>
-              <Button
-                size="sm"
+              <button
+                type="button"
                 onClick={() =>
                   nav({
                     to: "/dm/$userId",
                     params: { userId: doorbell.knock!.from_user },
                   })
                 }
-                className="h-9 shrink-0 rounded-full bg-primary px-3.5 text-[11.5px] font-bold text-primary-foreground"
+                className="min-h-9 shrink-0 rounded-full border border-divider px-4 text-[12px] font-semibold text-foreground transition-colors hover:bg-surface-2"
               >
                 Open
-              </Button>
+              </button>
+              <CloseButton
+                onClick={() => doorbell.dismiss(doorbell.knock!.id)}
+                aria-label="Dismiss knock"
+              />
             </div>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Nobody at the door right now. Knocks wait here instead of opening a chat.
-            </p>
+            <p className="px-4 py-12 text-[14px] text-muted-foreground">No requests right now.</p>
           )}
-          <p className="mt-3 text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="px-4 pt-3 text-[12px] leading-relaxed text-muted-foreground">
             A knock is a request, not a message. Answering it is your choice, and the consent flow
             stays in the chat.
           </p>
-        </div>
+        </section>
       )}
 
-      {/* "All" view: Groups Rail + Direct messages */}
-      {tab === "all" && !selecting && !folderFilter && filteredGroups.length > 0 && (
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">Groups</h2>
+      {/* Groups: the same row as a chat, not a rail of cards. */}
+      {tab === "groups" && !selecting && (
+        <section aria-label="Groups">
+          <div className="flex items-center justify-between px-4 pb-1 pt-4">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Groups
+            </h2>
             <button
               type="button"
-              onClick={() => setTab("groups")}
-              className="text-xs font-semibold text-primary hover:underline"
+              onClick={() => setGroupSheetOpen(true)}
+              className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-              See all ({filteredGroups.length})
+              New
             </button>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
-            {filteredGroups.slice(0, 4).map((g) => (
-              <Button
-                variant="ghost"
-                key={g.id}
-                onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="h-auto w-40 shrink-0 justify-start gap-2.5 rounded-lg border border-divider bg-card p-3 text-left hover:bg-surface-2"
-              >
-                <GroupAvatar group={g} size="sm" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold">{g.name}</span>
-                  <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                    {g.member_count} members
-                  </span>
-                </span>
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* "Groups" dedicated tab */}
-      {tab === "groups" && !selecting && (
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="text-xs font-semibold tracking-normal text-muted-foreground">
-              Your Groups
-            </h2>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setGroupSheetOpen(true)}
-              className="h-8 text-xs gap-1.5 rounded-lg border-divider bg-card"
-            >
-              <Plus className="h-3.5 w-3.5" /> Create
-            </Button>
-          </div>
           {filteredGroups.length === 0 ? (
-            <div className="rounded-2xl border border-divider bg-card p-6 text-center">
-              <p className="text-sm text-muted-foreground mb-3">No groups found.</p>
-              <Button
-                onClick={() => setGroupSheetOpen(true)}
-                size="sm"
-                className="bg-primary text-primary-foreground font-semibold"
-              >
-                <Plus className="h-4 w-4 mr-1" /> New group
-              </Button>
-            </div>
+            <p className="px-4 py-10 text-[14px] text-muted-foreground">No groups yet.</p>
           ) : (
             filteredGroups.map((g) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="w-full border-b border-divider/40 px-4 py-2.5 hover:bg-muted/30 active:bg-muted/40 flex items-center gap-3 text-left transition-colors"
+                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
               >
-                <GroupAvatar group={g} size="sm" />
-                <div className="flex-1 min-w-0">
-                  <p className="truncate text-[15px] font-medium text-foreground">{g.name}</p>
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
-                    <Users className="h-3.5 w-3.5 shrink-0" /> {g.member_count} member
-                    {g.member_count === 1 ? "" : "s"}
+                <GroupAvatar group={g} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[16px] font-normal leading-5 text-foreground">
+                    {g.name}
+                  </p>
+                  <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
+                    {g.member_count} member{g.member_count === 1 ? "" : "s"}
                   </p>
                 </div>
               </button>
             ))
           )}
-        </div>
+        </section>
       )}
 
-      {/* Direct messages list (shown on "all" and "direct") */}
-      {(tab === "all" || tab === "direct") && (
-        <div className="-mx-3 sm:-mx-4">
-          {tab === "all" && filteredGroups.length > 0 && activeThreads.length > 0 && (
-            <h2 className="px-4 pb-1 pt-1 text-xs font-semibold tracking-normal text-muted-foreground">
-              Chats
-            </h2>
-          )}
+      {/* Chats: full-bleed rows, 72px tall, one hairline between them. */}
+      {(tab === "all" || tab === "unread") && (
+        <div>
           {threads.isError && (
-            <div className="mx-4 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-muted-foreground">
-              Messages couldn’t load. Check your connection, then refresh to try again.
-            </div>
+            <p className="px-4 py-6 text-[14px] text-muted-foreground">
+              Messages couldn’t load. Check your connection and try again.
+            </p>
           )}
           {threads.isPending && !threads.isError && (
-            <div className="space-y-2 px-4">
+            <div className="space-y-1 px-4 py-2">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-16 rounded-xl" />
+                <Skeleton key={i} className="h-[68px] rounded-[6px]" />
               ))}
             </div>
           )}
           <div>
-            {visibleThreads.map(({ other, last, unread }) => {
+            {(tab === "unread" ? unreadThreads : visibleThreads).map(({ other, last, unread }) => {
               const isSelected = selectedSet.has(other.id);
               const preview = previewText(
                 officialPreviewText((last as { card?: unknown }).card) ?? last.body,
@@ -1075,32 +892,25 @@ function DMsPage() {
                       setRowMenu(other);
                     }}
                     aria-pressed={selecting ? isSelected : undefined}
-                    className={`flex h-auto min-h-[84px] w-full cursor-pointer items-center justify-start gap-3 rounded-none border-b border-divider/40 px-4 py-3 text-left transition-colors ${
-                      isSelected ? "bg-primary/10" : "hover:bg-surface-2 active:bg-surface-3"
+                    className={`flex h-auto min-h-[72px] w-full cursor-pointer items-center justify-start gap-3 rounded-none border-b border-divider px-4 py-3 text-left transition-colors ${
+                      isSelected ? "bg-foreground/[0.04]" : "hover:bg-surface-2 active:bg-surface-3"
                     }`}
                   >
                     <div className="relative shrink-0">
-                      {/* Instagram story ring for a hot conversation: unread or picked. */}
+                      <Avatar className="h-[52px] w-[52px]">
+                        <AvatarImage
+                          src={other.avatar_url ?? undefined}
+                          className="h-full w-full object-cover"
+                        />
+                        <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
+                          {(other.username ?? "?").charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
                       <span
-                        className={`block rounded-full p-[2px] ${
-                          unread > 0 || isSelected ? "bg-primary" : "bg-transparent"
-                        }`}
-                      >
-                        <Avatar
-                          className={`h-12 w-12 border-2 ${isSelected ? "border-primary" : "border-background"}`}
-                        >
-                          <AvatarImage src={other.avatar_url ?? undefined} />
-                          <AvatarFallback className="bg-surface-2 text-foreground text-[13px] font-semibold">
-                            {(other.username ?? "?").charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                      </span>
-                      <span
-                        className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-[15px] w-[15px] place-items-center"
+                        className="absolute -bottom-px -right-px grid h-[17px] w-[17px] place-items-center rounded-full bg-background"
                         aria-hidden="true"
                       >
-                        <AvatarStatusCutout size={11} />
-                        <StatusIcon status={presence.statusOf(other.id)} size={11} />
+                        <StatusIcon status={presence.statusOf(other.id)} size={12} />
                       </span>
                       {isSelected && (
                         <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
@@ -1111,8 +921,8 @@ function DMsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2">
                         <p
-                          className={`flex min-w-0 flex-1 items-center gap-2 text-[15px] text-foreground ${
-                            unread > 0 ? "font-semibold" : "font-medium"
+                          className={`flex min-w-0 flex-1 items-center gap-1.5 text-[16px] leading-5 text-foreground ${
+                            unread > 0 ? "font-semibold" : "font-normal"
                           }`}
                         >
                           <span className="truncate">
@@ -1121,33 +931,23 @@ function DMsPage() {
                               : other.display_name || other.username}
                           </span>
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
+                          {unread > 0 && (
+                            <span
+                              className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary"
+                              aria-label={`${unread} unread`}
+                            />
+                          )}
                         </p>
-                        <span
-                          className={`shrink-0 text-[11px] tabular-nums ${unread > 0 ? "text-primary" : "text-faint"}`}
-                        >
+                        <span className="shrink-0 text-[11px] font-medium uppercase leading-4 tracking-[0.06em] text-muted-foreground">
                           {fmtTime(last.created_at)}
                         </span>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <p
-                          className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] ${
-                            unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"
-                          }`}
-                        >
-                          {PreviewIcon && (
-                            <PreviewIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          )}
-                          <span className="truncate">{preview || "Message"}</span>
-                        </p>
-                        {unread > 0 && (
-                          <span
-                            className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
-                            aria-label={`${unread} unread`}
-                          >
-                            {unread > 99 ? "99+" : unread}
-                          </span>
+                      <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[14px] leading-5 text-muted-foreground">
+                        {PreviewIcon && (
+                          <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
-                      </div>
+                        <span className="truncate">{preview || "Message"}</span>
+                      </p>
                     </div>
                   </Button>
                   <Sheet
@@ -1237,20 +1037,51 @@ function DMsPage() {
         </div>
       )}
 
+      {/* Groups sit under the chats on All, as rows — no separate rail. */}
+      {tab === "all" &&
+        !selecting &&
+        !folderFilter &&
+        !threads.isPending &&
+        filteredGroups.length > 0 && (
+          <section aria-label="Groups">
+            <h2 className="px-4 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Groups
+            </h2>
+            {filteredGroups.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
+                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+              >
+                <GroupAvatar group={g} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[16px] font-normal leading-5 text-foreground">
+                    {g.name}
+                  </p>
+                  <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
+                    {g.member_count} member{g.member_count === 1 ? "" : "s"}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </section>
+        )}
+
       {!threads.isError &&
         !threads.isPending &&
-        (tab === "all" || tab === "direct") &&
-        visibleThreads.length === 0 && (
-          <div className="px-6 py-8 text-center">
-            <RizzCat mood={q ? "searching" : "peek"} size={112} className="mx-auto mb-1" />
-            <p className="text-sm text-muted-foreground">
-              {q
-                ? "No matches."
-                : selectedFolder
-                  ? `Nothing in ${selectedFolder.name} yet. Long-press a chat to file it here.`
-                  : "No conversations yet. Go say hi from someone's profile."}
-            </p>
-          </div>
+        (tab === "all" || tab === "unread") &&
+        (tab === "unread" ? unreadThreads : visibleThreads).length === 0 &&
+        (tab === "unread" || filteredGroups.length === 0 || !!q || !!folderFilter) && (
+          <p className="px-4 py-10 text-[14px] text-muted-foreground">
+            {q
+              ? "No matches."
+              : selectedFolder
+                ? `Nothing in ${selectedFolder.name} yet.`
+                : tab === "unread"
+                  ? "You're all caught up."
+                  : "No conversations yet."}
+          </p>
         )}
 
       <Sheet open={newMessageOpen} onOpenChange={setNewMessageOpen}>
@@ -1559,8 +1390,13 @@ function DMsPage() {
   );
 }
 
-function GroupAvatar({ group, size = "md" }: { group: Group; size?: "sm" | "md" }) {
-  const dim = size === "sm" ? "h-11 w-11 text-sm rounded-xl" : "h-12 w-12 text-base rounded-2xl";
+function GroupAvatar({ group, size = "md" }: { group: Group; size?: "sm" | "md" | "lg" }) {
+  const dim =
+    size === "lg"
+      ? "h-[52px] w-[52px] text-[17px] rounded-full"
+      : size === "sm"
+        ? "h-11 w-11 text-sm rounded-full"
+        : "h-12 w-12 text-base rounded-full";
   return (
     <div
       className={`${dim} shrink-0 overflow-hidden bg-surface-2 border border-divider grid place-items-center font-display font-bold text-foreground`}

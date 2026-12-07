@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
+  Fragment,
   startTransition,
   useEffect,
   useMemo,
@@ -131,7 +132,6 @@ import { SharedMediaSheet } from "@/components/dm/SharedMediaSheet";
 import {
   DM_THEMES,
   DM_VANISH_PRESETS,
-  dmTheme,
   playMentionPing,
   useDmChatPrefs,
   vanishLabel,
@@ -1279,9 +1279,6 @@ function DMPage() {
   const isDeleted = other.isFetched && !other.data;
   const peerBlocked = !!blockStatus.data;
   const headerName = isSelfChat ? "Notes to self (You)" : isDeleted ? "Deleted user" : peerName;
-  // Identity is a texture, not a settings pane: a nickname and a theme tint the
-  // one header you are already looking at.
-  const chatTheme = dmTheme(prefs.themeId);
   const chatTitle = prefs.nickname.trim() || headerName;
   const vanishText = vanishLabel(prefs.vanishSeconds);
 
@@ -1706,16 +1703,7 @@ function DMPage() {
             className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
           />
         )}
-        <header
-          className="chat-header chat-header--dm"
-          style={
-            chatTheme
-              ? {
-                  backgroundImage: `linear-gradient(180deg, ${chatTheme.color}2e, transparent 88%)`,
-                }
-              : undefined
-          }
-        >
+        <header className="chat-header chat-header--dm">
           <div className="chat-header__row">
             <ChatSlideBackButton label="Back to messages" className="chat-header__action">
               <ArrowLeft aria-hidden="true" />
@@ -1741,8 +1729,8 @@ function DMPage() {
                 onContextMenu={(event) => event.preventDefault()}
                 className="dm-header__avatar shrink-0 touch-manipulation rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="relative inline-flex h-[34px] w-[34px] shrink-0">
-                  <Avatar className="h-[34px] w-[34px] border-0 shadow-none ring-0">
+                <span className="relative inline-flex h-8 w-8 shrink-0">
+                  <Avatar className="h-8 w-8 border-0 shadow-none ring-0">
                     <AvatarImage src={other.data?.avatar_url ?? undefined} />
                     <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
                       {(other.data?.username ?? "?").charAt(0).toUpperCase()}
@@ -1790,7 +1778,7 @@ function DMPage() {
                     aria-live={peerTyping ? "polite" : undefined}
                   >
                     {isOfficial ? (
-                      <span className="truncate text-primary/80">{OFFICIAL_HQ.blurb}</span>
+                      <span className="truncate text-muted-foreground">{OFFICIAL_HQ.blurb}</span>
                     ) : peerTyping ? (
                       <span className="chat-header__typing">
                         <TypingMascot size={12} className="typing-mascot--header" />
@@ -1804,7 +1792,7 @@ function DMPage() {
                     ) : isSelfChat ? (
                       <span className="truncate text-muted-foreground">Only you can see this</span>
                     ) : doorState === "online" ? (
-                      <span className="truncate font-medium text-primary">Online</span>
+                      <span className="truncate text-muted-foreground">Online</span>
                     ) : doorState === "around" ? (
                       <span className="truncate text-muted-foreground">Active recently</span>
                     ) : doorState === "dnd" ? (
@@ -2205,7 +2193,7 @@ function DMPage() {
                 </Button>
               </div>
             )}
-            <AnimatePresence initial={false}>
+            <Fragment>
               {filteredMsgs.map((m, index) => {
                 const mine = m.sender_id === user?.id;
                 // Knocks that happened right before this message, so the doorbell
@@ -2309,20 +2297,8 @@ function DMPage() {
                           peerName={peerName}
                         />
                       ))}
-                      {startsGroup && !deliveryStatus && (
-                        <div className="flex w-full justify-center py-0.5">
-                          <span className="rounded-full bg-overlay/20 px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            {new Date(m.created_at).toLocaleTimeString([], {
-                              hour: "numeric",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        </div>
-                      )}
-                      <motion.div
+                      <div
                         id={`msg-${m.id}`}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
                         className={`group flex min-w-0 flex-col ${mine ? "items-end" : "items-start"}`}
                       >
                         <MessageActionMenu
@@ -2352,7 +2328,7 @@ function DMPage() {
                           pulse={reactions.lastPulse}
                           onToggle={(emoji) => reactions.toggle(m.id, emoji)}
                         />
-                      </motion.div>
+                      </div>
                     </div>
                   );
                 }
@@ -2383,6 +2359,10 @@ function DMPage() {
                         minute: "2-digit",
                       })}
                       startsGroup={startsGroup}
+                      variant="dm"
+                      mine={mine}
+                      // One row animates on open, not thirty.
+                      animateIn={index === filteredMsgs.length - 1}
                       lifted={openMsg === m.id}
                       highlighted={highlighted === m.id}
                       // Long-press anywhere in the row (avatar, name, photo, empty
@@ -2419,6 +2399,18 @@ function DMPage() {
                                 },
                               })
                           : undefined
+                      }
+                      below={
+                        <ReactionChips
+                          scope="dm"
+                          messageId={m.id}
+                          groups={reactions.groupsFor(m.id)}
+                          reactorsFor={reactions.reactorsFor}
+                          align={mine ? "right" : "left"}
+                          hidden={!!deletedAt || String(m.id).startsWith("pending-")}
+                          pulse={reactions.lastPulse}
+                          onToggle={(emoji) => reactions.toggle(m.id, emoji)}
+                        />
                       }
                     >
                       {inviteCode && !deletedAt ? (
@@ -2713,16 +2705,6 @@ function DMPage() {
                       ) : deliveryStatus === "sending" ? (
                         <span className="text-[10px] text-muted-foreground">Sending…</span>
                       ) : null}
-                      <ReactionChips
-                        scope="dm"
-                        messageId={m.id}
-                        groups={reactions.groupsFor(m.id)}
-                        reactorsFor={reactions.reactorsFor}
-                        align="left"
-                        hidden={!!deletedAt || String(m.id).startsWith("pending-")}
-                        pulse={reactions.lastPulse}
-                        onToggle={(emoji) => reactions.toggle(m.id, emoji)}
-                      />
                       <SharedPostCards text={deletedAt ? null : m.body} />
                       <MessageLinkPreviews
                         // Internal permalinks are cards now; previews stay for the
@@ -2737,7 +2719,7 @@ function DMPage() {
                   </div>
                 );
               })}
-            </AnimatePresence>
+            </Fragment>
             {knockTimeline.trailing.map((knock) => (
               <KnockThreadCard
                 key={knock.id}
@@ -2748,15 +2730,8 @@ function DMPage() {
             ))}
             {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
               <div className="px-4 py-8">
-                <div className="rounded-3xl border border-divider bg-card/80 p-5 text-center shadow-sm">
-                  <Avatar className="mx-auto h-16 w-16">
-                    <AvatarImage src={other.data?.avatar_url ?? undefined} />
-                    <AvatarFallback className="bg-primary text-xl font-bold text-primary-foreground">
-                      {(other.data?.username ?? "?").charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <p className="mt-3 font-display text-lg font-bold">{chatTitle}</p>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+                <div className="text-center">
+                  <p className="text-[15px] font-semibold leading-6 text-foreground">
                     {firstLine ?? "This is the very first line. Make it a good one."}
                   </p>
                   {vibe.length > 0 && (
@@ -2771,29 +2746,26 @@ function DMPage() {
                       ))}
                     </div>
                   )}
-                  <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/[0.06] p-3 text-left">
-                    <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-primary">
+                  <div className="mt-6 border-t border-divider pt-4 text-left">
+                    <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       Break the ice
                     </p>
-                    <div className="mt-2 grid gap-1.5">
+                    <div className="mt-2.5 grid gap-1">
                       {icebreakers.map((line) => (
                         <button
                           key={line}
                           type="button"
                           onClick={() => sendIcebreaker(line)}
-                          className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-divider bg-card px-3 text-left text-[12px] font-medium transition-colors hover:border-primary/40 hover:bg-primary/[0.06]"
+                          className="flex min-h-11 items-center justify-between gap-3 rounded-[6px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
                         >
                           <span className="min-w-0">{line}</span>
-                          <span className="shrink-0 text-[10px] font-bold uppercase text-primary">
+                          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                             Send
                           </span>
                         </button>
                       ))}
                     </div>
-                    <p className="mt-2 text-[10px] text-muted-foreground">
-                      One tap sends it. No typing needed.
-                    </p>
                   </div>
                 </div>
               </div>

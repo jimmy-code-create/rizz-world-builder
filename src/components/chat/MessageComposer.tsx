@@ -541,7 +541,7 @@ export function ChatComposer({
               title="Attach"
               aria-expanded={panel === "attach"}
               className={cn(
-                "chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-divider bg-secondary text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-40",
+                "chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40",
                 panel === "attach" && "border-primary/60 text-primary",
               )}
             >
@@ -594,7 +594,7 @@ export function ChatComposer({
                   aria-label="Emoji, GIFs and stickers"
                   title="Emoji, GIFs and stickers"
                   aria-expanded={panel === "picker"}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary transition-opacity disabled:opacity-40"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
                 >
                   <Smile className="h-5 w-5" strokeWidth={2} />
                 </button>
