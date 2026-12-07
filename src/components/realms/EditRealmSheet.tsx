@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, ImagePlus, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { squareImageFile } from "@/lib/image-square";
 import {
   REALM_DESCRIPTION_MAX,
@@ -24,14 +23,23 @@ export type EditableRealm = {
   icon_url: string | null;
 };
 
-export function EditRealmSheet({
-  open,
-  onOpenChange,
+/**
+ * The Edit realm form.
+ *
+ * This used to live inside a bottom sheet. The contents are unchanged; only
+ * the shell moved — `/r/$slug/edit` renders this inside RealmPageShell, so the
+ * screen is deep-linkable and the phone back button returns to the realm.
+ */
+export function EditRealmForm({
   realm,
+  onSaved,
+  onCancel,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   realm: EditableRealm;
+  /** Called after a successful save; the page leaves with a back transition. */
+  onSaved: () => void;
+  /** Called by Cancel; nothing is written. */
+  onCancel: () => void;
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -44,17 +52,6 @@ export function EditRealmSheet({
   const [preparing, setPreparing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Every time the sheet opens it starts from what the realm currently is.
-  useEffect(() => {
-    if (!open) return;
-    setName(realm.name);
-    setDescription(realm.topic ?? "");
-    setPhoto(null);
-    setPreview(null);
-    setRemovePhoto(false);
-    setError(null);
-  }, [open, realm.name, realm.topic]);
 
   useEffect(
     () => () => {
@@ -131,7 +128,7 @@ export function EditRealmSheet({
       void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "user-realms" });
 
       toast.success("Saved");
-      onOpenChange(false);
+      onSaved();
     } catch (e) {
       const message = e instanceof Error ? e.message : "Couldn't save this realm. Try again.";
       setError(message);
@@ -142,144 +139,124 @@ export function EditRealmSheet({
   };
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!saving) onOpenChange(next);
-      }}
-    >
-      <SheetContent
-        side="bottom"
-        className="glass-strong max-h-[90dvh] overflow-y-auto rounded-t-3xl border-divider pb-[max(env(safe-area-inset-bottom),1rem)]"
-      >
-        <SheetHeader className="text-left">
-          <SheetTitle className="font-display text-xl flex items-center gap-2">
-            <Pencil className="h-4 w-4 text-primary" /> Edit realm
-          </SheetTitle>
-        </SheetHeader>
-
-        <div className="mt-5 space-y-5">
-          <div className="flex items-center gap-4">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-border glass grid place-items-center">
-              {currentIcon ? (
-                <img
-                  src={currentIcon}
-                  alt="Realm photo preview"
-                  className="h-full w-full object-cover"
-                />
-              ) : preparing ? (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-              ) : (
-                <ImagePlus className="h-5 w-5 text-muted-foreground" />
-              )}
-            </div>
-            <div className="min-w-0 space-y-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => inputRef.current?.click()}
-                className="min-h-12 glass border-divider rounded-xl gap-2"
-              >
-                <Camera className="h-4 w-4" /> Choose photo
-              </Button>
-              {currentIcon && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (preview) URL.revokeObjectURL(preview);
-                    setPreview(null);
-                    setPhoto(null);
-                    setRemovePhoto(true);
-                  }}
-                  className="flex items-center gap-1.5 text-xs font-medium text-primary"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Remove photo
-                </button>
-              )}
-              <p className="text-[11px] text-muted-foreground">
-                Square crop, compressed under 5 MB.
-              </p>
-            </div>
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => void pickPhoto(e.target.files?.[0])}
+    <div className="space-y-5">
+      <div className="flex items-center gap-4">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-1 ring-border glass grid place-items-center">
+          {currentIcon ? (
+            <img
+              src={currentIcon}
+              alt="Realm photo preview"
+              className="h-full w-full object-cover"
             />
-          </div>
-
-          <div>
-            <label className="text-xs text-muted-foreground" htmlFor="realm-name">
-              Realm name
-            </label>
-            <Input
-              id="realm-name"
-              value={name}
-              maxLength={REALM_NAME_MAX}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Realm name"
-              className="mt-1 glass border-divider"
-            />
-            <p
-              className={`mt-1 text-[11px] ${nameTooShort || nameTooLong ? "text-destructive" : "text-muted-foreground"}`}
-            >
-              {nameTooShort
-                ? `${REALM_NAME_MIN}–${REALM_NAME_MAX} characters`
-                : `${trimmedName.length}/${REALM_NAME_MAX}`}
-            </p>
-          </div>
-
-          <div>
-            <label className="text-xs text-muted-foreground" htmlFor="realm-description">
-              Description (optional)
-            </label>
-            <Textarea
-              id="realm-description"
-              value={description}
-              maxLength={REALM_DESCRIPTION_MAX}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="What's this realm about?"
-              className="mt-1 glass border-divider min-h-24"
-            />
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {description.length}/{REALM_DESCRIPTION_MAX}
-            </p>
-          </div>
-
-          {error && (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </p>
+          ) : preparing ? (
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          ) : (
+            <ImagePlus className="h-5 w-5 text-muted-foreground" />
           )}
-
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={saving}
-              className="min-h-12 flex-1 glass border-divider rounded-xl"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={() => void save()}
-              disabled={!canSave}
-              className="min-h-12 flex-1 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
-                </>
-              ) : (
-                "Save"
-              )}
-            </Button>
-          </div>
         </div>
-      </SheetContent>
-    </Sheet>
+        <div className="min-w-0 space-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => inputRef.current?.click()}
+            className="min-h-12 glass border-divider rounded-xl gap-2"
+          >
+            <Camera className="h-4 w-4" /> Choose photo
+          </Button>
+          {currentIcon && (
+            <button
+              type="button"
+              onClick={() => {
+                if (preview) URL.revokeObjectURL(preview);
+                setPreview(null);
+                setPhoto(null);
+                setRemovePhoto(true);
+              }}
+              className="flex items-center gap-1.5 text-xs font-medium text-primary"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Remove photo
+            </button>
+          )}
+          <p className="text-[11px] text-muted-foreground">Square crop, compressed under 5 MB.</p>
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => void pickPhoto(e.target.files?.[0])}
+        />
+      </div>
+
+      <div>
+        <label className="text-xs text-muted-foreground" htmlFor="realm-name">
+          Realm name
+        </label>
+        <Input
+          id="realm-name"
+          value={name}
+          maxLength={REALM_NAME_MAX}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Realm name"
+          className="mt-1 glass border-divider"
+        />
+        <p
+          className={`mt-1 text-[11px] ${nameTooShort || nameTooLong ? "text-destructive" : "text-muted-foreground"}`}
+        >
+          {nameTooShort
+            ? `${REALM_NAME_MIN}–${REALM_NAME_MAX} characters`
+            : `${trimmedName.length}/${REALM_NAME_MAX}`}
+        </p>
+      </div>
+
+      <div>
+        <label className="text-xs text-muted-foreground" htmlFor="realm-description">
+          Description (optional)
+        </label>
+        <Textarea
+          id="realm-description"
+          value={description}
+          maxLength={REALM_DESCRIPTION_MAX}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What's this realm about?"
+          className="mt-1 glass border-divider min-h-24"
+        />
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {description.length}/{REALM_DESCRIPTION_MAX}
+        </p>
+      </div>
+
+      {error && (
+        <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={saving}
+          className="min-h-12 flex-1 glass border-divider rounded-xl"
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          onClick={() => void save()}
+          disabled={!canSave}
+          className="min-h-12 flex-1 rounded-xl border-0 bg-primary text-primary-foreground shadow-md"
+        >
+          {saving ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+            </>
+          ) : (
+            "Save"
+          )}
+        </Button>
+      </div>
+    </div>
   );
 }

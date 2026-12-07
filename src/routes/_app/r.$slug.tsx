@@ -101,7 +101,6 @@ import {
 } from "lucide-react";
 import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForMessage, type ShareDraft } from "@/lib/share-to-chat";
-import { EditRealmSheet } from "@/components/realms/EditRealmSheet";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { hapticSend } from "@/lib/haptics";
@@ -120,7 +119,6 @@ import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
 import { AvatarWithStatus, CustomStatusLine } from "@/components/presence/StatusDot";
 import { publicCustomStatus, statusLabel, usePresenceMap } from "@/lib/presence";
-import { ChannelPermissionsSheet } from "@/components/realms/ChannelPermissionsSheet";
 import { deniedChannelsOf, useChannelPermissions, useMyRealmRole } from "@/lib/realm-permissions";
 import { canModerateRealm } from "@/lib/realm-roles";
 import { Pin, PinOff } from "lucide-react";
@@ -142,7 +140,6 @@ import { withoutShareLinks } from "@/lib/share-links";
 import type { EmbedData } from "@/lib/embeds";
 import { renderCaptionWithTags } from "@/lib/hashtags";
 import { BotBadge } from "@/components/bots/BotBadge";
-import { RealmBotsSheet } from "@/components/bots/RealmBotsSheet";
 import { parseSlashCommand } from "@/lib/bot-commands";
 import { runBotCommand, useRealmSlashCommands } from "@/lib/bots";
 import { moderateDeleteMessage, reportRealmMessage } from "@/lib/realm-settings";
@@ -164,8 +161,6 @@ import { ScheduleDialog } from "@/components/chat/ScheduleDialog";
 import { PollDialog } from "@/components/chat/PollDialog";
 import { RealmEmojiPicker } from "@/components/chat/RealmEmojiPicker";
 import { ReactionRoleDialog } from "@/components/chat/ReactionRoleDialog";
-import { RealmGamesHub } from "@/components/realms/RealmGamesHub";
-import { RealmMusicHub } from "@/components/realms/RealmMusicHub";
 import { Gamepad2, Music as MusicIcon } from "lucide-react";
 import {
   RealmProfilePreviewDialog,
@@ -188,10 +183,10 @@ import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
 import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
 import { ChatSlideScreen, useChatSlideClose } from "@/components/chat/ChatSlideScreen";
-import { RealmServerMenu } from "@/components/realms/RealmServerMenu";
 import { RealmChannelsManager } from "@/components/realms/RealmChannelsManager";
 import { RealmSearchPage } from "@/components/realms/RealmSearchPage";
 import { rememberChannel, rememberedChannel } from "@/lib/realm-hub-memory";
+import { goRealmPage } from "@/lib/realm-page-transition";
 
 const TYPE_ICON = {
   text: Hash,
@@ -217,7 +212,7 @@ export const Route = createFileRoute("/_app/r/$slug")({
   // live in the URL so a link lands where it was meant to.
   validateSearch: (
     search: Record<string, unknown>,
-  ): { room?: string; post?: string; message?: string; channels?: string } => ({
+  ): { room?: string; post?: string; message?: string; channels?: string; panel?: string } => ({
     room: typeof search.room === "string" && search.room ? search.room : undefined,
     // A realm opened from the rooms list always lands on its channel page,
     // even if this device still remembers a channel in it.
@@ -225,6 +220,9 @@ export const Route = createFileRoute("/_app/r/$slug")({
     post: typeof search.post === "string" && search.post ? search.post : undefined,
     // A mention notification points at one message: open its channel and land on it.
     message: typeof search.message === "string" && search.message ? search.message : undefined,
+    // A quick action on the server menu screen (levels, members, search,
+    // channels) opens on top of the realm, then this param is cleared.
+    panel: typeof search.panel === "string" && search.panel ? search.panel : undefined,
   }),
   // The slug is an address, not a name. The loaded realm names the tab below.
   head: () => ({ meta: [{ title: "Realm · RIZZ" }] }),
@@ -277,15 +275,12 @@ function RealmPage() {
   // `chatOpen` is whether the channel chat is pushed over it. `?channels=1`
   // (a tap in the rooms list) starts on the list, a `?room=` link on the chat.
   const [chatOpen, setChatOpen] = useState(() => search.channels !== "1" && !!search.room);
-  // The "…" menu: server identity, search and the four server actions.
-  const [serverMenuOpen, setServerMenuOpen] = useState(false);
   // The Channels page: create, group, reorder, rename and delete channels.
   const [channelsManagerOpen, setChannelsManagerOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
   const [visibleMembers, setVisibleMembers] = useState(MEMBER_PAGE_SIZE);
   const [messageLimit, setMessageLimit] = useState(MESSAGE_PAGE_SIZE);
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -300,7 +295,6 @@ function RealmPage() {
   } | null>(null);
   const [missingReplies, setMissingReplies] = useState<Set<string>>(() => new Set());
   const [unpinningId, setUnpinningId] = useState<string | null>(null);
-  const [permissionsOpen, setPermissionsOpen] = useState(false);
   // The one message opened full size from the long-press menu.
   const [viewingMessage, setViewingMessage] = useState<{
     author: string;
@@ -310,7 +304,6 @@ function RealmPage() {
     attachmentUrl: string | null;
     embeds?: EmbedData[] | null;
   } | null>(null);
-  const [botsOpen, setBotsOpen] = useState(false);
   // Phase 5: search, levels, threads, scheduling, polls, emoji, reaction roles.
   const [searchOpen, setSearchOpen] = useState(false);
   const [levelsOpen, setLevelsOpen] = useState(false);
@@ -326,8 +319,6 @@ function RealmPage() {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [reactionRoleMessageId, setReactionRoleMessageId] = useState<string | null>(null);
   const [showVoiceChat, setShowVoiceChat] = useState(false);
-  const [realmGamesOpen, setRealmGamesOpen] = useState(false);
-  const [realmMusicOpen, setRealmMusicOpen] = useState(false);
 
   const members = useQuery({
     queryKey: ["realm-members", realm.data?.id],
@@ -417,24 +408,21 @@ function RealmPage() {
   const openChannelHub = () => {
     // The channel list is the page itself now, so showing it is not an overlay
     // entry: pushing one would make back need two taps to leave the realm.
-    setServerMenuOpen(false);
     setChannelsManagerOpen(false);
     setSearchOpen(false);
     setChatOpen(false);
   };
   const openServerMenu = () => {
-    // One full-screen surface at a time: the menu never opens over the channel
-    // manager or the search page.
+    // One full-screen surface at a time: the menu screen never opens over the
+    // channel manager or the search page.
     setChannelsManagerOpen(false);
     setSearchOpen(false);
-    setServerMenuOpen(true);
-    markOverlayHistory();
+    goRealmPage(() => nav({ to: "/r/$slug/menu", params: { slug } }));
   };
 
   useEffect(() => {
     if (!channelsManagerOpen) return;
     setSearchOpen(false);
-    setServerMenuOpen(false);
     // The channel list is a full page of its own; the manager replaces it.
     setChatOpen(true);
   }, [channelsManagerOpen]);
@@ -444,18 +432,54 @@ function RealmPage() {
     setChannelsManagerOpen(false);
   }, [searchOpen]);
   const closeRealmOverlays = () => {
-    setServerMenuOpen(false);
+    setChannelsManagerOpen(false);
+    setSearchOpen(false);
+    setLevelsOpen(false);
+    setMembersOpen(false);
     clearOverlayHistory();
   };
   useEffect(() => {
     // The channel list is the page, not an overlay, so browser back leaves the
-    // realm instead of toggling a sheet. Only menus need closing here.
+    // realm instead of toggling a sheet. Only menus and panel sheets close here.
     const onPop = () => {
-      setServerMenuOpen(false);
+      setChannelsManagerOpen(false);
+      setSearchOpen(false);
+      setLevelsOpen(false);
+      setMembersOpen(false);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  // `?panel=` is how the server menu screen hands a quick action back to the
+  // realm (levels, members, search, channels). Open it once, clean the URL,
+  // then push the same overlay history marker the old server menu used, so
+  // browser/phone back closes the sheet before it leaves the realm.
+  useEffect(() => {
+    const panel = search.panel;
+    if (!panel) return;
+    if (panel === "levels") setLevelsOpen(true);
+    else if (panel === "members") setMembersOpen(true);
+    else if (panel === "search") setSearchOpen(true);
+    else if (panel === "channels") {
+      setChatOpen(true);
+      setChannelsManagerOpen(true);
+    } else return;
+    void nav({
+      to: "/r/$slug",
+      params: { slug },
+      search: {
+        room: search.room,
+        channels: search.channels,
+        post: search.post,
+        message: search.message,
+      },
+      replace: true,
+    }).then(() => markOverlayHistory());
+    // Only the panel param decides this once; the rest of the search must not
+    // re-run it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.panel]);
 
   // Channels-first entry: a member who lands in a realm with no channel chosen
   // yet gets the Discord-style hub once, so the room list is the first thing
@@ -1461,13 +1485,18 @@ function RealmPage() {
           variant="ghost"
           aria-label="Realm menu"
           aria-haspopup="dialog"
-          aria-expanded={serverMenuOpen}
           onClick={openServerMenu}
           className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
         >
           <MoreHorizontal className="h-5 w-5" />
         </Button>
-        <Dialog open={membersOpen} onOpenChange={setMembersOpen}>
+        <Dialog
+          open={membersOpen}
+          onOpenChange={(next) => {
+            setMembersOpen(next);
+            if (!next) clearOverlayHistory();
+          }}
+        >
           <DialogContent className="glass-strong border-divider">
             <DialogHeader>
               <DialogTitle className="font-display">Realm members</DialogTitle>
@@ -1584,46 +1613,6 @@ function RealmPage() {
           </DialogContent>
         </Dialog>
       </div>
-
-      {c && (
-        <EditRealmSheet
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          realm={{
-            id: c.id,
-            slug: c.slug ?? slug,
-            name: c.name,
-            topic: c.topic ?? null,
-            icon_url: c.icon_url ?? null,
-          }}
-        />
-      )}
-
-      {/* Moderation → Channels → permissions: who may send and who may react. */}
-      <ChannelPermissionsSheet
-        open={permissionsOpen}
-        onOpenChange={setPermissionsOpen}
-        realmId={c.id}
-        realmName={c.name}
-        ownerId={c.owner_id}
-        rooms={rooms.data ?? []}
-        canModerate={
-          canModerate || myRole === "owner" || myRole === "mod" || c.owner_id === user?.id
-        }
-        realmReactionsMode={(c.reactions_mode ?? "everyone") as "everyone" | "mods"}
-      />
-
-      <RealmBotsSheet
-        open={botsOpen}
-        onOpenChange={setBotsOpen}
-        realmId={c.id}
-        realmName={c.name}
-        rooms={(rooms.data ?? []) as RealmRoom[]}
-        isOwner={myRole === "owner" || c.owner_id === user?.id}
-        canModerate={
-          canModerate || myRole === "owner" || myRole === "mod" || c.owner_id === user?.id
-        }
-      />
 
       {/* One message, full size: opened from "View message" in the long-press
           menu, for text that the chat row has to wrap tightly. */}
@@ -1762,33 +1751,14 @@ function RealmPage() {
       </AlertDialog>
 
 
-      {/* The server menu behind the "…": who this server is and the actions,
-          without the channel list getting in the way. */}
-      <RealmServerMenu
-          open={serverMenuOpen}
-          onOpenChange={(next) => (next ? openServerMenu() : closeRealmOverlays())}
-          realmName={displayRoomName(c.name)}
-          realmIconUrl={c.icon_url}
-          realmAccent={c.accent_color}
-          memberCount={c.member_count}
-          onlineCount={
-            (members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline")
-              .length
-          }
-          canModerate={canModerate}
-          onSearch={() => setSearchOpen(true)}
-          onInvite={() => void copyRealmCode()}
-          onLevels={() => setLevelsOpen(true)}
-          onMembers={() => setMembersOpen(true)}
-          onSettings={() => { void nav({ to: "/r/$slug/settings", params: { slug }, search: {} }); }}
-          onManageChannels={() => setChannelsManagerOpen(true)}
-        />
-
       {/* The Channels page: the whole management surface, replacing the old
           "Manage channels" dialog. */}
       <RealmChannelsManager
         open={channelsManagerOpen}
-        onOpenChange={setChannelsManagerOpen}
+        onOpenChange={(next) => {
+          setChannelsManagerOpen(next);
+          if (!next) clearOverlayHistory();
+        }}
         realmName={displayRoomName(c.name)}
         realmIconUrl={c.icon_url}
         realmAccent={c.accent_color}
@@ -1859,7 +1829,15 @@ function RealmPage() {
               type="button"
               size="icon"
               variant="outline"
-              onClick={() => setRealmGamesOpen(true)}
+              onClick={() =>
+                goRealmPage(() =>
+                  nav({
+                    to: "/r/$slug/games",
+                    params: { slug },
+                    search: { room: activeRoom.id },
+                  }),
+                )
+              }
               className="glass h-11 w-11 shrink-0 border-divider"
               title="Games"
             >
@@ -1869,7 +1847,15 @@ function RealmPage() {
               type="button"
               size="icon"
               variant="outline"
-              onClick={() => setRealmMusicOpen(true)}
+              onClick={() =>
+                goRealmPage(() =>
+                  nav({
+                    to: "/r/$slug/music",
+                    params: { slug },
+                    search: { room: activeRoom.id },
+                  }),
+                )
+              }
               className="glass h-11 w-11 shrink-0 border-divider"
               title="Music"
             >
@@ -1909,27 +1895,6 @@ function RealmPage() {
               room, and a voice channel has no composer, so `/play` lives here. */}
           <VoiceChannelMusic realmId={c.id} roomId={activeRoom.id} />
         </div>
-      )}
-
-      {/* Dedicated Games and Music menus — the same hubs the VC header opens,
-          reachable straight from the Games / Music icons in the voice bar. */}
-      {activeRoom?.kind === "voice" && (
-        <>
-          <RealmGamesHub
-            open={realmGamesOpen}
-            onOpenChange={setRealmGamesOpen}
-            realmId={c.id}
-            roomId={activeRoom.id}
-            roomName={activeRoom.name}
-          />
-          <RealmMusicHub
-            open={realmMusicOpen}
-            onOpenChange={setRealmMusicOpen}
-            realmId={c.id}
-            roomId={activeRoom.id}
-            roomName={activeRoom.name}
-          />
-        </>
       )}
 
       {/* A forum channel swaps the message list for the forum surface: its own
@@ -2788,7 +2753,10 @@ function RealmPage() {
       />
       <RealmSearchPage
         open={searchOpen}
-        onOpenChange={setSearchOpen}
+        onOpenChange={(next) => {
+          setSearchOpen(next);
+          if (!next) clearOverlayHistory();
+        }}
         realmName={c.name}
         channelName={currentRoom?.name ?? "general"}
         realmId={c.id}
@@ -2822,7 +2790,14 @@ function RealmPage() {
         onJumpMessage={jumpToMessage}
         onOpenMember={(userId) => void openMemberCard(userId)}
       />
-      <LevelsSheet open={levelsOpen} onOpenChange={setLevelsOpen} realmId={c.id} />
+      <LevelsSheet
+        open={levelsOpen}
+        onOpenChange={(next) => {
+          setLevelsOpen(next);
+          if (!next) clearOverlayHistory();
+        }}
+        realmId={c.id}
+      />
       <ThreadSheet
         open={!!threadRoot}
         onOpenChange={(open) => {

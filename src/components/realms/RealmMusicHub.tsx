@@ -12,7 +12,6 @@ import {
   SkipForward,
   Square,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
@@ -25,8 +24,6 @@ import { musicBotControls, useMusicBotInCall } from "@/components/voice/MusicBot
 import { useVoiceCallContext } from "@/components/voice/VoiceCallProvider";
 
 type RealmMusicHubProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   realmId: string;
   roomId: string;
   roomName?: string;
@@ -40,19 +37,19 @@ type RealmMusicHubProps = {
  * (per voice room): paste a link or `/play` a song, then skip / loop / replay /
  * shuffle / clear with everyone in sync. Playback uses the unified MusicPlayer.
  */
-export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }: RealmMusicHubProps) {
+export function RealmMusicBody({ realmId, roomId, roomName }: RealmMusicHubProps) {
   const qc = useQueryClient();
   const voice = useVoiceCallContext();
 
   const bots = useQuery({
     queryKey: realmBotsKey(realmId),
     queryFn: () => fetchRealmBots(realmId),
-    enabled: open && !!realmId,
+    enabled: !!realmId,
   });
   const bot = (bots.data?.bots ?? []).find((entry) => entry.name === "MUSIC BOT");
   const canUse = !!bot?.enabled;
 
-  const queue = useMusicQueue(realmId, roomId, open && canUse);
+  const queue = useMusicQueue(realmId, roomId, canUse);
   const [queryText, setQueryText] = useState("");
   const [busy, setBusy] = useState<"play" | "skip" | "stop" | null>(null);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -123,32 +120,13 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
 
   return (
     <>
-      <Sheet open={open && !queueOpen} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="bottom"
-          // z-[160] clears the full-screen voice call (z-[130]); at the sheet's
-          // default layer this menu opened invisibly behind the call.
-          className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-divider bg-surface-2 px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
-        >
-          <SheetHeader className="pb-3 pt-2 text-left">
-            <SheetTitle className="flex items-center gap-2 font-display text-2xl">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-success text-success-contrast">
-                <Music className="h-5 w-5" />
-              </span>
-              Music
-              {roomName && (
-                <span className="ml-1 truncate text-xs font-normal text-muted-foreground">
-                  · {roomName}
-                </span>
-              )}
-            </SheetTitle>
-            <p className="text-xs text-muted-foreground">
-              Shared MUSIC BOT queue for this voice channel — queue, skip, loop, replay and
-              shuffle in sync.
-            </p>
-          </SheetHeader>
+      <div>
+        <p className="text-xs text-muted-foreground">
+          Shared MUSIC BOT queue for this voice channel — queue, skip, loop, replay and shuffle in
+          sync.
+        </p>
 
-          {!canUse && open && (
+        {!canUse && (
             <div className="mb-4 rounded-2xl border border-warning bg-warning p-4 text-sm">
               <p className="font-bold">MUSIC BOT isn&apos;t enabled here</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -373,8 +351,7 @@ export function RealmMusicHub({ open, onOpenChange, realmId, roomId, roomName }:
               </Button>
             </form>
           )}
-        </SheetContent>
-      </Sheet>
+      </div>
 
       <MusicSheet open={queueOpen} onOpenChange={setQueueOpen} realmId={realmId} roomId={roomId} />
     </>

@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown,
   Gamepad2,
@@ -32,6 +33,8 @@ import { Button } from "@/components/ui/button";
 import { FullScreenLayer } from "@/components/FullScreenLayer";
 import { VoiceSettingsSheet } from "@/components/voice/VoiceSettingsSheet";
 import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+import { goRealmPage } from "@/lib/realm-page-transition";
 import { useVoiceCallContext, useVoiceSpeaking } from "@/components/voice/VoiceCallProvider";
 import { setMusicBotDismissed, useMusicBotInCall } from "@/components/voice/MusicBotInCall";
 import { EmojiText } from "@/components/emoji/EmojiText";
@@ -46,8 +49,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { RealmMusicHub } from "@/components/realms/RealmMusicHub";
-import { RealmGamesHub } from "@/components/realms/RealmGamesHub";
 import { useGameBot, useGameOverlayUI } from "@/lib/game-bot";
 import { GameSessionsBar } from "@/components/voice/GameSessionsBar";
 import type { GameSession } from "@/lib/game-sessions";
@@ -408,6 +409,7 @@ export function VoiceCallAudio() {
 export const VoiceCallView = memo(function VoiceCallView() {
   const reducedMotion = useReducedMotion();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const {
     call,
     viewOpen,
@@ -485,8 +487,6 @@ export const VoiceCallView = memo(function VoiceCallView() {
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [musicOpen, setMusicOpen] = useState(false);
-  const [gamesOpen, setGamesOpen] = useState(false);
   const [panelMinimized, setPanelMinimized] = useState(false);
   const [selectedSharePeerId, setSelectedSharePeerId] = useState<string | null>(null);
   // Which participant's settings sheet is open (long-press on their tile).
@@ -508,6 +508,35 @@ export const VoiceCallView = memo(function VoiceCallView() {
   const chatInputRef = useRef<ComposerInputHandle | null>(null);
   const peerAudio = usePeerAudio();
   const qc = useQueryClient();
+
+  // Games and Music are their own screens now. A call carries the realm id but
+  // not its slug, so resolve the slug once, close the call view (otherwise the
+  // full-screen call layer would sit on top of the page) and push the route
+  // inside the same slide transition the realm bars use.
+  const openRealmHub = useCallback(
+    async (hub: "games" | "music") => {
+      const realmId = call?.realmId;
+      const channelId = call?.channelId;
+      if (!realmId || !channelId) return;
+      const { data } = await supabase
+        .from("realms")
+        .select("slug")
+        .eq("id", realmId)
+        .maybeSingle();
+      const slug = (data as { slug?: string } | null)?.slug;
+      if (!slug) {
+        toast.error("Couldn't open that screen");
+        return;
+      }
+      goRealmPage(() => {
+        closeView();
+        return hub === "games"
+          ? navigate({ to: "/r/$slug/games", params: { slug }, search: { room: channelId } })
+          : navigate({ to: "/r/$slug/music", params: { slug }, search: { room: channelId } });
+      });
+    },
+    [call?.realmId, call?.channelId, closeView, navigate],
+  );
   const presenceMap = usePresenceMap(participants.map((participant) => participant.user_id));
 
   // The view stays mounted while minimized so games and streams keep running
@@ -517,8 +546,6 @@ export const VoiceCallView = memo(function VoiceCallView() {
     if (viewOpen) return;
     setChatOpen(false);
     setSettingsOpen(false);
-    setMusicOpen(false);
-    setGamesOpen(false);
     setConfirmLeaveOpen(false);
   }, [viewOpen]);
 
@@ -951,14 +978,14 @@ export const VoiceCallView = memo(function VoiceCallView() {
                   },
                   {
                     label: "Games",
-                    active: gamesOpen,
-                    onClick: () => setGamesOpen(true),
+                    active: false,
+                    onClick: () => void openRealmHub("games"),
                     icon: Gamepad2,
                   },
                   {
                     label: "Music",
-                    active: musicOpen,
-                    onClick: () => setMusicOpen(true),
+                    active: false,
+                    onClick: () => void openRealmHub("music"),
                     icon: Music,
                   },
                 ]),
@@ -1328,7 +1355,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                   <div className="relative">
                     <button
                       type="button"
-                      onClick={() => setMusicOpen(true)}
+                      onClick={() => void openRealmHub("music")}
                       aria-label="Open music controls"
                       className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-success bg-success p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
@@ -1379,7 +1406,7 @@ export const VoiceCallView = memo(function VoiceCallView() {
                       type="button"
                       onClick={() => {
                         if (viewedSession) openGameSession(viewedSession);
-                        else setGamesOpen(true);
+                        else void openRealmHub("games");
                       }}
                       aria-label={viewedSession ? "Open your game" : "Open the Games menu"}
                       className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-primary/40 bg-primary/[0.07] p-3 text-center transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -1593,22 +1620,6 @@ export const VoiceCallView = memo(function VoiceCallView() {
           participants={participants}
           currentUserId={user?.id}
           peerAudio={peerAudio}
-        />
-        {/* Music menu — the shared MUSIC BOT sheet, same one the realm voice bar opens */}
-        <RealmMusicHub
-          open={musicOpen}
-          onOpenChange={setMusicOpen}
-          realmId={call.realmId}
-          roomId={call.channelId}
-          roomName={call.channelName}
-        />
-        {/* Games menu — ready-made games launch into the GAME BOT overlay */}
-        <RealmGamesHub
-          open={gamesOpen}
-          onOpenChange={setGamesOpen}
-          realmId={call.realmId}
-          roomId={call.channelId}
-          roomName={call.channelName}
         />
         {/* Host Leave Confirmation Dialog */}{" "}
         <AlertDialog open={confirmLeaveOpen} onOpenChange={setConfirmLeaveOpen}>

@@ -259,7 +259,14 @@ export function AppShell() {
   // which is how someone else can tell "app open but away" from "app closed".
   usePresenceHeartbeat(!!user?.id);
   const isConversation =
-    /^\/(?:_app\/)?(?:dm\/|g\/|c\/|p\/)/.test(path) || /^\/(?:_app\/)?r\/[^/]+(?:\/settings)?\/?$/.test(path);
+    /^\/(?:_app\/)?(?:dm\/|g\/|c\/|p\/)/.test(path) ||
+    // The realm flows are full screens of their own (create, edit, permissions,
+    // server menu, bots, games, music), so they get the chat-style shell: no
+    // app chrome above or below, their own pinned header and scroll container.
+    /^\/(?:_app\/)?r\/[^/]+(?:\/(?:settings|edit|permissions|menu|bots|games|music))?\/?$/.test(
+      path,
+    ) ||
+    /^\/(?:_app\/)?realms\/new\/?$/.test(path);
   const isReels = path === "/reels" || path === "/_app/reels";
 
   /**
@@ -318,6 +325,41 @@ export function AppShell() {
   }, []);
 
   const mainRef = useRef<HTMLElement>(null);
+
+  // Leaving a realm page (create, edit, permissions…) must come back to the
+  // same place on the list you left. The shell owns the scroll container, so
+  // the realm list and the realm chat remember their offset and this puts it
+  // back when browser/phone back returns to them.
+  const realmScrollTops = useRef(new Map<string, number>());
+  const isRealmScrollPage = /^\/(?:_app\/)?(?:realms|r\/[^/]+)\/?$/.test(path);
+  useEffect(() => {
+    if (!isRealmScrollPage) return;
+    const el = mainRef.current;
+    if (!el) return;
+    const saved = realmScrollTops.current.get(path) ?? 0;
+    const frame = requestAnimationFrame(() => {
+      el.scrollTop = saved;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [path, isRealmScrollPage]);
+  useEffect(() => {
+    if (!isRealmScrollPage) return;
+    const el = mainRef.current;
+    if (!el) return;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        realmScrollTops.current.set(path, el.scrollTop);
+      });
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [path, isRealmScrollPage]);
 
   // One 10ms tick for every control tap in the app, installed once. Buttons
   // with their own pattern (send/reaction/error) override it via dedupe.

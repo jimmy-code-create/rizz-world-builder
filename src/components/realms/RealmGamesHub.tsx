@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Gamepad2, Play, Search, X, Pause } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
@@ -10,11 +9,11 @@ import { useGameBot, useGameOverlayUI } from "@/lib/game-bot";
 import { GAME_CATEGORIES, GAME_LIBRARY, type GameEntry } from "@/lib/game-library";
 
 type RealmGamesHubProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   realmId: string;
   roomId: string;
   roomName?: string;
+  /** Leaves the games screen (back to the realm, with its own transition). */
+  onClose: () => void;
 };
 
 /** Real game logo (URL) with an emoji fallback. */
@@ -33,21 +32,24 @@ function Logo({ icon, emoji, size = "h-7 w-7", text = "text-base" }: { icon?: st
 }
 
 /**
- * The Games menu — one catalog shared by the realm voice bar, the VC view and
- * (via the same GAME BOT store) the Games page.
+ * The Games screen body — one catalog shared by the realm voice bar, the VC
+ * view and (via the same GAME BOT store) the Games page.
  *
  * Games play as an overlay while you are in the voice call: tapping one starts
  * *your* GAME BOT session. Everyone else sees it as a Join game card in the VC
  * and can open the same game (and invite link) without replacing their own.
+ *
+ * It used to be a bottom sheet; the markup is unchanged and only the shell
+ * moved, so `/r/$slug/games` is the screen and back returns to the call.
  */
-export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }: RealmGamesHubProps) {
+export function RealmGamesBody({ realmId, roomId, roomName, onClose }: RealmGamesHubProps) {
   const voice = useVoiceCallContext();
   const { user } = useAuth();
   const selfName =
     voice?.participants.find((participant) => participant.user_id === user?.id)?.user?.display_name ||
     voice?.participants.find((participant) => participant.user_id === user?.id)?.user?.username ||
     undefined;
-  const gameBot = useGameBot(roomId, open, selfName);
+  const gameBot = useGameBot(roomId, true, selfName);
   const overlay = useGameOverlayUI();
   const bot = gameBot.state;
 
@@ -66,7 +68,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
     }
     gameBot.launch(game);
     overlay.expand();
-    onOpenChange(false);
+    onClose();
     toast.success(`Your ${game.name} game is live`, {
       description: `Everyone in ${roomName ?? "the call"} can press Join game on your card — they start their own copy, not yours.`,
     });
@@ -88,31 +90,13 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
   );
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        // Above the full-screen call layer (z-[130]) — this menu used to open
-        // behind the call, which read as a dead button.
-        className="z-[160] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-primary/20 bg-surface-2 px-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
-      >
-        <SheetHeader className="pb-3 pt-2 text-left">
-          <SheetTitle className="flex items-center gap-2 font-display text-2xl tracking-tight text-foreground">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/15 text-primary">
-              <Gamepad2 className="h-5 w-5" />
-            </span>
-            Games
-            {roomName && (
-              <span className="ml-1 truncate text-xs font-normal text-muted-foreground">
-                · {roomName}
-              </span>
-            )}
-          </SheetTitle>
-          <p className="text-xs text-muted-foreground">
-            Ready-made games that play <span className="font-semibold text-primary">as an overlay</span>{" "}
-            in the call. Every person gets their own GAME BOT session — launch yours, and anyone
-            can press Join game to open it with you.
-          </p>
-        </SheetHeader>
+    <div>
+      <p className="text-xs text-muted-foreground">
+        Ready-made games that play{" "}
+        <span className="font-semibold text-primary">as an overlay</span> in the call. Every person
+        gets their own GAME BOT session — launch yours, and anyone can press Join game to open it
+        with you.
+      </p>
 
         {/* Join prompt when browsing from the realm without being in the call */}
         {!inThisCall && (
@@ -201,7 +185,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                   size="sm"
                   onClick={() => {
                     overlay.expand();
-                    onOpenChange(false);
+                    onClose();
                   }}
                   className="h-9 flex-1 gap-1.5 bg-primary/15 font-semibold text-primary hover:bg-primary/25"
                 >
@@ -252,7 +236,7 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
                     onClick={() => {
                       gameBot.join(session.hostId);
                       overlay.expand();
-                      onOpenChange(false);
+                      onClose();
                       toast.success(`Joined ${session.hostName}'s ${session.game.name}`);
                     }}
                     className="h-9 shrink-0 gap-1 bg-primary px-3 text-xs font-bold text-primary-foreground"
@@ -353,7 +337,6 @@ export function RealmGamesHub({ open, onOpenChange, realmId, roomId, roomName }:
             No games match “{query}”.
           </p>
         )}
-      </SheetContent>
-    </Sheet>
+    </div>
   );
 }

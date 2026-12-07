@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hash, Megaphone, ShieldCheck, SmilePlus, AlertTriangle, RefreshCw } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -314,65 +313,6 @@ export function ChannelPermissionsBody({
         </>
       )}
     </>
-  );
-}
-
-/**
- * Bottom sheet version, opened from the realm chat.
- *
- * The sheet sits above any dialog/overlay so it can never mount behind one.
- */
-export function ChannelPermissionsSheet({
-  open,
-  onOpenChange,
-  realmId,
-  realmName,
-  ownerId,
-  rooms,
-  canModerate,
-  realmReactionsMode = "everyone",
-}: Omit<ChannelPermissionsBodyProps, "active"> & {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      {/* Flex column: the header stays pinned and only the body scrolls, so a
-          long member list can never trap iOS rubber-banding or steal taps.
-          overscroll-contain keeps the drag inside instead of scrolling the page
-          underneath the sheet (which made the whole thing feel frozen). */}
-      <SheetContent
-        side="bottom"
-        className="glass-strong z-[110] flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-3xl border-divider"
-      >
-        <SheetHeader
-          className="shrink-0 border-b border-divider bg-background/60 px-6 pb-4 pt-5 text-left backdrop-blur-md"
-        >
-          <SheetTitle className="font-display text-xl break-words">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
-              Channels &amp; permissions
-            </span>
-          </SheetTitle>
-          <p className="text-xs text-muted-foreground">
-            Pick a channel, then choose who may send messages and who may add reactions there. The
-            server enforces both rules; owners and moderators always keep full access.
-          </p>
-        </SheetHeader>
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-[max(env(safe-area-inset-bottom),1rem)]">
-          <ChannelPermissionsBody
-            realmId={realmId}
-            realmName={realmName}
-            ownerId={ownerId}
-            rooms={rooms}
-            canModerate={canModerate}
-            realmReactionsMode={realmReactionsMode}
-            active={open}
-          />
-        </div>
-      </SheetContent>
-    </Sheet>
   );
 }
 

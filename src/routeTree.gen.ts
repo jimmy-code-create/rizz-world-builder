@@ -56,6 +56,7 @@ import { Route as AppGIdRouteImport } from './routes/_app/g.$id'
 import { Route as AppLiveRoomIdRouteImport } from './routes/_app/live.$roomId'
 import { Route as AppPPostIdRouteImport } from './routes/_app/p.$postId'
 import { Route as AppRSlugRouteImport } from './routes/_app/r.$slug'
+import { Route as AppRealmsNewRouteImport } from './routes/_app/realms_.new'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/account'
 import { Route as AppSettingsAppearanceRouteImport } from './routes/_app/settings/appearance'
@@ -72,6 +73,12 @@ import { Route as ApiLinkPreviewImageRouteImport } from './routes/api.link-previ
 import { Route as ApiPurifyCheckoutRouteImport } from './routes/api.purify.checkout'
 import { Route as ApiPurifyWebhookRouteImport } from './routes/api.purify.webhook'
 import { Route as AppRSlugChannelRouteImport } from './routes/_app/r.$slug.$channel'
+import { Route as AppRSlugBotsRouteImport } from './routes/_app/r.$slug_.bots'
+import { Route as AppRSlugEditRouteImport } from './routes/_app/r.$slug_.edit'
+import { Route as AppRSlugGamesRouteImport } from './routes/_app/r.$slug_.games'
+import { Route as AppRSlugMenuRouteImport } from './routes/_app/r.$slug_.menu'
+import { Route as AppRSlugMusicRouteImport } from './routes/_app/r.$slug_.music'
+import { Route as AppRSlugPermissionsRouteImport } from './routes/_app/r.$slug_.permissions'
 import { Route as AppRSlugSettingsRouteImport } from './routes/_app/r.$slug_.settings'
 import { Route as ApiBotWebhookBotIdSecretRouteImport } from './routes/api.bot-webhook.$botId.$secret'
 import { Route as ApiEmojisIdImageRouteImport } from './routes/api.emojis.$id.image'
@@ -310,6 +317,11 @@ const AppRSlugRoute = AppRSlugRouteImport.update({
   path: '/r/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRealmsNewRoute = AppRealmsNewRouteImport.update({
+  id: '/realms_/new',
+  path: '/realms/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -391,6 +403,36 @@ const AppRSlugChannelRoute = AppRSlugChannelRouteImport.update({
   path: '/$channel',
   getParentRoute: () => AppRSlugRoute,
 } as any)
+const AppRSlugBotsRoute = AppRSlugBotsRouteImport.update({
+  id: '/r/$slug_/bots',
+  path: '/r/$slug/bots',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRSlugEditRoute = AppRSlugEditRouteImport.update({
+  id: '/r/$slug_/edit',
+  path: '/r/$slug/edit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRSlugGamesRoute = AppRSlugGamesRouteImport.update({
+  id: '/r/$slug_/games',
+  path: '/r/$slug/games',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRSlugMenuRoute = AppRSlugMenuRouteImport.update({
+  id: '/r/$slug_/menu',
+  path: '/r/$slug/menu',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRSlugMusicRoute = AppRSlugMusicRouteImport.update({
+  id: '/r/$slug_/music',
+  path: '/r/$slug/music',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRSlugPermissionsRoute = AppRSlugPermissionsRouteImport.update({
+  id: '/r/$slug_/permissions',
+  path: '/r/$slug/permissions',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRSlugSettingsRoute = AppRSlugSettingsRouteImport.update({
   id: '/r/$slug_/settings',
   path: '/r/$slug/settings',
@@ -454,6 +496,7 @@ export interface FileRoutesByFullPath {
   '/live/$roomId': typeof AppLiveRoomIdRoute
   '/p/$postId': typeof AppPPostIdRoute
   '/r/$slug': typeof AppRSlugRouteWithChildren
+  '/realms/new': typeof AppRealmsNewRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/blocked': typeof AppSettingsBlockedRoute
@@ -471,6 +514,12 @@ export interface FileRoutesByFullPath {
   '/bots/': typeof AppBotsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
+  '/r/$slug/bots': typeof AppRSlugBotsRoute
+  '/r/$slug/edit': typeof AppRSlugEditRoute
+  '/r/$slug/games': typeof AppRSlugGamesRoute
+  '/r/$slug/menu': typeof AppRSlugMenuRoute
+  '/r/$slug/music': typeof AppRSlugMusicRoute
+  '/r/$slug/permissions': typeof AppRSlugPermissionsRoute
   '/r/$slug/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -520,6 +569,7 @@ export interface FileRoutesByTo {
   '/live/$roomId': typeof AppLiveRoomIdRoute
   '/p/$postId': typeof AppPPostIdRoute
   '/r/$slug': typeof AppRSlugRouteWithChildren
+  '/realms/new': typeof AppRealmsNewRoute
   '/settings/account': typeof AppSettingsAccountRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/blocked': typeof AppSettingsBlockedRoute
@@ -537,6 +587,12 @@ export interface FileRoutesByTo {
   '/bots': typeof AppBotsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
+  '/r/$slug/bots': typeof AppRSlugBotsRoute
+  '/r/$slug/edit': typeof AppRSlugEditRoute
+  '/r/$slug/games': typeof AppRSlugGamesRoute
+  '/r/$slug/menu': typeof AppRSlugMenuRoute
+  '/r/$slug/music': typeof AppRSlugMusicRoute
+  '/r/$slug/permissions': typeof AppRSlugPermissionsRoute
   '/r/$slug/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -589,6 +645,7 @@ export interface FileRoutesById {
   '/_app/live/$roomId': typeof AppLiveRoomIdRoute
   '/_app/p/$postId': typeof AppPPostIdRoute
   '/_app/r/$slug': typeof AppRSlugRouteWithChildren
+  '/_app/realms_/new': typeof AppRealmsNewRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/_app/settings/blocked': typeof AppSettingsBlockedRoute
@@ -606,6 +663,12 @@ export interface FileRoutesById {
   '/_app/bots/': typeof AppBotsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/r/$slug/$channel': typeof AppRSlugChannelRoute
+  '/_app/r/$slug_/bots': typeof AppRSlugBotsRoute
+  '/_app/r/$slug_/edit': typeof AppRSlugEditRoute
+  '/_app/r/$slug_/games': typeof AppRSlugGamesRoute
+  '/_app/r/$slug_/menu': typeof AppRSlugMenuRoute
+  '/_app/r/$slug_/music': typeof AppRSlugMusicRoute
+  '/_app/r/$slug_/permissions': typeof AppRSlugPermissionsRoute
   '/_app/r/$slug_/settings': typeof AppRSlugSettingsRoute
   '/api/bot-webhook/$botId/$secret': typeof ApiBotWebhookBotIdSecretRoute
   '/api/emojis/$id/image': typeof ApiEmojisIdImageRoute
@@ -658,6 +721,7 @@ export interface FileRouteTypes {
     | '/live/$roomId'
     | '/p/$postId'
     | '/r/$slug'
+    | '/realms/new'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/blocked'
@@ -675,6 +739,12 @@ export interface FileRouteTypes {
     | '/bots/'
     | '/settings/'
     | '/r/$slug/$channel'
+    | '/r/$slug/bots'
+    | '/r/$slug/edit'
+    | '/r/$slug/games'
+    | '/r/$slug/menu'
+    | '/r/$slug/music'
+    | '/r/$slug/permissions'
     | '/r/$slug/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -724,6 +794,7 @@ export interface FileRouteTypes {
     | '/live/$roomId'
     | '/p/$postId'
     | '/r/$slug'
+    | '/realms/new'
     | '/settings/account'
     | '/settings/appearance'
     | '/settings/blocked'
@@ -741,6 +812,12 @@ export interface FileRouteTypes {
     | '/bots'
     | '/settings'
     | '/r/$slug/$channel'
+    | '/r/$slug/bots'
+    | '/r/$slug/edit'
+    | '/r/$slug/games'
+    | '/r/$slug/menu'
+    | '/r/$slug/music'
+    | '/r/$slug/permissions'
     | '/r/$slug/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -792,6 +869,7 @@ export interface FileRouteTypes {
     | '/_app/live/$roomId'
     | '/_app/p/$postId'
     | '/_app/r/$slug'
+    | '/_app/realms_/new'
     | '/_app/settings/account'
     | '/_app/settings/appearance'
     | '/_app/settings/blocked'
@@ -809,6 +887,12 @@ export interface FileRouteTypes {
     | '/_app/bots/'
     | '/_app/settings/'
     | '/_app/r/$slug/$channel'
+    | '/_app/r/$slug_/bots'
+    | '/_app/r/$slug_/edit'
+    | '/_app/r/$slug_/games'
+    | '/_app/r/$slug_/menu'
+    | '/_app/r/$slug_/music'
+    | '/_app/r/$slug_/permissions'
     | '/_app/r/$slug_/settings'
     | '/api/bot-webhook/$botId/$secret'
     | '/api/emojis/$id/image'
@@ -1172,6 +1256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRSlugRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/realms_/new': {
+      id: '/_app/realms_/new'
+      path: '/realms/new'
+      fullPath: '/realms/new'
+      preLoaderRoute: typeof AppRealmsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/settings'
@@ -1284,6 +1375,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRSlugChannelRouteImport
       parentRoute: typeof AppRSlugRoute
     }
+    '/_app/r/$slug_/bots': {
+      id: '/_app/r/$slug_/bots'
+      path: '/r/$slug/bots'
+      fullPath: '/r/$slug/bots'
+      preLoaderRoute: typeof AppRSlugBotsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/r/$slug_/edit': {
+      id: '/_app/r/$slug_/edit'
+      path: '/r/$slug/edit'
+      fullPath: '/r/$slug/edit'
+      preLoaderRoute: typeof AppRSlugEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/r/$slug_/games': {
+      id: '/_app/r/$slug_/games'
+      path: '/r/$slug/games'
+      fullPath: '/r/$slug/games'
+      preLoaderRoute: typeof AppRSlugGamesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/r/$slug_/menu': {
+      id: '/_app/r/$slug_/menu'
+      path: '/r/$slug/menu'
+      fullPath: '/r/$slug/menu'
+      preLoaderRoute: typeof AppRSlugMenuRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/r/$slug_/music': {
+      id: '/_app/r/$slug_/music'
+      path: '/r/$slug/music'
+      fullPath: '/r/$slug/music'
+      preLoaderRoute: typeof AppRSlugMusicRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/r/$slug_/permissions': {
+      id: '/_app/r/$slug_/permissions'
+      path: '/r/$slug/permissions'
+      fullPath: '/r/$slug/permissions'
+      preLoaderRoute: typeof AppRSlugPermissionsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/r/$slug_/settings': {
       id: '/_app/r/$slug_/settings'
       path: '/r/$slug/settings'
@@ -1360,6 +1493,7 @@ interface AppRouteChildren {
   AppLiveRoomIdRoute: typeof AppLiveRoomIdRoute
   AppPPostIdRoute: typeof AppPPostIdRoute
   AppRSlugRoute: typeof AppRSlugRouteWithChildren
+  AppRealmsNewRoute: typeof AppRealmsNewRoute
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
   AppSettingsBlockedRoute: typeof AppSettingsBlockedRoute
@@ -1370,6 +1504,12 @@ interface AppRouteChildren {
   AppTagTagRoute: typeof AppTagTagRoute
   AppUUsernameRoute: typeof AppUUsernameRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppRSlugBotsRoute: typeof AppRSlugBotsRoute
+  AppRSlugEditRoute: typeof AppRSlugEditRoute
+  AppRSlugGamesRoute: typeof AppRSlugGamesRoute
+  AppRSlugMenuRoute: typeof AppRSlugMenuRoute
+  AppRSlugMusicRoute: typeof AppRSlugMusicRoute
+  AppRSlugPermissionsRoute: typeof AppRSlugPermissionsRoute
   AppRSlugSettingsRoute: typeof AppRSlugSettingsRoute
 }
 
@@ -1400,6 +1540,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLiveRoomIdRoute: AppLiveRoomIdRoute,
   AppPPostIdRoute: AppPPostIdRoute,
   AppRSlugRoute: AppRSlugRouteWithChildren,
+  AppRealmsNewRoute: AppRealmsNewRoute,
   AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
   AppSettingsBlockedRoute: AppSettingsBlockedRoute,
@@ -1410,6 +1551,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppTagTagRoute: AppTagTagRoute,
   AppUUsernameRoute: AppUUsernameRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppRSlugBotsRoute: AppRSlugBotsRoute,
+  AppRSlugEditRoute: AppRSlugEditRoute,
+  AppRSlugGamesRoute: AppRSlugGamesRoute,
+  AppRSlugMenuRoute: AppRSlugMenuRoute,
+  AppRSlugMusicRoute: AppRSlugMusicRoute,
+  AppRSlugPermissionsRoute: AppRSlugPermissionsRoute,
   AppRSlugSettingsRoute: AppRSlugSettingsRoute,
 }
 

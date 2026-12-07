@@ -1,6 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { untypedFrom } from "@/lib/untyped-db";
 
+/** Starting accent for a new realm — also the accent picker's first colour. */
+export const DEFAULT_REALM_ACCENT = "#c9ff3d";
+
 /**
  * A realm or channel name safe to show. Rows created before name checks could
  * be "...", "," or an empty string; those read as an untitled room instead.
