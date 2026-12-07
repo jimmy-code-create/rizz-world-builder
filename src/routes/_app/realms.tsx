@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   joinRealmPublic,
@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { goRealmPage } from "@/lib/realm-page-transition";
+import { goRealmPage, takeRealmEnterClass } from "@/lib/realm-page-transition";
 
 export const Route = createFileRoute("/_app/realms")({
   head: () => ({ meta: [{ title: "Realms · RIZZ" }] }),
@@ -150,6 +150,9 @@ function RealmArt({
           alt=""
           loading="lazy"
           decoding="async"
+          draggable={false}
+          width={size === "lg" ? 40 : 56}
+          height={size === "lg" ? 40 : 56}
           className="h-full w-full object-cover"
         />
       ) : (
@@ -503,9 +506,17 @@ function RealmsPage() {
   const [category, setCategory] = useState<DiscoverCategory>("all");
   const [search, setSearch] = useState("");
   const [quickJoining, setQuickJoining] = useState<string | null>(null);
+  // The list you came back to slides in from the left, matching the screen you
+  // just left. A normal load has no marker and paints at rest.
+  const [enterClass] = useState(() => takeRealmEnterClass());
 
   const realms = useQuery({
     queryKey: ["realms"],
+    // The directory changes when someone makes a room, and that path
+    // invalidates this key explicitly. Re-opening the tab should not refetch
+    // 200 rows and repaint every row while the reader is looking at it.
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("realms")
@@ -522,6 +533,8 @@ function RealmsPage() {
   const myMemberships = useQuery({
     queryKey: ["my-realms", user?.id],
     enabled: !!user,
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("realm_members")
@@ -571,8 +584,11 @@ function RealmsPage() {
   }, [myRows, realmScope]);
 
   const term = search.trim().toLowerCase();
-  const matchesSearch = (realm: RealmRow) =>
-    !term || `${realm.name} ${realm.topic ?? ""} ${realm.slug}`.toLowerCase().includes(term);
+  const matchesSearch = useCallback(
+    (realm: RealmRow) =>
+      !term || `${realm.name} ${realm.topic ?? ""} ${realm.slug}`.toLowerCase().includes(term),
+    [term],
+  );
 
   // The two RIZZ-run realms are matched from the same rows everyone else is,
   // then lifted into their own strip. Matching by name too means a row created
@@ -588,32 +604,42 @@ function RealmsPage() {
       })).filter((entry): entry is { official: OfficialRealm; realm: RealmRow } => !!entry.realm),
     [realms.data],
   );
-  const featuredIds = new Set(featured.map((entry) => entry.realm.id));
+  const featuredIds = useMemo(() => new Set(featured.map((entry) => entry.realm.id)), [featured]);
   // RIZZ-run rooms are the Spotlight. There is no separate "Official" filter:
   // one card must not be reachable under two labels.
-  const shownFeatured = featured.filter(
-    (entry) => matchesSearch(entry.realm) && category === "all",
+  const shownFeatured = useMemo(
+    () => featured.filter((entry) => matchesSearch(entry.realm) && category === "all"),
+    [featured, matchesSearch, category],
   );
 
-  const publicRealms = (realms.data ?? []).filter((realm) => {
-    if (!realm.is_public) return false;
-    // The spotlight carries the lead room; the other categories still list it.
-    if (category === "all" && featuredIds.has(realm.id)) return false;
-    if (!matchesSearch(realm)) return false;
-    if (category === "text") return realm.kind === "text" || realm.kind === "drops";
-    if (category !== "all" && realm.kind !== category) return false;
-    return true;
-  });
+  // Typing in the search field or flipping a category re-renders this page; it
+  // must not re-scan and re-sort the directory on every keystroke.
+  const publicRealms = useMemo(
+    () =>
+      (realms.data ?? []).filter((realm) => {
+        if (!realm.is_public) return false;
+        // The spotlight carries the lead room; the other categories still list it.
+        if (category === "all" && featuredIds.has(realm.id)) return false;
+        if (!matchesSearch(realm)) return false;
+        if (category === "text") return realm.kind === "text" || realm.kind === "drops";
+        if (category !== "all" && realm.kind !== category) return false;
+        return true;
+      }),
+    [realms.data, category, featuredIds, matchesSearch],
+  );
   const availableCount = shownFeatured.length + publicRealms.length;
 
   // One room carries the page: your top room when you're home, or the first
   // RIZZ-run room in the directory. Everything else becomes a ruled row, so
   // the page has hierarchy instead of a stack of identical cards.
   const discoverLead = shownFeatured[0] ?? null;
-  const discoverRows: { realm: RealmRow; official: OfficialRealm | null }[] = [
-    ...(discoverLead ? shownFeatured.slice(1) : []),
-    ...publicRealms.map((realm) => ({ realm, official: null })),
-  ];
+  const discoverRows = useMemo<{ realm: RealmRow; official: OfficialRealm | null }[]>(() => {
+    if (!discoverLead) return publicRealms.map((realm) => ({ realm, official: null }));
+    return [
+      ...shownFeatured.slice(1).map((entry) => ({ realm: entry.realm, official: entry.official })),
+      ...publicRealms.map((realm) => ({ realm, official: null })),
+    ];
+  }, [shownFeatured, publicRealms, discoverLead]);
   const roomsNote = myMemberships.isLoading
     ? "Loading your rooms"
     : myMemberships.isError
@@ -686,7 +712,12 @@ function RealmsPage() {
   };
 
   return (
-    <div className="-mx-3 -mt-3 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:mx-0 sm:mt-0">
+    <div
+      className={cn(
+        "-mx-3 -mt-3 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:mx-0 sm:mt-0",
+        enterClass,
+      )}
+    >
       <div className="mx-auto w-full max-w-[520px] px-4 pt-5 sm:max-w-2xl sm:px-0 sm:pt-1">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0 pb-0.5">

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,7 @@ import {
   backThroughHistory,
   hasInAppHistory,
   prefersReducedMotion,
-  supportsViewTransitions,
+  takeRealmEnterClass,
 } from "@/lib/realm-page-transition";
 
 /**
@@ -28,9 +28,6 @@ import {
  * scroller once the keyboard has resized the viewport (the app already sends
  * `interactive-widget=resizes-content` on Android).
  */
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
  * The back action every realm flow page shares.
@@ -80,20 +77,11 @@ export function RealmPageShell({
   className?: string;
   contentClassName?: string;
 }) {
-  const shellRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const goBack = useRealmPageBack(backTo, backParams);
-
-  // Browsers without the View Transitions API still get the slide, as a plain
-  // CSS entrance. When the API exists the document transition owns it, so the
-  // class is not added (the two would play on top of each other).
-  useIsomorphicLayoutEffect(() => {
-    if (supportsViewTransitions() || prefersReducedMotion()) return;
-    const node = shellRef.current;
-    if (!node) return;
-    node.classList.add("realm-page-enter");
-    return () => node.classList.remove("realm-page-enter");
-  }, []);
+  // Read once, during the first render: the incoming navigation tells this
+  // screen which way to slide. A direct load has no marker and never animates.
+  const [enterClass] = useState(() => takeRealmEnterClass());
 
   // Keep the focused field in view once the keyboard has resized the screen.
   useEffect(() => {
@@ -117,9 +105,9 @@ export function RealmPageShell({
 
   return (
     <div
-      ref={shellRef}
       className={cn(
         "realm-page flex h-full min-h-0 w-full flex-col overflow-hidden bg-background",
+        enterClass,
         className,
       )}
     >

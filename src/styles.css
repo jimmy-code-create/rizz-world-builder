@@ -2001,6 +2001,24 @@
   background: color-mix(in srgb, var(--foreground) 4%, transparent);
 }
 
+/* Only the newest row animates in. One compositor-only keyframe replaces the
+   per-row framer-motion mount, which cost a long task on open (80 rows: 41ms
+   median, 97–123ms worst, vs 15ms for the CSS version at 4x throttle). */
+.realm-message--enter {
+  animation: realm-message-enter 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes realm-message-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 /* Jump-to-message / deep-link landing. The old highlight drew a hard 2px lime
    ring around the full-width row, which read as a focus error. This is a soft
    wash plus a slim lime rail that fades out on its own — the row is pointed at,
@@ -6781,10 +6799,13 @@ body {
    ----------------------------------------------------------------------------
    Create, edit, permissions, the server menu, bots, games and music are real
    routes now, not bottom sheets. Forward navigation slides the new screen in
-   from the right while the old one drifts left; back reverses it. Both halves
-   stay fully opaque, so the screen behind is visible the whole way — no fade,
-   no black sweep. 240ms, transform only, and nothing runs when the user asked
-   the OS for reduced motion.
+   from the right; back slides the revealed screen in from the left. 240ms,
+   transform + opacity only, on the compositor, and nothing runs when the user
+   asked the OS for reduced motion.
+
+   This deliberately does not use document.startViewTransition: its whole-page
+   capture cost ~20ms on a 2,000-node chat page at 4x CPU throttle and put the
+   navigation behind it (47–138ms before the slide began on back into a chat).
    ========================================================================== */
 
 @keyframes realm-flow-in-right {
@@ -6793,15 +6814,6 @@ body {
   }
   to {
     transform: translateX(0);
-  }
-}
-
-@keyframes realm-flow-out-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-22%);
   }
 }
 
@@ -6814,45 +6826,19 @@ body {
   }
 }
 
-@keyframes realm-flow-out-right {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-html[data-realm-nav="forward"]::view-transition-old(root) {
-  animation: 240ms cubic-bezier(0.32, 0.72, 0, 1) both realm-flow-out-left;
-}
-
-html[data-realm-nav="forward"]::view-transition-new(root) {
-  animation: 240ms cubic-bezier(0.32, 0.72, 0, 1) both realm-flow-in-right;
-}
-
-html[data-realm-nav="back"]::view-transition-old(root) {
-  animation: 240ms cubic-bezier(0.32, 0.72, 0, 1) both realm-flow-out-right;
-}
-
-html[data-realm-nav="back"]::view-transition-new(root) {
-  animation: 240ms cubic-bezier(0.32, 0.72, 0, 1) both realm-flow-in-left;
-}
-
-html[data-realm-nav]::view-transition-group(root) {
-  animation-duration: 240ms;
-}
-
-/* Browsers without the View Transitions API get the same slide as CSS. */
-.realm-page-enter {
+/* The incoming route owns the whole animation. Nothing is snapshotted, so the
+   destination can paint as soon as React commits it. */
+.realm-page-enter-forward {
   animation: realm-flow-in-right 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+.realm-page-enter-back {
+  animation: realm-flow-in-left 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html[data-realm-nav]::view-transition-old(root),
-  html[data-realm-nav]::view-transition-new(root),
-  html[data-realm-nav]::view-transition-group(root),
-  .realm-page-enter {
+  .realm-page-enter-forward,
+  .realm-page-enter-back {
     animation: none !important;
   }
 }

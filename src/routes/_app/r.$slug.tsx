@@ -25,6 +25,7 @@ import {
   kickRealmMember,
   banRealmMember,
   setRealmMemberRole,
+  type Realm,
   type RealmMember as RealmMemberRow,
   type RealmRoom,
   type RealmRoomKind,
@@ -101,7 +102,6 @@ import {
 } from "lucide-react";
 import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForMessage, type ShareDraft } from "@/lib/share-to-chat";
-import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { hapticSend } from "@/lib/haptics";
 import { compressChatImage } from "@/lib/chat-media";
@@ -253,7 +253,16 @@ function RealmPage() {
   // The header sits inside the shared transition, so its back arrow can play
   // the same slide-out as the swipe.
   const closeChat = useChatSlideClose();
-  const realm = useQuery({ queryKey: ["realm", slug], queryFn: () => fetchRealmBySlug(slug) });
+  // Opening a realm from the rooms list already has its row in cache. Seeding
+  // this query paints the header and starts the channels, members and messages
+  // in the same tick instead of waiting a round trip for the realm id.
+  const realm = useQuery({
+    queryKey: ["realm", slug],
+    queryFn: () => fetchRealmBySlug(slug),
+    placeholderData: () =>
+      (qc.getQueryData<Realm[]>(["realms"]) ?? []).find((row) => row.slug === slug),
+    staleTime: 5 * 60_000,
+  });
   const messages = useQuery({
     queryKey: ["realm-messages", realm.data?.id],
     queryFn: () => fetchRealmMessages(realm.data!.id),
@@ -332,6 +341,8 @@ function RealmPage() {
     // Readable without joining: the channel list is how someone decides to join.
     enabled: !!realm.data,
     queryFn: () => fetchRealmRooms(realm.data!.id),
+    // The rooms subscription below keeps this current.
+    staleTime: 60_000,
   });
 
   // Owner-made channel headings. A database without the categories migration
@@ -340,6 +351,7 @@ function RealmPage() {
     queryKey: ["realm-categories", realm.data?.id],
     enabled: !!realm.data,
     queryFn: () => fetchRealmCategories(realm.data!.id),
+    staleTime: 60_000,
   });
 
   const activeRoom = (rooms.data ?? []).find((r) => r.id === activeRoomId) ?? null;
@@ -535,44 +547,111 @@ function RealmPage() {
   const canModerate = canModerateRealm(myRole, realm.data?.owner_id, user?.id);
   const endRef = useRef<HTMLDivElement>(null);
   const messageListRef = useRef<HTMLDivElement>(null);
+  // Whether the transcript should keep following new messages. Reset true on a
+  // channel switch and whenever the reader returns to the bottom.
+  const stickToBottomRef = useRef(true);
 
+  const membershipCheckedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!realm.data || !user) return;
+    // The member list already answers this for a joined realm. Asking the
+    // server again would keep the composer disabled until a second round trip.
+    const known = (members.data ?? []).find((member) => member.user_id === user.id);
+    if (known) {
+      setJoined(true);
+      return;
+    }
+    // One lookup per realm+member, not one per member-list refresh.
+    const checkKey = `${realm.data.id}:${user.id}`;
+    if (membershipCheckedRef.current === checkKey) return;
+    membershipCheckedRef.current = checkKey;
     void isRealmMember(realm.data.id, user.id).then((member) => {
       setJoined(member);
       // A realm opened from Discover is not joined yet: the channel page has
       // nothing to show there, so it steps aside for the join screen.
       if (!member) setChatOpen(false);
     });
-  }, [realm.data, user]);
+  }, [realm.data?.id, user?.id, members.data]);
 
+  // One socket per realm, not one per channel switch, and new rows are patched
+  // into the open list instead of invalidating it. A single incoming message
+  // used to refetch the whole 100-row window (twice, with sender and bot
+  // joins) and re-render every row.
   useEffect(() => {
-    if (!realm.data) return;
-    const ch = supabase
-      .channel(`realm-messages-${realm.data.id}`)
+    const realmId = realm.data?.id;
+    if (!realmId) return;
+    const keyFor = (roomId?: string | null) =>
+      roomId ? ["realm-room-messages", roomId] : ["realm-messages", realmId];
+
+    const channel = supabase
+      .channel(`realm-messages-${realmId}`)
       .on(
         "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "messages",
-          filter: `realm_id=eq.${realm.data.id}`,
-        },
-        () => {
-          qc.invalidateQueries({ queryKey: ["realm-messages", realm.data!.id] });
-          if (activeRoomId)
-            qc.invalidateQueries({ queryKey: ["realm-room-messages", activeRoomId] });
+        { event: "INSERT", schema: "public", table: "messages", filter: `realm_id=eq.${realmId}` },
+        (payload) => {
+          const row = (payload as unknown as { new: RealmMessage }).new;
+          if (!row?.id) return;
+          const key = keyFor(row.realm_room_id);
+          const cached = qc.getQueryData<RealmMessage[]>(key);
+          if (!cached) {
+            // The first page is still in flight; it already includes this row.
+            void qc.invalidateQueries({ queryKey: key });
+            return;
+          }
+          if (cached.some((message) => message.id === row.id)) return;
+          // The realtime row has no joined profile. The member list we already
+          // hold does, so the message renders complete on the next frame.
+          const member = row.sender_id
+            ? qc
+                .getQueryData<RealmMemberRow[]>(["realm-members", realmId])
+                ?.find((entry) => entry.user_id === row.sender_id)
+            : undefined;
+          const withAuthor = member?.profile ? { ...row, sender: member.profile } : row;
+          qc.setQueryData<RealmMessage[]>(key, (list = []) => {
+            if (list.some((message) => message.id === row.id)) return list;
+            const next = [...list, withAuthor];
+            // Keep the live window bounded; older rows still page in above it.
+            return next.length > MESSAGE_PAGE_SIZE * 2
+              ? next.slice(next.length - MESSAGE_PAGE_SIZE * 2)
+              : next;
+          });
+          // Bots and webhooks have no sender profile: fetch that one row once
+          // so its name, avatar and embeds are the joined ones.
+          if (!member?.profile) {
+            void fetchRealmMessageById(row.id)
+              .then((fetched) => {
+                if (!fetched) return;
+                qc.setQueryData<RealmMessage[]>(key, (list = []) =>
+                  list.map((message) => (message.id === fetched.id ? fetched : message)),
+                );
+              })
+              .catch(() => {
+                // The row still renders from the payload.
+              });
+          }
         },
       )
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, () => {
-        qc.invalidateQueries({ queryKey: ["realm-messages", realm.data!.id] });
-        if (activeRoomId) qc.invalidateQueries({ queryKey: ["realm-room-messages", activeRoomId] });
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, (payload) => {
+        const row = (payload as { old: Partial<RealmMessage> }).old;
+        // Without REPLICA IDENTITY FULL a delete only carries the id, so we
+        // cannot tell which list it belonged to: refetch this realm's lists.
+        if (!row?.id || row.realm_room_id === undefined) {
+          void qc.invalidateQueries({ queryKey: ["realm-messages", realmId] });
+          void qc.invalidateQueries({ queryKey: ["realm-room-messages"] });
+          return;
+        }
+        const key = keyFor(row.realm_room_id);
+        if (!qc.getQueryData<RealmMessage[]>(key)) return;
+        qc.setQueryData<RealmMessage[]>(key, (list = []) =>
+          list.filter((message) => message.id !== row.id),
+        );
       })
       .subscribe();
+
     return () => {
-      supabase.removeChannel(ch);
+      supabase.removeChannel(channel);
     };
-  }, [realm.data, activeRoomId, qc]);
+  }, [realm.data?.id, qc]);
 
   // Default to the room the link named, then the channel this device last had
   // open in this realm, then the realm's default room.
@@ -607,9 +686,21 @@ function RealmPage() {
     void nav({ to: "/r/$slug", params: { slug }, search: { room: roomId }, replace: true });
   };
 
+  // Follow the newest message only while the reader is at the bottom. The old
+  // version smooth-scrolled the list on every realtime delivery, even when the
+  // reader was halfway up the history: a layout animation per message.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.data]);
+    stickToBottomRef.current = true;
+  }, [activeRoomId, chatOpen]);
+  useEffect(() => {
+    if (!stickToBottomRef.current) return;
+    const scroller = messageListRef.current;
+    if (!scroller) return;
+    const frame = requestAnimationFrame(() => {
+      if (stickToBottomRef.current) scroller.scrollTop = scroller.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [messages.data, roomMessages.data, activeRoomId, chatOpen]);
 
   // Every hook must run before the guards below. Calling them after an early
   // return makes React throw "Rendered more hooks than during the previous
@@ -648,12 +739,18 @@ function RealmPage() {
     }
     return out;
   }, [messageRows]);
-  const messageIds = messageRows.map((message: { id: string }) => message.id);
-  const reactions = useChatReactions("realm", messageIds, {
-    myMessageIds: messageRows
-      .filter((message: { sender_id: string | null }) => message.sender_id === user?.id)
-      .map((message: { id: string }) => message.id),
-  });
+  const messageIds = useMemo(
+    () => messageRows.map((message: { id: string }) => message.id),
+    [messageRows],
+  );
+  const myMessageIds = useMemo(
+    () =>
+      messageRows
+        .filter((message: { sender_id: string | null }) => message.sender_id === user?.id)
+        .map((message: { id: string }) => message.id),
+    [messageRows, user?.id],
+  );
+  const reactions = useChatReactions("realm", messageIds, { myMessageIds });
   // The welcome card's "Say hi" button opens the new member's profile. All we
   // get is the id, so fetch just enough for the card header; the card loads
   // the rest itself and degrades gracefully when the profile is missing.
@@ -994,6 +1091,8 @@ function RealmPage() {
     }
 
     hapticSend();
+    // Your own message is a reason to return to the bottom, even from history.
+    stickToBottomRef.current = true;
 
     // The quote is a real reply_to, not text pasted into the body, so it
     // survives reloads and renders the same block in every surface.
@@ -1960,6 +2059,10 @@ function RealmPage() {
         <div
           ref={messageListRef}
           onClick={media.onMediaClick}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          }}
           className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 sm:px-4 sm:py-3"
         >
           {media.viewer}
@@ -1984,7 +2087,7 @@ function RealmPage() {
               {activeRoom.name}
             </div>
           )}
-          <AnimatePresence initial={false}>
+          <Fragment>
             {hiddenCount > 0 && (
               <div className="flex justify-center pb-2">
                 <button
@@ -2177,10 +2280,8 @@ function RealmPage() {
                     }}
                     disabled={!canReply}
                   >
-                  <motion.div
+                  <div
                     id={`msg-${m.id}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
                     onPointerDown={handleRowPointerDown}
                     onPointerMove={handleRowPointerMove}
                     onPointerUp={clearRowTimer}
@@ -2191,7 +2292,7 @@ function RealmPage() {
                       setOpenMessageView("actions");
                       setOpenMessageId(m.id);
                     }}
-                    className={`realm-message relative select-none ${startsGroup || newDay ? "realm-message--group-start" : ""} ${highlightId === m.id ? "chat-jump-highlight" : ""} ${mentionClasses}`}
+                    className={`realm-message relative select-none ${startsGroup || newDay ? "realm-message--group-start" : ""} ${highlightId === m.id ? "chat-jump-highlight" : ""} ${mentionClasses} ${index === visibleRows.length - 1 ? "realm-message--enter" : ""}`}
                   >
                     {/* Discord's mouse affordance: hover the row, get quick
                         react + more. Touch keeps the long-press sheet. */}
@@ -2719,12 +2820,12 @@ function RealmPage() {
                         removed={removedPreviews.hidden.has(m.id)}
                       />
                     </div>
-                  </motion.div>
+                  </div>
                   </SwipeableMessage>
                 </Fragment>
               );
             })}
-          </AnimatePresence>
+          </Fragment>
           {messages.data?.length === 0 && (
             <div className="text-center text-muted-foreground text-sm py-20">
               No messages yet. Start the convo 🔥
