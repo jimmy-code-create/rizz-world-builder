@@ -1383,3 +1383,18 @@
   background: #111214;
   padding: 8px;
 }
+
+/* TikTok bubbles: roomy 18px bubbles with a small tailed corner on the
+   sender's side of the last message in a run. */
+.dm-chat.dm-bubbles--tiktok .dm-bubble {
+  border-radius: 18px;
+  padding: 10px 14px;
+}
+
+.dm-chat.dm-bubbles--tiktok .dm-row--theirs.dm-row--group-end .dm-bubble:not(.dm-bubble--card) {
+  border-bottom-left-radius: 4px;
+}
+
+.dm-chat.dm-bubbles--tiktok .dm-row--mine.dm-row--group-end .dm-bubble:not(.dm-bubble--card) {
+  border-bottom-right-radius: 4px;
+}

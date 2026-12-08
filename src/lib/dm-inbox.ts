@@ -15,12 +15,13 @@ export type DmFolder = {
   collapsed: boolean;
 };
 
-export type DmBubbleStyle = "rounded" | "square" | "discord";
+export type DmBubbleStyle = "rounded" | "square" | "discord" | "tiktok";
 
 export const DM_BUBBLE_STYLES: Array<{ id: DmBubbleStyle; label: string }> = [
   { id: "rounded", label: "Rounded" },
   { id: "square", label: "Square" },
   { id: "discord", label: "Discord" },
+  { id: "tiktok", label: "TikTok" },
 ];
 
 export type DmChatPrefs = {
@@ -100,7 +101,9 @@ function cleanPrefs(value: Partial<DmChatPrefs> | null | undefined): DmChatPrefs
     nickname: typeof value?.nickname === "string" ? value.nickname.slice(0, 32) : "",
     themeId: typeof value?.themeId === "string" ? value.themeId : null,
     bubbleStyle:
-      value?.bubbleStyle === "square" || value?.bubbleStyle === "discord"
+      value?.bubbleStyle === "square" ||
+      value?.bubbleStyle === "discord" ||
+      value?.bubbleStyle === "tiktok"
         ? value.bubbleStyle
         : "rounded",
     vanishSeconds:

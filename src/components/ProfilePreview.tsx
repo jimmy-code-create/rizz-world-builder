@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import {
   Ban,
   Calendar,
+  ChevronRight,
   Copy,
   Hash,
   MessageCircle,
@@ -484,6 +485,7 @@ export function ProfilePreviewDialog({
                 </button>
               </>
             }
+            avatarRing={p.accent_color ?? "var(--primary)"}
             avatarGlow={false}
             avatarDecoration={wornEffects.data?.avatar_decoration?.slug ?? null}
             profileEffect={wornEffects.data?.profile_effect?.slug ?? null}
@@ -495,7 +497,7 @@ export function ProfilePreviewDialog({
           />
 
           {/* Profile info — same anatomy as the card and full profile. */}
-          <div className="space-y-2.5 px-3.5 pb-4 pt-2.5">
+          <div className="space-y-3 px-4 pb-5 pt-3">
             {/* Primary actions sit directly under the identity, like Discord's
                   profile menu — no scrolling past the bio to message someone. */}
             {!isOwnProfile && (
@@ -516,7 +518,7 @@ export function ProfilePreviewDialog({
                     variant="outline"
                     aria-label={following.data ? "Unfollow" : "Follow"}
                     title={following.data ? "Unfollow" : "Follow"}
-                    className={`h-11 shrink-0 gap-1.5 border-divider px-3 text-[13px] font-bold transition-colors active:bg-foreground/[0.1] ${following.data ? "bg-foreground/[0.06] text-foreground" : "text-foreground hover:bg-foreground/[0.06]"}`}
+                    className={`h-11 shrink-0 gap-1.5 border-0 px-4 text-[13px] font-bold transition-colors active:scale-[0.97] ${following.data ? "bg-foreground/[0.08] text-foreground" : "bg-surface-2 text-foreground hover:bg-surface-3"}`}
                   >
                     {following.data ? (
                       <UserCheck className="h-4 w-4" />
@@ -531,13 +533,14 @@ export function ProfilePreviewDialog({
 
             <Button
               onClick={handleViewProfile}
-              variant="outline"
-              className="h-11 w-full border-divider bg-foreground/[0.02] text-[13px] font-bold text-foreground transition-colors hover:bg-foreground/[0.06] active:bg-foreground/[0.1]"
+              variant="ghost"
+              className="h-10 w-full gap-1 text-[13px] font-bold text-primary transition-colors hover:bg-primary/10 hover:text-primary active:bg-primary/15"
             >
               View Full Profile
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
 
-            <section className="rounded-2xl border border-divider bg-foreground/[0.03] p-3.5">
+            <section className="rounded-3xl border border-divider bg-foreground/[0.04] p-4 backdrop-blur-sm">
               <div className="flex items-center gap-1.5">
                 <UserRound
                   className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
@@ -550,22 +553,23 @@ export function ProfilePreviewDialog({
               {p.bio ? (
                 <MarkdownText
                   text={p.bio}
-                  className="mt-2 line-clamp-4 whitespace-pre-wrap text-[13px] leading-5 text-foreground/90 [&_a]:text-primary [&_a]:underline"
+                  className="mt-2 line-clamp-4 whitespace-pre-wrap text-[13.5px] leading-5 text-foreground/90 [&_a]:text-primary [&_a]:underline"
                   renderPlainText={(plain) => <EmojiText text={plain} />}
                 />
               ) : (
                 <p className="mt-1.5 text-[13px] leading-5 text-muted-foreground">No bio yet.</p>
               )}
+              <div className="mt-3 flex items-center gap-2 border-t border-divider pt-3">
+                <Calendar
+                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <p className="min-w-0 truncate text-[12px] text-muted-foreground">
+                  Member since{" "}
+                  <span className="font-semibold text-foreground">{monthYear(p.created_at)}</span>
+                </p>
+              </div>
             </section>
-
-            {/* Member since: one compact, clearly separate row. */}
-            <div className="flex items-center gap-2 rounded-2xl border border-divider bg-foreground/[0.02] px-3.5 py-2.5">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <p className="min-w-0 truncate text-[12px] text-muted-foreground">
-                Member since{" "}
-                <span className="font-semibold text-foreground">{monthYear(p.created_at)}</span>
-              </p>
-            </div>
 
             {/* Activity: the same four numbers the full profile shows. */}
             <section aria-label="Profile activity">
@@ -575,7 +579,7 @@ export function ProfilePreviewDialog({
                 </h4>
                 <span className="text-[10px] text-muted-foreground">Lifetime</span>
               </div>
-              <div className="grid grid-cols-4 divide-x divide-divider rounded-2xl border border-divider bg-foreground/[0.035] py-2.5 text-center">
+              <div className="grid grid-cols-4 divide-x divide-divider rounded-3xl border border-divider bg-foreground/[0.035] py-3 text-center backdrop-blur-sm">
                 {(
                   [
                     { id: "posts", label: "Posts", value: p.post_count, Icon: Hash, accent: false },
@@ -614,8 +618,8 @@ export function ProfilePreviewDialog({
                     <p
                       className={
                         accent
-                          ? "mt-1 truncate font-display text-[15px] font-bold leading-none tabular-nums text-danger"
-                          : "mt-1 truncate font-display text-[15px] font-bold leading-none tabular-nums text-foreground"
+                          ? "mt-1 truncate font-display text-[19px] font-extrabold leading-none tabular-nums text-danger"
+                          : "mt-1 truncate font-display text-[19px] font-extrabold leading-none tabular-nums text-foreground"
                       }
                     >
                       {activityCount(value)}
@@ -717,7 +721,7 @@ export function ProfilePreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         hideClose
-        className="popout-card gap-0 overflow-hidden rounded-2xl border-divider bg-surface p-0 shadow-2xl sm:w-[400px] sm:max-w-[400px]"
+        className="popout-card gap-0 overflow-hidden rounded-2xl border-divider bg-surface p-0 shadow-2xl ring-1 ring-white/10 sm:w-[400px] sm:max-w-[400px]"
         style={
           previewBanner?.profileBackground
             ? { background: previewBanner.profileBackground }

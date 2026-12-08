@@ -3152,7 +3152,7 @@ function DMPage() {
 
             <div>
               <p className="text-xs font-semibold text-muted-foreground">Message bubbles</p>
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
                 {DM_BUBBLE_STYLES.map((style) => (
                   <button
                     key={style.id}
@@ -3170,9 +3170,10 @@ function DMPage() {
                 ))}
               </div>
               <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
-                Rounded is the chat bubble look. Square keeps bubbles with sharp
-                corners. Discord drops bubbles entirely — plain text rows.
-                Emoji-only messages never wear a bubble in any style.
+                Rounded is the chat bubble look. Square keeps bubbles with
+                sharp corners. TikTok adds the tailed corner. Discord drops
+                bubbles entirely — plain text rows. Emoji-only messages
+                never wear a bubble in any style.
               </p>
             </div>
 
