@@ -1777,8 +1777,10 @@ function DMPage() {
                 onContextMenu={(event) => event.preventDefault()}
                 className="dm-header__avatar shrink-0 touch-manipulation rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="relative inline-flex h-8 w-8 shrink-0">
-                  <Avatar className="h-8 w-8 border-0 shadow-none ring-0">
+                <span className="relative inline-flex h-9 w-9 shrink-0">
+                  <Avatar
+                    className={`h-9 w-9 border-0 shadow-none ${doorState !== "offline" && !isOfficial ? "ring-2 ring-primary/70" : "ring-0"}`}
+                  >
                     <AvatarImage src={other.data?.avatar_url ?? undefined} />
                     <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
                       {(other.data?.username ?? "?").charAt(0).toUpperCase()}

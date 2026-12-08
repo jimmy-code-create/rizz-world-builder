@@ -2,15 +2,32 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AtSign, Ban, ChevronRight, Flag, Link2, MessageCircle, MoreHorizontal,
-  Pencil, Phone, Trophy, UserCheck, UserPlus, VolumeX, Volume2,
+  AtSign,
+  Ban,
+  ChevronRight,
+  Flag,
+  Link2,
+  MessageCircle,
+  MoreHorizontal,
+  Pencil,
+  Phone,
+  Trophy,
+  UserCheck,
+  UserPlus,
+  VolumeX,
+  Volume2,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CloseButton } from "@/components/ui/close-button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { PresenceWord } from "@/components/presence/StatusDot";
 import { UserStatusPill } from "@/components/status/UserStatusPill";
 import { useUserStatus } from "@/lib/user-status";
@@ -50,11 +67,19 @@ export function formatCount(value: number): string {
   if (!Number.isFinite(value)) return "0";
   const abs = Math.abs(value);
   if (abs < 10_000) return value.toLocaleString("en-US");
-  if (abs < 1_000_000) return `${(value / 1000).toFixed(abs >= 100_000 || abs % 1000 === 0 ? 0 : 1)}K`;
+  if (abs < 1_000_000)
+    return `${(value / 1000).toFixed(abs >= 100_000 || abs % 1000 === 0 ? 0 : 1)}K`;
   return `${(value / 1_000_000).toFixed(abs % 1_000_000 === 0 ? 0 : 1)}M`;
 }
 
-type CardBadge = { slug: string; name: string; icon: string; color: string; description: string; earnedAt?: string | null };
+type CardBadge = {
+  slug: string;
+  name: string;
+  icon: string;
+  color: string;
+  description: string;
+  earnedAt?: string | null;
+};
 
 const REALM_ROLE_META: Record<string, { label: string; color: string }> = {
   owner: { label: "Owner", color: "var(--warning)" },
@@ -88,7 +113,12 @@ type CardData = {
   badges: CardBadge[];
   /** Slug of the badge the member wears beside their name (null when none). */
   featuredBadge: string | null;
-  mutualPreview: Array<{ id: string; username: string; display_name: string | null; avatar_url: string | null }>;
+  mutualPreview: Array<{
+    id: string;
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+  }>;
   mutualTotal: number;
   viewerFollows: boolean;
   blockedByViewer: boolean;
@@ -113,18 +143,26 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
       });
       if (error) {
         const rpcError = error as { code?: string; message?: string };
-        if (rpcError.code === "PGRST202" || /could not find the function/i.test(rpcError.message ?? "")) {
+        if (
+          rpcError.code === "PGRST202" ||
+          /could not find the function/i.test(rpcError.message ?? "")
+        ) {
           profileCardRpcMissing = true;
         }
       } else if (data) {
         const d = data as {
           deleted?: boolean;
           profile?: Record<string, unknown>;
-          rank?: number; followers?: number; following?: number;
-          mutual_preview?: CardData["mutualPreview"]; mutual_total?: number;
+          rank?: number;
+          followers?: number;
+          following?: number;
+          mutual_preview?: CardData["mutualPreview"];
+          mutual_total?: number;
           earned_badges?: Array<Record<string, string>>;
-          viewer_follows?: boolean; blocked_by_viewer?: boolean;
-          blocked_viewer?: boolean; muted_by_viewer?: boolean;
+          viewer_follows?: boolean;
+          blocked_by_viewer?: boolean;
+          blocked_viewer?: boolean;
+          muted_by_viewer?: boolean;
         };
         if (d.deleted || !d.profile) return deletedCard(userId);
         const p = d.profile;
@@ -134,7 +172,11 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
         // profile row for the visual fields; the RPC still supplies stats.
         let fresh: Record<string, unknown> = {};
         try {
-          const { data: live } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+          const { data: live } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", userId)
+            .maybeSingle();
           fresh = (live as Record<string, unknown> | null) ?? {};
         } catch {
           /* keep the RPC copy when the direct read is denied */
@@ -154,7 +196,8 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
           deleted: false,
           id: String(fresh.id ?? p.id ?? userId),
           username: str(fresh.username) ?? str(p.username) ?? "member",
-          displayName: str(fresh.display_name) ?? str(p.display_name) ?? str(p.username) ?? "Member",
+          displayName:
+            str(fresh.display_name) ?? str(p.display_name) ?? str(p.username) ?? "Member",
           avatarUrl: str(fresh.avatar_url) ?? str(p.avatar_url),
           bannerUrl: str(fresh.banner_url) ?? str(p.banner_url),
           bannerMode: str(fresh.banner_mode) ?? str(p.banner_mode),
@@ -208,53 +251,116 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
   // real Promise before `.then(...).catch(...)` — `.catch` does not exist on
   // PromiseLike and that is what used to break this fallback path.
   const [followers, following, rankRow, rel] = await Promise.all([
-    Promise.resolve(supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", userId))
+    Promise.resolve(
+      supabase
+        .from("follows")
+        .select("follower_id", { count: "exact", head: true })
+        .eq("following_id", userId),
+    )
       .then((r) => r.count ?? 0)
       .catch(() => 0),
-    Promise.resolve(supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("follower_id", userId))
+    Promise.resolve(
+      supabase
+        .from("follows")
+        .select("follower_id", { count: "exact", head: true })
+        .eq("follower_id", userId),
+    )
       .then((r) => r.count ?? 0)
       .catch(() => 0),
     earned > 0
-      ? Promise.resolve(supabase.from("profiles").select("id", { count: "exact", head: true }).gt("paw_earned", earned))
+      ? Promise.resolve(
+          supabase
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .gt("paw_earned", earned),
+        )
           .then((r) => (r.count ?? 0) + 1)
           .catch(() => null)
       : Promise.resolve(null),
     viewerId
       ? Promise.all([
-          Promise.resolve(supabase.from("follows").select("follower_id").eq("follower_id", viewerId).eq("following_id", userId).maybeSingle())
+          Promise.resolve(
+            supabase
+              .from("follows")
+              .select("follower_id")
+              .eq("follower_id", viewerId)
+              .eq("following_id", userId)
+              .maybeSingle(),
+          )
             .then((r) => !!r.data)
             .catch(() => false),
-          Promise.resolve(supabase.from("blocks").select("blocker_id").eq("blocker_id", viewerId).eq("blocked_id", userId).maybeSingle())
+          Promise.resolve(
+            supabase
+              .from("blocks")
+              .select("blocker_id")
+              .eq("blocker_id", viewerId)
+              .eq("blocked_id", userId)
+              .maybeSingle(),
+          )
             .then((r) => !!r.data)
             .catch(() => false),
-          Promise.resolve(supabase.from("blocks").select("blocker_id").eq("blocker_id", userId).eq("blocked_id", viewerId).maybeSingle())
+          Promise.resolve(
+            supabase
+              .from("blocks")
+              .select("blocker_id")
+              .eq("blocker_id", userId)
+              .eq("blocked_id", viewerId)
+              .maybeSingle(),
+          )
             .then((r) => !!r.data)
             .catch(() => false),
-          Promise.resolve(supabase.from("mutes").select("muter_id").eq("muter_id", viewerId).eq("muted_id", userId).maybeSingle())
+          Promise.resolve(
+            supabase
+              .from("mutes")
+              .select("muter_id")
+              .eq("muter_id", viewerId)
+              .eq("muted_id", userId)
+              .maybeSingle(),
+          )
             .then((r) => !!r.data)
             .catch(() => false),
         ])
       : Promise.resolve([false, false, false, false] as const),
   ]);
-  const [viewerFollows, blockedByViewer, blockedViewer, mutedByViewer] = rel as [boolean, boolean, boolean, boolean];
+  const [viewerFollows, blockedByViewer, blockedViewer, mutedByViewer] = rel as [
+    boolean,
+    boolean,
+    boolean,
+    boolean,
+  ];
 
   // Mutual followers: their followers ∩ people I follow (preview 3 + total).
   let mutualPreview: CardData["mutualPreview"] = [];
   let mutualTotal = 0;
   if (viewerId && viewerId !== userId) {
     try {
-      const { data: theirFollowers } = await supabase.from("follows").select("follower_id").eq("following_id", userId).limit(200);
-      const theirIds = ((theirFollowers ?? []) as { follower_id: string }[]).map((r) => r.follower_id);
+      const { data: theirFollowers } = await supabase
+        .from("follows")
+        .select("follower_id")
+        .eq("following_id", userId)
+        .limit(200);
+      const theirIds = ((theirFollowers ?? []) as { follower_id: string }[]).map(
+        (r) => r.follower_id,
+      );
       if (theirIds.length > 0) {
-        const { data: mine } = await supabase.from("follows").select("following_id").eq("follower_id", viewerId).in("following_id", theirIds);
+        const { data: mine } = await supabase
+          .from("follows")
+          .select("following_id")
+          .eq("follower_id", viewerId)
+          .in("following_id", theirIds);
         const mutualIds = ((mine ?? []) as { following_id: string }[]).map((r) => r.following_id);
         mutualTotal = mutualIds.length;
         if (mutualIds.length > 0) {
-          const { data: previews } = await supabase.from("profiles").select("id, username, display_name, avatar_url").in("id", mutualIds.slice(0, 3));
+          const { data: previews } = await supabase
+            .from("profiles")
+            .select("id, username, display_name, avatar_url")
+            .in("id", mutualIds.slice(0, 3));
           mutualPreview = ((previews ?? []) as CardData["mutualPreview"]).filter((m) => m.username);
         }
       }
-    } catch { /* mutuals are best-effort */ }
+    } catch {
+      /* mutuals are best-effort */
+    }
   }
 
   // Earned badges from user_badges — this is also where "verified" comes from.
@@ -265,13 +371,20 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
       .select("awarded_at, badge:badges(slug, name, icon, color, description)")
       .eq("user_id", userId)
       .limit(24);
-    badges = (((ub ?? []) as unknown as Array<{ awarded_at: string | null; badge: CardBadge | CardBadge[] | null }>)
+    badges = (
+      (ub ?? []) as unknown as Array<{
+        awarded_at: string | null;
+        badge: CardBadge | CardBadge[] | null;
+      }>
+    )
       .map((row) => {
         const badge = Array.isArray(row.badge) ? row.badge[0] : row.badge;
         return badge ? { ...badge, earnedAt: row.awarded_at ?? null } : null;
       })
-      .filter(Boolean) as CardBadge[]);
-  } catch { /* badges are best-effort */ }
+      .filter(Boolean) as CardBadge[];
+  } catch {
+    /* badges are best-effort */
+  }
   // Preserve legacy verification while supporting the new admin-granted slug.
   const verified = badges.some((b) => b.slug === "verified" || b.slug === "no-cap");
 
@@ -308,12 +421,33 @@ async function fetchCardData(userId: string, viewerId: string | null): Promise<C
 
 function deletedCard(userId: string): CardData {
   return {
-    deleted: true, id: userId, username: "deleted", displayName: "Deleted user",
-    avatarUrl: null, bannerUrl: null, bannerMode: null, bannerGradient: null, updatedAt: null,
-    accentColor: null, reducedMotion: false, bio: null, pronouns: null, verified: false,
-    createdAt: null, pawBalance: 0, rank: null, followers: 0, following: 0,
-    badges: [], featuredBadge: null, mutualPreview: [], mutualTotal: 0, viewerFollows: false,
-    blockedByViewer: false, blockedViewer: false, mutedByViewer: false,
+    deleted: true,
+    id: userId,
+    username: "deleted",
+    displayName: "Deleted user",
+    avatarUrl: null,
+    bannerUrl: null,
+    bannerMode: null,
+    bannerGradient: null,
+    updatedAt: null,
+    accentColor: null,
+    reducedMotion: false,
+    bio: null,
+    pronouns: null,
+    verified: false,
+    createdAt: null,
+    pawBalance: 0,
+    rank: null,
+    followers: 0,
+    following: 0,
+    badges: [],
+    featuredBadge: null,
+    mutualPreview: [],
+    mutualTotal: 0,
+    viewerFollows: false,
+    blockedByViewer: false,
+    blockedViewer: false,
+    mutedByViewer: false,
   };
 }
 
@@ -406,14 +540,24 @@ export function ProfileCard({
         .eq(match, userId)
         .limit(50);
       if (error) throw error;
-      const ids = ((rows ?? []) as Array<Record<string, string>>).map((row) => row[column]).filter(Boolean);
+      const ids = ((rows ?? []) as Array<Record<string, string>>)
+        .map((row) => row[column])
+        .filter(Boolean);
       if (ids.length === 0) return [];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, username, display_name, avatar_url")
         .in("id", ids);
-      return ((profiles ?? []) as Array<{ id: string; username: string | null; display_name: string | null; avatar_url: string | null }>)
-        .sort((a, b) => (a.display_name || a.username || "").localeCompare(b.display_name || b.username || ""));
+      return (
+        (profiles ?? []) as Array<{
+          id: string;
+          username: string | null;
+          display_name: string | null;
+          avatar_url: string | null;
+        }>
+      ).sort((a, b) =>
+        (a.display_name || a.username || "").localeCompare(b.display_name || b.username || ""),
+      );
     },
   });
   // Same realtime presence store as the profile page.
@@ -426,10 +570,16 @@ export function ProfileCard({
     mutationFn: async () => {
       if (!me) throw new Error("Sign in to follow");
       if (card.data?.viewerFollows) {
-        const { error } = await supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", userId);
+        const { error } = await supabase
+          .from("follows")
+          .delete()
+          .eq("follower_id", me.id)
+          .eq("following_id", userId);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("follows").insert({ follower_id: me.id, following_id: userId });
+        const { error } = await supabase
+          .from("follows")
+          .insert({ follower_id: me.id, following_id: userId });
         if (error) throw error;
       }
     },
@@ -443,10 +593,16 @@ export function ProfileCard({
     mutationFn: async (block: boolean) => {
       if (!me) throw new Error("Sign in first");
       if (block) {
-        const { error } = await supabase.from("blocks").insert({ blocker_id: me.id, blocked_id: userId });
+        const { error } = await supabase
+          .from("blocks")
+          .insert({ blocker_id: me.id, blocked_id: userId });
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("blocks").delete().eq("blocker_id", me.id).eq("blocked_id", userId);
+        const { error } = await supabase
+          .from("blocks")
+          .delete()
+          .eq("blocker_id", me.id)
+          .eq("blocked_id", userId);
         if (error) throw error;
       }
     },
@@ -461,10 +617,16 @@ export function ProfileCard({
     mutationFn: async (mute: boolean) => {
       if (!me) throw new Error("Sign in first");
       if (mute) {
-        const { error } = await supabase.from("mutes").insert({ muter_id: me.id, muted_id: userId });
+        const { error } = await supabase
+          .from("mutes")
+          .insert({ muter_id: me.id, muted_id: userId });
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("mutes").delete().eq("muter_id", me.id).eq("muted_id", userId);
+        const { error } = await supabase
+          .from("mutes")
+          .delete()
+          .eq("muter_id", me.id)
+          .eq("muted_id", userId);
         if (error) throw error;
       }
     },
@@ -515,7 +677,12 @@ export function ProfileCard({
     return (
       <div className="p-6 text-center">
         <p className="text-sm text-muted-foreground">Couldn&apos;t load this profile.</p>
-        <Button type="button" variant="outline" onClick={() => void card.refetch()} className="mt-3 h-11">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void card.refetch()}
+          className="mt-3 h-11"
+        >
           Try again
         </Button>
       </div>
@@ -526,7 +693,9 @@ export function ProfileCard({
   if (d.deleted) {
     return (
       <div className="p-6 text-center">
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-surface-2 text-2xl">?</div>
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-surface-2 text-2xl">
+          ?
+        </div>
         <p className="mt-3 text-sm font-semibold text-foreground">This account is gone</p>
         <p className="mt-1 text-xs text-muted-foreground">The user was deleted or deactivated.</p>
       </div>
@@ -543,7 +712,9 @@ export function ProfileCard({
           {hintName.charAt(0).toUpperCase()}
         </div>
         <p className="mt-3 text-sm font-semibold text-foreground">Not available</p>
-        <p className="mt-1 text-xs text-muted-foreground">This profile isn&apos;t visible to you.</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          This profile isn&apos;t visible to you.
+        </p>
       </div>
     );
   }
@@ -560,7 +731,7 @@ export function ProfileCard({
 
   const realmRoleValue = realmRow.data?.role ?? realmRole ?? null;
   const realmRoleMeta = realmRoleValue
-    ? REALM_ROLE_META[realmRoleValue] ?? { label: realmRoleValue, color: "var(--primary)" }
+    ? (REALM_ROLE_META[realmRoleValue] ?? { label: realmRoleValue, color: "var(--primary)" })
     : null;
   const realmJoinedAt = realmRow.data?.joined_at
     ? new Date(realmRow.data.joined_at).toLocaleDateString([], { month: "long", year: "numeric" })
@@ -601,8 +772,12 @@ export function ProfileCard({
 
   return (
     <div
-      style={cardBanner.profileBackground ? { background: cardBanner.profileBackground } : undefined}
-      onTouchStart={(e) => { dragStart.current = e.touches[0]?.clientY ?? null; }}
+      style={
+        cardBanner.profileBackground ? { background: cardBanner.profileBackground } : undefined
+      }
+      onTouchStart={(e) => {
+        dragStart.current = e.touches[0]?.clientY ?? null;
+      }}
       onTouchEnd={(e) => {
         if (dragStart.current === null) return;
         const end = e.changedTouches[0]?.clientY ?? dragStart.current;
@@ -610,76 +785,74 @@ export function ProfileCard({
         dragStart.current = null;
       }}
     >
-      {/* Banner, then a 96px avatar cut into its edge by a 3px ambient ring. */}
-      <div className="relative">
-        <div
-          className="h-24 w-full border-b border-divider bg-surface-2"
-          style={
-            cardBanner.imageUrl
-              ? {
-                  backgroundImage: `url("${cardBanner.imageUrl.replace(/"/g, '\\"')}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : undefined
-          }
-        />
-        <div className="relative z-10 -mt-12 flex justify-center">
-          <div className="h-24 w-24 overflow-hidden rounded-full bg-surface-2 ring-[3px] ring-surface-2">
-            {d.avatarUrl || avatarUrlHint ? (
-              <img
-                src={(d.avatarUrl ?? avatarUrlHint) as string}
-                alt=""
-                className="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <span className="grid h-full w-full place-items-center text-[28px] font-extrabold text-muted-foreground">
-                {(d.displayName || d.username || "?").charAt(0).toUpperCase()}
+      {/* Shared header: banner, ringed avatar with presence dot, name row
+          with the one worn badge, handle, status pill. */}
+      <ProfileHeader
+        compact
+        user={{
+          id: userId,
+          username: d.username,
+          displayName: d.displayName || d.username || hintName,
+          avatarUrl: d.avatarUrl ?? avatarUrlHint ?? null,
+          bannerUrl: d.bannerUrl,
+          bannerMode: d.bannerMode,
+          bannerGradient: d.bannerGradient,
+          updatedAt: d.updatedAt,
+          accentColor: d.accentColor ?? accentColorHint ?? null,
+          verified: d.verified,
+          reducedMotion: d.reducedMotion,
+        }}
+        status={status}
+        statusIsSelf={Boolean(isSelf)}
+        customStatus={customStatus}
+        featuredBadge={
+          featuredBadgeMeta ? (
+            <Badge
+              slug={featuredBadgeMeta.slug}
+              size={20}
+              title={`${canonicalFor(featuredBadgeMeta.slug)?.name ?? featuredBadgeMeta.name} badge`}
+            />
+          ) : undefined
+        }
+        avatarRing={ringColor}
+        avatarGlow={false}
+        avatarDecoration={worn.data?.avatar_decoration?.slug ?? null}
+        profileEffect={worn.data?.profile_effect?.slug ?? null}
+        effectOnce
+        handleExtra={
+          <>
+            {d.pronouns ? (
+              <span className="text-sm text-muted-foreground">· {d.pronouns}</span>
+            ) : null}
+            {d.verified ? (
+              <span className="text-sm font-bold text-primary" aria-label="Verified">
+                ✓
               </span>
-            )}
-          </div>
-        </div>
-      </div>
+            ) : null}
+          </>
+        }
+        statusLine={
+          <>
+            {!isSelf ? (
+              <div className="mt-1.5">
+                <PresenceWord
+                  status={status}
+                  size={8}
+                  className="text-[11.5px] text-muted-foreground"
+                />
+              </div>
+            ) : null}
+            {statusPill ? <div className="mt-2.5 flex justify-start">{statusPill}</div> : null}
+          </>
+        }
+      />
 
       <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5">
-        <div className="text-center">
-          <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
-            {d.displayName || d.username || hintName}
-          </h2>
-          <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 text-[12px] text-muted-foreground">
-            <span>@{d.username}</span>
-            {d.pronouns ? <span>· {d.pronouns}</span> : null}
-            {d.verified ? <span className="font-bold text-primary">✓</span> : null}
-          </p>
-          {!isSelf ? (
-            <div className="mt-1.5 flex justify-center">
-              <PresenceWord status={status} size={8} className="text-[11.5px] text-muted-foreground" />
-            </div>
-          ) : null}
-
-          {statusPill ? <div className="mt-2.5 flex justify-center">{statusPill}</div> : null}
-
-          {d.blockedByViewer && !isSelf ? (
-            <span className="mt-2 inline-flex rounded-full border border-divider px-2.5 py-1 text-[11px] text-muted-foreground">
-              You blocked this account
-            </span>
-          ) : null}
-
-          {computedBadges.length > 0 ? (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-              {computedBadges.map((badge) => (
-                <Badge
-                  key={badge.slug}
-                  slug={badge.slug}
-                  size={20}
-                  title={`${canonicalFor(badge.slug)?.name ?? badge.name} badge`}
-                />
-              ))}
-            </div>
-          ) : null}
-        </div>
+        {d.blockedByViewer && !isSelf ? (
+          <span className="inline-flex rounded-full border border-divider px-2.5 py-1 text-[11px] text-muted-foreground">
+            You blocked this account
+          </span>
+        ) : null}
 
         {d.blockedByViewer && !isSelf ? (
           <div className="mt-4 rounded-2xl border border-divider p-4 text-center">
@@ -716,7 +889,10 @@ export function ProfileCard({
                     <span className="min-w-0 flex-1 truncate text-[11.5px] text-muted-foreground">
                       {d.mutualTotal} mutual friend{d.mutualTotal === 1 ? "" : "s"}
                       {d.mutualPreview.length
-                        ? ` · ${d.mutualPreview.map((m) => m.username).filter(Boolean).join(", ")}`
+                        ? ` · ${d.mutualPreview
+                            .map((m) => m.username)
+                            .filter(Boolean)
+                            .join(", ")}`
                         : ""}
                     </span>
                   </div>
@@ -785,10 +961,17 @@ export function ProfileCard({
                 <DropdownMenuContent align="end" className="w-52">
                   {!isSelf ? (
                     <DropdownMenuItem
-                      onSelect={() => { setMenuOpen(false); void toggleFollow.mutate(); }}
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        void toggleFollow.mutate();
+                      }}
                       className="gap-2"
                     >
-                      {d.viewerFollows ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                      {d.viewerFollows ? (
+                        <UserCheck className="h-4 w-4" />
+                      ) : (
+                        <UserPlus className="h-4 w-4" />
+                      )}
                       {d.viewerFollows ? "Following" : "Follow"}
                     </DropdownMenuItem>
                   ) : null}
@@ -797,7 +980,11 @@ export function ProfileCard({
                   </DropdownMenuItem>
                   {onMention && !isSelf ? (
                     <DropdownMenuItem
-                      onSelect={() => { setMenuOpen(false); close(); onMention(d.username); }}
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        close();
+                        onMention(d.username);
+                      }}
                       className="gap-2"
                     >
                       <AtSign className="h-4 w-4" /> Mention
@@ -805,7 +992,11 @@ export function ProfileCard({
                   ) : null}
                   {onCall && !isSelf ? (
                     <DropdownMenuItem
-                      onSelect={() => { setMenuOpen(false); close(); onCall(userId); }}
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        close();
+                        onCall(userId);
+                      }}
                       className="gap-2"
                     >
                       <Phone className="h-4 w-4" /> Call
@@ -813,17 +1004,29 @@ export function ProfileCard({
                   ) : null}
                   {!isSelf ? (
                     <DropdownMenuItem
-                      onSelect={() => { setMenuOpen(false); void setMuted.mutate(!d.mutedByViewer); }}
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        void setMuted.mutate(!d.mutedByViewer);
+                      }}
                       className="gap-2"
                     >
-                      {d.mutedByViewer ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                      {d.mutedByViewer ? (
+                        <Volume2 className="h-4 w-4" />
+                      ) : (
+                        <VolumeX className="h-4 w-4" />
+                      )}
                       {d.mutedByViewer ? "Unmute" : "Mute"}
                     </DropdownMenuItem>
                   ) : null}
                   {!isSelf ? (
                     <DropdownMenuItem
-                      onSelect={() => { setMenuOpen(false); void setBlocked.mutate(!d.blockedByViewer); }}
-                      className={d.blockedByViewer ? "gap-2 text-primary" : "gap-2 text-destructive"}
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        void setBlocked.mutate(!d.blockedByViewer);
+                      }}
+                      className={
+                        d.blockedByViewer ? "gap-2 text-primary" : "gap-2 text-destructive"
+                      }
                     >
                       <Ban className="h-4 w-4" /> {d.blockedByViewer ? "Unblock" : "Block"}
                     </DropdownMenuItem>
@@ -857,13 +1060,23 @@ export function ProfileCard({
       </div>
 
       {/* Followers / following sheet */}
-      <Dialog open={listMode !== null} onOpenChange={(open) => { if (!open) setListMode(null); }}>
+      <Dialog
+        open={listMode !== null}
+        onOpenChange={(open) => {
+          if (!open) setListMode(null);
+        }}
+      >
         <DialogContent
           hideClose
           className="left-0 right-0 top-auto bottom-0 max-h-[76dvh] w-full translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-3xl border-divider bg-surface-2 p-0 sm:left-1/2 sm:right-auto sm:top-1/2 sm:bottom-auto sm:w-[340px] sm:max-w-[340px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
         >
-          <DialogTitle className="sr-only">{listMode === "followers" ? "Followers" : "Following"}</DialogTitle>
-          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/25 sm:hidden" aria-hidden="true" />
+          <DialogTitle className="sr-only">
+            {listMode === "followers" ? "Followers" : "Following"}
+          </DialogTitle>
+          <div
+            className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/25 sm:hidden"
+            aria-hidden="true"
+          />
           <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-base font-bold text-foreground">
@@ -878,7 +1091,10 @@ export function ProfileCard({
                 ))}
               </div>
             ) : listQuery.isError ? (
-              <p role="alert" className="mt-4 rounded-2xl border border-divider bg-foreground/[0.03] p-4 text-center text-sm text-muted-foreground">
+              <p
+                role="alert"
+                className="mt-4 rounded-2xl border border-divider bg-foreground/[0.03] p-4 text-center text-sm text-muted-foreground"
+              >
                 Couldn&apos;t load this list. Try again in a moment.
               </p>
             ) : (listQuery.data ?? []).length === 0 ? (
@@ -894,7 +1110,10 @@ export function ProfileCard({
                       onClick={() => {
                         setListMode(null);
                         close();
-                        void nav({ to: "/u/$username", params: { username: row.username ?? row.id } });
+                        void nav({
+                          to: "/u/$username",
+                          params: { username: row.username ?? row.id },
+                        });
                       }}
                       className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
@@ -908,7 +1127,11 @@ export function ProfileCard({
                         <span className="block truncate text-sm font-semibold text-foreground">
                           {row.display_name || row.username || "Member"}
                         </span>
-                        {row.username && <span className="block truncate text-xs text-muted-foreground">@{row.username}</span>}
+                        {row.username && (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            @{row.username}
+                          </span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -956,7 +1179,10 @@ export function ProfileCardDialog({
         className="left-0 right-0 top-auto bottom-0 max-h-[90dvh] w-full translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-b-none rounded-t-3xl border-divider bg-surface-2 p-0 sm:left-1/2 sm:right-auto sm:top-1/2 sm:bottom-auto sm:w-[400px] sm:max-w-[400px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
       >
         <DialogTitle className="sr-only">Profile</DialogTitle>
-        <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/25 sm:hidden" aria-hidden />
+        <div
+          className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-foreground/25 sm:hidden"
+          aria-hidden
+        />
         {user && (
           <ProfileCard
             userId={user.userId}

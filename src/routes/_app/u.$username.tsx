@@ -1,9 +1,15 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { formatNumber } from "@/lib/formatters";
+import { formatNumber, relativeTime } from "@/lib/formatters";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { MarkdownText } from "@/components/MarkdownText";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useWornEffects } from "@/lib/effects";
+import { ProfileEffectArt, isPageProfileEffect } from "@/components/effects/registry";
+import { publicCustomStatus, publicStatusOf, usePresence } from "@/lib/presence";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { Button } from "@/components/ui/button";
 import { fetchUserPosts, type FeedPost } from "@/lib/posts";
@@ -14,13 +20,21 @@ import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import {
+  Calendar,
   Film,
+  Hash,
+  Heart,
   ImagePlus,
   MessageCircle,
+  MessageSquare,
   MoreHorizontal,
   Share2,
+  Smile,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { BadgesMark } from "@/components/BadgesMark";
 import { FollowListDialog } from "@/components/social/FollowListDialog";
 import {
   DropdownMenu,
@@ -43,7 +57,7 @@ export const Route = createFileRoute("/_app/u/$username")({
   component: ProfilePage,
 });
 
-type ProfileTab = "posts" | "reels" | "saved";
+type ProfileTab = "main" | "reels" | "activity" | "saved";
 type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption">;
 
 function ProfilePage() {
@@ -57,7 +71,7 @@ function ProfilePage() {
   const [followingCount, setFollowingCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
   const [listOpen, setListOpen] = useState<null | "followers" | "following">(null);
-  const [tab, setTab] = useState<ProfileTab>("posts");
+  const [tab, setTab] = useState<ProfileTab>("main");
   const [bannerUploading, setBannerUploading] = useState(false);
 
   const profileQ = useQuery({
@@ -77,6 +91,33 @@ function ProfilePage() {
   const profile = profileQ.data;
   const isMe = Boolean(profile && user?.id === profile.id);
   const userStatus = useUserStatus(profile?.id);
+  const presenceRow = usePresence(profile?.id);
+  const presenceStatus = publicStatusOf(presenceRow, isMe);
+  const customStatus = publicCustomStatus(presenceRow, isMe);
+  const wornEffects = useWornEffects(profile?.id);
+
+  // Activity tab: realms this member created or joined, newest first.
+  const activityRealms = useQuery({
+    queryKey: ["profile-activity-realms", profile?.id],
+    enabled: !!profile,
+    queryFn: async () => {
+      const [{ data: owned }, { data: joined }] = await Promise.all([
+        supabase
+          .from("realms")
+          .select("id, name, created_at")
+          .eq("owner_id", profile!.id)
+          .order("created_at", { ascending: false })
+          .limit(8),
+        supabase
+          .from("realm_members")
+          .select("joined_at, realm:realms!realm_members_realm_id_fkey(id, name)")
+          .eq("user_id", profile!.id)
+          .order("joined_at", { ascending: false })
+          .limit(8),
+      ]);
+      return { owned: owned ?? [], joined: joined ?? [] };
+    },
+  });
   const blockStatusKey = ["block-status", user?.id, profile?.id];
   const blockStatus = useQuery({
     queryKey: blockStatusKey,
@@ -188,7 +229,10 @@ function ProfilePage() {
         .update({ banner_url: data.publicUrl, banner_mode: "image" })
         .eq("id", user.id);
       if (error) throw error;
-      await Promise.all([qc.invalidateQueries({ queryKey: ["profile", username] }), refreshProfile()]);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["profile", username] }),
+        refreshProfile(),
+      ]);
       toast.success("Banner updated");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't update the banner.");
@@ -281,293 +325,76 @@ function ProfilePage() {
   });
   const joinedYear = new Date(profile.created_at).getFullYear();
   const wornSlug = profile.featured_badge ?? null;
-  const nameBadges = profileBadgeLineup(
-    withPurifyBadge(distinctBadges(canonBadges(badges.data ?? [])), purify.active),
+  const earnedBadges = distinctBadges(canonBadges(badges.data ?? []));
+  const nameBadges = profileBadgeLineup(withPurifyBadge(earnedBadges, purify.active));
+  const isVerified = earnedBadges.some(
+    (badge) => badge.slug === "verified" || badge.slug === "no-cap",
   );
+  const wornProfileEffect = wornEffects.data?.profile_effect?.slug ?? null;
+  const pageEffect = isPageProfileEffect(wornProfileEffect) ? wornProfileEffect : null;
+  // With no gradient the header keeps the app surface; with one it melts into
+  // the darkened profile theme.
+  const profileSurface = pageBanner.profileBackground ? pageBanner.surface : "var(--background)";
+  const showAddBanner = isMe && pageBanner.mode === "none";
   const highlights = (reelsQ.data ?? []).slice(0, 8);
-  const tabs: Array<{ id: ProfileTab; label: string }> = [
-    { id: "posts", label: "Posts" },
-    { id: "reels", label: "Reels" },
-    ...(isMe ? [{ id: "saved" as const, label: "Saved" }] : []),
+  const tabs: Array<{ value: ProfileTab; label: string }> = [
+    { value: "main", label: "Posts" },
+    { value: "reels", label: "Reels" },
+    { value: "activity", label: "Activity" },
+    ...(isMe ? [{ value: "saved" as const, label: "Saved" }] : []),
   ];
+
+  const sum = (field: "like_count" | "comment_count" | "reaction_count") =>
+    (posts.data ?? []).reduce((total, post) => total + (Number(post[field]) || 0), 0);
+  const activityCounters = [
+    { label: "Posts", value: formatNumber(posts.data?.length ?? 0), icon: Hash },
+    { label: "Likes", value: formatNumber(sum("like_count")), icon: Heart },
+    { label: "Comments", value: formatNumber(sum("comment_count")), icon: MessageSquare },
+    { label: "Reactions", value: formatNumber(sum("reaction_count")), icon: Smile },
+    { label: "Followers", value: formatNumber(followerCount), icon: Users },
+    { label: "Following", value: formatNumber(followingCount), icon: UserPlus },
+    { label: "Badges", value: badges.data?.length ?? 0, icon: BadgesMark },
+    {
+      label: "Paws",
+      value: formatNumber(Number(profile.paws_balance ?? profile.paws ?? 0) || 0),
+      icon: Hash,
+    },
+  ];
+  const recentActivity = [
+    ...(posts.data ?? []).map((post) => ({
+      at: post.created_at,
+      text: "Shared a post",
+      detail: post.caption?.trim().slice(0, 60) || undefined,
+    })),
+    ...(reelsQ.data ?? []).map((reel) => ({
+      at: (reel as { created_at?: string }).created_at ?? "",
+      text: "Posted a reel",
+      detail: reel.caption?.trim().slice(0, 60) || undefined,
+    })),
+    ...(activityRealms.data?.owned ?? []).map((realm) => ({
+      at: realm.created_at as string,
+      text: "Created a realm",
+      detail: realm.name as string,
+    })),
+    ...(activityRealms.data?.joined ?? []).map((row) => ({
+      at: (row as { joined_at?: string }).joined_at ?? "",
+      text: "Joined a community",
+      detail: (row.realm as { name?: string } | null)?.name,
+    })),
+  ]
+    .filter((item) => item.at)
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    .slice(0, 8);
   const gridPosts: GridPost[] =
-    tab === "saved" ? (savedQ.data ?? []) : tab === "reels" ? (reelsQ.data ?? []) : (posts.data ?? []);
+    tab === "saved"
+      ? (savedQ.data ?? [])
+      : tab === "reels"
+        ? (reelsQ.data ?? [])
+        : (posts.data ?? []);
   const activeQuery = tab === "saved" ? savedQ : tab === "reels" ? reelsQ : posts;
 
-  return (
-    <div className="-mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 sm:-mx-4 md:-mt-4 md:-mb-4 lg:-mx-6">
-      {/* ── Banner: 112px, full bleed, one lime hairline. ─────────────────── */}
-      <div className="relative">
-        <button
-          type="button"
-          disabled={!isMe || bannerUploading}
-          aria-label={isMe ? "Change banner" : undefined}
-          onClick={() => bannerInput.current?.click()}
-          className={cn(
-            "relative block h-28 w-full overflow-hidden border-b border-primary/70 bg-surface-2 text-left",
-            isMe && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
-          )}
-          style={
-            pageBanner.imageUrl
-              ? {
-                  backgroundImage: `url("${pageBanner.imageUrl.replace(/"/g, '\\"')}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : undefined
-          }
-        >
-          <span className="absolute bottom-2 left-3 rounded-full border border-primary/50 bg-overlay/55 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
-            OG · {joinedYear}
-          </span>
-          {isMe ? (
-            <span className="absolute bottom-2 right-3 inline-flex max-w-[60%] items-center gap-1 truncate rounded-full bg-overlay/45 px-2 py-0.5 text-[10px] font-semibold text-foreground/80 backdrop-blur-sm">
-              <ImagePlus className="h-3 w-3 shrink-0" aria-hidden="true" />
-              {bannerUploading ? "Uploading…" : pageBanner.imageUrl ? "Tap to change" : "Add banner"}
-            </span>
-          ) : null}
-        </button>
-        <input
-          ref={bannerInput}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(event) => void uploadBanner(event)}
-        />
-      </div>
-
-      {/* ── Avatar, cut into the banner edge with a background ring. ─────── */}
-      <div className="relative z-10 -mt-[58px] flex justify-center">
-        <div className="relative">
-          <Link
-            to={isMe ? "/settings/profile" : "/u/$username"}
-            params={{ username: profileUsername }}
-            aria-label={isMe ? "Change profile photo" : `@${profileUsername}`}
-            className="block h-[116px] w-[116px] overflow-hidden rounded-full bg-surface-2 ring-[3px] ring-background"
-          >
-            {profile.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt=""
-                className="h-full w-full object-cover"
-                loading="eager"
-                decoding="async"
-              />
-            ) : (
-              <span className="grid h-full w-full place-items-center text-[34px] font-extrabold text-muted-foreground">
-                {(profile.display_name || profileUsername).charAt(0).toUpperCase()}
-              </span>
-            )}
-          </Link>
-          {isMe ? (
-            <Link
-              to="/settings/profile"
-              aria-label="Edit avatar"
-              className="absolute bottom-0.5 right-0.5 grid h-7 w-7 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground"
-            >
-              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      {/* ── Identity ─────────────────────────────────────────────────────── */}
-      <div className="px-4 pt-3 text-center">
-        <h1 className="text-[29px] font-extrabold leading-none tracking-[-0.03em] text-foreground">
-          {profile.display_name || profileUsername}
-        </h1>
-        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
-          @{profileUsername} · joined {joined}
-        </p>
-        {profile.bio ? (
-          <p className="mx-auto mt-2 line-clamp-2 max-w-[34ch] text-[13px] leading-snug text-muted-foreground">
-            {profile.bio}
-          </p>
-        ) : null}
-
-        <div className="mt-3 flex justify-center">
-          <UserStatusPill
-            status={userStatus}
-            onActivate={isMe ? openStatusComposer : undefined}
-            emptyLabel={isMe ? "Set a status" : undefined}
-            className="max-w-full"
-          />
-        </div>
-
-        {nameBadges.length > 0 ? (
-          <div className="mt-3 flex justify-center">
-            <BadgeLine badges={nameBadges} wornSlug={wornSlug} />
-          </div>
-        ) : null}
-      </div>
-
-      {/* ── Stats: hairline cells, no box. ──────────────────────────────── */}
-      <div className="mt-4 grid grid-cols-3 divide-x divide-divider border-y border-divider">
-        <StatCell
-          label="Posts"
-          value={formatNumber(posts.data?.length ?? 0)}
-          onClick={() => {
-            setTab("posts");
-            document.getElementById("profile-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }}
-        />
-        <StatCell label="Followers" value={formatNumber(followerCount)} onClick={() => setListOpen("followers")} />
-        <StatCell label="Following" value={formatNumber(followingCount)} onClick={() => setListOpen("following")} />
-      </div>
-
-      {/* ── Actions ─────────────────────────────────────────────────────── */}
-      <div className="mt-4 flex flex-wrap items-center gap-2 px-4">
-        {isMe ? (
-          <>
-            <Link to="/settings/profile" className="min-w-0 flex-1">
-              <Button className="h-10 w-full rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90">
-                Edit profile
-              </Button>
-            </Link>
-            <Button
-              variant="outline"
-              onClick={() => void shareProfile()}
-              className="h-10 gap-1.5 rounded-full border-divider px-4 text-[13px] font-bold text-foreground hover:bg-surface-2"
-            >
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Share
-            </Button>
-          </>
-        ) : user ? (
-          <>
-            {!blockStatus.data ? (
-              <Button
-                onClick={() => nav({ to: "/dm/$userId", params: { userId: profile.id } })}
-                className="h-10 min-w-0 flex-1 rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90"
-              >
-                <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Message
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              onClick={() => followMut.mutate()}
-              disabled={followMut.isPending}
-              className={cn(
-                "h-10 rounded-full border-divider px-4 text-[13px] font-bold",
-                isFollowing
-                  ? "bg-surface-2 text-foreground hover:bg-surface-3"
-                  : "bg-transparent text-foreground hover:bg-surface-2",
-              )}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </Button>
-            {!blockStatus.data && profile.id !== RIZZ_OFFICIAL_ID ? (
-              <KnockButton
-                to={profile.id}
-                username={profile.username ?? ""}
-                displayName={profile.display_name}
-                mood={knockMood}
-                variant="button"
-                label="Request"
-                className="h-10 shrink-0 gap-1.5 rounded-full border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-surface-2"
-              />
-            ) : null}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="More profile options"
-                  className="h-10 w-10 rounded-full border-divider bg-transparent hover:bg-surface-2"
-                >
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem onClick={() => void shareProfile()}>
-                  <Share2 className="mr-2 h-4 w-4" /> Share profile
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => blockMut.mutate(!blockStatus.data)}
-                  className={blockStatus.data ? "text-primary" : "text-destructive"}
-                >
-                  {blockStatus.data ? "Unblock" : "Block"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        ) : (
-          <Button
-            variant="outline"
-            onClick={() => void shareProfile()}
-            className="h-10 flex-1 gap-1.5 rounded-full border-divider text-[13px] font-bold text-foreground hover:bg-surface-2"
-          >
-            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Share
-          </Button>
-        )}
-      </div>
-
-      {/* ── Highlights: 64px circles, words under. ──────────────────────── */}
-      {highlights.length > 0 ? (
-        <div className="mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {highlights.map((reel, index) => (
-            <Link
-              key={reel.id}
-              to="/reels"
-              className="flex w-16 shrink-0 flex-col items-center gap-1.5"
-            >
-              <span className="h-16 w-16 overflow-hidden rounded-full border border-divider bg-surface-2">
-                {reel.media_type === "video" && reel.media_url ? (
-                  <video
-                    src={reel.media_url}
-                    muted
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full object-cover"
-                  />
-                ) : reel.media_url ? (
-                  <img src={reel.media_url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                ) : (
-                  <span className="grid h-full w-full place-items-center text-muted-foreground">
-                    <Film className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                )}
-              </span>
-              <span className="w-full truncate text-center text-[10px] font-medium text-muted-foreground">
-                {reel.caption?.trim().split(/\s+/).slice(0, 2).join(" ") || `Reel ${index + 1}`}
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
-
-      {/* ── Tabs: words, one lime underline. ────────────────────────────── */}
-      <div id="profile-grid" className="mt-5 flex border-b border-divider px-4">
-        {tabs.map((entry) => {
-          const active = tab === entry.id;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(entry.id)}
-              className={cn(
-                "relative h-11 flex-1 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {entry.label}
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute inset-x-0 -bottom-px mx-auto h-[2px] w-12 rounded-full bg-primary transition-opacity",
-                  active ? "opacity-100" : "opacity-0",
-                )}
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Grid: edge-to-edge, three columns, 2px gaps, no cards. ──────── */}
+  const postGrid = (
+    <>
       {activeQuery.isLoading ? (
         <div className="grid grid-cols-3 gap-[2px] pt-[2px]">
           {Array.from({ length: 6 }).map((_, index) => (
@@ -577,7 +404,11 @@ function ProfilePage() {
       ) : gridPosts.length === 0 ? (
         <div className="px-6 py-14 text-center">
           <p className="text-[13px] font-semibold text-foreground">
-            {tab === "saved" ? "Nothing saved yet" : tab === "reels" ? "No reels yet" : "No posts yet"}
+            {tab === "saved"
+              ? "Nothing saved yet"
+              : tab === "reels"
+                ? "No reels yet"
+                : "No posts yet"}
           </p>
           <p className="mt-1 text-[12px] text-muted-foreground">
             {isMe
@@ -623,6 +454,358 @@ function ProfilePage() {
           ))}
         </div>
       )}
+    </>
+  );
+
+  return (
+    <div
+      className="profile-page -mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 sm:-mx-4 md:-mt-4 md:-mb-4 lg:-mx-6"
+      style={
+        pageBanner.profileBackground ? { background: pageBanner.profileBackground } : undefined
+      }
+    >
+      <input
+        ref={bannerInput}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => void uploadBanner(event)}
+      />
+
+      <Tabs value={tab} onValueChange={(value) => setTab(value as ProfileTab)}>
+        <div className="relative overflow-hidden">
+          {/* ── Shared header: banner, ringed avatar, presence dot, name + badges ── */}
+          <ProfileHeader
+            user={{
+              id: profile.id,
+              username: profileUsername,
+              displayName: profile.display_name,
+              avatarUrl: profile.avatar_url,
+              bannerUrl: profile.banner_url,
+              bannerMode: profile.banner_mode,
+              bannerGradient: profile.banner_gradient,
+              updatedAt: profile.updated_at,
+              accentColor: profile.accent_color,
+              verified: isVerified,
+              reducedMotion: Boolean(profile.reduced_motion),
+            }}
+            status={presenceStatus}
+            statusIsSelf={Boolean(isMe)}
+            customStatus={customStatus}
+            overlayActions={
+              <>
+                <span className="profile-glass-pill">OG · {joinedYear}</span>
+                {isMe ? (
+                  showAddBanner ? (
+                    <Link
+                      to="/settings/profile"
+                      search={{ part: "banner" }}
+                      aria-label="Add a banner to your profile"
+                      className="profile-glass-pill"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Add banner
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={bannerUploading}
+                      aria-label="Change your profile banner"
+                      onClick={() => bannerInput.current?.click()}
+                      className="profile-glass-pill"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      {bannerUploading ? "Uploading…" : "Tap to change"}
+                    </button>
+                  )
+                ) : null}
+              </>
+            }
+            statusLine={
+              <div className="mt-2">
+                <UserStatusPill
+                  status={userStatus}
+                  onActivate={isMe ? openStatusComposer : undefined}
+                  emptyLabel={isMe ? "Set a status" : undefined}
+                  className="max-w-full"
+                />
+              </div>
+            }
+            handleExtra={
+              <span className="profile-glass-pill">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                Joined {joined}
+              </span>
+            }
+            featuredBadge={
+              nameBadges.length > 0 ? (
+                <BadgeLine badges={nameBadges} wornSlug={wornSlug} />
+              ) : undefined
+            }
+            avatarRing={profileSurface}
+            avatarGlow={false}
+            avatarDecoration={wornEffects.data?.avatar_decoration?.slug ?? null}
+            profileEffect={wornProfileEffect}
+            effectOnce
+            surface={profileSurface}
+            gutter="clamp(16px, 4.8cqw, 30px)"
+          />
+
+          {/* ── About: the bio, rendered with markdown like everywhere else ── */}
+          {profile.bio ? (
+            <section aria-label="About" className="px-4 pt-4">
+              <div className="rounded-[22px] border border-divider bg-surface/60 p-4 backdrop-blur-sm">
+                <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  <Hash className="h-3.5 w-3.5" aria-hidden="true" /> About Me
+                </h2>
+                <MarkdownText
+                  text={profile.bio}
+                  className="mt-2 text-[14px] leading-relaxed text-foreground"
+                />
+                <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> Member since {joined}
+                </p>
+              </div>
+            </section>
+          ) : null}
+
+          {/* ── Stats: three glass cards over the profile wash ─────────────── */}
+          <div className="profile-stat-grid px-4">
+            <StatCell
+              icon={<Hash className="h-4 w-4" aria-hidden="true" />}
+              label="Posts"
+              value={formatNumber(posts.data?.length ?? 0)}
+              onClick={() => {
+                setTab("main");
+                document
+                  .getElementById("profile-grid")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            />
+            <StatCell
+              icon={<Users className="h-4 w-4" aria-hidden="true" />}
+              label="Followers"
+              value={formatNumber(followerCount)}
+              onClick={() => setListOpen("followers")}
+            />
+            <StatCell
+              icon={<UserPlus className="h-4 w-4" aria-hidden="true" />}
+              label="Following"
+              value={formatNumber(followingCount)}
+              onClick={() => setListOpen("following")}
+            />
+          </div>
+
+          {/* ── Actions ─────────────────────────────────────────────────────── */}
+          <div className="mt-4 flex flex-wrap items-center gap-2 px-4">
+            {isMe ? (
+              <>
+                <Link to="/settings/profile" className="min-w-0 flex-1">
+                  <Button className="h-10 w-full rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90">
+                    Edit profile
+                  </Button>
+                </Link>
+                <Button
+                  variant="outline"
+                  onClick={() => void shareProfile()}
+                  className="h-10 gap-1.5 rounded-full border-divider px-4 text-[13px] font-bold text-foreground hover:bg-surface-2"
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Share
+                </Button>
+              </>
+            ) : user ? (
+              <>
+                {!blockStatus.data ? (
+                  <Button
+                    onClick={() => nav({ to: "/dm/$userId", params: { userId: profile.id } })}
+                    className="h-10 min-w-0 flex-1 rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90"
+                  >
+                    <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    Message
+                  </Button>
+                ) : null}
+                <Button
+                  variant="outline"
+                  onClick={() => followMut.mutate()}
+                  disabled={followMut.isPending}
+                  className={cn(
+                    "h-10 rounded-full border-divider px-4 text-[13px] font-bold",
+                    isFollowing
+                      ? "bg-surface-2 text-foreground hover:bg-surface-3"
+                      : "bg-transparent text-foreground hover:bg-surface-2",
+                  )}
+                >
+                  {isFollowing ? "Following" : "Follow"}
+                </Button>
+                {!blockStatus.data && profile.id !== RIZZ_OFFICIAL_ID ? (
+                  <KnockButton
+                    to={profile.id}
+                    username={profile.username ?? ""}
+                    displayName={profile.display_name}
+                    mood={knockMood}
+                    variant="button"
+                    label="Request"
+                    className="h-10 shrink-0 gap-1.5 rounded-full border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-surface-2"
+                  />
+                ) : null}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label="More profile options"
+                      className="h-10 w-10 rounded-full border-divider bg-transparent hover:bg-surface-2"
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuItem onClick={() => void shareProfile()}>
+                      <Share2 className="mr-2 h-4 w-4" /> Share profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => blockMut.mutate(!blockStatus.data)}
+                      className={blockStatus.data ? "text-primary" : "text-destructive"}
+                    >
+                      {blockStatus.data ? "Unblock" : "Block"}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <Button
+                variant="outline"
+                onClick={() => void shareProfile()}
+                className="h-10 flex-1 gap-1.5 rounded-full border-divider text-[13px] font-bold text-foreground hover:bg-surface-2"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Share
+              </Button>
+            )}
+          </div>
+
+          {/* ── Highlights: 64px circles, words under. ──────────────────────── */}
+          {highlights.length > 0 ? (
+            <div className="mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {highlights.map((reel, index) => (
+                <Link
+                  key={reel.id}
+                  to="/reels"
+                  className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+                >
+                  <span className="h-16 w-16 overflow-hidden rounded-full border border-divider bg-surface-2">
+                    {reel.media_type === "video" && reel.media_url ? (
+                      <video
+                        src={reel.media_url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : reel.media_url ? (
+                      <img
+                        src={reel.media_url}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-muted-foreground">
+                        <Film className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="w-full truncate text-center text-[10px] font-medium text-muted-foreground">
+                    {reel.caption?.trim().split(/\s+/).slice(0, 2).join(" ") || `Reel ${index + 1}`}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+
+          {/* ── Tabs: words, one lime underline. ────────────────────────────── */}
+          <div id="profile-grid" className="mt-5">
+            <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-divider bg-transparent p-0">
+              {tabs.map((entry) => (
+                <TabsTrigger
+                  key={entry.value}
+                  value={entry.value}
+                  className="relative h-11 flex-1 rounded-none border-b-2 border-transparent bg-transparent px-4 text-[13px] font-bold text-muted-foreground shadow-none transition-colors after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-150 after:content-[''] hover:text-primary-foreground data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=active]:shadow-none data-[state=active]:after:opacity-100"
+                >
+                  {entry.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+
+            {pageEffect && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+              >
+                <ProfileEffectArt slug={pageEffect} animated={!profile.reduced_motion} once />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <TabsContent value="main">{postGrid}</TabsContent>
+        <TabsContent value="reels">{postGrid}</TabsContent>
+        <TabsContent value="activity">
+          <section aria-label="Activity" className="px-4 pt-4">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Lifetime activity
+            </h2>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {activityCounters.map((counter) => (
+                <div
+                  key={counter.label}
+                  className="rounded-2xl border border-divider bg-surface/60 px-2 py-3 text-center backdrop-blur-sm"
+                >
+                  <counter.icon
+                    className="mx-auto h-4 w-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <p className="mt-1.5 text-[15px] font-extrabold tabular-nums text-foreground">
+                    {counter.value}
+                  </p>
+                  <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    {counter.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Recent activity
+            </h3>
+            {recentActivity.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-muted-foreground">
+                Nothing here yet.
+              </p>
+            ) : (
+              <ul className="mt-2 divide-y divide-divider">
+                {recentActivity.map((item, index) => (
+                  <li key={`${item.at}-${index}`} className="flex items-baseline gap-2 py-2.5">
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">
+                      {item.text}
+                      {item.detail ? (
+                        <span className="font-normal text-muted-foreground"> · {item.detail}</span>
+                      ) : null}
+                    </span>
+                    <span
+                      className="shrink-0 text-[11px] text-muted-foreground"
+                      title={relativeTime(item.at).fullDate}
+                    >
+                      {relativeTime(item.at).text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </TabsContent>
+        {isMe ? <TabsContent value="saved">{postGrid}</TabsContent> : null}
+      </Tabs>
 
       {listOpen ? (
         <FollowListDialog
@@ -640,23 +823,24 @@ function StatCell({
   label,
   value,
   onClick,
+  icon,
 }: {
   label: string;
   value: string;
   onClick?: () => void;
+  icon?: ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="min-h-14 py-3 text-center transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="profile-stat-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
     >
-      <span className="block text-[16px] font-extrabold leading-none tabular-nums text-foreground">
-        {value}
+      <span className="min-w-0">
+        <span className="profile-stat-card__value">{value}</span>
+        <span className="profile-stat-card__label">{label}</span>
       </span>
-      <span className="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-        {label}
-      </span>
+      {icon ? <span className="profile-stat-card__icon shrink-0">{icon}</span> : null}
     </button>
   );
 }

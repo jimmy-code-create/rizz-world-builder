@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Mic,
   Link as LinkIcon,
+  MessageSquare,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -393,6 +394,10 @@ function DMsPage() {
     () => activeThreads.reduce((total, thread) => total + thread.unread, 0),
     [activeThreads],
   );
+  const onlineCount = useMemo(
+    () => activeThreads.filter((thread) => presence.statusOf(thread.other.id) !== "offline").length,
+    [activeThreads, presence],
+  );
   const unreadThreads = useMemo(
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
@@ -535,7 +540,7 @@ function DMsPage() {
   return (
     // Full-bleed inside the padded shell: rows own their 16px gutters and the
     // hairlines run edge to edge, the way a message list should.
-    <div className="mx-auto -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
+    <div className="dms-page mx-auto -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
       {selecting ? (
         <div className="flex items-center gap-2 border-b border-divider px-4 py-2">
           <CloseButton
@@ -566,6 +571,33 @@ function DMsPage() {
               {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}
               {activeThreads.length + (groups.data ?? []).length} chats
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {unreadTotal > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setTab("unread")}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground transition-transform active:scale-95"
+                >
+                  {unreadTotal} unread
+                </button>
+              ) : null}
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-divider bg-surface-1/70 px-3 text-[11px] font-semibold text-muted-foreground">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${onlineCount > 0 ? "bg-primary" : "bg-muted-foreground/50"}`}
+                  aria-hidden="true"
+                />
+                {onlineCount} online now
+              </span>
+              {(groups.data ?? []).length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setTab("groups")}
+                  className="inline-flex min-h-8 items-center rounded-full border border-divider bg-surface-1/70 px-3 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+                >
+                  {(groups.data ?? []).length} group{(groups.data ?? []).length === 1 ? "" : "s"}
+                </button>
+              ) : null}
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
             <button
@@ -615,7 +647,7 @@ function DMsPage() {
                   : "Search messages"
             }
             aria-label="Search conversations"
-            className="h-10 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none"
+            className="h-11 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none transition-shadow focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {q && (
             <button
@@ -662,6 +694,17 @@ function DMsPage() {
                 {item.label}
                 {item.id === "unread" && unreadTotal > 0 ? (
                   <span
+                    aria-label={`${unreadTotal} unread`}
+                    className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-none text-primary-foreground"
+                  >
+                    {unreadTotal}
+                  </span>
+                ) : item.id === "groups" && (groups.data ?? []).length > 0 ? (
+                  <span className="ml-1.5 text-[11px] font-bold text-muted-foreground">
+                    {(groups.data ?? []).length}
+                  </span>
+                ) : item.id === "requests" && doorbell.knock ? (
+                  <span
                     aria-hidden="true"
                     className="ml-1.5 inline-block h-[6px] w-[6px] rounded-full bg-primary align-[2px]"
                   />
@@ -678,7 +721,7 @@ function DMsPage() {
         <button
           type="button"
           onClick={openStatusComposer}
-          className="flex w-full items-center gap-3 border-b border-divider px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+          className="mx-3 mt-2 flex w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-2.5 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
           aria-label="Set your status"
         >
           <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[13px] font-bold text-foreground">
@@ -804,9 +847,11 @@ function DMsPage() {
       {tab === "requests" && !selecting && (
         <section aria-label="Requests">
           {doorbell.knock ? (
-            <div className="flex items-center gap-3 border-b border-divider px-4 py-3">
+            <div className="mx-3 mt-3 flex items-center gap-3 rounded-[20px] border border-primary/30 bg-primary/[0.06] px-3.5 py-3 shadow-sm">
               <div className="relative shrink-0">
-                <Avatar className="h-[52px] w-[52px]">
+                <Avatar
+                  className={`h-[52px] w-[52px] ${status !== "offline" ? "ring-2 ring-primary/60" : ""}`}
+                >
                   <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
                   <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
                     {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
@@ -871,7 +916,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+                className="mx-3 mb-2 mt-2 flex min-h-[68px] w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-3 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
               >
                 <GroupAvatar group={g} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -899,7 +944,7 @@ function DMsPage() {
           {threads.isPending && !threads.isError && (
             <div className="space-y-1 px-4 py-2">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-[68px] rounded-[6px]" />
+                <Skeleton key={i} className="mx-3 mt-2 h-[72px] rounded-[20px]" />
               ))}
             </div>
           )}
@@ -949,9 +994,11 @@ function DMsPage() {
                       setRowMenu(other);
                     }}
                     aria-pressed={selecting ? isSelected : undefined}
-                    className={`flex h-auto min-h-[72px] w-full cursor-pointer items-center justify-start gap-3 rounded-none border-b border-divider px-4 py-3 text-left transition-colors ${
-                      isSelected ? "bg-foreground/[0.04]" : "hover:bg-surface-2 active:bg-surface-3"
-                    }`}
+                    className={`mx-3 mb-2 mt-2 flex h-auto min-h-[72px] w-[calc(100%-24px)] cursor-pointer items-center justify-start gap-3 rounded-[20px] border px-3.5 py-3 text-left shadow-sm transition-all active:scale-[0.99] ${
+                      unread > 0
+                        ? "border-primary/35 bg-primary/[0.07]"
+                        : "border-divider/80 bg-surface-1/70"
+                    } ${isSelected ? "ring-2 ring-primary/60" : "hover:bg-surface-2 active:bg-surface-3"}`}
                   >
                     <div className="relative shrink-0">
                       <Avatar className="h-[52px] w-[52px]">
@@ -984,7 +1031,7 @@ function DMsPage() {
                       <div className="flex items-baseline gap-2">
                         <p
                           className={`flex min-w-0 flex-1 items-center gap-1.5 text-[16px] leading-5 text-foreground ${
-                            unread > 0 ? "font-semibold" : "font-normal"
+                            unread > 0 ? "font-bold" : "font-normal"
                           }`}
                         >
                           <span className="truncate">
@@ -998,18 +1045,26 @@ function DMsPage() {
                             </span>
                           ) : null}
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
-                          {unread > 0 && (
-                            <span
-                              className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary"
-                              aria-label={`${unread} unread`}
-                            />
-                          )}
                         </p>
-                        <span className="shrink-0 text-[11px] font-medium uppercase leading-4 tracking-[0.06em] text-muted-foreground">
-                          {fmtTime(last.created_at)}
+                        <span className="flex shrink-0 flex-col items-end gap-1">
+                          <span
+                            className={`text-[11px] uppercase leading-4 tracking-[0.06em] ${unread > 0 ? "font-bold text-primary" : "font-medium text-muted-foreground"}`}
+                          >
+                            {fmtTime(last.created_at)}
+                          </span>
+                          {unread > 0 ? (
+                            <span
+                              aria-label={`${unread} unread`}
+                              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-extrabold leading-none text-primary-foreground"
+                            >
+                              {unread}
+                            </span>
+                          ) : null}
                         </span>
                       </div>
-                      <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[14px] leading-5 text-muted-foreground">
+                      <p
+                        className={`mt-1 flex min-w-0 items-center gap-1.5 text-[14px] leading-5 ${unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"}`}
+                      >
                         {PreviewIcon && (
                           <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
@@ -1127,7 +1182,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+                className="mx-3 mb-2 mt-2 flex min-h-[68px] w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-3 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
               >
                 <GroupAvatar group={g} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -1148,15 +1203,36 @@ function DMsPage() {
         (tab === "all" || tab === "unread") &&
         (tab === "unread" ? unreadThreads : visibleThreads).length === 0 &&
         (tab === "unread" || filteredGroups.length === 0 || !!q || !!folderFilter) && (
-          <p className="px-4 py-10 text-[14px] text-muted-foreground">
-            {q
-              ? "No matches."
-              : selectedFolder
-                ? `Nothing in ${selectedFolder.name} yet.`
+          <div className="mx-4 mt-6 rounded-[24px] border border-dashed border-divider bg-surface-1/60 px-5 py-10 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-primary">
+              <MessageSquare className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <p className="mt-3 text-[15px] font-bold text-foreground">
+              {q
+                ? "No matches."
+                : selectedFolder
+                  ? `Nothing in ${selectedFolder.name} yet.`
+                  : tab === "unread"
+                    ? "You're all caught up."
+                    : "No conversations yet."}
+            </p>
+            <p className="mx-auto mt-1 max-w-[32ch] text-[13px] leading-relaxed text-muted-foreground">
+              {q
+                ? "Try a different name."
                 : tab === "unread"
-                  ? "You're all caught up."
-                  : "No conversations yet."}
-          </p>
+                  ? "New messages will land here the moment they arrive."
+                  : "Your people are one tap away. Say hi and start something."}
+            </p>
+            {!q && tab === "all" ? (
+              <button
+                type="button"
+                onClick={() => setNewMessageOpen(true)}
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[13px] font-bold text-primary-foreground transition-transform active:scale-95"
+              >
+                <SquarePen className="h-4 w-4" aria-hidden="true" /> New message
+              </button>
+            ) : null}
+          </div>
         )}
 
       <Sheet open={newMessageOpen} onOpenChange={setNewMessageOpen}>

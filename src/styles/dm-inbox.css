@@ -612,3 +612,20 @@
     opacity: 1;
   }
 }
+/* ------------------------------------------------- redesign polish lift -- */
+/* A soft accent wash at the top of the inbox so the header chips and the
+   first chat cards sit on a lit surface instead of flat background. Rows
+   themselves are cards now (see dms.tsx): a hairline border, a tinted
+   surface, and a primary wash + count pill when a chat is unread. */
+.dms-page {
+  background:
+    radial-gradient(120% 340px at 50% -60px, color-mix(in srgb, var(--dms-accent) 10%, transparent), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dms-page *,
+  .dms-page *::before,
+  .dms-page *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

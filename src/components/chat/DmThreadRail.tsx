@@ -13,8 +13,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
  * the mobile page. Hidden below `lg` (the phone layout keeps its own list page).
  */
 type Thread = {
-  other: { id: string; username: string | null; display_name: string | null; avatar_url: string | null };
-  last: { body: string | null; attachment_url: string | null; created_at: string; sender_id: string };
+  other: {
+    id: string;
+    username: string | null;
+    display_name: string | null;
+    avatar_url: string | null;
+  };
+  last: {
+    body: string | null;
+    attachment_url: string | null;
+    created_at: string;
+    sender_id: string;
+  };
   unread: number;
 };
 
@@ -36,7 +46,9 @@ export function DmThreadRail({ activeId }: { activeId: string }) {
       if (!user) return [];
       const { data, error } = await supabase
         .from("direct_messages")
-        .select("*, sender:profiles!direct_messages_sender_id_fkey(id,username,display_name,avatar_url), recipient:profiles!direct_messages_recipient_id_fkey(id,username,display_name,avatar_url)")
+        .select(
+          "*, sender:profiles!direct_messages_sender_id_fkey(id,username,display_name,avatar_url), recipient:profiles!direct_messages_recipient_id_fkey(id,username,display_name,avatar_url)",
+        )
         .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
         .order("created_at", { ascending: false })
         .limit(100);
@@ -100,8 +112,12 @@ export function DmThreadRail({ activeId }: { activeId: string }) {
               key={thread.other.id}
               to="/dm/$userId"
               params={{ userId: thread.other.id }}
-              className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${
-                active ? "bg-foreground/10" : "hover:bg-foreground/5"
+              className={`mx-2 mt-2 flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-all active:scale-[0.99] ${
+                active
+                  ? "border-primary/40 bg-primary/[0.08] ring-1 ring-primary/40"
+                  : thread.unread > 0
+                    ? "border-primary/25 bg-primary/[0.05] hover:bg-foreground/5"
+                    : "border-transparent hover:bg-foreground/5"
               }`}
             >
               <Avatar className="h-10 w-10 shrink-0">
@@ -112,14 +128,18 @@ export function DmThreadRail({ activeId }: { activeId: string }) {
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
-                  <p className="truncate text-sm font-semibold">
+                  <p
+                    className={`truncate text-sm ${thread.unread > 0 ? "font-bold" : "font-semibold"}`}
+                  >
                     {thread.other.display_name || thread.other.username}
                   </p>
                   <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
                     {timeLabel(thread.last.created_at)}
                   </span>
                 </div>
-                <p className={`truncate text-xs ${thread.unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+                <p
+                  className={`truncate text-xs ${thread.unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+                >
                   {thread.last.sender_id === user?.id ? "You: " : ""}
                   {preview}
                 </p>
