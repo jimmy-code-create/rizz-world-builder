@@ -48,28 +48,20 @@ export async function listMyGroups(userId: string) {
     .select("group:groups(*)")
     .eq("user_id", userId);
   if (error) throw error;
-  return (data ?? []).map((r: any) => r.group as Group).filter(Boolean);
+  // A membership row can be repeated for an account (duplicate join rows, or a
+  // cached write replayed), and the join returns one group per row. One group
+  // is one conversation: fold by id so the list never shows the same chat twice.
+  const byId = new Map<string, Group>();
+  for (const row of (data ?? []) as Array<{ group: Group | null }>) {
+    if (row.group?.id) byId.set(row.group.id, row.group);
+  }
+  return [...byId.values()];
 }
 
 export async function fetchGroup(id: string) {
   const { data, error } = await supabase.from("groups").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
   return data as Group | null;
-}
-
-export async function fetchGroupBySlug(slug: string) {
-  const { data, error } = await supabase.from("groups").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw error;
-  return data as Group | null;
-}
-
-export async function createGroup(input: { owner_id: string; name: string; topic?: string; accent_color?: string }) {
-  const slug = input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + randCode(4);
-  const { data, error } = await supabase.from("groups").insert({
-    owner_id: input.owner_id, slug, name: input.name, topic: input.topic, accent_color: input.accent_color ?? "#c9ff3d",
-  }).select().single();
-  if (error) throw error;
-  return data as Group;
 }
 
 export async function fetchMembers(groupId: string) {

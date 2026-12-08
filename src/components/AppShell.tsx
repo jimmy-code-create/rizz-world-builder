@@ -16,7 +16,6 @@ import {
   MessageCircle,
   Radio,
   Bookmark,
-  Users,
   Search,
   Palette,
   Film,
@@ -100,7 +99,6 @@ const sideTabs = [
   { to: "/feed", label: "feed", icon: Home },
   { to: "/reels", label: "reels", icon: Film },
   { to: "/explore", label: "explore", icon: Compass },
-  { to: "/groups", label: "groups", icon: Users },
   { to: "/realms", label: "realms", icon: Hash },
   { to: "/drops", label: "bounties", icon: Coins },
   { to: "/dms", label: "messages", icon: MessageCircle },
@@ -123,7 +121,6 @@ const destinations = {
   "/feed": { labelKey: "feed", icon: Home },
   "/reels": { labelKey: "reels", icon: Film },
   "/explore": { labelKey: "explore", icon: Compass },
-  "/groups": { labelKey: "groups", icon: Users },
   "/realms": { labelKey: "realms", icon: Hash },
   "/chat-stories": { labelKey: "chat_stories", icon: MessageSquareText },
   "/dms": { labelKey: "messages", icon: MessageCircle },
@@ -156,7 +153,6 @@ const moreGroups: Array<{
     titleKey: "communities",
     items: [
       { kind: "dest", key: "/explore" },
-      { kind: "dest", key: "/groups" },
       { kind: "dest", key: "/realms" },
       { kind: "dest", key: "/chat-stories" },
     ],
@@ -930,16 +926,6 @@ export function AppShell() {
               >
                 <Hash className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
                 <span className="flex-1">Realms</span>
-              </Link>
-              <Link
-                to="/groups"
-                onClick={() => setMoreOpen(false)}
-                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  path.startsWith("/g/") ? "text-primary" : "text-foreground"
-                }`}
-              >
-                <Users className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
-                <span className="flex-1">Groups</span>
               </Link>
               <Link
                 to="/explore"

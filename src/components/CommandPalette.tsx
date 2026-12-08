@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Activity, Bot, Home, Compass, Bell, MessageCircle, Hash, Coins, Bookmark, Users, Film, Settings, User as UserIcon, Flame, LogOut, Copy, MessageSquareText, Gamepad2, Gavel, Palette,
+  Activity, Bot, Home, Compass, Bell, MessageCircle, Hash, Coins, Bookmark, Film, Settings, User as UserIcon, Flame, LogOut, Copy, MessageSquareText, Gamepad2, Gavel, Palette,
 } from "lucide-react";
 import { BadgesMark } from "@/components/BadgesMark";
 import { useAuth } from "@/lib/auth";
@@ -22,7 +22,6 @@ const PAGES = [
   { to: "/reels", label: "Reels", icon: Film },
   { to: "/games", label: "Games", icon: Gamepad2 },
   { to: "/explore", label: "Explore", icon: Compass },
-  { to: "/groups", label: "Groups", icon: Users },
   { to: "/realms", label: "Realms", icon: Hash },
   { to: "/drops", label: "Bounties", icon: Coins },
   { to: "/moderation", label: "Moderation", icon: Gavel },

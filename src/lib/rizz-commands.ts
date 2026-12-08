@@ -12,7 +12,6 @@ export type RizzCommandId =
   | "open:feed"
   | "open:reels"
   | "open:explore"
-  | "open:groups"
   | "open:realms"
   | "open:drops"
   | "open:dms"
@@ -47,7 +46,6 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
   { id: "open:feed", path: "/feed", keywords: ["feed", "home", "ghar", "home page", "timeline"], speak: "Feed khol raha hu" },
   { id: "open:reels", path: "/reels", keywords: ["reel", "reels", "reel section", "videos", "reels section"], speak: "Reels khol raha hu" },
   { id: "open:explore", path: "/explore", keywords: ["explore", "discover", "dhundo", "explore section"], speak: "Explore khol raha hu" },
-  { id: "open:groups", path: "/groups", keywords: ["group", "groups", "group section", "groups section"], speak: "Groups khol raha hu" },
   { id: "open:realms", path: "/realms", keywords: ["realm", "realms", "community", "channels", "voice", "voice channel", "voice channels", "awaz"], speak: "Realms khol raha hu" },
   { id: "open:drops", path: "/drops", keywords: ["drop", "drops", "giveaway", "giveaways", "bounty", "bounties"], speak: "Bounties khol raha hu" },
   { id: "open:dms", path: "/dms", keywords: ["dm", "dms", "chat", "chats", "message", "messages", "inbox"], speak: "Chat khol raha hu" },

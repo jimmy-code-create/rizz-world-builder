@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const ROUTES: Record<string, string> = {
   f: "/feed", r: "/reels", e: "/explore", d: "/dms", n: "/notifications",
-  b: "/bookmarks", g: "/groups", c: "/realms", t: "/leaderboard",
+  b: "/bookmarks", c: "/realms", t: "/leaderboard",
   s: "/settings",
 };
 
@@ -21,7 +21,6 @@ const SHORTCUTS: { keys: string; label: string }[] = [
   { keys: "g then d", label: "Go to Messages" },
   { keys: "g then n", label: "Go to Notifications" },
   { keys: "g then b", label: "Go to Saved" },
-  { keys: "g then g", label: "Go to Groups" },
   { keys: "g then s", label: "Go to Settings" },
   { keys: ".", label: "Scroll to top" },
   { keys: "esc", label: "Close dialogs" },
