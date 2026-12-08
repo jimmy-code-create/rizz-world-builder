@@ -216,6 +216,89 @@
   align-items: flex-end;
 }
 
+/* ------------------------------------------------------------- media ---- */
+/* A photo, GIF or reel is the message. It sits on the plain background with
+   its own radius, never inside the charcoal/lime bubble, and the caption and
+   clock tuck underneath on the sender's side. */
+.dm-chat .dm-stack--media {
+  width: min(78%, 24rem);
+}
+
+.dm-chat .dm-media {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.dm-chat .dm-row--mine .dm-media {
+  align-items: flex-end;
+}
+
+.dm-chat .dm-media .realm-message__body {
+  width: 100%;
+  color: var(--dm-text);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.dm-chat .dm-media .chat-media-frame,
+.dm-chat .dm-media .chat-media-skeleton {
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 0;
+  border-radius: 18px;
+}
+
+/* A shared reel travels in the same block as a photo: the card is the media,
+   the caption goes under it, and the card keeps the same 18px geometry. */
+.dm-chat .dm-media .shared-post-cards {
+  order: -1;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 0;
+}
+
+.dm-chat .dm-media .shared-post-card {
+  border-radius: 18px;
+}
+
+.dm-chat .dm-media .chat-media {
+  max-height: min(48dvh, 22rem);
+  border-radius: 18px;
+}
+
+/* GIFs and stickers arrive with their own margins and radius; inside a media
+   message they obey the same geometry as a photo. */
+.dm-chat .dm-media img {
+  margin-block: 0;
+  border-radius: 18px;
+  max-height: min(48dvh, 22rem);
+}
+
+.dm-chat .dm-media .chat-media-caption {
+  max-width: 100%;
+  padding: 2px 2px 0;
+  color: var(--dm-text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.dm-chat .dm-media .chat-media-caption a {
+  color: var(--dm-accent);
+}
+
+.dm-chat .dm-media__time {
+  padding: 1px 2px 0;
+  color: var(--dm-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
 .dm-chat .dm-bubble {
   position: relative;
   min-width: 0;

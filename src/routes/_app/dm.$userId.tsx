@@ -55,7 +55,7 @@ import { asChatPollCard } from "@/lib/chat-polls";
 import { CornerUpLeft } from "lucide-react";
 import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForMessage, type ShareDraft } from "@/lib/share-to-chat";
-import { isMediaPlaceholderText, isOnlyMediaMarker } from "@/lib/gif-content";
+import { hasMediaMarker, isMediaPlaceholderText, isOnlyMediaMarker } from "@/lib/gif-content";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { hapticSend } from "@/lib/haptics";
@@ -2572,9 +2572,13 @@ function DMPage() {
                 }
                 const fileCard = asChatFileCard((m as { card?: unknown }).card);
                 const sharedCard = sharedPostIds(m.body).length > 0;
-                const card = Boolean(
-                  m.attachment_url || fileCard || pollCard || updateCard || inviteCode || sharedCard,
+                // A picture, GIF, video or reel is the message: it draws on the
+                // plain background instead of inside a bubble. Files, polls,
+                // invites and notices are still cards with their own frame.
+                const hasMedia = Boolean(
+                  m.attachment_url || sharedCard || hasMediaMarker(messageText),
                 );
+                const card = Boolean(fileCard || pollCard || updateCard || inviteCode);
                 return (
                   <div key={m.id} className="chat-message-slot">
                     {newDay && <DateSeparator date={m.created_at} />}
@@ -2589,6 +2593,7 @@ function DMPage() {
                     <MessageRow
                       {...rowProps}
                       card={card}
+                      media={hasMedia}
                       onSwipeReply={
                         deletedAt || deliveryStatus
                           ? undefined

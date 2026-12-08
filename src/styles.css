@@ -1908,7 +1908,7 @@
    width as the media so the two edges line up. */
 .chat-media-caption {
   display: block;
-  max-width: min(75%, 26rem);
+  max-width: min(76%, 26rem);
   padding: 6px 2px 0;
   font-size: 0.9375rem;
   line-height: 1.45;
@@ -2277,7 +2277,7 @@
   position: relative;
   display: flex;
   width: fit-content;
-  max-width: min(75%, 26rem);
+  max-width: min(76%, 26rem);
   border-radius: 1rem;
   overflow: hidden;
   background: transparent;
@@ -2287,7 +2287,7 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 60dvh;
+  max-height: min(48dvh, 24rem);
   border-radius: 1rem;
   object-fit: contain;
   background: transparent;
