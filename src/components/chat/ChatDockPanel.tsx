@@ -57,6 +57,10 @@ export type ChatDockPanelProps = {
   onPickRecentPhoto?: (url: string) => void;
   onPhotos: () => void;
   onCamera: () => void;
+  /** Pick a video from the gallery. */
+  onVideo?: () => void;
+  /** Open the camera in video mode. */
+  onRecordVideo?: () => void;
   onFiles: () => void;
   onSchedule?: () => void;
   onPoll?: () => void;
@@ -389,6 +393,8 @@ const ChatDockPanelImpl = ({
   onPickRecentPhoto,
   onPhotos,
   onCamera,
+  onVideo,
+  onRecordVideo,
   onFiles,
   onSchedule,
   onPoll,
@@ -760,6 +766,8 @@ const ChatDockPanelImpl = ({
           onPickPhoto={(url) => onPickRecentPhoto?.(url)}
           onPhotos={onPhotos}
           onCamera={onCamera}
+          onVideo={onVideo}
+          onRecordVideo={onRecordVideo}
           onFiles={onFiles}
           onPoll={onPoll}
           onSchedule={onSchedule}

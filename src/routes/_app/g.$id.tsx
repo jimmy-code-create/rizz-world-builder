@@ -14,6 +14,7 @@ import { asChatPollCard } from "@/lib/chat-polls";
 import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForMessage, type ShareDraft } from "@/lib/share-to-chat";
 import { isMediaPlaceholderText, isOnlyMediaMarker } from "@/lib/gif-content";
+import { prepareChatVideoPoster } from "@/lib/chat-media";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { fetchGroup, fetchMembers, fetchGroupMessages, fetchOlderGroupMessages, fetchGroupMessageById, sendGroupMessage, createInvite, leaveGroup } from "@/lib/groups";
@@ -311,11 +312,26 @@ function GroupRoom() {
     const accepted: ChatFileDraft[] = [];
     for (const file of files) {
       if (file.size > uploadLimit) {
-        toast.error(`${file.name || "That file"} is larger than ${formatUploadLimit(uploadLimit)}.`);
+        toast.error(
+          file.type.startsWith("video/")
+            ? `Video ${file.name || "that clip"} is larger than ${formatUploadLimit(uploadLimit)}. Try a shorter clip.`
+            : `${file.name || "That file"} is larger than ${formatUploadLimit(uploadLimit)}.`,
+        );
         continue;
       }
       const draft = makeChatFileDraft(file);
       if (draft.preview) imageObjectUrlsRef.current.add(draft.preview);
+      if (draft.kind === "video") {
+        // A frame of the local clip stands in as the chip's poster while the
+        // bytes upload; it never leaves the device.
+        void prepareChatVideoPoster(file).then((poster) => {
+          if (!poster) return;
+          imageObjectUrlsRef.current.add(poster);
+          setPendingFiles((current) =>
+            current.map((item) => (item.id === draft.id ? { ...item, preview: poster } : item)),
+          );
+        });
+      }
       accepted.push(draft);
     }
     if (!accepted.length) return;

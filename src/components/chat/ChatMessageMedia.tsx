@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
+import { ChatMessageVideo } from "@/components/chat/ChatMessageVideo";
+import { isVideoAttachment } from "@/lib/chat-media";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,6 +35,12 @@ export function ChatMessageMedia({
   // Bumping the key remounts the <img>, which forces a fresh request instead of
   // reusing the browser's failed entry for that URL.
   const [attempt, setAttempt] = useState(0);
+
+  // Since videos share the attachment column, the URL's extension decides
+  // which element draws the message. Hooks stay above this branch.
+  if (isVideoAttachment(src)) {
+    return <ChatMessageVideo src={src} alt={alt} className={className} />;
+  }
   const ratio = width && height ? `${width} / ${height}` : undefined;
 
   const retry = () => {

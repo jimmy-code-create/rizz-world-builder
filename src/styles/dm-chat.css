@@ -270,6 +270,12 @@
   border-radius: 18px;
 }
 
+.dm-chat .dm-media .chat-video-frame {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 18px;
+}
+
 /* GIFs and stickers arrive with their own margins and radius; inside a media
    message they obey the same geometry as a photo. */
 .dm-chat .dm-media img {
@@ -1081,8 +1087,28 @@
 
 .dm-attach-sheet__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+
+.dm-attach-sheet__grid--video {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dm-attach-sheet__back {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 2px;
+  position: absolute;
+  left: 18px;
+  color: var(--dm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dm-attach-sheet__head {
+  position: relative;
 }
 
 .dm-attach-sheet__action {

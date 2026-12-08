@@ -33,6 +33,7 @@ import {
   type ChatFileDraft,
 } from "@/lib/chat-files";
 import { formatUploadLimit } from "@/lib/purify";
+import { prepareChatVideoPoster } from "@/lib/chat-media";
 import { AnimatePresence } from "framer-motion";
 
 export type RealmComposerHandle = {
@@ -221,11 +222,26 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
         const accepted: ChatFileDraft[] = [];
         for (const file of files) {
           if (file.size > uploadLimit) {
-            toast.error(`${file.name || "That file"} is too large to upload.`);
+            toast.error(
+              file.type.startsWith("video/")
+                ? `Video ${file.name || "that clip"} is larger than ${formatUploadLimit(uploadLimit)}. Try a shorter clip.`
+                : `${file.name || "That file"} is larger than ${formatUploadLimit(uploadLimit)}.`,
+            );
             continue;
           }
           const draft = makeChatFileDraft(file);
           if (draft.preview) objectUrlsRef.current.add(draft.preview);
+          if (draft.kind === "video") {
+            // A frame of the local clip stands in as the chip's poster while the
+            // bytes upload; it never leaves the device.
+            void prepareChatVideoPoster(file).then((poster) => {
+              if (!poster) return;
+              objectUrlsRef.current.add(poster);
+              setAttachments((current) =>
+                current.map((item) => (item.id === draft.id ? { ...item, preview: poster } : item)),
+              );
+            });
+          }
           accepted.push(draft);
         }
         if (!accepted.length) return;
