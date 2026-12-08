@@ -5590,6 +5590,31 @@ body {
   pointer-events: none;
 }
 
+/* Shared sticky page bar (/dms search, notifications filters): one style so
+   both stick flush with no gap and nothing shows through or above them.
+   Solid background, 8px vertical padding, hairline bottom edge, above list
+   rows (z-30) and below the shell chrome (z-40) and modals (z-100). On
+   mobile it rides under the auto-hiding shell header; when that header tucks
+   away on scroll the bar takes the very top (+ safe-area) instead. */
+.sticky-page-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--bg);
+}
+
+@media (max-width: 767px) {
+  .sticky-page-bar {
+    top: var(--chrome-top);
+  }
+
+  body:has(.shell-header[data-hidden="true"]) .sticky-page-bar {
+    top: var(--safe-top);
+  }
+}
+
 /* Screen-to-screen: the View Transitions API where it exists, nothing where it
    does not (the router's own transition is untouched). */
 @view-transition {

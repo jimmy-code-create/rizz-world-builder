@@ -37,6 +37,11 @@ export type MessageRowProps = {
   /** A media/card-only message: the card owns its own charcoal frame. */
   card?: boolean;
   /**
+   * The message is only emoji (count of them): no bubble at all, the glyphs
+   * render large on the plain background, Discord-style.
+   */
+  emojiOnlyCount?: number | null;
+  /**
    * The content is a picture, GIF, video or reel. It renders as the media
    * itself on the plain background — no bubble fill, padding or radius — with
    * the caption and time tucked underneath on the sender's side.
@@ -107,6 +112,7 @@ function MessageRowBase({
   variant = "flat",
   mine = false,
   card = false,
+  emojiOnlyCount = null,
   media = false,
   unsent = false,
   unsentCount = 1,
@@ -160,7 +166,8 @@ function MessageRowBase({
     if (event.pointerType === "mouse" && event.button !== 0) return;
     // Controls inside the row own their presses (profile links, media, the
     // reaction bar, an embed button…).
-    if ((event.target as HTMLElement).closest("button, a, input, textarea, [data-interactive]")) return;
+    if ((event.target as HTMLElement).closest("button, a, input, textarea, [data-interactive]"))
+      return;
     clearPress();
     suppressTap.current = false;
     const target = event.target as HTMLElement;
@@ -331,9 +338,7 @@ function MessageRowBase({
           ) : null}
 
           <div
-            className={`dm-stack ${mine ? "dm-stack--mine" : ""} ${
-              media ? "dm-stack--media" : ""
-            }`}
+            className={`dm-stack ${mine ? "dm-stack--mine" : ""} ${media ? "dm-stack--media" : ""}`}
           >
             {!mine && startsGroup && authorHandle ? (
               <span className="dm-row__handle">@{authorHandle}</span>
@@ -350,7 +355,10 @@ function MessageRowBase({
               <div
                 className={`dm-bubble ${mine ? "dm-bubble--mine" : "dm-bubble--in"} ${
                   card ? "dm-bubble--card" : ""
-                } ${unsent ? "dm-bubble--unsent" : ""}`}
+                } ${unsent ? "dm-bubble--unsent" : ""} ${
+                  emojiOnlyCount ? "dm-bubble--emoji-only" : ""
+                }`}
+                data-emoji-count={emojiOnlyCount ?? undefined}
                 onClick={onBubbleClick}
               >
                 {unsent ? (

@@ -92,7 +92,9 @@ function notificationData(n: Record<string, unknown>): Record<string, unknown> {
   return n.data && typeof n.data === "object" ? (n.data as Record<string, unknown>) : {};
 }
 
-function forumTarget(n: Record<string, unknown>): { slug: string; room: string; post: string } | null {
+function forumTarget(
+  n: Record<string, unknown>,
+): { slug: string; room: string; post: string } | null {
   const data = notificationData(n);
   if (
     typeof data.realm_slug !== "string" ||
@@ -104,7 +106,9 @@ function forumTarget(n: Record<string, unknown>): { slug: string; room: string; 
   return { slug: data.realm_slug, room: data.room_id, post: data.post_id };
 }
 
-function mentionTarget(n: Record<string, unknown>):
+function mentionTarget(
+  n: Record<string, unknown>,
+):
   | { kind: "group"; groupId: string; messageId: string }
   | { kind: "realm"; realmId: string; messageId: string }
   | null {
@@ -142,7 +146,10 @@ function talkTarget(n: Record<string, unknown>, realmSlugs: Map<string, string>)
     const sender = data.sender_id ?? n.actor_id;
     if (typeof sender === "string") return `/dm/${sender}`;
   }
-  if (n.type === "follow" && typeof (n.actor as { username?: string } | null)?.username === "string") {
+  if (
+    n.type === "follow" &&
+    typeof (n.actor as { username?: string } | null)?.username === "string"
+  ) {
     return `/u/${(n.actor as { username: string }).username}`;
   }
   if (typeof n.post_id === "string") return `/p/${n.post_id}`;
@@ -256,7 +263,8 @@ function NotificationsPage() {
 
   const commentTargets = useQuery({
     queryKey: ["notification-comment-targets", user?.id, (items.data ?? []).length],
-    queryFn: () => fetchCommentTargets((items.data ?? []) as Parameters<typeof fetchCommentTargets>[0]),
+    queryFn: () =>
+      fetchCommentTargets((items.data ?? []) as Parameters<typeof fetchCommentTargets>[0]),
     enabled: !!user && (items.data ?? []).some((n: { type?: string }) => n.type === "comment"),
     staleTime: 30_000,
   });
@@ -339,14 +347,14 @@ function NotificationsPage() {
     if (!user) return;
     const previousItems = items.data ?? [];
     const previousDms = unreadDms.data ?? [];
-    qc.setQueryData(itemsKey, previousItems.map((n: Record<string, unknown>) => ({ ...n, read: true })));
+    qc.setQueryData(
+      itemsKey,
+      previousItems.map((n: Record<string, unknown>) => ({ ...n, read: true })),
+    );
     qc.setQueryData(dmKey, []);
     qc.invalidateQueries({ queryKey: ["unread-notifs"] });
     toast.success("All caught up");
-    let results: [
-      { error: { message: string } | null },
-      { error: { message: string } | null },
-    ];
+    let results: [{ error: { message: string } | null }, { error: { message: string } | null }];
     try {
       results = await Promise.all([
         supabase
@@ -453,8 +461,12 @@ function NotificationsPage() {
         )}
       </header>
 
-      <div className="sticky top-0 z-20 -mx-3 border-b border-divider bg-overlay/80 px-3 py-2 backdrop-blur-md sm:-mx-0 sm:px-0">
-        <div role="tablist" aria-label="Notification filters" className="no-scrollbar flex gap-1.5 overflow-x-auto">
+      <div className="sticky-page-bar -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6">
+        <div
+          role="tablist"
+          aria-label="Notification filters"
+          className="no-scrollbar flex gap-1.5 overflow-x-auto"
+        >
           {TABS.map((item) => {
             const active = tab === item.id;
             return (

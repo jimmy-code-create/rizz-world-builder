@@ -15,9 +15,19 @@ export type DmFolder = {
   collapsed: boolean;
 };
 
+export type DmBubbleStyle = "rounded" | "square" | "discord";
+
+export const DM_BUBBLE_STYLES: Array<{ id: DmBubbleStyle; label: string }> = [
+  { id: "rounded", label: "Rounded" },
+  { id: "square", label: "Square" },
+  { id: "discord", label: "Discord" },
+];
+
 export type DmChatPrefs = {
   nickname: string;
   themeId: string | null;
+  /** Bubble chrome for this chat: Instagram bubbles, square, or flat Discord rows. */
+  bubbleStyle: DmBubbleStyle;
   /** Seconds a new message stays visible; null means vanishing is off. */
   vanishSeconds: number | null;
   pinned: string[];
@@ -56,6 +66,7 @@ export function vanishLabel(seconds: number | null | undefined) {
 const EMPTY_PREFS: DmChatPrefs = {
   nickname: "",
   themeId: null,
+  bubbleStyle: "rounded",
   vanishSeconds: null,
   pinned: [],
   saved: [],
@@ -88,6 +99,10 @@ function cleanPrefs(value: Partial<DmChatPrefs> | null | undefined): DmChatPrefs
   return {
     nickname: typeof value?.nickname === "string" ? value.nickname.slice(0, 32) : "",
     themeId: typeof value?.themeId === "string" ? value.themeId : null,
+    bubbleStyle:
+      value?.bubbleStyle === "square" || value?.bubbleStyle === "discord"
+        ? value.bubbleStyle
+        : "rounded",
     vanishSeconds:
       typeof value?.vanishSeconds === "number" && value.vanishSeconds > 0
         ? value.vanishSeconds
@@ -169,7 +184,10 @@ export function useDmInboxPrefs(userId: string | null | undefined) {
   };
 }
 
-export function useDmChatPrefs(userId: string | null | undefined, peerId: string | null | undefined) {
+export function useDmChatPrefs(
+  userId: string | null | undefined,
+  peerId: string | null | undefined,
+) {
   const key = userId && peerId ? chatKey(userId, peerId) : null;
   const [prefs, setPrefs] = useState<DmChatPrefs>(() =>
     cleanPrefs(readJson<Partial<DmChatPrefs>>(key, EMPTY_PREFS)),
@@ -282,7 +300,8 @@ export function useDmFolders(userId: string | null | undefined) {
 
   const reorder = useCallback(
     (from: number, to: number) => {
-      if (from === to || from < 0 || to < 0 || from >= folders.length || to >= folders.length) return;
+      if (from === to || from < 0 || to < 0 || from >= folders.length || to >= folders.length)
+        return;
       const next = [...folders];
       const [moved] = next.splice(from, 1);
       next.splice(to, 0, moved);

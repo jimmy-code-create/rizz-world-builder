@@ -303,6 +303,7 @@ export function MessageActionMenu({
 
   const reactionsView = reactionBar ? (
     <ReactionPicker
+      className={layout === "dm" ? "dm-reaction-picker" : undefined}
       onBack={() => setView("actions")}
       onPick={(emoji) => {
         onOpenChange(false);
@@ -575,7 +576,7 @@ export function MessageActionMenu({
             event.preventDefault();
             firstActionRef.current?.focus();
           }}
-          className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1.5 shadow-[var(--shadow-2)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95`}
+          className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1.5 shadow-[var(--shadow-2)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 ${layout === "dm" ? "dm-action-popover" : ""}`}
         >
           {menuTopBar(false)}
           {showingReactions ? (

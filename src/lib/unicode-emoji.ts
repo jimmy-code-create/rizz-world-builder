@@ -57,3 +57,24 @@ export function isSingleEmoji(text: string): boolean {
   const pieces = splitUnicodeEmoji(text);
   return pieces.length === 1 && Boolean(pieces[0].emoji);
 }
+
+/**
+ * How many emoji a message consists of, when it is emoji and nothing else
+ * (Unicode graphemes and `<:name:id>` custom tokens, whitespace aside).
+ * Null for any message with real text in it. DM rows use this to drop the
+ * bubble chrome entirely: an emoji-only line is a reaction, not a paragraph.
+ */
+export function emojiOnlyCount(text: string): number | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const tokens = trimmed.match(/<:[^>\s]+>/g) ?? [];
+  const rest = trimmed.replace(/<:[^>\s]+>/g, "");
+  let count = tokens.length;
+  if (rest.trim()) {
+    for (const piece of splitUnicodeEmoji(rest)) {
+      if (piece.emoji) count += 1;
+      else if (piece.text.trim()) return null;
+    }
+  }
+  return count > 0 ? count : null;
+}

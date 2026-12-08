@@ -87,6 +87,7 @@ import {
   usePresenceClock,
 } from "@/lib/presence";
 import { relativeLastSeen } from "@/lib/knock";
+import { emojiOnlyCount as emojiOnlyCountOf } from "@/lib/unicode-emoji";
 import { ResponsiveOverlay } from "@/components/ui/responsive-overlay";
 import { useChatReactions } from "@/lib/useChatReactions";
 import { useMediaViewer } from "@/components/media/useMediaViewer";
@@ -132,6 +133,7 @@ import { OfficialUpdateCard } from "@/components/official/OfficialUpdateCard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SharedMediaSheet } from "@/components/dm/SharedMediaSheet";
 import {
+  DM_BUBBLE_STYLES,
   DM_THEMES,
   DM_VANISH_PRESETS,
   playMentionPing,
@@ -1659,7 +1661,7 @@ function DMPage() {
           black void under the composer, so the shell's `h-dvh` plus the
           `interactive-widget=resizes-content` viewport do the job instead. */}
       <div
-        className="dm-chat relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden"
+        className={`dm-chat dm-bubbles--${prefs.bubbleStyle} relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden`}
         style={wallpaperStyle(wallpaper)}
       >
         {/* The dimmer exists for the phone's bottom sheet. On a desktop the menu
@@ -2578,6 +2580,9 @@ function DMPage() {
                       {...rowProps}
                       card={card}
                       media={hasMedia}
+                      emojiOnlyCount={
+                        card || hasMedia ? null : emojiOnlyCountOf(rest ?? m.body ?? "")
+                      }
                       onSwipeReply={
                         deletedAt || deliveryStatus
                           ? undefined
@@ -3143,6 +3148,32 @@ function DMPage() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Message bubbles</p>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {DM_BUBBLE_STYLES.map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => updatePrefs({ bubbleStyle: style.id })}
+                    aria-pressed={prefs.bubbleStyle === style.id}
+                    className={`min-h-10 rounded-xl border px-2 text-[11.5px] font-semibold ${
+                      prefs.bubbleStyle === style.id
+                        ? "border-primary/50 bg-primary/10"
+                        : "border-divider bg-card text-muted-foreground"
+                    }`}
+                  >
+                    {style.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+                Rounded is the chat bubble look. Square keeps bubbles with sharp
+                corners. Discord drops bubbles entirely — plain text rows.
+                Emoji-only messages never wear a bubble in any style.
+              </p>
             </div>
 
             <div>

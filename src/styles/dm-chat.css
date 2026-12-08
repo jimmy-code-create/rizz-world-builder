@@ -1316,3 +1316,70 @@
 .dm-action-row-card--danger .dm-action-row-card__icon {
   color: #ff5c5c;
 }
+
+/* ------------------------------------------------- bubble styles ---- */
+/* Per-chat pocket setting (Chat look): rounded (default IG bubbles),
+   square (6px corners), discord (flat rows, no bubble fill at all). */
+.dm-chat.dm-bubbles--square .dm-bubble {
+  border-radius: 6px;
+}
+
+.dm-chat.dm-bubbles--discord .dm-bubble {
+  background: transparent;
+  padding: 1px 2px;
+  color: var(--dm-text);
+  font-weight: 400;
+}
+
+.dm-chat.dm-bubbles--discord .dm-bubble--mine {
+  background: transparent;
+  color: var(--dm-text);
+  font-weight: 400;
+}
+
+.dm-chat.dm-bubbles--discord .dm-bubble--mine a,
+.dm-chat.dm-bubbles--discord .dm-bubble--mine .mention-highlight {
+  color: var(--dm-accent);
+}
+
+.dm-chat.dm-bubbles--discord .dm-stack {
+  max-width: 100%;
+}
+
+/* Emoji-only lines never wear a bubble (any style): big glyphs, plain bg. */
+.dm-chat .dm-bubble--emoji-only {
+  background: transparent;
+  padding: 2px 4px;
+}
+
+.dm-chat .dm-bubble--mine.dm-bubble--emoji-only {
+  background: transparent;
+}
+
+.dm-chat .dm-bubble--emoji-only .emoji-only-line {
+  font-size: 40px;
+}
+
+.dm-chat .dm-bubble--emoji-only[data-emoji-count="1"] .emoji-only-line {
+  font-size: 64px;
+}
+
+.dm-chat .dm-bubble--emoji-only[data-emoji-count="2"] .emoji-only-line,
+.dm-chat .dm-bubble--emoji-only[data-emoji-count="3"] .emoji-only-line {
+  font-size: 48px;
+}
+
+/* ------------------------------------------------- dark action menu ---- */
+/* Desktop popover + reaction picker in the DM sheet's colours (#111214
+   sheet, #1e1f22 cards) so the whole long-press surface reads as one
+   full-dark Discord menu on every screen size. */
+.dm-action-popover {
+  background: #111214;
+  border-color: rgb(255 255 255 / 0.08);
+}
+
+.dm-reaction-picker {
+  border-radius: 16px;
+  background: #111214;
+  padding: 8px;
+}

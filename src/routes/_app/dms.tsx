@@ -595,7 +595,7 @@ function DMsPage() {
       )}
 
       {/* One quiet pill, pinned while the list moves under it. */}
-      <div className="sticky top-0 z-30 bg-background px-4 pb-3 pt-1">
+      <div className="sticky-page-bar px-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
