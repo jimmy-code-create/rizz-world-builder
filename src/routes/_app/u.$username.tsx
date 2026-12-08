@@ -28,7 +28,8 @@ export const Route = createFileRoute("/_app/u/$username")({
 });
 
 type ProfileTab = "posts" | "reels" | "saved";
-type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption";
+type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption">;
+
 
 function ProfilePage() {
   const { username } = Route.useParams();
