@@ -61,8 +61,8 @@ export const sharedEmojiKey = (realmId?: string | null) =>
  * id at all) still sees every realm's emoji. The signature is unchanged so the
  * screens that already call it keep working.
  */
-export function useJoinedEmoji(_realmId?: string | null) {
-  const available = useAvailableEmojis();
+export function useJoinedEmoji(_realmId?: string | null, enabled = true) {
+  const available = useAvailableEmojis(enabled);
 
   const data = useMemo<SharedEmoji[]>(() => {
     const payload = available.data;
@@ -143,8 +143,7 @@ export function emojiMapOf(rows: EmojiRow[] | undefined): EmojiMap {
 /* --------------------------------------------------------------- text tokens */
 
 export type EmojiTextSegment =
-  | { kind: "text"; text: string }
-  | { kind: "emoji"; id: string; shortcode: string };
+  { kind: "text"; text: string } | { kind: "emoji"; id: string; shortcode: string };
 
 /** `<:shortcode:id>` (stored) and `:shortcode:` (legacy chat), one pass. */
 // `<:name:uuid>` and `<a:name:uuid>` (animated), plus the legacy bare
@@ -212,7 +211,10 @@ export function rememberEmoji(id: string) {
 /* ------------------------------------------------------------------- search */
 
 export function searchEmoji(rows: SharedEmoji[], query: string): SharedEmoji[] {
-  const needle = query.trim().toLowerCase().replace(/^:+|:+$/g, "");
+  const needle = query
+    .trim()
+    .toLowerCase()
+    .replace(/^:+|:+$/g, "");
   if (!needle) return rows;
   return rows.filter(
     (row) =>
@@ -223,7 +225,10 @@ export function searchEmoji(rows: SharedEmoji[], query: string): SharedEmoji[] {
 }
 
 export function groupByRealm(rows: SharedEmoji[]) {
-  const groups = new Map<string, { id: string; name: string; slug: string; emoji: SharedEmoji[] }>();
+  const groups = new Map<
+    string,
+    { id: string; name: string; slug: string; emoji: SharedEmoji[] }
+  >();
   for (const row of rows) {
     const group = groups.get(row.realm_id) ?? {
       id: row.realm_id,

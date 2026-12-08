@@ -202,14 +202,21 @@ function VirtualGrid<T>({
     if (frameRef.current) return;
     frameRef.current = requestAnimationFrame(() => {
       frameRef.current = 0;
-      setView({ top: element.scrollTop, height: element.clientHeight || 320, width: element.clientWidth });
+      setView({
+        top: element.scrollTop,
+        height: element.clientHeight || 320,
+        width: element.clientWidth,
+      });
       onScrollTop?.(element.scrollTop);
     });
   };
 
   const overscan = rowHeight * 3;
   const startRow = Math.max(0, Math.floor((view.top - overscan) / rowHeight));
-  const endRow = Math.min(rows.length - 1, Math.ceil((view.top + view.height + overscan) / rowHeight));
+  const endRow = Math.min(
+    rows.length - 1,
+    Math.ceil((view.top + view.height + overscan) / rowHeight),
+  );
 
   return (
     <div
@@ -408,8 +415,7 @@ const ChatDockPanelImpl = ({
   // Search text is remembered per tab: switching shelves never clears it.
   const [queries, setQueries] = useState<Record<string, string>>({});
   const query = queries[tab] ?? "";
-  const setQuery = (value: string) =>
-    setQueries((current) => ({ ...current, [tab]: value }));
+  const setQuery = (value: string) => setQueries((current) => ({ ...current, [tab]: value }));
   const [term, setTerm] = useState("");
   useEffect(() => {
     const id = window.setTimeout(() => setTerm(query.trim().toLowerCase()), 200);
@@ -433,7 +439,6 @@ const ChatDockPanelImpl = ({
   const gifKey = import.meta.env.VITE_GIPHY_API_KEY?.trim();
 
   useEffect(() => setPanelRecents(readPanelRecents()), []);
-
 
   useEffect(() => {
     if (tab !== "stickers") return;
@@ -482,17 +487,20 @@ const ChatDockPanelImpl = ({
     };
   }, [gifKey, mode, tab, gifTerm]);
 
-  // Recents and favorites can hold any realm token, so the lookup is fetched
-  // whenever the panel opens rather than only on the Emoji tab.
-  const available = useAvailableEmojis(true);
+  // Opening the panel must paint smileys instantly: the available-emoji
+  // request (every joined realm's list) and the URL lookup for recents only
+  // run on the Emoji tab, and the lookup map only builds for the two packs
+  // that render token cells from it.
+  const available = useAvailableEmojis(tab === "emoji");
   const realmEmojiUrls = useMemo(() => {
     const map = new Map<string, string>();
+    if (emojiPack !== "recent" && emojiPack !== "favorites") return map;
     for (const emoji of available.data?.private ?? []) map.set(emoji.id, emoji.url);
     for (const realm of available.data?.realms ?? []) {
       for (const emoji of realm.emojis ?? []) map.set(emoji.id, emoji.url);
     }
     return map;
-  }, [available.data]);
+  }, [available.data, emojiPack]);
 
   const emojiPacks = useMemo(() => {
     const packs: { id: string; label: string }[] = [
@@ -503,13 +511,14 @@ const ChatDockPanelImpl = ({
     if ((available.data?.private ?? []).length > 0) packs.push({ id: "mine", label: "Mine" });
     for (const realm of available.data?.realms ?? []) {
       const row = realm as { id: string; name?: string | null; emojis?: unknown[] };
-      if ((row.emojis ?? []).length > 0) packs.push({ id: `realm:${row.id}`, label: row.name ?? "Realm" });
+      if ((row.emojis ?? []).length > 0)
+        packs.push({ id: `realm:${row.id}`, label: row.name ?? "Realm" });
     }
     return packs;
   }, [available.data]);
 
   const emojiCells = useMemo<PanelCell[]>(() => {
-    let smileys = emojiPack === "default" ? (term ? searchSmileys(term) : SMILEY_EMOJI) : [];
+    const smileys = emojiPack === "default" ? (term ? searchSmileys(term) : SMILEY_EMOJI) : [];
     const cells: PanelCell[] = smileys.map((smiley) => ({
       kind: "emoji",
       key: `u:${smiley.char}`,
@@ -517,8 +526,7 @@ const ChatDockPanelImpl = ({
       name: smiley.name,
       char: smiley.char,
     }));
-    for (const emoji of available.data?.private ?? []) {
-      if (emojiPack !== "mine") continue;
+    for (const emoji of emojiPack === "mine" ? (available.data?.private ?? []) : []) {
       if (term && !emoji.name.toLowerCase().includes(term)) continue;
       cells.push({
         kind: "realm",
@@ -528,7 +536,7 @@ const ChatDockPanelImpl = ({
         url: emoji.url,
       });
     }
-    for (const realm of available.data?.realms ?? []) {
+    for (const realm of emojiPack.startsWith("realm:") ? (available.data?.realms ?? []) : []) {
       if (emojiPack !== `realm:${realm.id}`) continue;
       for (const emoji of realm.emojis ?? []) {
         if (term && !emoji.name.toLowerCase().includes(term)) continue;
@@ -546,23 +554,27 @@ const ChatDockPanelImpl = ({
 
   const stickerCells = useMemo<PanelCell[]>(
     () =>
-      stickersForPack(pack)
-        .filter((sticker) => {
-          const haystack = `${sticker.label} ${pack}`.toLowerCase();
-          if (category) {
-            const tags = CATEGORY_TAGS[category];
-            if (!tags.some((tag) => haystack.includes(tag))) return false;
-          }
-          return !term || haystack.includes(term);
-        })
-        .map((sticker) => ({
-          kind: "sticker",
-          key: `s:${sticker.id}`,
-          marker: STICKER_MARKER(sticker.src),
-          name: sticker.label,
-          sticker,
-        })),
-    [pack, term],
+      // The sticker shelf is only built while its tab is open; computing it
+      // on the emoji tab was pure waste on every panel mount.
+      tab !== "stickers"
+        ? []
+        : stickersForPack(pack)
+            .filter((sticker) => {
+              const haystack = `${sticker.label} ${pack}`.toLowerCase();
+              if (category) {
+                const tags = CATEGORY_TAGS[category];
+                if (!tags.some((tag) => haystack.includes(tag))) return false;
+              }
+              return !term || haystack.includes(term);
+            })
+            .map((sticker) => ({
+              kind: "sticker",
+              key: `s:${sticker.id}`,
+              marker: STICKER_MARKER(sticker.src),
+              name: sticker.label,
+              sticker,
+            })),
+    [pack, tab, term],
   );
 
   const gifCells = useMemo<PanelCell[]>(
@@ -796,7 +808,8 @@ const ChatDockPanelImpl = ({
               if (next && next.id !== tab) onTabChange(next.id);
             }}
           >
-            {tab === "gifs" && (!allowed ? (
+            {tab === "gifs" &&
+              (!allowed ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
                   <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
                   <p className="text-[13px] font-semibold text-foreground">GIFs come with Purify</p>
@@ -844,7 +857,9 @@ const ChatDockPanelImpl = ({
             ) : tab === "emoji" ? (
               emojiPack === "recent" ? (
                 recentCells.length ? (
-                  gridFor(recentCells.filter((cell) => cell.kind === "emoji" || cell.kind === "realm"))
+                  gridFor(
+                    recentCells.filter((cell) => cell.kind === "emoji" || cell.kind === "realm"),
+                  )
                 ) : (
                   <PanelEmpty
                     icon={<Clock3 className="h-5 w-5" />}
@@ -854,7 +869,9 @@ const ChatDockPanelImpl = ({
                 )
               ) : emojiPack === "favorites" ? (
                 favoriteCells.length ? (
-                  gridFor(favoriteCells.filter((cell) => cell.kind === "emoji" || cell.kind === "realm"))
+                  gridFor(
+                    favoriteCells.filter((cell) => cell.kind === "emoji" || cell.kind === "realm"),
+                  )
                 ) : (
                   <PanelEmpty
                     icon={<Heart className="h-5 w-5" />}
@@ -887,7 +904,6 @@ function DockCell({
   }
   return <MediaButton cell={cell} onPick={onPick} onFavorite={onFavorite} />;
 }
-
 
 function PanelEmpty({ icon, title, hint }: { icon: ReactNode; title: string; hint: string }) {
   return (

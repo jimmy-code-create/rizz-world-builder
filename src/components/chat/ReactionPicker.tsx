@@ -23,6 +23,10 @@ export function ReactionPicker({
   className?: string;
 }) {
   const [showMore, setShowMore] = useState(false);
+  // The full RIZZ panel is an embed that mounts its own grid, search and
+  // data hooks. It used to ride along under the quick reactions on every
+  // open; now it only mounts when someone asks for more emoji.
+  const [showLibrary, setShowLibrary] = useState(false);
 
   return (
     <div className={cn("animate-in fade-in-0 slide-in-from-bottom-1 duration-150", className)}>
@@ -80,15 +84,25 @@ export function ReactionPicker({
         </div>
       )}
 
-      {/* The in-house pack, and the same picker posts, comments and Reels use:
-          one search field, one recents list, twelve cat faces that travel as
-          shortcodes so they render in every surface. */}
-      <div
-        className="mt-1.5 rounded-lg border border-divider bg-surface-2 p-2"
-        aria-label="RIZZ emoji"
-      >
-        <RizzEmojiPanel compact onPick={onPick} columns={6} />
-      </div>
+      {/* The in-house pack mounts on demand only (see above): opening the
+          reactions view stays a quick grid, nothing embedded. */}
+      {showLibrary ? (
+        <div
+          className="mt-1.5 rounded-lg border border-divider bg-surface-2 p-2"
+          aria-label="RIZZ emoji"
+        >
+          <RizzEmojiPanel compact onPick={onPick} columns={6} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={showLibrary}
+          onClick={() => setShowLibrary(true)}
+          className="mt-1.5 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-divider bg-surface-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-foreground/[0.06]"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" /> More emoji
+        </button>
+      )}
 
       <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground">
         Tap an emoji to react — up to {MAX_REACTIONS_PER_MESSAGE} reactions per message.
