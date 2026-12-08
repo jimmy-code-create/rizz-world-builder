@@ -83,6 +83,28 @@ export function StatusIcon({
 }
 
 /**
+ * Dot + word, the one shape presence takes everywhere it is shown: DM rows, the
+ * DM header, profiles and member lists. Colours come from the presence tokens,
+ * so light and dark both stay legible and nothing invents a new hex.
+ */
+export function PresenceWord({
+  status,
+  className = "",
+  size = 11,
+}: {
+  status: PublicPresence;
+  className?: string;
+  size?: number;
+}) {
+  return (
+    <span className={`inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-muted-foreground ${className}`}>
+      <StatusIcon status={status} size={size} />
+      <span className="truncate">{statusLabel(status)}</span>
+    </span>
+  );
+}
+
+/**
  * Small presence indicator. Rendered with Discord-standard custom vector icons.
  * `size` and `ring` exist for headers and avatar badges.
  */

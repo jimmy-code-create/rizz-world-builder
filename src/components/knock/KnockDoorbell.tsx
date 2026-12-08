@@ -39,8 +39,8 @@ export function KnockDoorbell() {
     try {
       await respond(response);
       if (response === "come_in") {
-        toast.success("Door's open — heading to your chat");
-        // Opening the door means walking in: land in the conversation.
+        toast.success("Request accepted — heading to your chat");
+        // Accepting a request means walking in: land in the conversation.
         void nav({ to: "/dm/$userId", params: { userId: knock.from_user } });
       } else if (response === "later") {
         toast.info(`${name} knows you'll be right there`);
@@ -49,7 +49,7 @@ export function KnockDoorbell() {
       }
     } catch (error) {
       hapticError();
-      toast.error(error instanceof Error ? error.message : "Couldn't answer that knock");
+      toast.error(error instanceof Error ? error.message : "Couldn't answer that request");
     }
   };
 
@@ -62,7 +62,7 @@ export function KnockDoorbell() {
           exit={{ opacity: 0, y: -14, scale: 0.98 }}
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
           role="alertdialog"
-          aria-label={`${name} is knocking`}
+          aria-label={`${name} sent a request`}
           className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+0.6rem)] z-[95] mx-auto flex max-w-md justify-center px-3"
         >
           <div className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-divider bg-surface/95 p-3 shadow-2xl backdrop-blur-xl">
@@ -87,11 +87,11 @@ export function KnockDoorbell() {
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">
-                  {name} is at your door
+                  {name} sent a request
                   <span className="ml-1" aria-hidden="true">👋</span>
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                  {knock.note || "Knock knock — are you around?"}
+                  {knock.note || "Wants to chat — are you around?"}
                 </p>
               </div>
 
@@ -111,7 +111,7 @@ export function KnockDoorbell() {
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <Button size="sm" className="h-8 gap-1.5 px-3 text-xs font-bold" onClick={() => void answer("come_in")}>
                 <DoorOpen className="h-3.5 w-3.5" />
-                Open the door
+                Accept request
               </Button>
               <Button
                 size="sm"
@@ -119,7 +119,7 @@ export function KnockDoorbell() {
                 className="h-8 px-3 text-xs text-muted-foreground"
                 onClick={() => void answer("later")}
               >
-                Give me a sec
+                Not now
               </Button>
               <Button
                 size="sm"

@@ -76,13 +76,13 @@ await check("quests drive promotion with existing flows only", async () => {
   for (const title of [
     "Claim your first bounty",
     "Post a bounty for the crew",
-    "Bring 3 friends to your group",
+    "Bring 3 friends into a group chat",
     "Share RIZZ outside the app",
     "Hype a win on the feed",
   ]) {
     assert.ok(drops.includes(title), `missing quest ${title}`);
   }
-  assert.ok(drops.includes('to: "/groups"') && drops.includes('to: "/feed"'));
+  assert.ok(drops.includes('to: "/dms"') && drops.includes('to: "/feed"'));
   assert.ok(drops.includes("nav?.share") && drops.includes("rizz.quests.shared"));
   assert.ok(!drops.includes("quest_completions") && !drops.includes("awardQuest"));
 });

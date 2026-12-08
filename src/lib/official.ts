@@ -13,7 +13,7 @@ export const OFFICIAL_HQ = {
   name: "RIZZ HQ",
   username: "rizz",
   tagline: "The house account",
-  blurb: "Broadcasts from the building. No replies, no calls, no knocks.",
+  blurb: "Broadcasts from the building. No replies, no calls, no requests.",
   /** What the account is allowed to send, in the order the footer shows it. */
   channels: ["Updates", "Drops", "Safety", "Post reviews"] as const,
   accent: "#c9ff3d",

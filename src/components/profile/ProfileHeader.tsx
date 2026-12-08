@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type {
+  CSSProperties,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   AvatarDecorationArt,
@@ -98,7 +102,6 @@ export function ProfileHeader({
   handleExtra,
   actions,
   overlayActions,
-  onBannerPointerDown,
   featuredBadge,
   avatarDecoration,
   profileEffect,
@@ -180,9 +183,9 @@ export function ProfileHeader({
       }
     >
       {/* 1. Banner photo. The box never changes height, even when empty — and
-             when the profile has neither a photo nor a gradient it paints the
-             branded fallback cover, so an unfinished profile never shows up as
-             a black void above the avatar. */}
+           when the profile has neither a photo nor a gradient it paints the
+           branded fallback cover, so an unfinished profile never shows up as
+           a black void above the avatar. */}
       <div
         className={cn(
           "relative w-full overflow-hidden rounded-3xl",
@@ -249,107 +252,77 @@ export function ProfileHeader({
             {overlayActions}
           </div>
         )}
-      </div>
 
-      {/* Profile effect: the scene is anchored to the banner box (3:1, exactly
-          like the cover) so the corner webs never drift off a narrow or wide
-          header. It paints over the banner but under the identity row, and the
-          silk below the fold spills out of the box without covering the name. */}
-      {profileEffect && !isPageProfileEffect(profileEffect) && (
+        {/* 3. Avatar + ring/glow sits on the banner. */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20"
+          className={cn("relative inline-flex shrink-0", hero && "profile-hero__avatar")}
           style={{
-            height: hero
-              ? "clamp(240px, 68vw, 280px)"
-              : compact ? "calc(100cqw / 4)" : "calc(100cqw / 3)",
+            width: "var(--avatar-size)",
+            height: "var(--avatar-size)",
+            // Flush left with the name row and the cards below; the small
+            // offset only keeps a decoration's overhang on screen.
+            marginLeft: hero
+              ? "calc(var(--avatar-size) * 0.04)"
+              : "calc(var(--avatar-size) * 0.08)",
           }}
         >
-          <ProfileEffectArt
-            slug={profileEffect}
-            animated={!user.reducedMotion}
-            once={effectOnce}
-            className="overflow-visible"
-          />
-        </div>
-      )}
-
-      <div className="relative z-30" style={{ paddingInline: "var(--header-gutter)" }}>
-        {/* Avatar overlaps the banner; the gutter keeps the small collar off the edge. */}
-        <div
-          className="flex items-end justify-between gap-3"
-          style={{ marginTop: "calc(var(--avatar-size) * -0.5)" }}
-        >
-          <div
-            className={cn("relative inline-flex shrink-0", hero && "profile-hero__avatar")}
-            style={{
-              width: "var(--avatar-size)",
-              height: "var(--avatar-size)",
-              // Flush left with the name row and the cards below; the small
-              // offset only keeps a decoration's overhang on screen.
-              marginLeft: hero
-                ? "calc(var(--avatar-size) * 0.04)"
-                : "calc(var(--avatar-size) * 0.08)",
-            }}
-          >
-            {avatarDecoration && (
-              <AvatarDecorationArt
-                slug={avatarDecoration}
-                animated={!user.reducedMotion}
-                // Vector rings sit on top of the photo edge. A cut-out frame is
-                // drawn behind it instead, so the avatar masks the frame's inner
-                // edge cleanly and never covers the face.
-                className={artKind(avatarDecoration) === "avatar-image" ? "z-0" : "z-[2]"}
+          {avatarDecoration && (
+            <AvatarDecorationArt
+              slug={avatarDecoration}
+              animated={!user.reducedMotion}
+              // Vector rings sit on top of the photo edge. A cut-out frame is
+              // drawn behind it instead, so the avatar masks the frame's inner
+              // edge cleanly and never covers the face.
+              className={artKind(avatarDecoration) === "avatar-image" ? "z-0" : "z-[2]"}
+            />
+          )}
+          {avatarGlow && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0 rounded-full"
+              style={{
+                boxShadow: `0 0 22px 2px color-mix(in srgb, ${avatarGlow} 45%, transparent), 0 0 64px 12px color-mix(in srgb, ${avatarGlow} 18%, transparent)`,
+              }}
+            />
+          )}
+          <Avatar className="relative z-[1] h-full w-full">
+            <AvatarImage src={avatarSrc} />
+            <AvatarFallback className="bg-surface-2 font-semibold text-foreground">
+              {initial}
+            </AvatarFallback>
+          </Avatar>
+          {avatarRing && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-30 rounded-full"
+              style={{ boxShadow: `0 0 0 2px ${avatarRing}` }}
+            />
+          )}
+          {hero && <span aria-hidden className="profile-hero__avatar-ring pointer-events-none absolute inset-0 z-30 rounded-full" />}
+          <AvatarStatusBadge emoji={customStatus?.emoji} />
+          {statusEnabled && (
+            <span
+              className="absolute z-40 grid place-items-center rounded-full"
+              style={{
+                width: "22%",
+                height: "22%",
+                right: "-1%",
+                bottom: "-1%",
+                background: "var(--header-bg)",
+                boxShadow: "0 0 0 3.5px var(--header-bg)",
+              }}
+              title={status}
+            >
+              <StatusDotButton
+                userId={user.id ?? ""}
+                username={username}
+                status={status}
+                isSelf={statusIsSelf}
+                size={22}
+                className="h-full w-full [&_svg]:h-full [&_svg]:w-full"
               />
-            )}
-            {avatarGlow && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-0 rounded-full"
-                style={{
-                  boxShadow: `0 0 22px 2px color-mix(in srgb, ${avatarGlow} 45%, transparent), 0 0 64px 12px color-mix(in srgb, ${avatarGlow} 18%, transparent)`,
-                }}
-              />
-            )}
-            <Avatar className="relative z-[1] h-full w-full">
-              <AvatarImage src={avatarSrc} />
-              <AvatarFallback className="bg-surface-2 font-semibold text-foreground">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
-            {avatarRing && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-30 rounded-full"
-                style={{ boxShadow: `0 0 0 2px ${avatarRing}` }}
-              />
-            )}
-            {hero && <span aria-hidden className="profile-hero__avatar-ring pointer-events-none absolute inset-0 z-30 rounded-full" />}
-            <AvatarStatusBadge emoji={customStatus?.emoji} />
-            {statusEnabled && (
-              <span
-                className="absolute z-40 grid place-items-center rounded-full"
-                style={{
-                  width: "22%",
-                  height: "22%",
-                  right: "-1%",
-                  bottom: "-1%",
-                  background: "var(--header-bg)",
-                  boxShadow: "0 0 0 3.5px var(--header-bg)",
-                }}
-                title={status}
-              >
-                <StatusDotButton
-                  userId={user.id ?? ""}
-                  username={username}
-                  status={status}
-                  isSelf={statusIsSelf}
-                  size={22}
-                  className="h-full w-full [&_svg]:h-full [&_svg]:w-full"
-                />
-              </span>
-            )}
-          </div>
+            </span>
+          )}
         </div>
 
         {/* 4. Name row: just clear of the avatar in the compact preview, and a

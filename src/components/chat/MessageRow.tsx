@@ -36,6 +36,12 @@ export type MessageRowProps = {
   mine?: boolean;
   /** A media/card-only message: the card owns its own charcoal frame. */
   card?: boolean;
+  /**
+   * The content is a picture, GIF, video or reel. It renders as the media
+   * itself on the plain background — no bubble fill, padding or radius — with
+   * the caption and time tucked underneath on the sender's side.
+   */
+  media?: boolean;
   /** An unsent message. Consecutive unsent rows are collapsed by the route. */
   unsent?: boolean;
   /** How many consecutive unsent messages the collapsed row represents. */
@@ -101,6 +107,7 @@ function MessageRowBase({
   variant = "flat",
   mine = false,
   card = false,
+  media = false,
   unsent = false,
   unsentCount = 1,
   receipt = null,
@@ -323,32 +330,43 @@ function MessageRowBase({
             </button>
           ) : null}
 
-          <div className={`dm-stack ${mine ? "dm-stack--mine" : ""}`}>
+          <div
+            className={`dm-stack ${mine ? "dm-stack--mine" : ""} ${
+              media ? "dm-stack--media" : ""
+            }`}
+          >
             {!mine && startsGroup && authorHandle ? (
               <span className="dm-row__handle">@{authorHandle}</span>
             ) : null}
 
             {quote && !unsent ? quote : null}
 
-            <div
-              className={`dm-bubble ${mine ? "dm-bubble--mine" : "dm-bubble--in"} ${
-                card ? "dm-bubble--card" : ""
-              } ${unsent ? "dm-bubble--unsent" : ""}`}
-              onClick={onBubbleClick}
-            >
-              {unsent ? (
-                <span className="dm-unsent">{unsentLabel}</span>
-              ) : (
-                <>
-                  {showTime ? (
-                    <span className="dm-bubble__time" role="status">
-                      {time}
-                    </span>
-                  ) : null}
-                  {children}
-                </>
-              )}
-            </div>
+            {media && !unsent ? (
+              <div className="dm-media" onClick={onBubbleClick}>
+                {children}
+                <span className="dm-media__time">{time}</span>
+              </div>
+            ) : (
+              <div
+                className={`dm-bubble ${mine ? "dm-bubble--mine" : "dm-bubble--in"} ${
+                  card ? "dm-bubble--card" : ""
+                } ${unsent ? "dm-bubble--unsent" : ""}`}
+                onClick={onBubbleClick}
+              >
+                {unsent ? (
+                  <span className="dm-unsent">{unsentLabel}</span>
+                ) : (
+                  <>
+                    {showTime ? (
+                      <span className="dm-bubble__time" role="status">
+                        {time}
+                      </span>
+                    ) : null}
+                    {children}
+                  </>
+                )}
+              </div>
+            )}
 
             {below ? <div className="dm-below">{below}</div> : null}
             {receipt && !unsent ? (

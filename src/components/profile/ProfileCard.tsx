@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CloseButton } from "@/components/ui/close-button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { StatusPill } from "@/components/presence/StatusDot";
+import { PresenceWord } from "@/components/presence/StatusDot";
+import { UserStatusPill } from "@/components/status/UserStatusPill";
+import { useUserStatus } from "@/lib/user-status";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { Badge } from "@/components/Badge";
 import { AnimatedBadge } from "@/components/profile/AnimatedBadge";
@@ -23,6 +25,7 @@ import { EmojiText } from "@/components/emoji/EmojiText";
 import { supabase } from "@/integrations/supabase/client";
 import { untypedRpc } from "@/lib/untyped-db";
 import { getBanner } from "@/lib/banner";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { useWornEffects } from "@/lib/effects";
 import { profileBadgeLineup } from "@/lib/badges";
@@ -417,6 +420,7 @@ export function ProfileCard({
   const presenceRow = usePresence(userId);
   const status = presenceRow ? publicStatusOf(presenceRow, !!isSelf) : "offline";
   const customStatus = presenceRow ? publicCustomStatus(presenceRow, !!isSelf) : null;
+  const userStatus = useUserStatus(userId);
 
   const toggleFollow = useMutation({
     mutationFn: async () => {
@@ -568,17 +572,10 @@ export function ProfileCard({
     updated_at: d.updatedAt,
   });
 
-  const hasStatus = customStatus && (customStatus.emoji || customStatus.text);
-  const statusPill = hasStatus ? (
-    <StatusPill
-      emoji={customStatus.emoji}
-      text={customStatus.text}
-      expiresAt={presenceRow?.custom_status_expires_at ?? null}
-      onActivate={isSelf ? onEditStatus : undefined}
-      className="mt-1.5"
-    />
+  const statusPill = userStatus ? (
+    <UserStatusPill status={userStatus} onActivate={isSelf ? onEditStatus : undefined} />
   ) : isSelf && onEditStatus ? (
-    <StatusPill emptyLabel="+ Set status" onActivate={onEditStatus} className="mt-1.5" />
+    <UserStatusPill status={null} emptyLabel="Set a status" onActivate={onEditStatus} />
   ) : null;
 
   // Plain bio segments get line breaks (pre-wrap) and live mentions.
@@ -613,288 +610,248 @@ export function ProfileCard({
         dragStart.current = null;
       }}
     >
-      <ProfileHeader
-        user={{
-          id: d.id,
-          username: d.username,
-          displayName: d.displayName,
-          avatarUrl: d.avatarUrl ?? avatarUrlHint,
-          bannerUrl: d.bannerUrl,
-          bannerMode: d.bannerMode,
-          bannerGradient: d.bannerGradient,
-          updatedAt: d.updatedAt,
-          accentColor: ringColor,
-          verified: d.verified,
-          reducedMotion: d.reducedMotion,
-        }}
-        status={status}
-        statusIsSelf={Boolean(isSelf)}
-        customStatus={customStatus}
-        statusLine={
-          statusPill || d.blockedByViewer ? (
-            <>
-              {statusPill}
-              {d.blockedByViewer && (
-                <span className="mt-1.5 inline-flex rounded-full border border-divider px-2.5 py-1 text-[11px] text-muted-foreground">
-                  You blocked this account
-                </span>
-              )}
-            </>
-          ) : undefined
-        }
-        handleExtra={
-          d.pronouns || realmRoleMeta ? (
-            <>
-              {d.pronouns && <span className="truncate text-sm text-muted-foreground">· {d.pronouns}</span>}
-              {realmRoleMeta && (
-                <span
-                  className="inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[11px] font-bold uppercase tracking-wider"
-                  style={{
-                    borderColor: `${realmRoleMeta.color}55`,
-                    background: `${realmRoleMeta.color}14`,
-                    color: realmRoleMeta.color,
-                  }}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: realmRoleMeta.color }} aria-hidden="true" />
-                  {realmRoleMeta.label}
-                </span>
-              )}
-            </>
-          ) : undefined
-        }
-        featuredBadge={
-          purify.active ? (
-            <AnimatedBadge badge={PURIFY_BADGE} size={24} />
-          ) : featuredBadgeMeta ? (
-            <Badge
-              slug={featuredBadgeMeta.slug}
-              size={24}
-              title={`Featured badge: ${canonicalFor(featuredBadgeMeta.slug)?.name ?? featuredBadgeMeta.name}`}
-            />
-          ) : undefined
-        }
-        avatarRing={ringColor}
-        avatarDecoration={worn.data?.avatar_decoration?.slug ?? null}
-        profileEffect={worn.data?.profile_effect?.slug ?? null}
-        effectOnce
-        overlayActions={
-          <>
-            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Profile options"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-overlay/40 text-foreground backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <MoreHorizontal className="h-5 w-5" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onSelect={copyLink} className="gap-2">
-                  <Link2 className="h-4 w-4" /> Copy profile link
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => { setMenuOpen(false); void setMuted.mutate(!d.mutedByViewer); }}
-                  className="gap-2"
-                >
-                  {d.mutedByViewer ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                  {d.mutedByViewer ? "Unmute" : "Mute"}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => { setMenuOpen(false); void setBlocked.mutate(!d.blockedByViewer); }}
-                  className="gap-2"
-                >
-                  <Ban className="h-4 w-4" /> {d.blockedByViewer ? "Unblock" : "Block"}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => {
-                    setMenuOpen(false);
-                    toast.info("Report sent", { description: "A moderator will take a look." });
-                  }}
-                  className="gap-2"
-                >
-                  <Flag className="h-4 w-4" /> Report
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <span className="sm:hidden">
-              <CloseButton aria-label="Close profile" onClick={close} className="bg-overlay/40 backdrop-blur-sm" />
-            </span>
-          </>
-        }
-        surface={cardBanner.profileBackground ? cardBanner.surface : "var(--surface-2)"}
-        gutter="16px"
-      />
+      {/* Banner, then a 96px avatar cut into its edge by a 3px ambient ring. */}
+      <div className="relative">
+        <div
+          className="h-24 w-full border-b border-divider bg-surface-2"
+          style={
+            cardBanner.imageUrl
+              ? {
+                  backgroundImage: `url("${cardBanner.imageUrl.replace(/"/g, '\\"')}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+          }
+        />
+        <div className="relative z-10 -mt-12 flex justify-center">
+          <div className="h-24 w-24 overflow-hidden rounded-full bg-surface-2 ring-[3px] ring-surface-2">
+            {d.avatarUrl || avatarUrlHint ? (
+              <img
+                src={(d.avatarUrl ?? avatarUrlHint) as string}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-[28px] font-extrabold text-muted-foreground">
+                {(d.displayName || d.username || "?").charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
 
-      <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5">
+        <div className="text-center">
+          <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+            {d.displayName || d.username || hintName}
+          </h2>
+          <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 text-[12px] text-muted-foreground">
+            <span>@{d.username}</span>
+            {d.pronouns ? <span>· {d.pronouns}</span> : null}
+            {d.verified ? <span className="font-bold text-primary">✓</span> : null}
+          </p>
+          {!isSelf ? (
+            <div className="mt-1.5 flex justify-center">
+              <PresenceWord status={status} size={8} className="text-[11.5px] text-muted-foreground" />
+            </div>
+          ) : null}
+
+          {statusPill ? <div className="mt-2.5 flex justify-center">{statusPill}</div> : null}
+
+          {d.blockedByViewer && !isSelf ? (
+            <span className="mt-2 inline-flex rounded-full border border-divider px-2.5 py-1 text-[11px] text-muted-foreground">
+              You blocked this account
+            </span>
+          ) : null}
+
+          {computedBadges.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {computedBadges.map((badge) => (
+                <Badge
+                  key={badge.slug}
+                  slug={badge.slug}
+                  size={20}
+                  title={`${canonicalFor(badge.slug)?.name ?? badge.name} badge`}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
         {d.blockedByViewer && !isSelf ? (
-          <div className="mt-3 rounded-xl bg-surface-2 p-4 text-center" style={{ borderRadius: 12 }}>
-            <p className="text-sm font-semibold text-foreground">@{d.username} is blocked</p>
-            <p className="mt-1 text-xs text-muted-foreground">Unblock to see their banner, photo and status.</p>
+          <div className="mt-4 rounded-2xl border border-divider p-4 text-center">
+            <p className="text-[13px] font-semibold text-foreground">@{d.username} is blocked</p>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">
+              Unblock to see their banner, photo and status.
+            </p>
             <Button
-              type="button" variant="outline" disabled={setBlocked.isPending}
-              onClick={() => setBlocked.mutate(false)} className="mt-3 h-11"
+              type="button"
+              variant="outline"
+              disabled={setBlocked.isPending}
+              onClick={() => setBlocked.mutate(false)}
+              className="mt-3 h-10 rounded-full border-divider"
             >
               Unblock
             </Button>
           </div>
         ) : (
           <>
-            {/* Inner panel: the bio, then the two dates people actually look for.
-                The realm role lives up by the handle so it is not repeated here. */}
-            <div className="mt-3 rounded-2xl border border-divider bg-foreground/[0.03] p-3.5">
-              {d.bio ? (
-                <>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">About me</p>
-                  <div className={`mt-1 whitespace-pre-wrap text-sm font-normal leading-relaxed text-foreground/90 ${bioExpanded ? "" : "line-clamp-3"}`}>
-                    <MarkdownText text={d.bio} renderPlainText={renderBioPlain} />
-                    {!bioExpanded && d.bio.length > 180 && (
-                      <button type="button" onClick={() => setBioExpanded(true)} className="mt-0.5 min-h-[44px] text-xs font-semibold text-primary hover:underline">
-                        more
-                      </button>
-                    )}
+            {d.mutualTotal > 0 || realmRoleMeta ? (
+              <div className="mt-4 overflow-hidden rounded-2xl border border-divider">
+                {d.mutualTotal > 0 ? (
+                  <div className="flex items-center gap-3 px-3.5 py-3">
+                    <span className="flex shrink-0 -space-x-2">
+                      {d.mutualPreview.map((m) => (
+                        <Avatar key={m.id} className="h-6 w-6 ring-2 ring-surface-2">
+                          <AvatarImage src={m.avatar_url ?? undefined} />
+                          <AvatarFallback className="bg-surface-3 text-[9px] font-bold text-foreground">
+                            {(m.display_name || m.username || "?").charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      ))}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[11.5px] text-muted-foreground">
+                      {d.mutualTotal} mutual friend{d.mutualTotal === 1 ? "" : "s"}
+                      {d.mutualPreview.length
+                        ? ` · ${d.mutualPreview.map((m) => m.username).filter(Boolean).join(", ")}`
+                        : ""}
+                    </span>
                   </div>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">{isSelf ? "Tell people who you are — edit your profile to add a bio." : "No bio yet."}</p>
-              )}
-              {(joinDate || realmJoinedAt) && (
-                <div className="mt-3.5 grid grid-cols-2 gap-3 border-t border-divider pt-3">
-                  {joinDate && (
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Member since</p>
-                      <p className="mt-1 flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
-                        <img src="/brand/rizz-cat-logo.svg" alt="" aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                        {joinDate}
-                      </p>
-                    </div>
-                  )}
-                  {realmJoinedAt && (
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">In this realm</p>
-                      <p className="mt-1 truncate text-sm font-medium text-foreground">Joined {realmJoinedAt}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Stats — the same Activity block the full profile and popup use. */}
-            <div className="mt-3.5 flex items-center justify-between">
-              <p className="text-[12px] font-bold uppercase tracking-wide text-foreground">Activity</p>
-              <span className="text-[10px] text-muted-foreground">Lifetime</span>
-            </div>
-            <div className="mt-1.5 grid grid-cols-4 gap-1 rounded-2xl border border-divider bg-foreground/[0.035] p-1 text-center">
-              <div className="rounded-xl py-2">
-                <p className="truncate font-display text-base font-bold tabular-nums text-primary">{formatCount(d.pawBalance)}</p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Paws</p>
+                ) : null}
+                {realmRoleMeta ? (
+                  <div
+                    className={cn(
+                      "flex items-center justify-between gap-3 px-3.5 py-2.5",
+                      d.mutualTotal > 0 && "border-t border-divider",
+                    )}
+                  >
+                    <span className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: realmRoleMeta.color }}
+                        aria-hidden="true"
+                      />
+                      {realmRoleMeta.label} in this realm
+                    </span>
+                    {realmJoinedAt ? (
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        since {realmJoinedAt}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
-              <div className="rounded-xl py-2">
-                <p className="truncate font-display text-base font-bold tabular-nums text-foreground">
-                  {d.rank != null ? `#${d.rank}` : "—"}
-                  {d.rank != null && d.rank <= 10 && (
-                    <Trophy aria-hidden="true" className="ml-0.5 inline h-3.5 w-3.5 -translate-y-px text-primary" />
-                  )}
-                </p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Rank</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setListMode("followers")}
-                aria-label={`See ${d.followers} followers`}
-                className="min-h-11 rounded-xl py-2 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-              >
-                <p className="truncate font-display text-base font-bold tabular-nums text-foreground">{formatCount(d.followers)}</p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Followers</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => setListMode("following")}
-                aria-label={`See ${d.following} following`}
-                className="min-h-11 rounded-xl py-2 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-              >
-                <p className="truncate font-display text-base font-bold tabular-nums text-foreground">{formatCount(d.following)}</p>
-                <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Following</p>
-              </button>
-            </div>
+            ) : null}
 
-            {/* Mutual followers */}
-            {d.mutualTotal > 0 && (
-              <div className="mt-2.5 flex min-h-[44px] items-center gap-2">
-                <span className="flex -space-x-2">
-                  {d.mutualPreview.map((m) => (
-                    <Avatar key={m.id} className="h-6 w-6 ring-2 ring-surface-2">
-                      <AvatarImage src={m.avatar_url ?? undefined} />
-                      <AvatarFallback className="bg-surface-2 text-[9px] font-bold text-foreground">
-                        {(m.display_name || m.username || "?").charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  ))}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  Followed by {d.mutualPreview.map((m) => m.username).filter(Boolean).join(", ")}
-                  {d.mutualTotal > d.mutualPreview.length && ` and ${d.mutualTotal - d.mutualPreview.length} more`}
-                </span>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="mt-3 flex gap-2">
+            {/* Two actions: Message, then the existing menu with Block/Report. */}
+            <div className="mt-4 flex items-center gap-2">
               {isSelf ? (
                 <Button
                   asChild
-                  variant="outline"
-                  className="h-11 flex-1 border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"
+                  className="h-11 min-w-0 flex-1 rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90"
                 >
                   <Link to="/settings/profile" onClick={() => close()}>
-                    <Pencil className="h-4 w-4" /> Edit profile
+                    <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" /> Edit profile
                   </Link>
                 </Button>
               ) : (
-                <>
-                  <Button
-                    type="button"
-                    onClick={() => { close(); void nav({ to: "/dm/$userId", params: { userId } }); }}
-                    className="h-11 flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
-                    <MessageCircle className="h-4 w-4" /> Message
-                  </Button>
-                  <Button
-                    type="button" variant="outline" disabled={toggleFollow.isPending}
-                    onClick={() => toggleFollow.mutate()} className="h-11 flex-1"
-                  >
-                    {d.viewerFollows ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                    {d.viewerFollows ? "Following" : "Follow"}
-                  </Button>
-                  {onCall && (
-                    <Button
-                      type="button" variant="outline" aria-label={`Call ${d.username}`}
-                      onClick={() => { close(); onCall(userId); }} className="h-11 w-11 shrink-0 px-0"
-                    >
-                      <Phone className="h-4 w-4" />
-                    </Button>
-                  )}
-                </>
-              )}
-              {onMention && !isSelf && (
                 <Button
-                  type="button" variant="outline" aria-label={`Mention ${d.username}`}
-                  onClick={() => { close(); onMention(d.username); }} className="h-11 gap-1.5"
+                  type="button"
+                  onClick={() => {
+                    close();
+                    void nav({ to: "/dm/$userId", params: { userId } });
+                  }}
+                  className="h-11 min-w-0 flex-1 rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90"
                 >
-                  <AtSign className="h-4 w-4" /> Mention
+                  <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" /> Message
                 </Button>
               )}
+
+              <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="Profile options"
+                    className="h-11 w-11 shrink-0 rounded-full border-divider bg-transparent hover:bg-surface-3"
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  {!isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => { setMenuOpen(false); void toggleFollow.mutate(); }}
+                      className="gap-2"
+                    >
+                      {d.viewerFollows ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                      {d.viewerFollows ? "Following" : "Follow"}
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuItem onSelect={copyLink} className="gap-2">
+                    <Link2 className="h-4 w-4" /> Copy profile link
+                  </DropdownMenuItem>
+                  {onMention && !isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => { setMenuOpen(false); close(); onMention(d.username); }}
+                      className="gap-2"
+                    >
+                      <AtSign className="h-4 w-4" /> Mention
+                    </DropdownMenuItem>
+                  ) : null}
+                  {onCall && !isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => { setMenuOpen(false); close(); onCall(userId); }}
+                      className="gap-2"
+                    >
+                      <Phone className="h-4 w-4" /> Call
+                    </DropdownMenuItem>
+                  ) : null}
+                  {!isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => { setMenuOpen(false); void setMuted.mutate(!d.mutedByViewer); }}
+                      className="gap-2"
+                    >
+                      {d.mutedByViewer ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                      {d.mutedByViewer ? "Unmute" : "Mute"}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {!isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => { setMenuOpen(false); void setBlocked.mutate(!d.blockedByViewer); }}
+                      className={d.blockedByViewer ? "gap-2 text-primary" : "gap-2 text-destructive"}
+                    >
+                      <Ban className="h-4 w-4" /> {d.blockedByViewer ? "Unblock" : "Block"}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {!isSelf ? (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setMenuOpen(false);
+                        toast.info("Report sent", { description: "A moderator will take a look." });
+                      }}
+                      className="gap-2"
+                    >
+                      <Flag className="h-4 w-4" /> Report
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-2 h-11 w-full justify-between border-divider bg-foreground/[0.03] text-foreground hover:bg-foreground/[0.07]"
+
+            <Link
+              to="/u/$username"
+              params={{ username: d.username }}
+              onClick={() => close()}
+              className="mt-2 flex min-h-10 w-full items-center justify-center gap-1 rounded-full text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Link to="/u/$username" params={{ username: d.username }} onClick={() => close()}>
-                View full profile
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </Link>
-            </Button>
+              View full profile
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </>
         )}
       </div>

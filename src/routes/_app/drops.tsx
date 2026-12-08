@@ -105,7 +105,7 @@ export const Route = createFileRoute("/_app/drops")({
 const SHARE_QUEST_KEY = "rizz.quests.shared";
 
 type QuestAction =
-  { kind: "link"; to: "/drops" | "/groups" | "/feed" } | { kind: "create" } | { kind: "share" };
+  { kind: "link"; to: "/drops" | "/dms" | "/feed" } | { kind: "create" } | { kind: "share" };
 
 type Quest = {
   id: string;
@@ -146,10 +146,10 @@ const QUESTS: Quest[] = [
   {
     id: "quest:invite",
     icon: Users,
-    title: "Bring 3 friends to your group",
-    desc: "Groups grow through invite links — be the connector.",
+    title: "Bring 3 friends into a group chat",
+    desc: "Start a group from Messages — invite links do the rest.",
     pays: "More people in your corner",
-    action: { kind: "link", to: "/groups" },
+    action: { kind: "link", to: "/dms" },
     done: () => false,
   },
   {

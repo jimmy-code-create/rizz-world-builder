@@ -42,7 +42,24 @@ await check("an open tab is measurable apart from a closed one", async () => {
   assert.match(migration, /FUNCTION public\.ping_presence\(\)[\s\S]*last_seen_at = v_at/);
   assert.ok(lib.includes("usePresenceHeartbeat"), "the client runs the heartbeat");
   assert.ok(shell.includes("usePresenceHeartbeat(!!user?.id)"), "and runs it app-wide");
-  assert.match(lib, /PRESENCE_PING_MS = 2 \* 60_000/);
+  assert.match(lib, /PRESENCE_PING_MS = 30_000/);
+});
+
+await check("a closed app reads offline within the TTL", async () => {
+  const presence = read("src/lib/presence.ts");
+  assert.ok(presence.includes("OFFLINE_AFTER_MS = 90_000"), "the heartbeat has a TTL");
+  assert.ok(presence.includes("export function livePresenceOf"), "stale rows read offline");
+  assert.ok(
+    presence.includes("now - seen > OFFLINE_AFTER_MS"),
+    "the saved status never outlives the heartbeat",
+  );
+  assert.ok(presence.includes("usePresenceClock"), "one shared clock rolls the TTL over");
+  // Hidden tabs and pagehide stop pinging so the row can drop off.
+  assert.ok(lib.includes("document.visibilityState === \"visible\""), "ping while visible only");
+  assert.ok(lib.includes('"pagehide"'), "pagehide stops the heartbeat");
+  assert.ok(lib.includes("stop();"), "hiding the tab clears the timer");
+  // DND is the user's own choice and survives a reload.
+  assert.ok(presence.includes("if (row?.manual) return;"), "a manual status is not overwritten");
 });
 
 await check("the verdict reads last_seen honestly", async () => {
@@ -50,12 +67,13 @@ await check("the verdict reads last_seen honestly", async () => {
     lib.includes("now - lastSeen <= LIVE_WINDOW_MS"),
     "a stale last_seen must not read as live",
   );
-  assert.ok(lib.includes('label: "App closed"'));
-  assert.ok(lib.includes('label: "Live now"'));
+  assert.ok(lib.includes('label: "Offline"'));
+  assert.ok(lib.includes('label: "Online"'));
+  assert.ok(lib.includes('label: "Idle"'));
   assert.ok(lib.includes("Last seen ${relativeLastSeen(row.last_seen_at, now)}"));
   assert.ok(
-    lib.includes('detail: "App open, nobody at the keyboard"'),
-    "idle with the tab open is 'around, away', not offline",
+    lib.includes('detail: "App open, away for a moment"'),
+    "idle with the tab open is 'idle', not offline",
   );
 });
 
@@ -77,13 +95,13 @@ await check("knocks live in the conversation, not in a toast", async () => {
   assert.ok(dmRoute.includes("knockTimeline.byMessage"), "knocks are placed before their message");
   assert.ok(dmRoute.includes("knockTimeline.trailing"), "a knock newer than every message still shows");
   assert.ok(dmRoute.includes("markKnocksSeen(userId)"), "reading the thread marks the door seen");
-  assert.ok(card.includes('"You knocked"') && card.includes("knocked 👋"));
+  assert.ok(card.includes('"You requested a chat"') && card.includes("sent a request 👋"));
 });
 
 await check("the doorbell can be answered like a person would", async () => {
   assert.match(migration, /CHECK \(response IS NULL OR response IN \('come_in', 'later', 'busy'\)\)/);
   assert.ok(migration.includes("FUNCTION public.respond_knock("));
-  for (const label of ["Open the door", "Give me a sec", "Busy"]) {
+  for (const label of ["Accept request", "Not now", "Busy"]) {
     assert.ok(card.includes(label), `the thread card offers "${label}"`);
     assert.ok(doorbell.includes(label), `the doorbell offers "${label}"`);
   }
@@ -99,7 +117,7 @@ await check("one knock per door, not a mash button", async () => {
 await check("the controls sit wherever a name does", async () => {
   assert.ok(dmRoute.includes("chat-header chat-header--dm"), "the DM header uses its own single-row layout");
   assert.ok(dmRoute.includes("<DmKnockStrip"), "the knock strip lives under the header");
-  assert.ok(strip.includes("<KnockButton"), "the strip's Knock opens the full knock sheet");
+  assert.ok(strip.includes("<KnockButton"), "the strip's Request opens the full request sheet");
   assert.ok(strip.includes("renderTrigger"), "the strip owns the sheet's trigger button");
   assert.ok(!dmRoute.includes("<KnockButton"), "the header no longer mounts a check-in pill");
   assert.ok(!dmRoute.includes("chat-header__call-group"), "the joined call and video pill is gone");
@@ -107,11 +125,13 @@ await check("the controls sit wherever a name does", async () => {
   assert.ok(dmRoute.includes('aria-label="Video call"'), "video is one uniform icon button");
   assert.ok(dmRoute.includes('aria-label="More options"'), "more closes the row");
   assert.ok(dmRoute.includes("<Video"), "a video-call icon is visible");
-  assert.ok(preview.includes("<KnockButton"), "the profile card has the knock");
+  assert.ok(preview.includes("<KnockButton"), "the profile card has the request button");
   assert.ok(profilePage.includes("<KnockButton"), "and so does the full profile");
   // One computed presence state drives the dot, the subline and the strip.
   assert.ok(dmRoute.includes("doorState"), "presence is derived once");
-  assert.match(dmRoute, /doorState === "dnd"[\s\S]{0,160}Do not disturb/, "dnd reads as a quiet note");
+  assert.match(dmRoute, /peerStatus === "dnd"/, "dnd is one of the live states");
+  assert.ok(dmRoute.includes("<PresenceWord"), "the header shows the status word, not just a dot");
+  assert.ok(dmRoute.includes("livePresenceOf"), "the header reads the heartbeat-aware status");
   assert.match(dmRoute, /peerTyping \?[\s\S]{0,160}chat-header__typing/, "typing wins the subline");
   assert.match(dmRoute, /relativeLastSeen/, "then relative last seen when privacy allows");
   assert.ok(controls.includes("mood.verdict"), "the sheet explains where the knock will land");

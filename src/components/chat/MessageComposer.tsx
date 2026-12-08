@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowUp, ImagePlus, Mic, Plus, Smile, Sticker, X } from "lucide-react";
+import { ArrowUp, ImagePlus, Mic, Plus, Smile, Sticker, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ComposerInput, type ComposerInputHandle } from "@/components/chat/ComposerInput";
 import type { EmojiTokenParts } from "@/lib/emoji-token";
@@ -65,6 +65,8 @@ export type PendingComposerFile = {
   id?: string;
   name: string;
   size: number;
+  /** Media kind, so a video without a generated poster still reads as video. */
+  kind?: "image" | "video" | "file";
   preview?: string | null;
   /** 0–100 while uploading; omitted or 100 when ready. */
   progress?: number;
@@ -198,6 +200,8 @@ export function ChatComposer({
   const closeHistoryRef = useRef(false);
   const photosRef = useRef<HTMLInputElement | null>(null);
   const cameraRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLInputElement | null>(null);
+  const videoCameraRef = useRef<HTMLInputElement | null>(null);
   const filesRef = useRef<HTMLInputElement | null>(null);
   const wasNearBottomRef = useRef(true);
 
@@ -480,7 +484,7 @@ export function ChatComposer({
       <input
         ref={photosRef}
         type="file"
-        accept="image/*,video/*"
+        accept="image/*,video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"
         multiple
         hidden
         onChange={handleFileInput}
@@ -493,6 +497,24 @@ export function ChatComposer({
         hidden
         onChange={handleFileInput}
       />
+      {/* Explicit video pickers: one for the gallery, one that opens the camera
+          already recording. Same upload path as a photo, no second helper. */}
+      <input
+        ref={videoRef}
+        type="file"
+        accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"
+        multiple
+        hidden
+        onChange={handleFileInput}
+      />
+      <input
+        ref={videoCameraRef}
+        type="file"
+        accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"
+        capture="environment"
+        hidden
+        onChange={handleFileInput}
+      />
       <input ref={filesRef} type="file" multiple hidden onChange={handleFileInput} />
 
       {isDm ? (
@@ -501,6 +523,8 @@ export function ChatComposer({
           onOpenChange={setAttachOpen}
           onCamera={() => cameraRef.current?.click()}
           onGallery={() => photosRef.current?.click()}
+          onVideo={() => videoRef.current?.click()}
+          onRecordVideo={() => videoCameraRef.current?.click()}
           onFile={() => filesRef.current?.click()}
           onVoice={() => onRecordStart?.()}
           onLocation={shareLocation}
@@ -518,7 +542,11 @@ export function ChatComposer({
                   <img src={file.preview} alt="" />
                 ) : (
                   <span className="chat-pending-file__icon">
-                    <ImagePlus className="h-4 w-4" />
+                    {file.kind === "video" ? (
+                      <Video className="h-4 w-4" />
+                    ) : (
+                      <ImagePlus className="h-4 w-4" />
+                    )}
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
@@ -812,6 +840,8 @@ export function ChatComposer({
             onPickRecentPhoto={onPickRecentPhoto}
             onPhotos={() => photosRef.current?.click()}
             onCamera={() => cameraRef.current?.click()}
+            onVideo={() => videoRef.current?.click()}
+            onRecordVideo={() => videoCameraRef.current?.click()}
             onFiles={() => filesRef.current?.click()}
             onSchedule={
               onSchedule

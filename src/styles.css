@@ -1910,7 +1910,7 @@
    width as the media so the two edges line up. */
 .chat-media-caption {
   display: block;
-  max-width: min(75%, 26rem);
+  max-width: min(76%, 26rem);
   padding: 6px 2px 0;
   font-size: 0.9375rem;
   line-height: 1.45;
@@ -2242,31 +2242,21 @@
 }
 
 /* ============ DATE SEPARATORS ============ */
+/* A day marker, not a divider: plain centred micro-type, no rules. */
 .chat-date-separator {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: var(--chat-gap-separator) 0 0.25rem;
+  justify-content: center;
+  margin: var(--chat-gap-separator) 0 0.5rem;
   padding-inline: var(--chat-side-padding);
 }
 .chat-date-separator__label {
-  flex: 0 0 auto;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
-  background: color-mix(in srgb, var(--surface-bubble) 80%, transparent);
-  padding: 0.15rem 0.6rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
   color: var(--muted-foreground);
-}
-.chat-date-separator__line {
-  height: 1px;
-  flex: 1 1 auto;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--foreground) 10%, transparent),
-    transparent
-  );
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  opacity: 0.9;
 }
 .realm-message__body a,
 .realm-message__body .mention-highlight {
@@ -2279,7 +2269,7 @@
   position: relative;
   display: flex;
   width: fit-content;
-  max-width: min(75%, 26rem);
+  max-width: min(76%, 26rem);
   border-radius: 1rem;
   overflow: hidden;
   background: transparent;
@@ -2289,10 +2279,59 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 60dvh;
+  max-height: min(48dvh, 24rem);
   border-radius: 1rem;
   object-fit: contain;
   background: transparent;
+}
+/* A video is the same kind of message as a photo: one frame, its own radius,
+   the play badge the only chrome. Playback happens full-screen so a scrolled
+   transcript never runs a dozen decoders. */
+.chat-video-frame {
+  position: relative;
+  display: flex;
+  width: min(76%, 26rem);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--media-bg);
+}
+.chat-video-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--media-bg);
+  cursor: pointer;
+}
+.chat-video-poster__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(48dvh, 24rem);
+  object-fit: cover;
+  background: var(--media-bg);
+}
+.chat-video-poster__badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--media-bg) 62%, transparent);
+  color: var(--media-text);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.chat-video-frame .chat-media-failed {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
 }
 .chat-media-failed {
   display: flex;

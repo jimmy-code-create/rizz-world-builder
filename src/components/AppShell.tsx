@@ -16,7 +16,6 @@ import {
   MessageCircle,
   Radio,
   Bookmark,
-  Users,
   Search,
   Palette,
   Film,
@@ -52,7 +51,8 @@ import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
 import { OPEN_LIVE_STUDIO_EVENT } from "@/components/live/LiveNowChip";
 import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
-import { PresenceSheet } from "@/components/presence/PresenceSheet";
+import { StatusComposer } from "@/components/status/StatusComposer";
+import { onOpenStatusComposer } from "@/lib/status-composer";
 import { PurifyPaywallSheet } from "@/components/purify/PurifyPaywallSheet";
 import { ReactionBurstLayer } from "@/components/chat/ReactionBurst";
 import { ExternalLinkGuard } from "@/components/chat/LinkPreviews";
@@ -100,7 +100,6 @@ const sideTabs = [
   { to: "/feed", label: "feed", icon: Home },
   { to: "/reels", label: "reels", icon: Film },
   { to: "/explore", label: "explore", icon: Compass },
-  { to: "/groups", label: "groups", icon: Users },
   { to: "/realms", label: "realms", icon: Hash },
   { to: "/drops", label: "bounties", icon: Coins },
   { to: "/dms", label: "messages", icon: MessageCircle },
@@ -123,7 +122,6 @@ const destinations = {
   "/feed": { labelKey: "feed", icon: Home },
   "/reels": { labelKey: "reels", icon: Film },
   "/explore": { labelKey: "explore", icon: Compass },
-  "/groups": { labelKey: "groups", icon: Users },
   "/realms": { labelKey: "realms", icon: Hash },
   "/chat-stories": { labelKey: "chat_stories", icon: MessageSquareText },
   "/dms": { labelKey: "messages", icon: MessageCircle },
@@ -156,7 +154,6 @@ const moreGroups: Array<{
     titleKey: "communities",
     items: [
       { kind: "dest", key: "/explore" },
-      { kind: "dest", key: "/groups" },
       { kind: "dest", key: "/realms" },
       { kind: "dest", key: "/chat-stories" },
     ],
@@ -366,6 +363,10 @@ export function AppShell() {
   useEffect(() => {
     installGlobalTapHaptics();
   }, []);
+
+  // Any surface can ask for the one status composer (profile pill, DM list
+  // "you" row, member cards) without owning a second copy of it.
+  useEffect(() => onOpenStatusComposer(() => setStatusOpen(true)), []);
 
   // Preserve and restore main scroll position across tabs and reloads
   useEffect(() => {
@@ -660,7 +661,12 @@ export function AppShell() {
             </Link>
           </nav>
 
-          <AccountMenu profile={profile} initial={initial} signOut={signOut} />
+          <AccountMenu
+            profile={profile}
+            initial={initial}
+            signOut={signOut}
+            onStatus={() => setStatusOpen(true)}
+          />
         </aside>
       )}
 
@@ -932,16 +938,6 @@ export function AppShell() {
                 <span className="flex-1">Realms</span>
               </Link>
               <Link
-                to="/groups"
-                onClick={() => setMoreOpen(false)}
-                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  path.startsWith("/g/") ? "text-primary" : "text-foreground"
-                }`}
-              >
-                <Users className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
-                <span className="flex-1">Groups</span>
-              </Link>
-              <Link
                 to="/explore"
                 onClick={() => setMoreOpen(false)}
                 className={`flex min-h-[44px] items-center gap-3 rounded-xl px-1 py-2.5 text-[15px] font-semibold transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
@@ -1144,7 +1140,7 @@ export function AppShell() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <PresenceSheet open={statusOpen} onOpenChange={setStatusOpen} />
+      <StatusComposer open={statusOpen} onOpenChange={setStatusOpen} />
 
       {/* Every Purify gate asks for this one sheet (see `openPurifyPaywall`). */}
       <PurifyPaywallSheet />

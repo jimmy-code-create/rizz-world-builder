@@ -45,7 +45,7 @@ function JoinPage() {
       try { window.sessionStorage.removeItem(PENDING_INVITE_KEY); } catch { /* optional */ }
       toast.success(`Joined ${group?.name ?? "group"}`);
       if (group?.id) nav({ to: "/g/$id", params: { id: group.id } });
-      else nav({ to: "/groups" });
+      else nav({ to: "/dms" });
     },
     onError: (error: Error) => {
       const text = error.message.toLowerCase();

@@ -117,7 +117,7 @@ import { DateSeparator, dayKey } from "@/components/chat/DateSeparator";
 import { reactionHaptic } from "@/components/chat/ReactionBurst";
 import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
-import { AvatarWithStatus, CustomStatusLine } from "@/components/presence/StatusDot";
+import { AvatarWithStatus, CustomStatusLine, PresenceWord } from "@/components/presence/StatusDot";
 import { publicCustomStatus, statusLabel, usePresenceMap } from "@/lib/presence";
 import { deniedChannelsOf, useChannelPermissions, useMyRealmRole } from "@/lib/realm-permissions";
 import { canModerateRealm } from "@/lib/realm-roles";
@@ -1632,7 +1632,10 @@ function RealmPage() {
                         className="text-[11px] text-primary/90"
                       />
                     ) : (
-                      <p className="text-[11px] text-muted-foreground">{m.role}</p>
+                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        {m.role}
+                        <PresenceWord status={presence.statusOf(m.user_id)} size={9} />
+                      </p>
                     )}
                   </div>
                   {canModerate && m.user_id !== user?.id && m.role !== "owner" && (
@@ -2264,7 +2267,15 @@ function RealmPage() {
 
               return (
                 <Fragment key={m.id}>
-                  {newDay && <DateSeparator date={m.created_at} />}
+                  {newDay && (
+                    <DateSeparator
+                      date={m.created_at}
+                      time={new Date(m.created_at).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    />
+                  )}
                   {/* Realm chat is Discord-style flat rows, with full-row long-press and mention highlight */}
                   {/* One swipe gesture shared with DMs and groups. */}
                   <SwipeableMessage

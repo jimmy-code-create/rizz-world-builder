@@ -536,7 +536,7 @@ export function ProfilePreviewDialog({
                     displayName={p.display_name}
                     mood={knockMood}
                     variant="button"
-                    label="Knock"
+                    label="Request"
                     className="h-11 shrink-0 gap-1.5 border-divider px-3 text-[13px] font-bold text-foreground hover:bg-foreground/[0.06]"
                   />
                 )}

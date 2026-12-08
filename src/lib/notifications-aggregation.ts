@@ -128,6 +128,10 @@ function notificationPhrase(type: string, body: string | null, count: number): s
       return "invited you to a voice room";
     case "call":
       return "called you";
+    case "knock":
+      // The row is still written by the older SQL function, so the copy the
+      // user sees is translated here; the backend keeps its own column names.
+      return count > 1 ? `sent you ${count} chat requests` : "sent you a chat request";
     case "badge":
     case "badge_unlock":
       return "unlocked a badge";
@@ -208,6 +212,11 @@ export function aggregateNotifications(
         return total + weight;
       }, 0);
       const label = typeLabel ?? notificationPhrase(newest.type, newest.body, count);
+      // Older notification rows carry the old door copy in their body.
+      const body =
+        newest.type === "knock" && newest.body
+          ? newest.body.replace(/knock knock/gi, "Chat request")
+          : newest.body;
       cards.push({
         id: newest.id,
         eventIds: sub.map((event) => event.id),
@@ -222,7 +231,7 @@ export function aggregateNotifications(
         target_url: newest.target_url ?? null,
         actorList: actorListText(actors),
         summary: actors.length ? `${actorListText(actors)} ${label}` : label,
-        body: newest.body,
+        body,
         unread: sub.some((event) => event.read !== true),
         is_test: sub.some((event) => event.is_test === true),
       });

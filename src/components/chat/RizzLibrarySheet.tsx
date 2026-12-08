@@ -7,7 +7,18 @@
  * preview, and the camera/upload tiles above the grid.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Check, Download, FileUp, Loader2, Sparkles, Upload, X } from "lucide-react";
+import {
+  Camera,
+  Check,
+  Download,
+  FileUp,
+  Image as ImageIcon,
+  Loader2,
+  Sparkles,
+  Upload,
+  Video,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import {
@@ -37,6 +48,10 @@ export type RizzLibrarySheetProps = {
   onPickPhoto: (url: string) => void;
   onPhotos: () => void;
   onCamera: () => void;
+  /** Gallery picker for a video (explicitly video-only). */
+  onVideo?: () => void;
+  /** Opens the camera in video mode. */
+  onRecordVideo?: () => void;
   onFiles: () => void;
   onPoll?: () => void;
   onSchedule?: () => void;
@@ -50,6 +65,8 @@ export function RizzLibrarySheet({
   onPickPhoto,
   onPhotos,
   onCamera,
+  onVideo,
+  onRecordVideo,
   onFiles,
   onPoll,
   onSchedule,
@@ -60,6 +77,7 @@ export function RizzLibrarySheet({
   const [selected, setSelected] = useState<string[]>([]);
   const [preview, setPreview] = useState<LibraryItem | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [videoStep, setVideoStep] = useState(false);
   const [dragOffset, setDragOffset] = useState<number | null>(null);
   // Named `offset` because it is the drag distance, in pixels, from the tab.
   const dragStart = useRef<number | null>(null);
@@ -231,7 +249,12 @@ export function RizzLibrarySheet({
         ))}
       </div>
 
-      <div className="mx-2.5 mb-2 grid shrink-0 grid-cols-3 gap-2">
+      <div
+        className={cn(
+          "mx-2.5 mb-2 grid shrink-0 gap-2",
+          onVideo ? "grid-cols-2" : "grid-cols-3",
+        )}
+      >
         <button
           type="button"
           className="rizz-action-tile"
@@ -242,6 +265,19 @@ export function RizzLibrarySheet({
           <Camera className="h-5 w-5" aria-hidden="true" />
           <span>Camera</span>
         </button>
+        {onVideo ? (
+          <button
+            type="button"
+            className="rizz-action-tile"
+            aria-label="Send a video"
+            aria-expanded={videoStep}
+            onClick={() => setVideoStep((value) => !value)}
+            disabled={disabled}
+          >
+            <Video className="h-5 w-5" aria-hidden="true" />
+            <span>Video</span>
+          </button>
+        ) : null}
         <button
           type="button"
           className="rizz-action-tile"
@@ -263,6 +299,31 @@ export function RizzLibrarySheet({
           <span>Files</span>
         </button>
       </div>
+
+      {onVideo && videoStep ? (
+        <div className="mx-2.5 mb-2 grid shrink-0 grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="rizz-action-tile"
+            onClick={onRecordVideo}
+            disabled={disabled}
+            aria-label="Record a video"
+          >
+            <Video className="h-5 w-5" aria-hidden="true" />
+            <span>Record video</span>
+          </button>
+          <button
+            type="button"
+            className="rizz-action-tile"
+            onClick={onVideo}
+            disabled={disabled}
+            aria-label="Choose a video from your gallery"
+          >
+            <ImageIcon className="h-5 w-5" aria-hidden="true" />
+            <span>Choose video</span>
+          </button>
+        </div>
+      ) : null}
 
       <div
         className="rizz-library__grid min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2"
@@ -354,7 +415,7 @@ export function RizzLibrarySheet({
       <input
         ref={fileInput}
         type="file"
-        accept="image/*,video/*"
+        accept="image/*,video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp"
         multiple
         hidden
         onChange={(event) => {

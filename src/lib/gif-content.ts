@@ -29,6 +29,15 @@ export function isMediaPlaceholderText(text: string | null | undefined) {
   return value === "📷 image" || value === "📸 image" || value === "🖼 image";
 }
 
+/**
+ * True when a message body carries a GIF or sticker anywhere, caption or not.
+ * The DM transcript draws those messages as media, so the picture is never
+ * padded inside a coloured bubble just because it has a line of text under it.
+ */
+export function hasMediaMarker(text: string | null | undefined) {
+  return renderGifSegments(text ?? "").some((segment) => segment.isGif || segment.isSticker);
+}
+
 export function renderGifSegments(text: string) {
   const segments: {
     isGif: boolean;

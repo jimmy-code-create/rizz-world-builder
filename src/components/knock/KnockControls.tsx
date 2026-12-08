@@ -55,7 +55,7 @@ export function KnockMoodLine({
   );
 }
 
-const PRESET_KNOCKS = ["Knock knock 🚪", "You up? 👀", "Free to talk?", "5 mins?"];
+const PRESET_REQUESTS = ["Hey, you around? 👋", "You up? 👀", "Free to talk?", "5 mins?"];
 
 export function KnockButton({
   to,
@@ -154,7 +154,7 @@ export function KnockButton({
       setOpen(false);
     } catch (error) {
       hapticError();
-      toast.error(error instanceof Error ? error.message : "Couldn't knock");
+      toast.error(error instanceof Error ? error.message : "Couldn't send the request");
     } finally {
       setSending(false);
     }
@@ -170,13 +170,13 @@ export function KnockButton({
           haptic("light");
           setOpen(true);
         }}
-        title={`Knock on ${name}'s door`}
+        title={`Request to chat with ${name}`}
         className={cn(
           "inline-flex max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-2 py-0.5 text-[11px] transition-colors hover:border-divider hover:bg-foreground/[0.08]",
           className,
         )}
       >
-        <KnockMoodLine mood={mood} action={justKnocked ? "Knocked · waiting" : undefined} />
+        <KnockMoodLine mood={mood} action={justKnocked ? "Requested · waiting" : undefined} />
       </button>
     ) : (
       <Button
@@ -189,7 +189,7 @@ export function KnockButton({
         className={cn("gap-1.5", className)}
       >
         <KnockDoor className="h-4 w-4" state={justKnocked ? "sent" : "idle"} />
-        {justKnocked ? "Knocked" : (label ?? mood.action)}
+        {justKnocked ? "Requested" : (label ?? mood.action)}
       </Button>
     );
 
@@ -204,8 +204,8 @@ export function KnockButton({
       <ResponsiveOverlay
         open={open}
         onOpenChange={setOpen}
-        title={`Knock on ${name}'s door`}
-        description={mood.detail}
+        title="Request to chat"
+        description={`${name} · ${mood.detail}`}
       >
         <div className="space-y-4">
           <div className="relative overflow-hidden rounded-3xl border border-divider bg-surface-2 px-4 pb-4 pt-5 text-center">
@@ -249,7 +249,7 @@ export function KnockButton({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {PRESET_KNOCKS.map((preset) => (
+            {PRESET_REQUESTS.map((preset) => (
               <button
                 key={preset}
                 type="button"
@@ -273,7 +273,7 @@ export function KnockButton({
             value={note}
             maxLength={120}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="Say something through the door (optional)"
+            placeholder="Add a note (optional)"
             className="glass border-divider"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -285,8 +285,8 @@ export function KnockButton({
 
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             {mood.verdict === "offline"
-              ? `${name} has the app closed. The knock waits in your chat, so it will be there when they open Rizz.`
-              : `${name} will hear a knock and can open the door in one tap.`}
+              ? `${name} has the app closed. The request waits in your chat, so it will be there when they open Rizz.`
+              : `${name} will see the request and can accept it in one tap.`}
           </p>
 
           <Button
@@ -296,9 +296,9 @@ export function KnockButton({
           >
             <KnockGlyph className="h-5 w-5" state={sending ? "knocking" : justKnocked ? "sent" : "idle"} />
             {sending
-              ? "Knocking…"
+              ? "Sending…"
               : justKnocked
-                ? `Already knocked · ${countdown}`
+                ? `Already requested · ${countdown}`
                 : mood.action}
           </Button>
         </div>
