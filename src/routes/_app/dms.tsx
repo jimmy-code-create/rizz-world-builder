@@ -192,19 +192,29 @@ function useRequestMeta(user: typeof userType | null, requestIds: string[]): Pro
         {} as Record<string, Person>,
       );
 
-      let mutual: Record<string, number> = {};
-      try {
-        return supabase
-          .from("follows")
-          .select("following_id")
-          .eq("follower_id", user.id)
-          .then((mineRes) => {
-            const myFollowing = new Set((mineRes.data ?? []).map((row: any) => row.following_id));
-            return supabase
-              .from("follows")
-              .select("follower_id,following_id")
-              .in("following_id", requestIds);
-          });
+      return supabase
+        .from("follows")
+        .select("following_id")
+        .eq("follower_id", user.id)
+        .then((mineRes) => {
+          const myFollowing = new Set((mineRes.data ?? []).map((row: any) => row.following_id));
+          return supabase
+            .from("follows")
+            .select("follower_id,following_id")
+            .in("following_id", requestIds)
+            .then((theirsRes) => {
+              const counts = new Map<string, Set<string>>();
+              for (const row of theirsRes.data ?? []) {
+                if (row.follower_id === user!.id || !myFollowing.has(row.follower_id)) continue;
+                const set = counts.get(row.following_id) ?? new Set<string>();
+                set.add(row.follower_id);
+                counts.set(row.following_id, set);
+              }
+              const mutual = Object.fromEntries([...counts].map(([id, set]) => [id, set.size]));
+              return { profiles, mutual };
+            });
+        })
+        .catch(() => ({ profiles, mutual: {} }));
         })
           .then((theirsRes) => {
             const counts = new Map<string, Set<string>>();

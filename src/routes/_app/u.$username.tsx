@@ -16,6 +16,7 @@ import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import { getBanner } from "@/lib/banner";
 import { fetchMyBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { openStatusComposer } from "@/lib/status-composer";
 import { useUserStatus } from "@/lib/user-status";
 import { UserStatusPill } from "@/components/status/UserStatusPill";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_app/u/$username")({
 });
 
 type ProfileTab = "posts" | "reels" | "saved";
-type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption";
+type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption">;
 
 function ProfilePage() {
   const { username } = Route.useParams();
@@ -483,7 +484,7 @@ function ProfilePage() {
 
           <div className="relative z-20 mt-4">
             <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-divider bg-transparent p-0">
-              {[...new Set([...Array(3)].map((_, i) => ({ value: `tab${i}`, label: ["Main", "Activity", "Paws"][i] }))]}.map((tab) => (
+              {[...new Set([...Array(3)].map((_, i) => ({ value: `tab${i}`, label: ["Main", "Activity", "Paws"][i] })))}.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
@@ -523,7 +524,7 @@ function ProfilePage() {
             <BadgeLine badges={nameBadges} wornSlug={wornSlug} />
           </div>
         ) : null}
-      </div>
+      </Tabs>
 
       {/* ── Stats: hairline cells, no box. ──────────────────────────────── */}
       <div className="mt-4 grid grid-cols-3 divide-x divide-divider border-y border-divider">
