@@ -15,7 +15,6 @@ import {
   Loader2,
   ChevronDown,
   FolderPlus,
-  GripVertical,
   SquarePen,
   ArrowUpRight,
   Folder,
@@ -32,8 +31,8 @@ import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { PresenceWord, StatusIcon } from "@/components/presence/StatusDot";
-import { usePresenceMap } from "@/lib/presence";
+import { StatusIcon } from "@/components/presence/StatusDot";
+import { statusColor, statusShortLabel, usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
@@ -703,7 +702,6 @@ function DMsPage() {
                     aria-pressed={active}
                     className="flex min-h-8 items-center gap-1.5 pl-2.5 pr-1 text-[12px] font-semibold"
                   >
-                    <GripVertical className="h-3 w-3 cursor-grab opacity-40" aria-hidden="true" />
                     <span className="max-w-28 truncate">{folder.name}</span>
                     {unread > 0 && (
                       <span
@@ -856,6 +854,7 @@ function DMsPage() {
           <div>
             {(tab === "unread" ? unreadThreads : visibleThreads).map(({ other, last, unread }) => {
               const isSelected = selectedSet.has(other.id);
+              const status = presence.statusOf(other.id);
               const preview = previewText(
                 officialPreviewText((last as { card?: unknown }).card) ?? last.body,
               );
@@ -912,12 +911,17 @@ function DMsPage() {
                           {(other.username ?? "?").charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <span
-                        className="absolute -bottom-px -right-px grid h-[17px] w-[17px] place-items-center rounded-full bg-background"
-                        aria-hidden="true"
-                      >
-                        <StatusIcon status={presence.statusOf(other.id)} size={12} />
-                      </span>
+                      {/* Presence only earns a mark when it is present. An offline
+                          contact is the default state, and stamping a hollow ring
+                          on every avatar turned the list into noise. */}
+                      {status !== "offline" && (
+                        <span
+                          className="absolute -bottom-px -right-px grid h-[17px] w-[17px] place-items-center rounded-full bg-background"
+                          aria-hidden="true"
+                        >
+                          <StatusIcon status={status} size={12} />
+                        </span>
+                      )}
                       {isSelected && (
                         <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
                           <Check className="h-3 w-3" strokeWidth={3} />
@@ -948,19 +952,19 @@ function DMsPage() {
                           {fmtTime(last.created_at)}
                         </span>
                       </div>
-                      <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[14px] leading-5 text-muted-foreground">
-                        <PresenceWord
-                          status={presence.statusOf(other.id)}
-                          size={9}
-                          className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em]"
-                        />
-                        <span className="shrink-0 text-muted-foreground/60" aria-hidden="true">
-                          ·
-                        </span>
+                      <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[14px] leading-5 text-muted-foreground">
                         {PreviewIcon && (
                           <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span className="truncate">{preview || "Message"}</span>
+                        {status !== "offline" && (
+                          <span
+                            className="ml-auto shrink-0 text-[10px] font-semibold uppercase leading-4 tracking-[0.08em]"
+                            style={{ color: statusColor(status) }}
+                          >
+                            {statusShortLabel(status)}
+                          </span>
+                        )}
                       </p>
                     </div>
                   </Button>
