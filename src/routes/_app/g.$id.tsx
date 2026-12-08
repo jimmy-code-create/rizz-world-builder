@@ -20,7 +20,7 @@ import { fetchGroup, fetchMembers, fetchGroupMessages, fetchOlderGroupMessages, 
 import { MessageActionMenu } from "@/components/chat/MessageActionMenu";
 import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
-import { AvatarWithStatus } from "@/components/presence/StatusDot";
+import { AvatarWithStatus, PresenceWord } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { ReactionChips, burstOverMessage } from "@/components/chat/ReactionChips";
 import { reactionHaptic } from "@/components/chat/ReactionBurst";
@@ -484,7 +484,7 @@ function GroupRoom() {
 
   const leave = async () => {
     if (!user) return;
-    try { await leaveGroup(id, user.id); toast("Left group"); nav({ to: "/groups" }); }
+    try { await leaveGroup(id, user.id); toast("Left group"); nav({ to: "/dms" }); }
     catch (e: any) { toast.error(e.message); }
   };
 
@@ -598,7 +598,7 @@ function GroupRoom() {
     <div className="text-center py-20 glass rounded-3xl border border-divider">
       <h2 className="font-display text-xl font-bold">Group not found</h2>
       <p className="text-sm text-muted-foreground mt-1">You may need an invite link to join.</p>
-      <Link to="/groups" className="inline-block mt-4 text-sm text-primary">← Back to groups</Link>
+      <Link to="/dms" className="inline-block mt-4 text-sm text-primary">← Back to messages</Link>
     </div>
   );
 
@@ -606,13 +606,13 @@ function GroupRoom() {
   const isOwner = user?.id === g.owner_id;
 
   return (
-    <ChatSlideScreen onExit={() => nav({ to: "/groups" })} label="Group chat">
+    <ChatSlideScreen onExit={() => nav({ to: "/dms" })} label="Group chat">
     <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
       <div
         className="chat-bar relative z-20 flex shrink-0 items-center gap-3 border-b border-divider px-4 pb-3"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
       >
-        <ChatSlideBackButton label="Back to groups" className="-ml-1 p-1 text-muted-foreground">
+        <ChatSlideBackButton label="Back to messages" className="-ml-1 p-1 text-muted-foreground">
           <ArrowLeft className="h-5 w-5" />
         </ChatSlideBackButton>
         <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-display font-bold shadow-md shrink-0">
@@ -646,6 +646,7 @@ function GroupRoom() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{m.user?.display_name || m.user?.username}</p>
                     <p className="text-xs text-muted-foreground truncate">@{m.user?.username} · {m.role}</p>
+                    <PresenceWord status={presence.statusOf(m.user_id)} size={9} />
                   </div>
                 </Link>
               ))}
@@ -909,7 +910,14 @@ function GroupRoom() {
                     pulse={reactions.lastPulse}
                     onToggle={(emoji) => reactions.toggle(m.id, emoji)}
                   />
-                  <SharedPostCards text={deletedAt ? null : m.body} />
+                  <SharedPostCards
+                    text={deletedAt ? null : m.body}
+                    receipt={
+                      deletedAt || String(m.id).startsWith("pending-")
+                        ? null
+                        : { messageId: String(m.id), scope: "group", mine: Boolean(mine) }
+                    }
+                  />
                   <MessageLinkPreviews
                     // Internal permalinks are cards now; previews stay for the
                     // outside web, so the same URL never renders twice.

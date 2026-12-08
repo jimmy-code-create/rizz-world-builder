@@ -32,7 +32,7 @@ import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { StatusIcon } from "@/components/presence/StatusDot";
+import { PresenceWord, StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
@@ -241,7 +241,7 @@ function DMsPage() {
 
   // One presence request for every conversation, kept fresh by realtime.
   const presence = usePresenceMap((threads.data ?? []).map((thread) => thread.other.id));
-  // Discord's request folder, RIZZ-labelled: a knock waits in its own shelf
+  // Discord's request folder, RIZZ-labelled: a request waits in its own shelf
   // and never opens a chat on its own.
   const doorbell = useDoorbell();
   const folders = useDmFolders(user?.id);
@@ -335,7 +335,13 @@ function DMsPage() {
   }, [threads.data, q]);
 
   const filteredGroups = useMemo(() => {
-    const list = groups.data ?? [];
+    // One row per group, even if the membership join ever returns it twice.
+    const seen = new Set<string>();
+    const list = (groups.data ?? []).filter((g) => {
+      if (seen.has(g.id)) return false;
+      seen.add(g.id);
+      return true;
+    });
     if (!q.trim()) return list;
     const t = q.toLowerCase();
     return list.filter((g) => g.name.toLowerCase().includes(t));
@@ -762,7 +768,7 @@ function DMsPage() {
                   {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
                 </p>
                 <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
-                  Knocked at your door — no chat has opened.
+                  Sent a request — no chat has opened.
                 </p>
               </div>
               <button
@@ -775,19 +781,19 @@ function DMsPage() {
                 }
                 className="min-h-9 shrink-0 rounded-full border border-divider px-4 text-[12px] font-semibold text-foreground transition-colors hover:bg-surface-2"
               >
-                Open
+                Open chat
               </button>
               <CloseButton
                 onClick={() => doorbell.dismiss(doorbell.knock!.id)}
-                aria-label="Dismiss knock"
+                aria-label="Dismiss request"
               />
             </div>
           ) : (
             <p className="px-4 py-12 text-[14px] text-muted-foreground">No requests right now.</p>
           )}
           <p className="px-4 pt-3 text-[12px] leading-relaxed text-muted-foreground">
-            A knock is a request, not a message. Answering it is your choice, and the consent flow
-            stays in the chat.
+            A request is not a message. Answering it is your choice, and the consent flow stays in
+            the chat.
           </p>
         </section>
       )}
@@ -943,6 +949,14 @@ function DMsPage() {
                         </span>
                       </div>
                       <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[14px] leading-5 text-muted-foreground">
+                        <PresenceWord
+                          status={presence.statusOf(other.id)}
+                          size={9}
+                          className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em]"
+                        />
+                        <span className="shrink-0 text-muted-foreground/60" aria-hidden="true">
+                          ·
+                        </span>
                         {PreviewIcon && (
                           <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}

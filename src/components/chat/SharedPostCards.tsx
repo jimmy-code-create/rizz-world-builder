@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EmojiText } from "@/components/emoji/EmojiText";
 import { fetchPostById, type FeedPost } from "@/lib/posts";
 import { sharedPostIds } from "@/lib/share-links";
+import { markReelSeen, useReelSeen, type ReelScope } from "@/lib/reel-views";
 
 /**
  * A shared post or reel, rendered as a card inside a conversation.
@@ -14,19 +15,41 @@ import { sharedPostIds } from "@/lib/share-links";
  * loads (16:9 for video, 4:3 for photos) so scrolling never shifts, and the
  * whole card links to the post's own page with a real router Link — no new tab.
  */
-export function SharedPostCards({ text }: { text?: string | null }) {
+/**
+ * Which message a card came from, so opening its reel can be recorded and the
+ * sender can be shown a quiet "Seen". `mine` decides which side does which.
+ */
+export type SharedPostReceipt = {
+  messageId: string;
+  scope: ReelScope;
+  mine: boolean;
+};
+
+export function SharedPostCards({
+  text,
+  receipt,
+}: {
+  text?: string | null;
+  receipt?: SharedPostReceipt | null;
+}) {
   const ids = sharedPostIds(text);
   if (ids.length === 0) return null;
   return (
     <div className="shared-post-cards mt-1.5 flex w-full max-w-[22rem] flex-col gap-2">
       {ids.map((id) => (
-        <SharedPostCard key={id} postId={id} />
+        <SharedPostCard key={id} postId={id} receipt={receipt ?? null} />
       ))}
     </div>
   );
 }
 
-function SharedPostCard({ postId }: { postId: string }) {
+function SharedPostCard({
+  postId,
+  receipt,
+}: {
+  postId: string;
+  receipt: SharedPostReceipt | null;
+}) {
   const post = useQuery({
     queryKey: ["shared-post", postId],
     queryFn: () => fetchPostById(postId),
@@ -46,18 +69,37 @@ function SharedPostCard({ postId }: { postId: string }) {
     return null;
   }
 
-  return <SharedPostCardView post={post.data} />;
+  return <SharedPostCardView post={post.data} receipt={receipt} />;
 }
 
-function SharedPostCardView({ post }: { post: FeedPost }) {
+function SharedPostCardView({
+  post,
+  receipt,
+}: {
+  post: FeedPost;
+  receipt: SharedPostReceipt | null;
+}) {
   const isVideo = post.media_type === "video";
   const authorName = post.author?.display_name || post.author?.username || "Someone";
   const username = post.author?.username ?? null;
+  // Only the sender needs the list, and only a reel has a player to open.
+  const viewers = useReelSeen(
+    receipt?.scope ?? "dm",
+    receipt?.messageId ?? "",
+    !!receipt?.mine && isVideo,
+  );
 
-  return (
+  const card = (
     <Link
       to="/p/$postId"
       params={{ postId: post.id }}
+      onClick={() => {
+        // Opening the reel from this message is the view. A preview in the
+        // transcript is not, and the sender's own tap is not.
+        if (receipt && !receipt.mine && isVideo) {
+          void markReelSeen(receipt.scope, receipt.messageId);
+        }
+      }}
       className="shared-post-card block overflow-hidden rounded-xl border border-divider bg-surface-2 text-left transition-colors hover:border-divider hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       aria-label={`Open ${isVideo ? "reel" : "post"} by ${authorName}`}
     >
@@ -117,5 +159,15 @@ function SharedPostCardView({ post }: { post: FeedPost }) {
         </div>
       </div>
     </Link>
+  );
+
+  if (!isVideo || !receipt?.mine || viewers.length === 0) return card;
+  return (
+    <div>
+      {card}
+      <p className="mt-1 pl-1 text-[11px] font-medium leading-4 text-muted-foreground">
+        {viewers.length === 1 ? "Seen" : `Seen by ${viewers.length}`}
+      </p>
+    </div>
   );
 }

@@ -74,8 +74,13 @@ import { ReactionChips, burstOverMessage } from "@/components/chat/ReactionChips
 import { reactionHaptic } from "@/components/chat/ReactionBurst";
 import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
-import { CustomStatusLine } from "@/components/presence/StatusDot";
-import { publicCustomStatus, publicStatusOf, usePresence } from "@/lib/presence";
+import { CustomStatusLine, PresenceWord } from "@/components/presence/StatusDot";
+import {
+  livePresenceOf,
+  publicCustomStatus,
+  usePresence,
+  usePresenceClock,
+} from "@/lib/presence";
 import {
   markKnocksSeen,
   relativeLastSeen,
@@ -480,7 +485,7 @@ function DMPage() {
   }, [replyTo]);
 
   // A DM is its own conversation: switching peers must drop a pending quote,
-  // an open search, and any knock/call sheet left over from the last one.
+  // an open search, and any request/call sheet left over from the last one.
   useEffect(() => {
     setReplyTo(null);
     setSearchOpen(false);
@@ -1266,6 +1271,7 @@ function DMPage() {
     (msgs.data ?? []).map((message: { id: string }) => message.id),
   );
   const peerPresence = usePresence(other.data?.id);
+  const presenceNow = usePresenceClock();
   const peerCustom = publicCustomStatus(peerPresence, false);
   const media = useMediaViewer();
 
@@ -1287,15 +1293,16 @@ function DMPage() {
   // heartbeat are both live-presence signals; the saved status only decides
   // which live state it is. No live signal means offline, whatever the saved
   // status says, and invisibility always reads as offline.
-  const savedStatus = publicStatusOf(peerPresence);
   const invisible = peerPresence?.status === "invisible";
-  const livePresence = !invisible && (online || knockMood.verdict !== "offline");
+  // The heartbeat (last_seen_at) decides whether the saved label is true yet.
+  const peerStatus = livePresenceOf(peerPresence, false, presenceNow);
+  const livePresence = !invisible && (peerStatus !== "offline" || online);
   const doorState: "online" | "around" | "dnd" | "offline" =
     isSelfChat || isDeleted || peerBlocked || !livePresence
       ? "offline"
-      : savedStatus === "dnd" || knockMood.verdict === "dnd"
+      : peerStatus === "dnd"
         ? "dnd"
-        : savedStatus === "idle" || knockMood.verdict === "away" || (online && !peerVisible)
+        : peerStatus === "idle" || (online && !peerVisible)
           ? "around"
           : "online";
   const canShowLastSeen =
@@ -1503,7 +1510,7 @@ function DMPage() {
       void qc.invalidateQueries({ queryKey: ["knocks"] });
       void qc.invalidateQueries({ queryKey: ["knock-doorbell"] });
     } catch (reason) {
-      setCallKnockError(reason instanceof Error ? reason.message : "Couldn't knock right now");
+      setCallKnockError(reason instanceof Error ? reason.message : "Couldn't send the request right now");
     } finally {
       setCallKnockSending(false);
     }
@@ -1802,12 +1809,11 @@ function DMPage() {
                       />
                     ) : isSelfChat ? (
                       <span className="truncate text-muted-foreground">Only you can see this</span>
-                    ) : doorState === "online" ? (
-                      <span className="truncate text-muted-foreground">Online</span>
-                    ) : doorState === "around" ? (
-                      <span className="truncate text-muted-foreground">Active recently</span>
-                    ) : doorState === "dnd" ? (
-                      <span className="truncate text-muted-foreground">Do not disturb</span>
+                    ) : doorState !== "offline" ? (
+                      <PresenceWord
+                        status={doorState === "around" ? "idle" : doorState}
+                        size={10}
+                      />
                     ) : lastSeenLabel ? (
                       <span
                         className="truncate text-muted-foreground"
@@ -2092,8 +2098,8 @@ function DMPage() {
         >
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              A call will ring an app that isn't open. A knock waits in their chat and reaches them
-              the moment they come back.
+              A call will ring an app that isn't open. A request waits in their chat and reaches
+              them the moment they come back.
             </p>
             {callKnockError && (
               <p role="alert" className="text-[13px] text-destructive">
@@ -2110,12 +2116,12 @@ function DMPage() {
                 {callKnockSent ? (
                   <>
                     <Check className="h-4 w-4" aria-hidden="true" />
-                    Knocked
+                    Requested
                   </>
                 ) : callKnockSending ? (
-                  "Knocking…"
+                  "Sending…"
                 ) : (
-                  "Knock"
+                  "Request"
                 )}
               </Button>
               <Button
@@ -2825,7 +2831,14 @@ function DMPage() {
                           </div>
                         </MessageActionMenu>
                       )}
-                      <SharedPostCards text={m.body} />
+                      <SharedPostCards
+                        text={m.body}
+                        receipt={
+                          deletedAt || String(m.id).startsWith("pending-")
+                            ? null
+                            : { messageId: String(m.id), scope: "dm", mine: Boolean(mine) }
+                        }
+                      />
                       <MessageLinkPreviews
                         // Internal permalinks are cards now; previews stay for the
                         // outside web, so the same URL never renders twice.
