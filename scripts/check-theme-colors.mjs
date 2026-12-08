@@ -25,6 +25,7 @@ const TAILWIND_PALETTE =
 /** Files that are artwork, generated media, or user-authored colour choices. */
 const ALLOWED_FILES = [
   ["src/styles.css", "token matrix + purchased profile effects"],
+  ["src/styles/dm-chat.css", "conversation palette token definitions"],
   ["src/components/gifts/**", "gift and rocket artwork"],
   ["src/components/rizzy/**", "brand mascot artwork"],
   ["src/components/StoryComposer.tsx", "story canvas content and presets"],
