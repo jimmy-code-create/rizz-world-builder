@@ -620,3 +620,29 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------- mobile full-bleed -- */
+/* Under 768px the inbox must use the whole screen width: the shell's <main>
+   pads px-3 (12px, 16px from 640px) and caps at max-w-3xl, and the old
+   centered max-w-2xl root squeezed the list into a narrow column floating
+   between gutters. Cancel exactly that parent padding here; every section
+   inside already carries its own 16px inline padding, so header, search,
+   tabs, status row, chips and chat rows all line up edge to edge.
+   Desktop (md+) keeps the centered column from the Tailwind classes. */
+@media (max-width: 767px) {
+  .dms-page {
+    width: calc(100% + 24px);
+    max-width: none;
+    margin-left: -12px;
+    margin-right: -12px;
+    overflow-x: clip;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .dms-page {
+    width: calc(100% + 32px);
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+}

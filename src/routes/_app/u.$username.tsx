@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { fetchUserPosts, type FeedPost } from "@/lib/posts";
 import { fetchUserBadges } from "@/lib/badges";
 import { BadgeLine } from "@/components/profile/BadgeInfoPopover";
+import { ProfileHighlights } from "@/components/profile/ProfileHighlights";
 import { profileBadgeLineup } from "@/lib/badges";
 import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
@@ -326,7 +327,6 @@ function ProfilePage() {
     month: "short",
     year: "numeric",
   });
-  const joinedYear = new Date(profile.created_at).getFullYear();
   const wornSlug = profile.featured_badge ?? null;
   const earnedBadges = distinctBadges(canonBadges(badges.data ?? []));
   const nameBadges = profileBadgeLineup(withPurifyBadge(earnedBadges, purify.active));
@@ -339,7 +339,6 @@ function ProfilePage() {
   // the darkened profile theme.
   const profileSurface = pageBanner.profileBackground ? pageBanner.surface : "var(--background)";
   const showAddBanner = isMe && pageBanner.mode === "none";
-  const highlights = (reelsQ.data ?? []).slice(0, 8);
   const tabs: Array<{ value: ProfileTab; label: string }> = [
     { value: "main", label: "Posts" },
     { value: "reels", label: "Reels" },
@@ -479,6 +478,7 @@ function ProfilePage() {
         <div className="relative overflow-hidden">
           {/* ── Shared header: banner, ringed avatar, presence dot, name + badges ── */}
           <ProfileHeader
+            hideBanner
             user={{
               id: profile.id,
               username: profileUsername,
@@ -497,7 +497,6 @@ function ProfilePage() {
             customStatus={customStatus}
             overlayActions={
               <>
-                <span className="profile-glass-pill">OG · {joinedYear}</span>
                 {isMe ? (
                   showAddBanner ? (
                     <Link
@@ -681,44 +680,14 @@ function ProfilePage() {
             )}
           </div>
 
-          {/* ── Highlights: 64px circles, words under. ──────────────────────── */}
-          {highlights.length > 0 ? (
-            <div className="mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {highlights.map((reel, index) => (
-                <Link
-                  key={reel.id}
-                  to="/reels"
-                  className="flex w-16 shrink-0 flex-col items-center gap-1.5"
-                >
-                  <span className="h-[68px] w-[68px] overflow-hidden rounded-full border border-divider bg-surface-2 transition-transform duration-300 group-hover:scale-105">
-                    {reel.media_type === "video" && reel.media_url ? (
-                      <video
-                        src={reel.media_url}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : reel.media_url ? (
-                      <img
-                        src={reel.media_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="grid h-full w-full place-items-center text-muted-foreground">
-                        <Film className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="w-full truncate text-center text-[10px] font-medium text-muted-foreground">
-                    {reel.caption?.trim().split(/\s+/).slice(0, 2).join(" ") || `Reel ${index + 1}`}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : null}
+          {/* ── Highlights: saved stories only, never reels ─────────────── */}
+          <ProfileHighlights
+            profileId={profile.id}
+            username={profileUsername}
+            displayName={profile.display_name}
+            avatarUrl={profile.avatar_url}
+            isMe={Boolean(isMe)}
+          />
 
           {/* ── Tabs: words, one lime underline. ────────────────────────────── */}
           <div id="profile-grid" className="mt-4">

@@ -67,6 +67,10 @@ export type ProfileHeaderProps = {
   surface?: string;
   /** Inline page gutter (matches the content below the header). */
   gutter?: string;
+  /** Drop the 3:1 banner box entirely (full-profile Instagram layout). The
+      avatar/name block then starts at the top of the header, and overlay
+      actions move to the header's top-right corner. */
+  hideBanner?: boolean;
   /**
    * Tighter banner/avatar/name rhythm for the profile preview sheet, where a
    * compact header leaves more room for the bio and activity below.
@@ -100,6 +104,7 @@ export function ProfileHeader({
   avatarGlow,
   surface,
   gutter,
+  hideBanner = false,
   compact = false,
   className,
 }: ProfileHeaderProps) {
@@ -111,7 +116,8 @@ export function ProfileHeader({
   // The picture is always the person's own photo: a cat is a Flex on the profile
   // tab, never the avatar. Cat Studio once wrote its poster into avatar_url, so
   // those URLs count as "no photo" and the letter avatar shows instead.
-  const photoSrc = user.avatarUrl && !/\/cat-\d{10,}\.png$/.test(user.avatarUrl) ? user.avatarUrl : null;
+  const photoSrc =
+    user.avatarUrl && !/\/cat-\d{10,}\.png$/.test(user.avatarUrl) ? user.avatarUrl : null;
   const avatarSrc = photoSrc ?? defaultAvatarFor(username);
   const banner = getBanner(user);
   const headerSurface = surface ?? banner.surface;
@@ -138,49 +144,59 @@ export function ProfileHeader({
              when the profile has neither a photo nor a gradient it paints the
              branded fallback cover, so an unfinished profile never shows up as
              a black void above the avatar. */}
-      <div
-        className="relative w-full touch-none overflow-hidden rounded-3xl sm:touch-auto"
-        style={{
-          // The compact sheet (profile preview) gets a flatter cover so the
-          // identity row and its Message / Follow actions stay on screen.
-          aspectRatio: compact ? "4 / 1" : "3 / 1",
-          background: banner.background ?? "var(--profile-banner-fallback, var(--surface-2))",
-        }}
-        onPointerDown={onBannerPointerDown}
-      >
-        {/* 1b. Edge vignette: light falls from the top centre and the corners
+      {!hideBanner && (
+        <div
+          className="relative w-full touch-none overflow-hidden rounded-3xl sm:touch-auto"
+          style={{
+            // The compact sheet (profile preview) gets a flatter cover so the
+            // identity row and its Message / Follow actions stay on screen.
+            aspectRatio: compact ? "4 / 1" : "3 / 1",
+            background: banner.background ?? "var(--profile-banner-fallback, var(--surface-2))",
+          }}
+          onPointerDown={onBannerPointerDown}
+        >
+          {/* 1b. Edge vignette: light falls from the top centre and the corners
                 roll into the theme, so the cover reads as a surface rather than
                 a flat rectangle pasted on the page. Four edges, one faint
                 inner rim, and nothing that shifts when the photo loads. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-10 rounded-3xl"
-          style={{
-            background: [
-              "linear-gradient(180deg, color-mix(in srgb, var(--overlay) 34%, transparent) 0%, transparent 26%)",
-              "linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--overlay) 60%, transparent) 100%)",
-            ].join(", "),
-            boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--media-text) 6%, transparent)",
-          }}
-        />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 rounded-3xl"
+            style={{
+              background: [
+                "linear-gradient(180deg, color-mix(in srgb, var(--overlay) 34%, transparent) 0%, transparent 26%)",
+                "linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--overlay) 60%, transparent) 100%)",
+              ].join(", "),
+              boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--media-text) 6%, transparent)",
+            }}
+          />
 
-        {/* 2. Soft scrim for the avatar/name overlap. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/2"
-          style={{
-            background:
-              "linear-gradient(to top, var(--header-bg) 0%, color-mix(in srgb, var(--header-bg) 55%, transparent) 48%, transparent 100%)",
-          }}
-        />
+          {/* 2. Soft scrim for the avatar/name overlap. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/2"
+            style={{
+              background:
+                "linear-gradient(to top, var(--header-bg) 0%, color-mix(in srgb, var(--header-bg) 55%, transparent) 48%, transparent 100%)",
+            }}
+          />
 
-        {/* Buttons always sit above the banner and remain tappable. */}
-        {overlayActions && (
-          <div className="absolute right-2.5 top-2.5 z-40 flex items-center gap-1.5">
-            {overlayActions}
-          </div>
-        )}
-      </div>
+          {/* Buttons always sit above the banner and remain tappable. */}
+          {overlayActions && (
+            <div className="absolute right-2.5 top-2.5 z-40 flex items-center gap-1.5">
+              {overlayActions}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* With no banner box, overlay actions (banner editor, close) sit in
+          the header's top-right corner instead of on the cover. */}
+      {hideBanner && overlayActions && (
+        <div className="absolute right-2.5 top-2.5 z-40 flex items-center gap-1.5">
+          {overlayActions}
+        </div>
+      )}
 
       {/* Profile effect: the scene is anchored to the banner box (3:1, exactly
           like the cover) so the corner webs never drift off a narrow or wide
@@ -205,7 +221,7 @@ export function ProfileHeader({
         {/* Avatar overlaps the banner; the gutter keeps the small collar off the edge. */}
         <div
           className="flex items-end justify-between gap-3"
-          style={{ marginTop: "calc(var(--avatar-size) * -0.5)" }}
+          style={{ marginTop: hideBanner ? "0px" : "calc(var(--avatar-size) * -0.5)" }}
         >
           <div
             className="relative inline-flex shrink-0"

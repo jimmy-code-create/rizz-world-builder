@@ -536,7 +536,7 @@ function DMsPage() {
   return (
     // Full-bleed inside the padded shell: rows own their 16px gutters and the
     // hairlines run edge to edge, the way a message list should.
-    <div className="dms-page mx-auto -mx-3 -mt-3 w-auto max-w-2xl pb-6 sm:-mx-4 lg:-mx-6">
+    <div className="dms-page -mt-3 w-auto pb-6 md:mx-auto md:-mx-4 md:max-w-2xl lg:-mx-6">
       {selecting ? (
         <div className="flex items-center gap-2 border-b border-divider px-4 py-2">
           <CloseButton
