@@ -28,6 +28,13 @@ const PRESENCE_COLUMNS =
 
 /** Idle after five minutes without activity, back to online on activity. */
 export const IDLE_AFTER_MS = 5 * 60_000;
+/**
+ * No heartbeat for this long means the tab is gone, so the row reads offline.
+ * The heartbeat pings every 30s while the tab is visible and stops the moment
+ * it is hidden, which makes a closed app drop off within 90s instead of
+ * sitting there green forever.
+ */
+export const OFFLINE_AFTER_MS = 90_000;
 /** Never write presence more often than this, so activity can't flood the server. */
 export const PRESENCE_WRITE_THROTTLE_MS = 45_000;
 
@@ -82,6 +89,56 @@ export function publicStatusOf(row: PresenceRow | undefined | null, isSelf = fal
   if (!row) return "offline";
   if (!isSelf && row.status === "invisible") return "offline";
   return row.status;
+}
+
+/**
+ * The honest status right now: the saved status is only a label, the heartbeat
+ * decides whether anyone is actually there. A user who closed the app reads
+ * offline within OFFLINE_AFTER_MS, and DND still wins over idle/activity for
+ * as long as their tab keeps pinging.
+ */
+export function livePresenceOf(
+  row: PresenceRow | undefined | null,
+  isSelf = false,
+  now = Date.now(),
+): PublicPresence {
+  if (!row) return "offline";
+  if (!isSelf && row.status === "invisible") return "offline";
+  if (isSelf) return row.status;
+  const seen = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
+  if (!Number.isFinite(seen) || !seen || now - seen > OFFLINE_AFTER_MS) return "offline";
+  return row.status;
+}
+
+// ---------------------------------------------------------------------------
+// One 30s clock for the whole app. Rows arrive over realtime, but a heartbeat
+// going quiet writes nothing, so the reader's clock is what turns a stale
+// last_seen_at into "offline". A single shared timer keeps that free.
+// ---------------------------------------------------------------------------
+const presenceClockListeners = new Set<() => void>();
+let presenceClockTimer: number | null = null;
+
+function subscribePresenceClock(listener: () => void) {
+  presenceClockListeners.add(listener);
+  if (presenceClockTimer === null) {
+    presenceClockTimer = window.setInterval(() => {
+      presenceClockListeners.forEach((fn) => fn());
+    }, 30_000);
+  }
+  return () => {
+    presenceClockListeners.delete(listener);
+    if (!presenceClockListeners.size && presenceClockTimer !== null) {
+      window.clearInterval(presenceClockTimer);
+      presenceClockTimer = null;
+    }
+  };
+}
+
+/** A ticking timestamp, so a stale heartbeat becomes offline without a write. */
+export function usePresenceClock() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => subscribePresenceClock(() => setNow(Date.now())), []);
+  return now;
 }
 
 // ---------------------------------------------------------------------------
@@ -189,10 +246,11 @@ export function usePresenceMap(userIds: string[]) {
   );
 
   const rows = query.data ?? {};
+  const now = usePresenceClock();
   return {
     rows,
     statusOf: (userId: string | null | undefined): PublicPresence =>
-      userId ? publicStatusOf(rows[userId], userId === selfId()) : "offline",
+      userId ? livePresenceOf(rows[userId], userId === selfId(), now) : "offline",
   };
 }
 
@@ -368,6 +426,17 @@ export function useSelfPresence() {
     currentUserId = user.id;
   }, [user?.id, row]);
 
+  // Announce presence once on load so last_seen_at (and my dot) are current.
+  // This waits for the saved row: announcing before it arrives would overwrite
+  // a status the user picked by hand (a reload used to put DND back to online).
+  const announcedRef = useRef(false);
+  useEffect(() => {
+    if (!user?.id || !query.isFetched || announcedRef.current) return;
+    announcedRef.current = true;
+    if (row?.manual) return;
+    void apply("online", false, true).catch(() => {});
+  }, [user?.id, query.isFetched, row?.manual]);
+
   // Idle after five minutes of no activity, back to online on activity. Only
   // while the user hasn't picked a status by hand.
   useEffect(() => {
@@ -394,9 +463,6 @@ export function useSelfPresence() {
     idleTimer = window.setTimeout(goIdle, IDLE_AFTER_MS);
     const events = ["pointerdown", "keydown", "focus", "visibilitychange"];
     events.forEach((event) => window.addEventListener(event, onActivity, { passive: true }));
-
-    // Announce presence once on load so last_seen_at (and my dot) are current.
-    void apply("online", manualRef.current, true).catch(() => {});
 
     return () => {
       window.clearTimeout(idleTimer);

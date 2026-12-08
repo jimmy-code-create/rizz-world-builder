@@ -61,9 +61,9 @@ export function DmKnockStrip({
 
   const line =
     state === "dnd"
-      ? "Do not disturb. Messages arrive quietly."
+      ? "Do not disturb · your message arrives quietly"
       : state === "around"
-        ? "Away from the app · they'll see your message soon"
+        ? "Idle · they'll see your message soon"
         : lastSeenLabel
           ? `Offline · ${lastSeenLabel}`
           : "Offline";
@@ -96,17 +96,17 @@ export function DmKnockStrip({
               type="button"
               onClick={openSheet}
               className="dm-knock-strip__knock"
-              title={remainingMs > 0 ? `Knock again in ${countdown}` : "Knock"}
+              title={remainingMs > 0 ? `Request again in ${countdown}` : "Request to chat"}
               aria-haspopup="dialog"
             >
               {remainingMs > 0 ? (
                 <>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Knocked</span>
+                  <span>Requested</span>
                   <span className="tabular-nums opacity-70">{countdown}</span>
                 </>
               ) : (
-                "Knock"
+                "Request"
               )}
             </button>
           )}
@@ -115,7 +115,7 @@ export function DmKnockStrip({
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Hide knock strip"
+        aria-label="Hide request banner"
         className="dm-knock-strip__close"
       >
         <X className="h-4 w-4" aria-hidden="true" />

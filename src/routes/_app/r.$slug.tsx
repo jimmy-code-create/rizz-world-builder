@@ -117,7 +117,7 @@ import { DateSeparator, dayKey } from "@/components/chat/DateSeparator";
 import { reactionHaptic } from "@/components/chat/ReactionBurst";
 import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
-import { AvatarWithStatus, CustomStatusLine } from "@/components/presence/StatusDot";
+import { AvatarWithStatus, CustomStatusLine, PresenceWord } from "@/components/presence/StatusDot";
 import { publicCustomStatus, statusLabel, usePresenceMap } from "@/lib/presence";
 import { deniedChannelsOf, useChannelPermissions, useMyRealmRole } from "@/lib/realm-permissions";
 import { canModerateRealm } from "@/lib/realm-roles";
@@ -1632,7 +1632,10 @@ function RealmPage() {
                         className="text-[11px] text-primary/90"
                       />
                     ) : (
-                      <p className="text-[11px] text-muted-foreground">{m.role}</p>
+                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        {m.role}
+                        <PresenceWord status={presence.statusOf(m.user_id)} size={9} />
+                      </p>
                     )}
                   </div>
                   {canModerate && m.user_id !== user?.id && m.role !== "owner" && (

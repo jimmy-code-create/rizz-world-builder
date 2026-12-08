@@ -52,14 +52,14 @@ export function KnockThreadCard({
       void qc.invalidateQueries({ queryKey: ["unread-notifs"] });
       toast.success(
         response === "come_in"
-          ? "Door's open — they know you're here"
+          ? "Request accepted — they know you're here"
           : response === "later"
             ? "Told them you'll be right there"
             : "Told them you're busy",
       );
     } catch (error) {
       hapticError();
-      toast.error(error instanceof Error ? error.message : "Couldn't answer that knock");
+      toast.error(error instanceof Error ? error.message : "Couldn't answer that request");
     } finally {
       setAnswering(null);
     }
@@ -85,7 +85,7 @@ export function KnockThreadCard({
             haptic("light");
             setDetailsOpen(true);
           }}
-          aria-label={`Open full details for ${mine ? "your knocks" : `${peerName}'s knocks`}`}
+          aria-label={`Open full details for ${mine ? "your requests" : `${peerName}'s requests`}`}
           className="flex w-full items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
         >
           <span
@@ -96,7 +96,7 @@ export function KnockThreadCard({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-bold">
-              {mine ? "You knocked" : `${peerName} knocked 👋`}
+              {mine ? "You requested a chat" : `${peerName} sent a request 👋`}
               <span className="ml-1.5 font-medium text-muted-foreground">
                 {new Date(knock.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
               </span>
@@ -122,7 +122,7 @@ export function KnockThreadCard({
               onClick={() => void answerKnock("come_in")}
             >
               <DoorOpen className="h-3.5 w-3.5" />
-              {answering === "come_in" ? "Opening…" : "Open the door"}
+              {answering === "come_in" ? "Accepting…" : "Accept request"}
             </Button>
             <Button
               size="sm"
@@ -131,7 +131,7 @@ export function KnockThreadCard({
               disabled={!!answering}
               onClick={() => void answerKnock("later")}
             >
-              Give me a sec
+              Not now
             </Button>
             <Button
               size="sm"
@@ -147,7 +147,7 @@ export function KnockThreadCard({
 
         {mine && !answer && (
           <p className="text-[11px] text-muted-foreground">
-            {knock.seen ? "They saw the knock 👀" : "Knock delivered — it waits at their door"}
+            {knock.seen ? "They saw your request 👀" : "Request delivered — it waits for them"}
           </p>
         )}
       </div>
@@ -155,7 +155,7 @@ export function KnockThreadCard({
       <ResponsiveOverlay
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
-        title={mine ? "Your knock" : `${peerName} knocked`}
+        title={mine ? "Your request" : `${peerName} sent a request`}
         description={`${new Date(knock.created_at).toLocaleString([], {
           month: "short",
           day: "numeric",
@@ -173,7 +173,7 @@ export function KnockThreadCard({
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold">
-                {mine ? "You knocked" : `${peerName} knocked 👋`}
+                {mine ? "You requested a chat" : `${peerName} sent a request 👋`}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {new Date(knock.created_at).toLocaleString([], {
@@ -200,7 +200,7 @@ export function KnockThreadCard({
               Answer
             </p>
             <p className="mt-1 text-sm font-semibold">
-              {answer ?? (openForMe ? "Waiting for you to open the door" : "Still waiting at the door")}
+              {answer ?? (openForMe ? "Waiting for your answer" : "Still waiting for an answer")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {knock.seen ? "Seen 👀" : "Delivered"}
@@ -217,7 +217,7 @@ export function KnockThreadCard({
                 }}
               >
                 <DoorOpen className="h-4 w-4" />
-                {answering === "come_in" ? "Opening…" : "Open the door"}
+                {answering === "come_in" ? "Accepting…" : "Accept request"}
               </Button>
               <div className="grid grid-cols-2 gap-2">
                 <Button
@@ -228,7 +228,7 @@ export function KnockThreadCard({
                     void answerKnock("later").then(() => setDetailsOpen(false));
                   }}
                 >
-                  Give me a sec
+                  Not now
                 </Button>
                 <Button
                   variant="ghost"

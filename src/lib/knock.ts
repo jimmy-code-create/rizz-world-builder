@@ -3,7 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeSafely } from "@/lib/realtime";
 import { useAuth } from "@/lib/auth";
-import { publicStatusOf, usePresence, type PresenceRow } from "@/lib/presence";
+import {
+  OFFLINE_AFTER_MS,
+  livePresenceOf,
+  usePresence,
+  type PresenceRow,
+} from "@/lib/presence";
 
 /**
  * KNOCK KNOCK — the availability check that comes before a message.
@@ -35,9 +40,13 @@ export type Knock = {
 
 export type KnockVerdict = "live" | "away" | "dnd" | "offline";
 
-/** An open tab pings every two minutes; four minutes of silence means it is gone. */
-export const PRESENCE_PING_MS = 2 * 60_000;
-export const LIVE_WINDOW_MS = 4 * 60_000;
+/**
+ * An open tab pings every 30 seconds while it is visible, and stops pinging the
+ * moment the tab is hidden. The reader's TTL (OFFLINE_AFTER_MS) is what turns
+ * that silence into "offline", so a closed app drops off in about a minute.
+ */
+export const PRESENCE_PING_MS = 30_000;
+export const LIVE_WINDOW_MS = OFFLINE_AFTER_MS;
 /** Knocks older than this are history, not a doorbell. */
 const DOORBELL_WINDOW_MS = 12 * 60 * 60_000;
 
@@ -78,19 +87,18 @@ export function knockMood(
   row: PresenceRow | null | undefined,
   now = Date.now(),
 ): KnockMood {
-  const status = publicStatusOf(row ?? null);
   const lastSeen = row?.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
   const open = !!row && Number.isFinite(lastSeen) && now - lastSeen <= LIVE_WINDOW_MS;
+  // livePresenceOf folds invisible down to offline, so a fresh heartbeat can
+  // never leak a live dot for someone who chose to be invisible.
+  const status = livePresenceOf(row ?? null, false, now);
 
-  // Invisible users have a live heartbeat too, but nobody is allowed to see
-  // it. `publicStatusOf` folds invisible down to offline; keeping the check
-  // here as well means their fresh last_seen_at can never leak a live dot.
   if (!open || status === "offline") {
     return {
       verdict: "offline",
-      label: "App closed",
+      label: "Offline",
       detail: row?.last_seen_at ? `Last seen ${relativeLastSeen(row.last_seen_at, now)}` : "Not around yet",
-      action: "Leave a knock",
+      action: "Send request",
     };
   }
   if (status === "dnd") {
@@ -98,35 +106,35 @@ export function knockMood(
       verdict: "dnd",
       label: "Do not disturb",
       detail: "App open, focusing",
-      action: "Knock softly",
+      action: "Request quietly",
     };
   }
   if (status === "idle") {
     return {
       verdict: "away",
-      label: "Around, away",
-      detail: "App open, nobody at the keyboard",
-      action: "Knock anyway",
+      label: "Idle",
+      detail: "App open, away for a moment",
+      action: "Request anyway",
     };
   }
   return {
     verdict: "live",
-    label: "Live now",
-    detail: "App open and moving",
-    action: "Knock",
+    label: "Online",
+    detail: "App open and active",
+    action: "Request to chat",
   };
 }
 
 export function knockMoodColor(verdict: KnockVerdict): string {
-  if (verdict === "live") return "var(--success)";
-  if (verdict === "away") return "var(--warning)";
-  if (verdict === "dnd") return "var(--danger)";
-  return "var(--text-faint)";
+  if (verdict === "live") return "var(--presence-online)";
+  if (verdict === "away") return "var(--presence-idle)";
+  if (verdict === "dnd") return "var(--presence-dnd)";
+  return "var(--presence-offline)";
 }
 
 /** The recipient's answer, in their words. */
 export function knockResponseLabel(response: KnockResponse | null): string | null {
-  if (response === "come_in") return "Opened the door";
+  if (response === "come_in") return "Request accepted";
   if (response === "later") return "Be right there";
   if (response === "busy") return "Busy right now";
   return null;
@@ -137,7 +145,7 @@ export function knockStatusLine(knock: Knock, mine: boolean): string {
   const answer = knockResponseLabel(knock.response);
   if (answer) return answer;
   if (!mine) return "Waiting for you";
-  return knock.seen ? "Seen 👀" : "Knocked";
+  return knock.seen ? "Seen 👀" : "Request sent";
 }
 
 // ---------------------------------------------------------------------------
@@ -145,10 +153,10 @@ export function knockStatusLine(knock: Knock, mine: boolean): string {
 // is shut, but the sender deserves to know which of the two just happened.
 // ---------------------------------------------------------------------------
 export function knockSentMessage(mood: KnockMood, name: string): string {
-  if (mood.verdict === "live") return `Knocked · @${name} is live right now`;
-  if (mood.verdict === "dnd") return `Knocked softly · @${name} is focusing`;
-  if (mood.verdict === "away") return `Knocked · @${name} has the app open`;
-  return `Knock left at the door · @${name} will see it on their next Rizz`;
+  if (mood.verdict === "live") return `Request sent · @${name} is online right now`;
+  if (mood.verdict === "dnd") return `Request sent quietly · @${name} is focusing`;
+  if (mood.verdict === "away") return `Request sent · @${name} has the app open`;
+  return `Request sent · @${name} will see it on their next Rizz`;
 }
 
 // ---------------------------------------------------------------------------
@@ -209,9 +217,9 @@ export async function markKnocksSeen(peerId: string): Promise<void> {
 function friendlyKnockError(message: string): string {
   const text = String(message ?? "");
   if (/does not exist|schema cache/i.test(text)) {
-    return "Knock Knock needs the latest backend migration (20261106000000_knock_knock.sql).";
+    return "Requests need the latest backend migration (20261106000000_knock_knock.sql).";
   }
-  return text || "Couldn't knock right now";
+  return text || "Couldn't send the request right now";
 }
 
 // ----------------------------------------------------------------- heartbeat
@@ -234,19 +242,39 @@ export function usePresenceHeartbeat(enabled = true) {
       );
     };
 
-    ping();
-    const timer = window.setInterval(ping, PRESENCE_PING_MS);
-    // Coming back to a tab is the moment the answer matters most: ping at once
-    // instead of waiting out the interval.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") ping();
+    let timer = 0;
+    const start = () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(ping, PRESENCE_PING_MS);
     };
-    document.addEventListener("visibilitychange", onVisible);
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = 0;
+    };
+
+    // Only a visible tab is evidence of a person. Hidden tabs and pagehide stop
+    // the heartbeat, so the row drops to offline after the TTL instead of
+    // showing green for an app that was swiped away.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        ping();
+        start();
+      } else {
+        stop();
+      }
+    };
+    const onPageHide = () => stop();
+
+    ping();
+    start();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
 
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
     };
   }, [enabled, user?.id]);
 }

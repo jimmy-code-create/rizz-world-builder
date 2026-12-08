@@ -39,11 +39,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { blockUser, isBlocked, unblockUser } from "@/lib/social";
-import { StatusPill } from "@/components/presence/StatusDot";
+import { PresenceWord, StatusPill } from "@/components/presence/StatusDot";
 import { TrustLine } from "@/components/bounties/SafetyActions";
 import { useBountyTrust } from "@/lib/bounties";
 import { PresenceSheet } from "@/components/presence/PresenceSheet";
-import { publicCustomStatus, publicStatusOf, statusLabel, usePresence } from "@/lib/presence";
+import {
+  livePresenceOf,
+  publicCustomStatus,
+  publicStatusOf,
+  statusLabel,
+  usePresence,
+  usePresenceClock,
+} from "@/lib/presence";
 import { useKnockMood } from "@/lib/knock";
 import { KnockButton } from "@/components/knock/KnockControls";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
@@ -94,7 +101,8 @@ function ProfilePage() {
   const isMe = profile && user?.id === profile.id;
   // Presence for this profile: invisible accounts read as offline to others.
   const presenceRow = usePresence(profile?.id);
-  const presenceStatus = publicStatusOf(presenceRow, Boolean(isMe));
+  const presenceNow = usePresenceClock();
+  const presenceStatus = livePresenceOf(presenceRow, Boolean(isMe), presenceNow);
   // Whether their app is actually open, which is the question a knock asks.
   const knockMood = useKnockMood(isMe ? null : profile?.id);
   const customStatus = publicCustomStatus(presenceRow, Boolean(isMe));
@@ -484,7 +492,7 @@ function ProfilePage() {
               displayName={profile.display_name}
               mood={knockMood}
               variant="button"
-              label="Knock"
+              label="Request"
               className="h-9 shrink-0 gap-1.5 border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-foreground/[0.06]"
             />
           )}
@@ -576,9 +584,7 @@ function ProfilePage() {
           statusLine={
             <>
               {!isMe && (
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {statusLabel(presenceStatus)}
-                </p>
+                <PresenceWord status={presenceStatus} className="mt-0.5 text-xs" size={10} />
               )}
               {customStatus && (customStatus.emoji || customStatus.text) ? (
                 <StatusPill
