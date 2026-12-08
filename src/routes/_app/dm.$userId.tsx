@@ -60,6 +60,7 @@ import { ShareToChatSheet } from "@/components/share/ShareToChatSheet";
 import { shareDraftForMessage, type ShareDraft } from "@/lib/share-to-chat";
 import { hasMediaMarker, isMediaPlaceholderText, isOnlyMediaMarker } from "@/lib/gif-content";
 import { prepareChatVideoPoster } from "@/lib/chat-media";
+import { useUserStatus } from "@/lib/user-status";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { hapticSend } from "@/lib/haptics";
@@ -1305,6 +1306,7 @@ function DMPage() {
   const isSelfChat = userId === user?.id;
   const isDeleted = other.isFetched && !other.data;
   const peerBlocked = !!blockStatus.data;
+  const peerUserStatus = useUserStatus(userId);
   const headerName = isSelfChat ? "Notes to self (You)" : isDeleted ? "Deleted user" : peerName;
   // "joined Mar 2025" under the handle, like the profile it links to.
   const joinedLabel = useMemo(() => {
@@ -1829,6 +1831,25 @@ function DMPage() {
                       <span className="chat-header__typing">
                         <TypingMascot size={12} className="typing-mascot--header" />
                         typing
+                      </span>
+                    ) : peerUserStatus ? (
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-foreground">
+                          {peerUserStatus.body || peerUserStatus.location || peerUserStatus.track?.title}
+                        </span>
+                        {peerUserStatus.body && peerUserStatus.location ? (
+                          <span className="truncate text-muted-foreground">
+                            · {peerUserStatus.location}
+                          </span>
+                        ) : peerUserStatus.body && peerUserStatus.track ? (
+                          <span className="truncate text-muted-foreground">
+                            · {peerUserStatus.track.title}
+                          </span>
+                        ) : null}
                       </span>
                     ) : peerCustom ? (
                       <CustomStatusLine

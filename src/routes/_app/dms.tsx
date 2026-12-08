@@ -14,6 +14,7 @@ import {
   Camera,
   Loader2,
   ChevronDown,
+  ChevronRight,
   FolderPlus,
   SquarePen,
   ArrowUpRight,
@@ -35,6 +36,8 @@ import { StatusIcon } from "@/components/presence/StatusDot";
 import { statusColor, statusShortLabel, usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
+import { useUserStatus, useUserStatuses } from "@/lib/user-status";
+import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
@@ -395,6 +398,15 @@ function DMsPage() {
     [activeThreads],
   );
 
+  // Status lines for the rows and the "you" row. One query for the whole list;
+  // the database has already filtered what this viewer may see.
+  const myStatus = useUserStatus(user?.id);
+  const peerStatuses = useUserStatuses(visibleThreads.map(({ other }) => other.id));
+  const myAvatar = (user?.user_metadata?.avatar_url as string | undefined) ?? null;
+  const myName =
+    (typeof user?.user_metadata?.username === "string" && user.user_metadata.username) ||
+    "Your status";
+
   const unreadForFolder = (chatIds: string[]) =>
     activeThreads.reduce(
       (total, thread) => total + (chatIds.includes(thread.other.id) ? thread.unread : 0),
@@ -658,6 +670,46 @@ function DMsPage() {
             );
           })}
         </div>
+      )}
+
+      {/* Your status: one compact row, opening the same composer the profile
+          and account menu use. It shows nothing else when there is no status. */}
+      {!selecting && (
+        <button
+          type="button"
+          onClick={openStatusComposer}
+          className="flex w-full items-center gap-3 border-b border-divider px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+          aria-label="Set your status"
+        >
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[13px] font-bold text-foreground">
+            {myAvatar ? (
+              <img src={myAvatar} alt="" className="h-full w-full object-cover" />
+            ) : (
+              myName.charAt(0).toUpperCase()
+            )}
+            <span
+              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex min-w-0 items-baseline gap-1.5">
+              <span className="text-[13px] font-semibold text-foreground">Your status</span>
+              {myStatus ? (
+                <span className="min-w-0 truncate text-[12px] text-muted-foreground">
+                  {myStatus.body || myStatus.location || myStatus.track?.title}
+                </span>
+              ) : null}
+            </span>
+            <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">
+              {myStatus
+                ? [myStatus.location, myStatus.track?.title].filter(Boolean).join(" · ") ||
+                  "Tap to edit"
+                : "Set a status for the next 24 hours"}
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </button>
       )}
 
       {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
@@ -940,6 +992,11 @@ function DMsPage() {
                               ? OFFICIAL_HQ.name
                               : other.display_name || other.username}
                           </span>
+                          {peerStatuses.data?.[other.id]?.body ? (
+                            <span className="max-w-[42%] shrink-0 truncate rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              {peerStatuses.data[other.id]!.body}
+                            </span>
+                          ) : null}
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
                           {unread > 0 && (
                             <span

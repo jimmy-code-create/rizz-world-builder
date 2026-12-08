@@ -51,7 +51,8 @@ import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
 import { OPEN_LIVE_STUDIO_EVENT } from "@/components/live/LiveNowChip";
 import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
-import { PresenceSheet } from "@/components/presence/PresenceSheet";
+import { StatusComposer } from "@/components/status/StatusComposer";
+import { onOpenStatusComposer } from "@/lib/status-composer";
 import { PurifyPaywallSheet } from "@/components/purify/PurifyPaywallSheet";
 import { ReactionBurstLayer } from "@/components/chat/ReactionBurst";
 import { ExternalLinkGuard } from "@/components/chat/LinkPreviews";
@@ -363,6 +364,10 @@ export function AppShell() {
     installGlobalTapHaptics();
   }, []);
 
+  // Any surface can ask for the one status composer (profile pill, DM list
+  // "you" row, member cards) without owning a second copy of it.
+  useEffect(() => onOpenStatusComposer(() => setStatusOpen(true)), []);
+
   // Preserve and restore main scroll position across tabs and reloads
   useEffect(() => {
     const mainEl = mainRef.current;
@@ -656,7 +661,12 @@ export function AppShell() {
             </Link>
           </nav>
 
-          <AccountMenu profile={profile} initial={initial} signOut={signOut} />
+          <AccountMenu
+            profile={profile}
+            initial={initial}
+            signOut={signOut}
+            onStatus={() => setStatusOpen(true)}
+          />
         </aside>
       )}
 
@@ -1130,7 +1140,7 @@ export function AppShell() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <PresenceSheet open={statusOpen} onOpenChange={setStatusOpen} />
+      <StatusComposer open={statusOpen} onOpenChange={setStatusOpen} />
 
       {/* Every Purify gate asks for this one sheet (see `openPurifyPaywall`). */}
       <PurifyPaywallSheet />
