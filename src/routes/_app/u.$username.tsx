@@ -478,7 +478,6 @@ function ProfilePage() {
         <div className="relative overflow-hidden">
           {/* ── Shared header: banner, ringed avatar, presence dot, name + badges ── */}
           <ProfileHeader
-            hideBanner
             user={{
               id: profile.id,
               username: profileUsername,
