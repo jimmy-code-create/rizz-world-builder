@@ -27,6 +27,8 @@ import {
   Sparkle,
   Waves,
   Move,
+  Music2,
+  Play,
   RotateCcw,
   RotateCw,
   Plus,
@@ -45,6 +47,7 @@ import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { FullScreenLayer } from "@/components/FullScreenLayer";
+import { searchMusic, type PostMusic } from "@/lib/post-music";
 import { MentionAutocomplete, replaceMention } from "@/components/MentionAutocomplete";
 import {
   BRUSHES,
@@ -155,6 +158,28 @@ const fontFor = (k?: string) => {
   return fontStack("rizz-sans");
 };
 
+/** CSS twin of paintStyledText, so the editor shows what the export bakes. */
+function textStyleCss(style?: TextStyleId, color?: string): React.CSSProperties {
+  const tone = color ?? "#ffffff";
+  switch (style) {
+    case "neon":
+      return { color: tone, textShadow: `0 0 6px ${tone}, 0 0 18px ${tone}, 0 0 34px ${tone}` };
+    case "outline":
+      return { color: "transparent", WebkitTextStroke: `2px ${tone}` };
+    case "highlight":
+      return {
+        color: "#141416",
+        background: "#c8ff3d",
+        padding: "2px 10px",
+        borderRadius: 6,
+      };
+    case "poster":
+      return { fontWeight: 900, textShadow: "4px 5px 0 rgba(0,0,0,.85)" };
+    default:
+      return { textShadow: "0 2px 8px rgba(0,0,0,.5)" };
+  }
+}
+
 const CANVAS_W = 1080;
 const CANVAS_H = 1920;
 
@@ -173,9 +198,16 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
   const [filter, setFilter] = useState<string>("none");
   const [bg, setBg] = useState<string>("#131315");
   const [busy, setBusy] = useState(false);
-  const [panel, setPanel] = useState<"text" | "sticker" | "filter" | "bg" | "caption" | "privacy" | "templates" | "layers" | "brush" | "tune" | "motion" | null>(null);
+  const [panel, setPanel] = useState<"text" | "sticker" | "filter" | "bg" | "caption" | "privacy" | "templates" | "layers" | "brush" | "tune" | "motion" | "music" | null>(null);
   // TikTok's rail ends in a chevron that unfolds the deeper tools.
   const [moreOpen, setMoreOpen] = useState(false);
+  // Music: a 30-second iTunes preview attached to the story.
+  const [music, setMusic] = useState<PostMusic | null>(null);
+  const [musicQuery, setMusicQuery] = useState("");
+  const [musicHits, setMusicHits] = useState<PostMusic[]>([]);
+  const [musicLoading, setMusicLoading] = useState(false);
+  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   // Which tab the selected-layer panel shows. Dragging text on a phone is a
   // fine motor skill; the Move tab gives every layer explicit, reversible
   // nudges plus a rotate dial, and Font/Colour are one tap away instead of
@@ -238,6 +270,8 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       setFile(null); setMediaUrl(null); setIsVideo(false);
       setOverlays([]); setSelected(null); setFilter("none");
       setBg("#131315"); setPanel(null); setMoreOpen(false);
+      setMusic(null); setMusicQuery(""); setMusicHits([]); setMusicLoading(false);
+      musicAudioRef.current?.pause();
       setHistory([]); setEditingId(null);
       setAudience("everyone"); setHiddenFrom([]); setCaption("");
       setEditorText(""); setPeopleQuery(""); setPeopleHits([]);
@@ -248,6 +282,41 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       setEditTab("move");
     }
   }, [open]);
+
+  // Music search runs only while the music sheet is open and nothing is picked.
+  useEffect(() => {
+    if (panel !== "music" || music) return;
+    const query = musicQuery.trim();
+    if (query.length < 2) {
+      setMusicHits([]);
+      setMusicLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setMusicLoading(true);
+    const timer = window.setTimeout(() => {
+      searchMusic(query, controller.signal)
+        .then((hits) => setMusicHits(hits))
+        .catch(() => setMusicHits([]))
+        .finally(() => setMusicLoading(false));
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+      setMusicLoading(false);
+    };
+  }, [panel, musicQuery, music]);
+
+  // The pick plays while the editor is open, so you hear it before posting.
+  useEffect(() => {
+    const audio = musicAudioRef.current;
+    if (!audio || !music || !open) {
+      audio?.pause();
+      return;
+    }
+    audio.volume = 0.6;
+    void audio.play().catch(() => undefined);
+  }, [music, open]);
 
   // Type-ahead for the hide-from list. Names, avatars and handles come from the
   // same profiles table the mention picker uses.
@@ -479,7 +548,9 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       // Capture is a convenience; the window listeners below do the moving.
     }
 
-    setSelected(id);
+    // Select on release, not here: selecting a text layer opens a bottom
+    // sheet that takes layout space, so doing it on press resizes the canvas
+    // under the finger and makes the drag feel broken.
     // This layer is owned by the gesture now: pressing the move handle blurs
     // the caret, and that blur must not unmount the handle under the finger.
     dragLayerIdRef.current = id;
@@ -507,6 +578,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       if (pushed) return;
       pushed = true;
       pushHistory(overlays);
+      setDraggingId(id);
     };
 
     const pts = new Map<number, { x: number; y: number }>();
@@ -598,6 +670,9 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       const droppedOnTrash = dragOverTrashRef.current;
       dragOverTrashRef.current = false;
       setDragOverTrash(false);
+      setDraggingId(null);
+      // A tap selects; a drag selects too, so the tools appear when it lands.
+      setSelected(id);
       // Trash drop. The history entry was pushed when the finger started
       // moving, so undo brings the layer back rather than the pre-drag state.
       if (droppedOnTrash && moved) {
@@ -883,22 +958,28 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
         media_type: type,
         caption: captionText,
       };
-      let { error: insErr } = await supabase.from("stories").insert({
-        ...base,
+      const audienceFields = {
         visibility: visibility as any,
         hidden_from: hiddenFrom.map((person) => person.id),
-      });
-      // `hidden_from` and the audience value arrive with the story-likes
-      // migration. If it has not been applied yet, posting must still work
-      // rather than failing on a column the deployment doesn't have.
-      const missingColumn =
-        insErr &&
-        (insErr.code === "42703" ||
+      };
+      // Try the full row first, then drop optional columns that the deployed
+      // database may not have yet (music, then the audience values), so a
+      // missing migration never blocks a post.
+      const payloads = [
+        ...(music ? [{ ...base, ...audienceFields, music: JSON.parse(JSON.stringify(music)) }] : []),
+        { ...base, ...audienceFields },
+        base,
+      ];
+      let insErr: { code?: string; message?: string } | null = null;
+      for (const payload of payloads) {
+        const result = await supabase.from("stories").insert(payload as any);
+        insErr = result.error;
+        if (!insErr) break;
+        const recoverable =
+          insErr.code === "42703" ||
           insErr.code === "PGRST204" ||
-          /hidden_from|visibility/i.test(insErr.message ?? ""));
-      if (missingColumn) {
-        console.warn("[story-composer] audience columns are missing; posting without them");
-        ({ error: insErr } = await supabase.from("stories").insert(base));
+          /hidden_from|visibility|music/i.test(insErr.message ?? "");
+        if (!recoverable) break;
       }
       if (insErr) throw insErr;
       toast.success("Story posted ✨");
@@ -1027,7 +1108,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 // Filled photo slot: double-tap swaps the picture, like Instagram's frame.
                 if (ov.kind === "image" && ov.src) { setSelected(ov.id); fileRef.current?.click(); }
               }}
-              className={`absolute touch-none ${editingId===ov.id ? "cursor-text" : "cursor-grab active:cursor-grabbing"} ${selected===ov.id ? "outline outline-2 outline-foreground rounded-md" : ""}`}
+              className={`absolute touch-none ${editingId===ov.id ? "cursor-text" : "cursor-grab active:cursor-grabbing"} ${draggingId===ov.id ? "rounded-md ring-2 ring-primary shadow-2xl" : selected===ov.id ? "outline outline-2 outline-foreground rounded-md" : ""}`}
               style={{
                 left: `${ov.x * 100}%`, top: `${ov.y * 100}%`,
                 transform: `translate(-50%,-50%) rotate(${ov.rotate}deg) scale(${ov.scale})`,
@@ -1069,10 +1150,9 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 {/* Move handle: while the caret is in the text, the words
                     themselves eat the pointer, so dragging them is impossible.
                     This grip sits above the text and drags the layer with the
-                    same maths as a normal drag. It is a real touch target —
-                    the old 24px pill was fiddly to hold on a phone — and
-                    pressing it starts the gesture first, then drops the caret
-                    so the keyboard gets out of the way of the finger. */}
+                    same maths as a normal drag. It is a real 44px touch
+                    target, and the editor commits on release instead of
+                    blurring the caret at press (iOS cancels that drag). */}
                 <span
                   role="button"
                   tabIndex={0}
@@ -1080,12 +1160,12 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   data-interactive="true"
                   onPointerDown={(e) => {
                     e.stopPropagation();
-                    // Gesture first: it arms the blur guard and the window
-                    // listeners before focus moves off the caret.
+                    // Start the gesture only. Blurring the caret here makes iOS
+                    // cancel the pointer as the keyboard moves, which killed the
+                    // drag on its first move. The drag commits on release instead.
                     onDragOverlay(ov.id, true)(e);
-                    textEditorRef.current?.blur();
                   }}
-                  className="mb-1.5 flex min-h-[40px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-divider bg-overlay/75 px-3 text-[12px] font-bold text-foreground active:cursor-grabbing"
+                  className="mb-1.5 flex min-h-[44px] cursor-grab touch-none select-none items-center gap-1.5 rounded-full border border-divider bg-overlay/80 px-3 text-[12px] font-bold text-foreground shadow-lg active:cursor-grabbing"
                 >
                   <Move className="h-4 w-4" />
                   Drag to move
@@ -1120,6 +1200,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                   }}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.currentTarget as HTMLElement).blur(); } }}
                   className={`inline-block outline-none ${ov.live ? "story-live-text" : ""}`}
+                  style={textStyleCss(ov.style, ov.color)}
                 >{ov.value}</span>
                 {/* Fine nudges: 1% of the stage per tap, so text can be centred
                     exactly without fighting a 360px-wide drag. */}
@@ -1154,7 +1235,9 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                 </span>
                 </span>
               ) : ov.kind === "text" && ov.live ? (
-                <span className="story-live-text">{ov.value}</span>
+                <span className="story-live-text" style={textStyleCss(ov.style, ov.color)}>{ov.value}</span>
+              ) : ov.kind === "text" ? (
+                <span style={textStyleCss(ov.style, ov.color)}>{ov.value}</span>
               ) : ov.value}
             </div>
               )
@@ -1226,6 +1309,13 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               </div>
             </button>
           )}
+
+          {music && (
+            <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex max-w-[70%] items-center gap-1.5 rounded-full bg-overlay/60 px-2.5 py-1.5 text-[11px] font-semibold text-media-text backdrop-blur-md">
+              <Music2 className="h-3.5 w-3.5" />
+              <span className="truncate">{music.title} · {music.artist}</span>
+            </div>
+          )}
         </div>
 
         {/* TikTok-style vertical tool rail, floating over the canvas edge. */}
@@ -1235,6 +1325,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
               <RailBtn icon={<Settings className="h-5 w-5" />} label="Settings" active={panel === "privacy"} onClick={() => setPanel(panel === "privacy" ? null : "privacy")} />
               <RailBtn icon={<Type className="h-5 w-5" />} label="Text" onClick={() => addText()} />
               <RailBtn icon={<Smile className="h-5 w-5" />} label="Stickers" active={panel === "sticker"} onClick={() => setPanel(panel === "sticker" ? null : "sticker")} />
+              <RailBtn icon={<Music2 className="h-5 w-5" />} label="Music" active={panel === "music"} onClick={() => setPanel(panel === "music" ? null : "music")} />
               <RailBtn icon={<AtSign className="h-5 w-5" />} label="Caption" active={panel === "caption"} onClick={() => setPanel(panel === "caption" ? null : "caption")} />
               <RailBtn icon={<Wand2 className="h-5 w-5" />} label="Filters" active={panel === "filter"} onClick={() => setPanel(panel === "filter" ? null : "filter")} />
               <RailBtn icon={<LayoutGrid className="h-5 w-5" />} label="Templates" active={panel === "templates"} onClick={() => setPanel(panel === "templates" ? null : "templates")} />
@@ -1823,6 +1914,89 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
           </div>
         </div>
       )}
+      {panel === "music" && (
+        <div className="shrink-0 px-2 pb-1">
+          <div className="glass-strong rounded-2xl p-2">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="flex items-center gap-1.5 px-1 text-xs font-bold">
+                <Music2 className="h-3.5 w-3.5 text-primary" /> Music
+              </p>
+              {music && (
+                <button
+                  type="button"
+                  onClick={() => setMusic(null)}
+                  className="rounded-full border border-divider px-2 py-1 text-[10px] font-bold text-muted-foreground"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            {music ? (
+              <div className="flex items-center gap-2 rounded-xl bg-foreground/5 p-2">
+                {music.artworkUrl ? (
+                  <img src={music.artworkUrl} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                ) : (
+                  <div className="grid h-10 w-10 place-items-center rounded-lg bg-foreground/10"><Music2 className="h-4 w-4" /></div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold">{music.title}</p>
+                  <p className="truncate text-[10px] text-muted-foreground">{music.artist}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const audio = musicAudioRef.current;
+                    if (!audio) return;
+                    if (audio.paused) void audio.play().catch(() => undefined);
+                    else audio.pause();
+                  }}
+                  aria-label="Play or pause the selected music"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground"
+                >
+                  <Play className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <Input
+                  value={musicQuery}
+                  onChange={(event) => setMusicQuery(event.target.value)}
+                  placeholder="Search songs — title, artist"
+                  aria-label="Search music"
+                  className="h-10 border-divider bg-overlay/20"
+                />
+                <div className="mt-2 max-h-[24vh] space-y-1 overflow-y-auto">
+                  {musicLoading && <p className="px-1 py-2 text-[11px] text-muted-foreground">Searching…</p>}
+                  {!musicLoading && musicQuery.trim().length > 1 && musicHits.length === 0 && (
+                    <p className="px-1 py-2 text-[11px] text-muted-foreground">No playable songs found.</p>
+                  )}
+                  {!musicLoading && musicQuery.trim().length < 2 && (
+                    <p className="px-1 py-2 text-[11px] text-muted-foreground">Type a song or artist to search.</p>
+                  )}
+                  {musicHits.map((track) => (
+                    <button
+                      key={track.previewUrl}
+                      type="button"
+                      onClick={() => setMusic(track)}
+                      className="flex w-full items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-foreground/10"
+                    >
+                      {track.artworkUrl ? (
+                        <img src={track.artworkUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
+                      ) : (
+                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-foreground/10"><Music2 className="h-4 w-4" /></span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-semibold">{track.title}</span>
+                        <span className="block truncate text-[10px] text-muted-foreground">{track.artist}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
       {panel === "filter" && (
         <div className="px-2 pb-1 shrink-0">
           <div className="glass-strong rounded-2xl p-2 flex gap-2 overflow-x-auto no-scrollbar">
@@ -1887,6 +2061,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
           </button>
         </div>
       )}
+      <audio ref={musicAudioRef} src={music?.previewUrl ?? undefined} loop playsInline className="hidden" />
       <input ref={fileRef} hidden type="file" accept="image/*,video/*" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
     </motion.div>
     </FullScreenLayer>

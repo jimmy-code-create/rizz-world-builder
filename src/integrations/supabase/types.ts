@@ -5138,6 +5138,7 @@ export type Database = {
           like_count: number
           media_type: string
           media_url: string
+          music: Json | null
           view_count: number
           visibility: Database["public"]["Enums"]["post_visibility"]
         }
@@ -5152,6 +5153,7 @@ export type Database = {
           like_count?: number
           media_type?: string
           media_url: string
+          music?: Json | null
           view_count?: number
           visibility?: Database["public"]["Enums"]["post_visibility"]
         }
@@ -5165,6 +5167,7 @@ export type Database = {
           like_count?: number
           media_type?: string
           media_url?: string
+          music?: Json | null
           view_count?: number
           visibility?: Database["public"]["Enums"]["post_visibility"]
         }

@@ -231,27 +231,28 @@ await check("dragging a layer survives the gesture, on every browser", async () 
   assert.ok(drag.includes("dragOverTrashRef.current"), "trash drop must use the live hover state");
 });
 
-await check("pressing the move handle can't close the editor under the finger", async () => {
-  // The mobile failure: tapping the handle moved focus off the caret, the
-  // blur closed the editor, and the handle unmounted while the finger held it.
-  // iOS answers that with pointercancel, so text could not be moved on a phone.
+await check("the move handle never blurs the caret mid-gesture", async () => {
+  // iOS cancels a drag when the focused caret blurs while the finger holds
+  // the handle. The gesture now commits on release (commitTextOnRelease), so
+  // the keyboard can stay up while the text moves.
   assert.ok(
     composerSrc.includes("if (dragLayerIdRef.current === editingId) return;"),
     "the caret's blur is guarded while its own layer is being dragged",
   );
   assert.ok(
-    composerSrc.includes("textEditorRef.current?.blur();"),
-    "the handle drops the caret itself, so the keyboard gets out of the way",
+    composerSrc.includes("const commitTextOnRelease = force && editingId === id;"),
+    "the editor must commit when the drag ends",
   );
   const armed = composerSrc.indexOf("onDragOverlay(ov.id, true)(e);");
-  const dropped = composerSrc.indexOf("textEditorRef.current?.blur();");
+  assert.ok(armed > 0, "the handle must start the drag gesture");
+  const handleChunk = composerSrc.slice(armed, armed + 400);
   assert.ok(
-    armed > 0 && dropped > armed,
-    "the gesture must be armed before the blur fires",
+    !handleChunk.includes(".blur();"),
+    "the press must not blur the caret (iOS cancels the drag)",
   );
   assert.match(
     composerSrc,
-    /min-h-\[40px\][^"]*touch-none/,
+    /min-h-\[44px\][^"]*touch-none/,
     "the handle is a real touch target, not a 24px pill",
   );
 });
@@ -338,6 +339,23 @@ await check("sticker packs cover Emoji, Mood, Gen Z, Hinglish, Desi", async () =
     assert.ok(ICONS[must], `missing icon ${must}`);
     assert.equal(typeof ICONS[must].draw, "function");
   }
+});
+
+await check("text styles render in the editor, not only on export", async () => {
+  assert.ok(composerSrc.includes("function textStyleCss"), "preview style helper missing");
+  assert.ok(
+    composerSrc.includes("style={textStyleCss(ov.style, ov.color)}"),
+    "text layers must apply the chosen style in the editor",
+  );
+  for (const style of ["neon", "outline", "highlight", "poster"]) {
+    assert.ok(composerSrc.includes(`case "${style}"`), `missing ${style} preview`);
+  }
+});
+
+await check("a story can carry a music preview", async () => {
+  assert.ok(composerSrc.includes("searchMusic"), "music search must be wired");
+  assert.ok(composerSrc.includes("music: JSON.parse"), "the chosen track must be saved");
+  assert.ok(composerSrc.includes("musicAudioRef"), "the composer must preview the track");
 });
 
 console.log(`\n${passed} checks passed${process.exitCode ? " (with failures)" : ""}.`);

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Eye, Heart, Plus, X } from "lucide-react";
+import { Eye, Heart, Music2, Plus, X } from "lucide-react";
 import { CloseButton } from "@/components/ui/close-button";
 import { AnimatePresence, motion, MotionConfig, useAnimationControls } from "framer-motion";
 import { StoryComposer } from "@/components/StoryComposer";
@@ -20,6 +20,7 @@ import { useMentionLabels } from "@/lib/mention-tokens";
 import { useStoriesStore } from "@/lib/stories-store";
 import { useI18n } from "@/lib/i18n";
 import { hapticButton, hapticStoryTransition } from "@/lib/haptics";
+import { parsePostMusic } from "@/lib/post-music";
 
 /**
  * The stories row at the top of the feed, and the full-screen viewer.
@@ -49,6 +50,7 @@ type Story = {
   created_at: string;
   expires_at: string;
   like_count: number;
+  music?: unknown;
   view_count: number;
   visibility: "public" | "close_friends" | "followers" | "following";
   author: { username: string; display_name: string | null; avatar_url: string | null; accent_color: string | null } | null;
@@ -414,6 +416,8 @@ function StoryViewer({
 }) {
   const [idx, setIdx] = useState(0);
   const story = group[idx];
+  const storyMusic = useMemo(() => parsePostMusic(story?.music), [story?.music]);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
   const { user } = useAuth();
   const [viewersOpen, setViewersOpen] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -500,6 +504,14 @@ function StoryViewer({
       return false;
     }
   };
+
+  // Music follows the story: hold pauses it, release and story changes resume.
+  useEffect(() => {
+    const audio = musicRef.current;
+    if (!audio || !storyMusic) return;
+    if (paused) audio.pause();
+    else void audio.play().catch(() => undefined);
+  }, [paused, storyMusic]);
 
   useEffect(() => {
     remainingMs.current = 5000;
@@ -709,6 +721,16 @@ function StoryViewer({
                   }
                 }}
               />
+
+              {storyMusic && (
+                <>
+                  <audio ref={musicRef} src={storyMusic.previewUrl} loop playsInline className="hidden" />
+                  <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex max-w-[75%] items-center gap-1.5 rounded-full bg-overlay/55 px-2.5 py-1.5 text-[11px] font-semibold text-media-text backdrop-blur-md">
+                    <Music2 className="h-3.5 w-3.5" />
+                    <span className="truncate">{storyMusic.title} · {storyMusic.artist}</span>
+                  </div>
+                </>
+              )}
 
               {/* Double-tap heart. Re-keyed so the animation replays each time. */}
               <AnimatePresence>
