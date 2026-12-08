@@ -112,12 +112,12 @@ export function DmThreadRail({ activeId }: { activeId: string }) {
               key={thread.other.id}
               to="/dm/$userId"
               params={{ userId: thread.other.id }}
-              className={`mx-2 mt-2 flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-all active:scale-[0.99] ${
+              className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${
                 active
-                  ? "border-primary/40 bg-primary/[0.08] ring-1 ring-primary/40"
+                  ? "bg-foreground/[0.07] shadow-[inset_2px_0_0_var(--primary)]"
                   : thread.unread > 0
-                    ? "border-primary/25 bg-primary/[0.05] hover:bg-foreground/5"
-                    : "border-transparent hover:bg-foreground/5"
+                    ? "bg-primary/[0.04] hover:bg-foreground/5"
+                    : "hover:bg-foreground/5"
               }`}
             >
               <Avatar className="h-10 w-10 shrink-0">

@@ -20,11 +20,14 @@ import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import {
+  Activity,
+  Bookmark,
   Calendar,
   Film,
   Hash,
   Heart,
   ImagePlus,
+  LayoutGrid,
   MessageCircle,
   MessageSquare,
   MoreHorizontal,
@@ -425,7 +428,7 @@ function ProfilePage() {
               key={post.id}
               to="/p/$postId"
               params={{ postId: post.id }}
-              className="relative block aspect-square overflow-hidden bg-surface-2"
+              className="group relative block aspect-square overflow-hidden bg-surface-2"
             >
               {post.media_url ? (
                 post.media_type === "video" ? (
@@ -552,27 +555,9 @@ function ProfilePage() {
           />
 
           {/* ── About: the bio, rendered with markdown like everywhere else ── */}
-          {profile.bio ? (
-            <section aria-label="About" className="px-4 pt-4">
-              <div className="rounded-[22px] border border-divider bg-surface/60 p-4 backdrop-blur-sm">
-                <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  <Hash className="h-3.5 w-3.5" aria-hidden="true" /> About Me
-                </h2>
-                <MarkdownText
-                  text={profile.bio}
-                  className="mt-2 text-[14px] leading-relaxed text-foreground"
-                />
-                <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> Member since {joined}
-                </p>
-              </div>
-            </section>
-          ) : null}
-
-          {/* ── Stats: three glass cards over the profile wash ─────────────── */}
-          <div className="profile-stat-grid px-4">
+          {/* ── Stats (Instagram-style): big numbers, plain labels ─────── */}
+          <div className="grid grid-cols-3 px-6 pt-3">
             <StatCell
-              icon={<Hash className="h-4 w-4" aria-hidden="true" />}
               label="Posts"
               value={formatNumber(posts.data?.length ?? 0)}
               onClick={() => {
@@ -583,32 +568,43 @@ function ProfilePage() {
               }}
             />
             <StatCell
-              icon={<Users className="h-4 w-4" aria-hidden="true" />}
               label="Followers"
               value={formatNumber(followerCount)}
               onClick={() => setListOpen("followers")}
             />
             <StatCell
-              icon={<UserPlus className="h-4 w-4" aria-hidden="true" />}
               label="Following"
               value={formatNumber(followingCount)}
               onClick={() => setListOpen("following")}
             />
           </div>
 
+          {/* ── Bio: plain left-aligned text, Instagram-style ── */}
+          {profile.bio ? (
+            <section aria-label="About" className="px-4 pt-2.5">
+              <MarkdownText
+                text={profile.bio}
+                className="whitespace-pre-wrap text-[14px] leading-snug text-foreground"
+              />
+              <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> Member since {joined}
+              </p>
+            </section>
+          ) : null}
+
           {/* ── Actions ─────────────────────────────────────────────────────── */}
           <div className="mt-4 flex flex-wrap items-center gap-2 px-4">
             {isMe ? (
               <>
                 <Link to="/settings/profile" className="min-w-0 flex-1">
-                  <Button className="h-10 w-full rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90">
+                  <Button className="h-11 w-full rounded-full border-0 bg-surface-2 text-[14px] font-semibold text-foreground hover:bg-surface-3">
                     Edit profile
                   </Button>
                 </Link>
                 <Button
                   variant="outline"
                   onClick={() => void shareProfile()}
-                  className="h-10 gap-1.5 rounded-full border-divider px-4 text-[13px] font-bold text-foreground hover:bg-surface-2"
+                  className="h-11 gap-1.5 rounded-full border-0 bg-surface-2 px-4 text-[14px] font-semibold text-foreground hover:bg-surface-3"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Share
@@ -619,7 +615,7 @@ function ProfilePage() {
                 {!blockStatus.data ? (
                   <Button
                     onClick={() => nav({ to: "/dm/$userId", params: { userId: profile.id } })}
-                    className="h-10 min-w-0 flex-1 rounded-full border-0 bg-primary text-[13px] font-bold text-primary-foreground hover:bg-primary/90"
+                    className="h-11 min-w-0 flex-1 rounded-full border-0 bg-surface-2 text-[14px] font-semibold text-foreground hover:bg-surface-3"
                   >
                     <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
                     Message
@@ -630,10 +626,10 @@ function ProfilePage() {
                   onClick={() => followMut.mutate()}
                   disabled={followMut.isPending}
                   className={cn(
-                    "h-10 rounded-full border-divider px-4 text-[13px] font-bold",
+                    "h-11 rounded-full border-0 px-5 text-[14px] font-semibold",
                     isFollowing
                       ? "bg-surface-2 text-foreground hover:bg-surface-3"
-                      : "bg-transparent text-foreground hover:bg-surface-2",
+                      : "bg-primary text-primary-foreground hover:bg-primary/90",
                   )}
                 >
                   {isFollowing ? "Following" : "Follow"}
@@ -646,7 +642,7 @@ function ProfilePage() {
                     mood={knockMood}
                     variant="button"
                     label="Request"
-                    className="h-10 shrink-0 gap-1.5 rounded-full border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-surface-2"
+                    className="h-11 shrink-0 gap-1.5 rounded-full border-0 bg-surface-2 px-4 text-[13px] font-semibold text-foreground hover:bg-surface-3"
                   />
                 ) : null}
                 <DropdownMenu>
@@ -655,7 +651,7 @@ function ProfilePage() {
                       variant="outline"
                       size="icon"
                       aria-label="More profile options"
-                      className="h-10 w-10 rounded-full border-divider bg-transparent hover:bg-surface-2"
+                      className="h-11 w-11 rounded-full border-0 bg-surface-2 hover:bg-surface-3"
                     >
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
@@ -694,7 +690,7 @@ function ProfilePage() {
                   to="/reels"
                   className="flex w-16 shrink-0 flex-col items-center gap-1.5"
                 >
-                  <span className="h-16 w-16 overflow-hidden rounded-full border border-divider bg-surface-2">
+                  <span className="h-[68px] w-[68px] overflow-hidden rounded-full border border-divider bg-surface-2 transition-transform duration-300 group-hover:scale-105">
                     {reel.media_type === "video" && reel.media_url ? (
                       <video
                         src={reel.media_url}
@@ -725,15 +721,26 @@ function ProfilePage() {
           ) : null}
 
           {/* ── Tabs: words, one lime underline. ────────────────────────────── */}
-          <div id="profile-grid" className="mt-5">
-            <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-divider bg-transparent p-0">
+          <div id="profile-grid" className="mt-4">
+            <TabsList className="flex h-auto w-full rounded-none border-t border-divider bg-transparent p-0">
               {tabs.map((entry) => (
                 <TabsTrigger
                   key={entry.value}
                   value={entry.value}
-                  className="relative h-11 flex-1 rounded-none border-b-2 border-transparent bg-transparent px-4 text-[13px] font-bold text-muted-foreground shadow-none transition-colors after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-150 after:content-[''] hover:text-primary-foreground data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=active]:shadow-none data-[state=active]:after:opacity-100"
+                  aria-label={entry.label}
+                  title={entry.label}
+                  className="relative h-12 flex-1 rounded-none border-0 bg-transparent p-0 text-muted-foreground shadow-none transition-colors after:absolute after:inset-x-0 after:-top-px after:h-[2px] after:bg-foreground after:opacity-0 after:transition-opacity after:content-[''] hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:after:opacity-100"
                 >
-                  {entry.label}
+                  {entry.value === "main" ? (
+                    <LayoutGrid className="h-6 w-6" aria-hidden="true" />
+                  ) : entry.value === "reels" ? (
+                    <Film className="h-6 w-6" aria-hidden="true" />
+                  ) : entry.value === "activity" ? (
+                    <Activity className="h-6 w-6" aria-hidden="true" />
+                  ) : (
+                    <Bookmark className="h-6 w-6" aria-hidden="true" />
+                  )}
+                  <span className="sr-only">{entry.label}</span>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -823,24 +830,21 @@ function StatCell({
   label,
   value,
   onClick,
-  icon,
 }: {
   label: string;
   value: string;
   onClick?: () => void;
-  icon?: ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="profile-stat-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="py-1 text-center transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
     >
-      <span className="min-w-0">
-        <span className="profile-stat-card__value">{value}</span>
-        <span className="profile-stat-card__label">{label}</span>
+      <span className="block text-[20px] font-extrabold leading-tight tabular-nums text-foreground">
+        {value}
       </span>
-      {icon ? <span className="profile-stat-card__icon shrink-0">{icon}</span> : null}
+      <span className="block text-[13px] leading-tight text-muted-foreground">{label}</span>
     </button>
   );
 }

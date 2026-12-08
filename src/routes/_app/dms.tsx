@@ -14,6 +14,7 @@ import {
   Camera,
   Loader2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   FolderPlus,
   SquarePen,
@@ -34,10 +35,10 @@ import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
-import { statusColor, statusShortLabel, usePresenceMap } from "@/lib/presence";
+import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useDoorbell } from "@/lib/knock";
-import { useUserStatus, useUserStatuses } from "@/lib/user-status";
+import { useUserStatus } from "@/lib/user-status";
 import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
@@ -394,10 +395,6 @@ function DMsPage() {
     () => activeThreads.reduce((total, thread) => total + thread.unread, 0),
     [activeThreads],
   );
-  const onlineCount = useMemo(
-    () => activeThreads.filter((thread) => presence.statusOf(thread.other.id) !== "offline").length,
-    [activeThreads, presence],
-  );
   const unreadThreads = useMemo(
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
@@ -406,7 +403,6 @@ function DMsPage() {
   // Status lines for the rows and the "you" row. One query for the whole list;
   // the database has already filtered what this viewer may see.
   const myStatus = useUserStatus(user?.id);
-  const peerStatuses = useUserStatuses(visibleThreads.map(({ other }) => other.id));
   const myAvatar = (user?.user_metadata?.avatar_url as string | undefined) ?? null;
   const myName =
     (typeof user?.user_metadata?.username === "string" && user.user_metadata.username) ||
@@ -540,7 +536,7 @@ function DMsPage() {
   return (
     // Full-bleed inside the padded shell: rows own their 16px gutters and the
     // hairlines run edge to edge, the way a message list should.
-    <div className="dms-page mx-auto -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
+    <div className="dms-page mx-auto -mx-3 -mt-3 w-auto max-w-2xl pb-6 sm:-mx-4 lg:-mx-6">
       {selecting ? (
         <div className="flex items-center gap-2 border-b border-divider px-4 py-2">
           <CloseButton
@@ -564,40 +560,9 @@ function DMsPage() {
       ) : (
         <header className="flex items-start justify-between gap-3 px-4 pb-4 pt-5">
           <div className="min-w-0">
-            <h1 className="font-display text-[32px] font-extrabold leading-none tracking-[-0.045em]">
+            <h1 className="text-[22px] font-bold leading-tight tracking-tight text-foreground">
               Messages
             </h1>
-            <p className="mt-2 text-[10.5px] font-semibold uppercase leading-4 tracking-[0.16em] text-muted-foreground">
-              {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}
-              {activeThreads.length + (groups.data ?? []).length} chats
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {unreadTotal > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setTab("unread")}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground transition-transform active:scale-95"
-                >
-                  {unreadTotal} unread
-                </button>
-              ) : null}
-              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-divider bg-surface-1/70 px-3 text-[11px] font-semibold text-muted-foreground">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${onlineCount > 0 ? "bg-primary" : "bg-muted-foreground/50"}`}
-                  aria-hidden="true"
-                />
-                {onlineCount} online now
-              </span>
-              {(groups.data ?? []).length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setTab("groups")}
-                  className="inline-flex min-h-8 items-center rounded-full border border-divider bg-surface-1/70 px-3 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground active:scale-95"
-                >
-                  {(groups.data ?? []).length} group{(groups.data ?? []).length === 1 ? "" : "s"}
-                </button>
-              ) : null}
-            </div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
             <button
@@ -639,15 +604,9 @@ function DMsPage() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={
-              tab === "groups"
-                ? "Search groups"
-                : tab === "unread"
-                  ? "Search unread"
-                  : "Search messages"
-            }
+            placeholder="Search"
             aria-label="Search conversations"
-            className="h-11 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none transition-shadow focus-visible:ring-2 focus-visible:ring-primary/50"
+            className="h-10 rounded-full border-transparent bg-surface-2 pl-10 pr-10 text-[14px] shadow-none transition-shadow focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {q && (
             <button
@@ -663,7 +622,7 @@ function DMsPage() {
       </div>
 
       {/* Discord's tab clarity, Instagram's restraint: words, one underline. */}
-      {!selecting && (
+      {!selecting && tab !== "requests" && (
         <div
           role="tablist"
           aria-label="Conversation filters"
@@ -674,7 +633,6 @@ function DMsPage() {
               { id: "all", label: "All" },
               { id: "unread", label: "Unread" },
               { id: "groups", label: "Groups" },
-              { id: "requests", label: "Requests" },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -703,11 +661,6 @@ function DMsPage() {
                   <span className="ml-1.5 text-[11px] font-bold text-muted-foreground">
                     {(groups.data ?? []).length}
                   </span>
-                ) : item.id === "requests" && doorbell.knock ? (
-                  <span
-                    aria-hidden="true"
-                    className="ml-1.5 inline-block h-[6px] w-[6px] rounded-full bg-primary align-[2px]"
-                  />
                 ) : null}
               </button>
             );
@@ -715,16 +668,46 @@ function DMsPage() {
         </div>
       )}
 
+      {/* Requests live here now (Instagram-style), not in a tab: the row
+          only appears while someone is waiting at the door. */}
+      {!selecting && tab !== "requests" && doorbell.knock ? (
+        <button
+          type="button"
+          onClick={() => setTab("requests")}
+          className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
+        >
+          <span className="relative shrink-0">
+            <Avatar className="h-12 w-12">
+              <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
+              <AvatarFallback className="bg-surface-2 text-[15px] font-semibold text-foreground">
+                {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-none text-primary-foreground ring-2 ring-background">
+              1
+            </span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-foreground">Requests</span>
+            <span className="block truncate text-[13px] text-muted-foreground">
+              {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}{" "}
+              wants to connect
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </button>
+      ) : null}
+
       {/* Your status: one compact row, opening the same composer the profile
           and account menu use. It shows nothing else when there is no status. */}
       {!selecting && (
         <button
           type="button"
           onClick={openStatusComposer}
-          className="mx-3 mt-2 flex w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-2.5 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
+          className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
           aria-label="Set your status"
         >
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[13px] font-bold text-foreground">
+          <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[15px] font-bold text-foreground">
             {myAvatar ? (
               <img src={myAvatar} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -758,7 +741,7 @@ function DMsPage() {
       {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
       {!selecting && tab !== "requests" && (showFolders || folders.folders.length > 0) && (
         <>
-          <div className="flex items-center gap-2 overflow-x-auto border-b border-divider px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setFolderFilter(null)}
@@ -843,27 +826,37 @@ function DMsPage() {
         </>
       )}
 
-      {/* Requests: one calm shelf, no chat opens by itself. */}
+      {/* Requests screen (Instagram-style): back, then the person waiting
+          at the door with Accept / Delete. Accepting opens the chat, where
+          the consent flow still lives — this screen never opens a chat
+          on its own. */}
       {tab === "requests" && !selecting && (
         <section aria-label="Requests">
+          <div className="flex items-center gap-1 px-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setTab("all")}
+              aria-label="Back to messages"
+              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+            >
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <h2 className="text-[17px] font-bold text-foreground">Requests</h2>
+          </div>
           {doorbell.knock ? (
-            <div className="mx-3 mt-3 flex items-center gap-3 rounded-[20px] border border-primary/30 bg-primary/[0.06] px-3.5 py-3 shadow-sm">
-              <div className="relative shrink-0">
-                <Avatar
-                  className={`h-[52px] w-[52px] ${status !== "offline" ? "ring-2 ring-primary/60" : ""}`}
-                >
-                  <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
-                  <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
-                    {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              </div>
+            <div className="flex items-center gap-3 px-4 py-3">
+              <Avatar className="h-14 w-14 shrink-0">
+                <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
+                <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
+                  {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-semibold leading-5 text-foreground">
+                <p className="truncate text-[15px] font-semibold leading-5 text-foreground">
                   {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
                 </p>
-                <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
-                  Sent a request — no chat has opened.
+                <p className="mt-0.5 truncate text-[13px] leading-5 text-muted-foreground">
+                  @{doorbell.knock.from?.username ?? "member"} · wants to connect
                 </p>
               </div>
               <button
@@ -874,19 +867,25 @@ function DMsPage() {
                     params: { userId: doorbell.knock!.from_user },
                   })
                 }
-                className="min-h-9 shrink-0 rounded-full border border-divider px-4 text-[12px] font-semibold text-foreground transition-colors hover:bg-surface-2"
+                className="min-h-9 shrink-0 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground transition-transform active:scale-95"
               >
-                Open chat
+                Accept
               </button>
-              <CloseButton
+              <button
+                type="button"
                 onClick={() => doorbell.dismiss(doorbell.knock!.id)}
                 aria-label="Dismiss request"
-              />
+                className="min-h-9 shrink-0 rounded-full bg-surface-2 px-4 text-[13px] font-bold text-foreground transition-transform active:scale-95"
+              >
+                Delete
+              </button>
             </div>
           ) : (
-            <p className="px-4 py-12 text-[14px] text-muted-foreground">No requests right now.</p>
+            <p className="px-4 py-12 text-center text-[14px] text-muted-foreground">
+              No requests right now.
+            </p>
           )}
-          <p className="px-4 pt-3 text-[12px] leading-relaxed text-muted-foreground">
+          <p className="px-4 pt-2 text-[12px] leading-relaxed text-muted-foreground">
             A request is not a message. Answering it is your choice, and the consent flow stays in
             the chat.
           </p>
@@ -916,7 +915,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="mx-3 mb-2 mt-2 flex min-h-[68px] w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-3 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
+                className="flex min-h-[76px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
               >
                 <GroupAvatar group={g} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -944,7 +943,7 @@ function DMsPage() {
           {threads.isPending && !threads.isError && (
             <div className="space-y-1 px-4 py-2">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="mx-3 mt-2 h-[72px] rounded-[20px]" />
+                <Skeleton key={i} className="h-[76px] rounded-none" />
               ))}
             </div>
           )}
@@ -994,14 +993,12 @@ function DMsPage() {
                       setRowMenu(other);
                     }}
                     aria-pressed={selecting ? isSelected : undefined}
-                    className={`mx-3 mb-2 mt-2 flex h-auto min-h-[72px] w-[calc(100%-24px)] cursor-pointer items-center justify-start gap-3 rounded-[20px] border px-3.5 py-3 text-left shadow-sm transition-all active:scale-[0.99] ${
-                      unread > 0
-                        ? "border-primary/35 bg-primary/[0.07]"
-                        : "border-divider/80 bg-surface-1/70"
-                    } ${isSelected ? "ring-2 ring-primary/60" : "hover:bg-surface-2 active:bg-surface-3"}`}
+                    className={`flex h-auto min-h-[76px] w-full cursor-pointer items-center justify-start gap-3 px-4 py-2.5 text-left transition-colors ${
+                      isSelected ? "bg-surface-2" : "hover:bg-surface-2 active:bg-surface-3"
+                    }`}
                   >
                     <div className="relative shrink-0">
-                      <Avatar className="h-[52px] w-[52px]">
+                      <Avatar className="h-14 w-14">
                         <AvatarImage
                           src={other.avatar_url ?? undefined}
                           className="h-full w-full object-cover"
@@ -1031,7 +1028,7 @@ function DMsPage() {
                       <div className="flex items-baseline gap-2">
                         <p
                           className={`flex min-w-0 flex-1 items-center gap-1.5 text-[16px] leading-5 text-foreground ${
-                            unread > 0 ? "font-bold" : "font-normal"
+                            unread > 0 ? "font-semibold" : "font-normal"
                           }`}
                         >
                           <span className="truncate">
@@ -1039,44 +1036,29 @@ function DMsPage() {
                               ? OFFICIAL_HQ.name
                               : other.display_name || other.username}
                           </span>
-                          {peerStatuses.data?.[other.id]?.body ? (
-                            <span className="max-w-[42%] shrink-0 truncate rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                              {peerStatuses.data[other.id]!.body}
-                            </span>
-                          ) : null}
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
                         </p>
-                        <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="flex shrink-0 flex-col items-end gap-1.5">
                           <span
-                            className={`text-[11px] uppercase leading-4 tracking-[0.06em] ${unread > 0 ? "font-bold text-primary" : "font-medium text-muted-foreground"}`}
+                            className={`text-[12px] leading-4 ${unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}
                           >
                             {fmtTime(last.created_at)}
                           </span>
                           {unread > 0 ? (
                             <span
                               aria-label={`${unread} unread`}
-                              className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-extrabold leading-none text-primary-foreground"
-                            >
-                              {unread}
-                            </span>
+                              className="h-2 w-2 shrink-0 rounded-full bg-primary"
+                            />
                           ) : null}
                         </span>
                       </div>
                       <p
-                        className={`mt-1 flex min-w-0 items-center gap-1.5 text-[14px] leading-5 ${unread > 0 ? "font-medium text-foreground" : "text-muted-foreground"}`}
+                        className={`mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] leading-5 ${unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}
                       >
                         {PreviewIcon && (
                           <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
                         <span className="truncate">{preview || "Message"}</span>
-                        {status !== "offline" && (
-                          <span
-                            className="ml-auto shrink-0 text-[10px] font-semibold uppercase leading-4 tracking-[0.08em]"
-                            style={{ color: statusColor(status) }}
-                          >
-                            {statusShortLabel(status)}
-                          </span>
-                        )}
                       </p>
                     </div>
                   </Button>
@@ -1182,7 +1164,7 @@ function DMsPage() {
                 key={g.id}
                 type="button"
                 onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="mx-3 mb-2 mt-2 flex min-h-[68px] w-[calc(100%-24px)] items-center gap-3 rounded-[20px] border border-divider/80 bg-surface-1/70 px-3.5 py-3 text-left shadow-sm transition-all hover:bg-surface-2 active:scale-[0.99] active:bg-surface-3"
+                className="flex min-h-[76px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
               >
                 <GroupAvatar group={g} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -1203,8 +1185,8 @@ function DMsPage() {
         (tab === "all" || tab === "unread") &&
         (tab === "unread" ? unreadThreads : visibleThreads).length === 0 &&
         (tab === "unread" || filteredGroups.length === 0 || !!q || !!folderFilter) && (
-          <div className="mx-4 mt-6 rounded-[24px] border border-dashed border-divider bg-surface-1/60 px-5 py-10 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-primary">
+          <div className="px-6 py-16 text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-surface-2 text-muted-foreground">
               <MessageSquare className="h-6 w-6" aria-hidden="true" />
             </span>
             <p className="mt-3 text-[15px] font-bold text-foreground">
@@ -1544,7 +1526,7 @@ function DMsPage() {
 function GroupAvatar({ group, size = "md" }: { group: Group; size?: "sm" | "md" | "lg" }) {
   const dim =
     size === "lg"
-      ? "h-[52px] w-[52px] text-[17px] rounded-full"
+      ? "h-14 w-14 text-[17px] rounded-full"
       : size === "sm"
         ? "h-11 w-11 text-sm rounded-full"
         : "h-12 w-12 text-base rounded-full";
