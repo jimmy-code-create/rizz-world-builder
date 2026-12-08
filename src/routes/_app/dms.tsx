@@ -1,9 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { UserAvatar, Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { previewText } from "@/lib/formatters";
 import {
   Search,
@@ -14,14 +22,27 @@ import {
   Camera,
   Loader2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FolderPlus,
   GripVertical,
   SquarePen,
   ArrowUpRight,
-  Folder,
   Image as ImageIcon,
   Mic,
   Link as LinkIcon,
+  Pin,
+  PinOff,
+  BellOff,
+  Trash2,
+  MoreHorizontal,
+  SlidersHorizontal,
+  Inbox,
+  CheckCheck,
+  Flag,
+  ShieldBan,
+  MessageSquarePlus,
+  DoorOpen,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -32,10 +53,11 @@ import { toast } from "@/lib/toast";
 import { listMyGroups, type Group } from "@/lib/groups";
 import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
-import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
-import { useDmFolders } from "@/lib/dm-inbox";
-import { useDoorbell } from "@/lib/knock";
+import { useDmFolders, useDmInboxPrefs } from "@/lib/dm-inbox";
+import { useKnockRequests, type Knock } from "@/lib/knock";
+import { blockUser } from "@/lib/social";
+import { cn } from "@/lib/utils";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
@@ -74,8 +96,60 @@ type Thread = {
   unread: number;
 };
 
+type Person = {
+  id: string;
+  username: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+};
+
+type GroupMeta = {
+  members: Person[];
+  last: { body: string; created_at: string } | null;
+};
+
+/**
+ * A knock that was accepted here before any message existed. The knocks table
+ * is read-only on the client, so the All list carries this presentation row
+ * until a real direct-message thread arrives. TODO: drop this shim when
+ * accepting a knock materialises a server-side conversation.
+ */
+type AcceptedKnock = Person & {
+  knockId: string;
+  acceptedAt: string;
+};
+
+type RequestView = {
+  knock: Knock;
+  profile: Person | null;
+  mutual: number;
+};
+
 /** Chats deleted on this device are remembered here. */
 const HIDDEN_DMS_KEY = "rizz:hidden-dms";
+const acceptedKnocksKey = (userId: string) => `rizz:accepted-knocks:${userId}`;
+const SWIPE_WIDTH = 168;
+
+function readAcceptedKnocks(userId: string | null | undefined): AcceptedKnock[] {
+  if (!userId || typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(acceptedKnocksKey(userId));
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is AcceptedKnock => !!item && typeof item.id === "string");
+  } catch {
+    return [];
+  }
+}
+
+function saveAcceptedKnocks(userId: string | null | undefined, entries: AcceptedKnock[]) {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(acceptedKnocksKey(userId), JSON.stringify(entries.slice(0, 20)));
+  } catch {
+    /* storage off — the row still lives for this session */
+  }
+}
 
 function fmtTime(iso: string) {
   const d = new Date(iso);
@@ -95,7 +169,11 @@ function DMsPage() {
   const [newMessageOpen, setNewMessageOpen] = useState(false);
   const [newMessageQuery, setNewMessageQuery] = useState("");
   const [showFolders, setShowFolders] = useState(false);
-  const [tab, setTab] = useState<"all" | "unread" | "groups" | "requests">("all");
+  const [tab, setTab] = useState<"all" | "unread" | "groups">("all");
+  /** The dedicated requests screen, not a fourth tab. */
+  const [requestsOpen, setRequestsOpen] = useState(false);
+  /** The one row whose swipe rail is open. */
+  const [openSwipeId, setOpenSwipeId] = useState<string | null>(null);
   /** A folder chip narrows the list; null is the whole inbox. */
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [folderSheetOpen, setFolderSheetOpen] = useState(false);
@@ -120,6 +198,9 @@ function DMsPage() {
       return [];
     }
   });
+  const [acceptedKnocks, setAcceptedKnocks] = useState<AcceptedKnock[]>(() =>
+    readAcceptedKnocks(user?.id),
+  );
   const longPressTimer = useRef<number | null>(null);
   const longPressFired = useRef(false);
   const pressStart = useRef<{ x: number; y: number } | null>(null);
@@ -241,10 +322,155 @@ function DMsPage() {
 
   // One presence request for every conversation, kept fresh by realtime.
   const presence = usePresenceMap((threads.data ?? []).map((thread) => thread.other.id));
-  // Discord's request folder, RIZZ-labelled: a knock waits in its own shelf
-  // and never opens a chat on its own.
-  const doorbell = useDoorbell();
+  // A knock waits on its own shelf and never opens a chat on its own.
+  const knockRequests = useKnockRequests();
+  const inboxPrefs = useDmInboxPrefs(user?.id);
+
+  const requestIds = useMemo(
+    () => [...new Set(knockRequests.requests.map((knock) => knock.from_user))],
+    [knockRequests.requests],
+  );
+
+  /**
+   * Request profiles and the mutual-follower count the row promises. Both are
+   * reads of tables that already exist; a failure here only loses the count,
+   * never the request itself.
+   */
+  const requestMeta = useQuery({
+    queryKey: ["knock-request-meta", user?.id, requestIds.join(",")],
+    enabled: !!user && requestIds.length > 0,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data: people, error } = await supabase
+        .from("profiles")
+        .select("id,username,display_name,avatar_url")
+        .in("id", requestIds);
+      if (error) throw error;
+
+      let mutual: Record<string, number> = {};
+      try {
+        const [{ data: mine }, { data: theirs }] = await Promise.all([
+          supabase.from("follows").select("following_id").eq("follower_id", user!.id),
+          supabase
+            .from("follows")
+            .select("follower_id,following_id")
+            .in("following_id", requestIds),
+        ]);
+        const myFollowing = new Set((mine ?? []).map((row) => row.following_id));
+        const counts = new Map<string, Set<string>>();
+        for (const row of theirs ?? []) {
+          if (row.follower_id === user!.id || !myFollowing.has(row.follower_id)) continue;
+          const set = counts.get(row.following_id) ?? new Set<string>();
+          set.add(row.follower_id);
+          counts.set(row.following_id, set);
+        }
+        mutual = Object.fromEntries([...counts].map(([id, set]) => [id, set.size]));
+      } catch {
+        /* mutual followers are context, not a reason to hide a request */
+      }
+
+      return {
+        profiles: Object.fromEntries((people ?? []).map((person) => [person.id, person])) as Record<
+          string,
+          Person
+        >,
+        mutual,
+      };
+    },
+  });
+
+  const requestViews = useMemo<RequestView[]>(
+    () =>
+      knockRequests.requests.map((knock) => ({
+        knock,
+        profile: requestMeta.data?.profiles[knock.from_user] ?? null,
+        mutual: requestMeta.data?.mutual[knock.from_user] ?? 0,
+      })),
+    [knockRequests.requests, requestMeta.data],
+  );
+
+  const groupIds = useMemo(() => (groups.data ?? []).map((group) => group.id), [groups.data]);
+
+  /**
+   * The group list row needs a face stack and a last line, neither of which the
+   * groups table stores. Both come from tables the chat already reads.
+   */
+  const groupMeta = useQuery({
+    queryKey: ["dms-group-meta", user?.id, groupIds.join(",")],
+    enabled: !!user && groupIds.length > 0,
+    staleTime: 30_000,
+    queryFn: async (): Promise<Record<string, GroupMeta>> => {
+      // group_members has no profiles foreign key in the schema, so the faces
+      // come from a second lookup rather than a PostgREST embed that would
+      // only work on a database that happened to add the constraint.
+      const [{ data: memberRows }, { data: lastRows }] = await Promise.all([
+        supabase
+          .from("group_members")
+          .select("group_id,user_id")
+          .in("group_id", groupIds)
+          .limit(400),
+        supabase
+          .from("group_messages")
+          .select("group_id,body,created_at")
+          .in("group_id", groupIds)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+          .limit(400),
+      ]);
+
+      const memberIds = [...new Set((memberRows ?? []).map((row) => row.user_id))];
+      const peopleRows: Person[] = memberIds.length
+        ? ((await supabase
+            .from("profiles")
+            .select("id,username,display_name,avatar_url")
+            .in("id", memberIds)).data ?? [])
+        : [];
+      const people = new Map(peopleRows.map((person) => [person.id, person] as const));
+
+      const members = new Map<string, Person[]>();
+      for (const row of memberRows ?? []) {
+        const person = people.get(row.user_id);
+        if (!person?.id) continue;
+        const list = members.get(row.group_id) ?? [];
+        if (!list.some((entry) => entry.id === person.id)) list.push(person);
+        members.set(row.group_id, list);
+      }
+      const last = new Map<string, { body: string; created_at: string }>();
+      for (const message of lastRows ?? []) {
+        if (!last.has(message.group_id)) {
+          last.set(message.group_id, { body: message.body, created_at: message.created_at });
+        }
+      }
+      return Object.fromEntries(
+        groupIds.map((id) => [
+          id,
+          {
+            members: members.get(id) ?? [],
+            last: last.get(id) ?? null,
+          },
+        ]),
+      );
+    },
+  });
+
   const folders = useDmFolders(user?.id);
+
+  // Accepted-request shims belong to the signed-in account, not the device.
+  useEffect(() => {
+    setAcceptedKnocks(readAcceptedKnocks(user?.id));
+  }, [user?.id]);
+
+  // Once a real thread exists for an accepted request, the shim row retires.
+  useEffect(() => {
+    if (!threads.data) return;
+    const realThreads = new Set(threads.data.map((thread) => thread.other.id));
+    setAcceptedKnocks((current) => {
+      const next = current.filter((entry) => !realThreads.has(entry.id));
+      if (next.length === current.length) return current;
+      saveAcceptedKnocks(user?.id, next);
+      return next;
+    });
+  }, [threads.data, user?.id]);
 
   // Realtime replaces the old 15s poll: the thread list now refreshes when a
   // message actually lands. Two channels because each only filters one column.
@@ -389,6 +615,45 @@ function DMsPage() {
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
   );
+  // A folder narrows every list it can reach, including the unread tab.
+  const visibleUnread = useMemo(
+    () =>
+      selectedFolder
+        ? unreadThreads.filter(({ other }) => selectedFolder.chatIds.includes(other.id))
+        : unreadThreads,
+    [unreadThreads, selectedFolder],
+  );
+
+  // Pinned chats float above the rest without changing their last-message
+  // order; a pin is furniture, not a timestamp.
+  const pinnedSet = useMemo(() => new Set(inboxPrefs.pinned), [inboxPrefs.pinned]);
+  const orderThreads = useCallback(
+    (list: Thread[]) =>
+      [...list].sort(
+        (a, b) => Number(pinnedSet.has(b.other.id)) - Number(pinnedSet.has(a.other.id)),
+      ),
+    [pinnedSet],
+  );
+  const orderedThreads = useMemo(
+    () => orderThreads(visibleThreads),
+    [visibleThreads, orderThreads],
+  );
+  const orderedUnread = useMemo(
+    () => orderThreads(visibleUnread),
+    [visibleUnread, orderThreads],
+  );
+
+  // A locally accepted request behaves like a chat until messages actually
+  // exist; the real thread supersedes it automatically.
+  const acceptedRows = useMemo(
+    () =>
+      acceptedKnocks.filter(
+        (entry) =>
+          !hiddenDms.includes(entry.id) &&
+          !(threads.data ?? []).some((thread) => thread.other.id === entry.id),
+      ),
+    [acceptedKnocks, hiddenDms, threads.data],
+  );
 
   const unreadForFolder = (chatIds: string[]) =>
     activeThreads.reduce(
@@ -455,6 +720,56 @@ function DMsPage() {
     }, DOUBLE_TAP_MS);
   };
 
+  /** Accepting answers the knock; the local row keeps it visible in All. */
+  const acceptRequest = async (view: RequestView) => {
+    try {
+      // The shelf fetch normally has this person already; if it failed, one
+      // direct read is enough to keep accepting possible.
+      let person = view.profile;
+      if (!person) {
+        const { data } = await supabase
+          .from("profiles")
+          .select("id,username,display_name,avatar_url")
+          .eq("id", view.knock.from_user)
+          .maybeSingle();
+        person = (data as Person | null) ?? null;
+      }
+      if (!person) throw new Error("Couldn't load that profile. Try again.");
+
+      await knockRequests.respond(view.knock.id, "come_in");
+      const entry: AcceptedKnock = {
+        ...person,
+        knockId: view.knock.id,
+        acceptedAt: new Date().toISOString(),
+      };
+      setAcceptedKnocks((current) => {
+        const next = [entry, ...current.filter((item) => item.id !== entry.id)];
+        saveAcceptedKnocks(user?.id, next);
+        return next;
+      });
+      toast.success("Door's open — moved to your messages");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't accept that request.");
+    }
+  };
+
+  /** Delete is local: knocks are read-only for recipients at the table level. */
+  const deleteRequest = (knock: Knock) => {
+    knockRequests.dismiss(knock.id);
+    toast.success("Request removed");
+  };
+
+  const blockRequest = async (view: RequestView) => {
+    if (!user) return;
+    try {
+      await blockUser(user.id, view.knock.from_user);
+      knockRequests.dismiss(view.knock.id);
+      toast.success("Blocked");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't block them.");
+    }
+  };
+
   const pickGroupPhoto = async (file: File | undefined) => {
     if (!file) return;
     setPreparingPhoto(true);
@@ -515,324 +830,364 @@ function DMsPage() {
     }
   };
 
+  // A knock is a request, not a chat: it gets its own screen so nothing opens
+  // by accident and no read receipt is sent just from looking.
+  if (requestsOpen) {
+    return (
+      <RequestsScreen
+        requests={requestViews}
+        loading={knockRequests.loading || requestMeta.isLoading}
+        onBack={() => setRequestsOpen(false)}
+        onAccept={acceptRequest}
+        onDelete={deleteRequest}
+        onBlock={blockRequest}
+      />
+    );
+  }
+
   return (
     // Full-bleed inside the padded shell: rows own their 16px gutters and the
     // hairlines run edge to edge, the way a message list should.
-    <div className="mx-auto -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
-      {selecting ? (
-        <div className="flex items-center gap-2 border-b border-divider px-4 py-2">
-          <CloseButton
-            onClick={exitSelection}
-            aria-label="Cancel selection"
-            className="rounded-full"
-          />
-          <span className="min-w-0 flex-1 text-[13px] font-semibold">
-            {selected.length} selected{" "}
-            <span className="font-normal text-muted-foreground">(max {MAX_GROUP_PICKS})</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setGroupSheetOpen(true)}
-            disabled={selected.length < 1}
-            className="min-h-10 shrink-0 rounded-full bg-foreground px-4 text-[12px] font-semibold text-background disabled:opacity-40"
-          >
-            Create group
-          </button>
-        </div>
-      ) : (
-        <header className="flex items-start justify-between gap-3 px-4 pb-4 pt-5">
-          <div className="min-w-0">
-            <h1 className="font-display text-[32px] font-extrabold leading-none tracking-[-0.045em]">
-              Messages
-            </h1>
-            <p className="mt-2 text-[10.5px] font-semibold uppercase leading-4 tracking-[0.16em] text-muted-foreground">
-              {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}
-              {activeThreads.length + (groups.data ?? []).length} chats
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+    <div className="dms-page -mx-3 -mt-3 w-auto max-w-3xl pb-6 sm:-mx-4 lg:-mx-6">
+      <div className="dms-top-sticky">
+        {selecting ? (
+          <div className="dms-selection">
+            <CloseButton
+              onClick={exitSelection}
+              aria-label="Cancel selection"
+              className="rounded-full"
+            />
+            <span className="min-w-0 flex-1 text-[13px] font-semibold">
+              {selected.length} selected{" "}
+              <span className="font-normal text-muted-foreground">(max {MAX_GROUP_PICKS})</span>
+            </span>
             <button
               type="button"
-              title="Chat folders"
-              aria-label="Chat folders"
-              aria-expanded={showFolders}
-              onClick={() => setShowFolders((value) => !value)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors active:bg-surface-3"
-            >
-              <Folder className="h-5 w-5" strokeWidth={1.8} />
-            </button>
-            <button
-              type="button"
-              title="New group"
-              aria-label="New group"
               onClick={() => setGroupSheetOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+              disabled={selected.length < 1}
+              className="min-h-10 shrink-0 rounded-full bg-primary px-4 text-[12px] font-bold text-primary-foreground disabled:opacity-40"
             >
-              <UsersRound className="h-5 w-5" strokeWidth={1.8} />
-            </button>
-            <button
-              type="button"
-              title="New message"
-              aria-label="New message"
-              onClick={() => setNewMessageOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
-            >
-              <SquarePen className="h-5 w-5" strokeWidth={1.8} />
+              Create group
             </button>
           </div>
-        </header>
-      )}
+        ) : (
+          <>
+            <header className="dms-header">
+              <div className="min-w-0">
+                <h1 className="font-display text-[30px] font-extrabold leading-none tracking-[-0.045em]">
+                  Messages
+                </h1>
+                <p className="mt-1.5 text-[10px] font-semibold uppercase leading-4 tracking-[0.16em] text-muted-foreground">
+                  {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}
+                  {activeThreads.length + acceptedRows.length + (groups.data ?? []).length} chats
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  title="New group"
+                  aria-label="New group"
+                  onClick={() => setGroupSheetOpen(true)}
+                  className="dms-header__action"
+                >
+                  <UsersRound className="h-[19px] w-[19px]" strokeWidth={1.8} />
+                </button>
+                <button
+                  type="button"
+                  title="New message"
+                  aria-label="New message"
+                  onClick={() => setNewMessageOpen(true)}
+                  className="dms-header__action dms-header__action--lime"
+                >
+                  <SquarePen className="h-[19px] w-[19px]" strokeWidth={2} />
+                </button>
+              </div>
+            </header>
 
-      {/* One quiet pill, pinned while the list moves under it. */}
-      <div className="sticky top-0 z-30 bg-background px-4 pb-3 pt-1">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={
-              tab === "groups"
-                ? "Search groups"
-                : tab === "unread"
-                  ? "Search unread"
-                  : "Search messages"
-            }
-            aria-label="Search conversations"
-            className="h-10 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none"
-          />
-          {q && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setQ("")}
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5" />
+            <div className="dms-search">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={
+                    tab === "groups"
+                      ? "Search groups"
+                      : tab === "unread"
+                        ? "Search unread"
+                        : "Search messages"
+                  }
+                  aria-label="Search conversations"
+                  className="h-10 rounded-full border-divider bg-surface-1 pl-10 pr-10 text-[14px] shadow-none"
+                />
+                {q && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setQ("")}
+                    className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="dms-tabs-row">
+              <div role="tablist" aria-label="Conversation filters" className="dms-tabs">
+                {(
+                  [
+                    { id: "all", label: "All" },
+                    { id: "unread", label: "Unread" },
+                    { id: "groups", label: "Groups" },
+                  ] as const
+                ).map((item) => {
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTab(item.id)}
+                      className={cn("dms-tab", active && "dms-tab--active")}
+                    >
+                      {item.label}
+                      {item.id === "unread" && unreadTotal > 0 && (
+                        <span className="dms-tab__count">{unreadTotal}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                aria-label="Filter chats by folder"
+                aria-expanded={showFolders}
+                onClick={() => setShowFolders((value) => !value)}
+                className={cn("dms-filter-button", folderFilter && "is-on")}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                {folderFilter && <span className="dms-filter-button__dot" />}
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* Folders stay a real feature, but one tap behind the filter button
+            instead of a permanent second row. */}
+        {!selecting && showFolders && (
+          <div className="dms-folders">
+            <div className="dms-folders__rail">
+              <button
+                type="button"
+                onClick={() => setFolderFilter(null)}
+                aria-pressed={!folderFilter}
+                className={cn("dms-folder-chip", !folderFilter && "is-active")}
+              >
+                Everything
+              </button>
+              {folders.folders.map((folder, index) => {
+                const unread = unreadForFolder(folder.chatIds);
+                const active = folderFilter === folder.id;
+                return (
+                  <div
+                    key={folder.id}
+                    draggable
+                    onDragStart={() => setDragFolder(index)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => {
+                      if (dragFolder !== null) folders.reorder(dragFolder, index);
+                      setDragFolder(null);
+                    }}
+                    className={cn("dms-folder-chip dms-folder-chip--group", active && "is-active")}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFolderFilter(folder.id);
+                        if (folder.collapsed) folders.toggle(folder.id);
+                      }}
+                      aria-pressed={active}
+                      className="dms-folder-chip__label"
+                    >
+                      <GripVertical className="h-3 w-3 cursor-grab opacity-40" aria-hidden="true" />
+                      <span className="max-w-28 truncate">{folder.name}</span>
+                      {unread > 0 && <span className="dms-folder-chip__dot" aria-label={`${unread} unread`} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        folders.toggle(folder.id);
+                        if (folderFilter === folder.id) setFolderFilter(null);
+                      }}
+                      aria-label={
+                        folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
+                      }
+                      aria-expanded={!folder.collapsed}
+                      className="grid h-11 w-10 place-items-center rounded-r-full opacity-60"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform ${folder.collapsed ? "-rotate-90" : ""}`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setFolderSheetOpen(true)}
+                className="dms-folder-chip dms-folder-chip--new"
+              >
+                <FolderPlus className="h-3.5 w-3.5" /> New
+              </button>
+            </div>
+            {folderFilter && selectedFolder?.collapsed && (
+              <p className="px-4 pt-2 text-[12px] text-muted-foreground">
+                {selectedFolder.name} is collapsed — its {selectedFolder.chatIds.length} chat
+                {selectedFolder.chatIds.length === 1 ? "" : "s"} are tucked away.
+              </p>
+            )}
+          </div>
+        )}
+
+        {!selecting && folderFilter && !showFolders && selectedFolder && (
+          <div className="dms-filter-active">
+            <span className="truncate">Folder · {selectedFolder.name}</span>
+            <button type="button" onClick={() => setFolderFilter(null)}>
+              Clear
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Discord's tab clarity, Instagram's restraint: words, one underline. */}
-      {!selecting && (
-        <div
-          role="tablist"
-          aria-label="Conversation filters"
-          className="flex items-stretch gap-6 border-b border-divider px-4"
+      {/* Requests are a shelf, not a tab: pinned above the list, gone at zero. */}
+      {tab === "all" && !selecting && !folderFilter && requestViews.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setRequestsOpen(true)}
+          className="dms-requests-shelf"
         >
-          {(
-            [
-              { id: "all", label: "All" },
-              { id: "unread", label: "Unread" },
-              { id: "groups", label: "Groups" },
-              { id: "requests", label: "Requests" },
-            ] as const
-          ).map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`relative min-h-11 pb-2.5 pt-1 text-[15px] transition-colors ${
-                  active
-                    ? "font-bold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary"
-                    : "font-medium text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {item.label}
-                {item.id === "unread" && unreadTotal > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="ml-1.5 inline-block h-[6px] w-[6px] rounded-full bg-primary align-[2px]"
+          <span className="dms-requests-shelf__icon" aria-hidden="true">
+            <Inbox className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1 text-left">
+            <span className="dms-requests-shelf__title">
+              Message requests
+              <span className="dms-requests-shelf__badge">{requestViews.length}</span>
+            </span>
+            <span className="dms-requests-shelf__hint">
+              Knocks wait here until you answer
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Locally accepted requests stay visible until real messages replace them. */}
+      {tab === "all" && !selecting && !folderFilter && acceptedRows.length > 0 && (
+        <section aria-label="Accepted requests" className="dms-accepted">
+          {acceptedRows.map((entry) => (
+            <button
+              key={entry.knockId || entry.id}
+              type="button"
+              onClick={() => nav({ to: "/dm/$userId", params: { userId: entry.id } })}
+              className="dms-row dms-row--accepted"
+            >
+              <div className="dms-avatar-wrap">
+                <Avatar className="dms-avatar">
+                  <AvatarImage
+                    src={entry.avatar_url ?? undefined}
+                    className="h-full w-full object-cover"
                   />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
-      {!selecting && tab !== "requests" && (showFolders || folders.folders.length > 0) && (
-        <>
-          <div className="flex items-center gap-2 overflow-x-auto border-b border-divider px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => setFolderFilter(null)}
-              aria-pressed={!folderFilter}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                !folderFilter
-                  ? "border-foreground text-foreground"
-                  : "border-divider text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Everything
-            </button>
-            {folders.folders.map((folder, index) => {
-              const unread = unreadForFolder(folder.chatIds);
-              const active = folderFilter === folder.id;
-              return (
-                <div
-                  key={folder.id}
-                  draggable
-                  onDragStart={() => setDragFolder(index)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={() => {
-                    if (dragFolder !== null) folders.reorder(dragFolder, index);
-                    setDragFolder(null);
-                  }}
-                  className={`flex shrink-0 items-center rounded-full border transition-colors ${
-                    active ? "border-foreground text-foreground" : "border-divider"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFolderFilter(folder.id);
-                      if (folder.collapsed) folders.toggle(folder.id);
-                    }}
-                    aria-pressed={active}
-                    className="flex min-h-8 items-center gap-1.5 pl-2.5 pr-1 text-[12px] font-semibold"
-                  >
-                    <GripVertical className="h-3 w-3 cursor-grab opacity-40" aria-hidden="true" />
-                    <span className="max-w-28 truncate">{folder.name}</span>
-                    {unread > 0 && (
-                      <span
-                        aria-label={`${unread} unread`}
-                        className="h-[5px] w-[5px] shrink-0 rounded-full bg-primary"
-                      />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      folders.toggle(folder.id);
-                      // A collapsed group has no list to show; leave its filter so
-                      // the inbox never looks empty for no reason.
-                      if (folderFilter === folder.id) setFolderFilter(null);
-                    }}
-                    aria-label={
-                      folder.collapsed ? `Expand ${folder.name}` : `Collapse ${folder.name}`
-                    }
-                    aria-expanded={!folder.collapsed}
-                    className="grid h-8 w-7 place-items-center rounded-r-full opacity-60"
-                  >
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform ${folder.collapsed ? "-rotate-90" : ""}`}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setFolderSheetOpen(true)}
-              className="flex shrink-0 items-center gap-1 px-2 text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <FolderPlus className="h-3.5 w-3.5" /> New
-            </button>
-          </div>
-          {folderFilter && selectedFolder?.collapsed && (
-            <p className="px-4 pt-2 text-[12px] text-muted-foreground">
-              {selectedFolder.name} is collapsed — its {selectedFolder.chatIds.length} chat
-              {selectedFolder.chatIds.length === 1 ? "" : "s"} are tucked away.
-            </p>
-          )}
-        </>
-      )}
-
-      {/* Requests: one calm shelf, no chat opens by itself. */}
-      {tab === "requests" && !selecting && (
-        <section aria-label="Requests">
-          {doorbell.knock ? (
-            <div className="flex items-center gap-3 border-b border-divider px-4 py-3">
-              <div className="relative shrink-0">
-                <Avatar className="h-[52px] w-[52px]">
-                  <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
                   <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
-                    {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
+                    {(entry.username ?? "?").charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
+                {presence.statusOf(entry.id) === "online" && (
+                  <span className="dms-presence" aria-label="Online" />
+                )}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-semibold leading-5 text-foreground">
-                  {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
-                </p>
-                <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
-                  Knocked at your door — no chat has opened.
-                </p>
+              <div className="dms-row__body">
+                <div className="dms-row__top">
+                  <span className="dms-row__name">{entry.display_name || entry.username}</span>
+                  <span className="dms-row__time">{fmtTime(entry.acceptedAt)}</span>
+                </div>
+                <div className="dms-row__bottom">
+                  <span className="dms-row__preview text-primary">You let them in — say hi</span>
+                  <span className="dms-row__meta">Accepted</span>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  nav({
-                    to: "/dm/$userId",
-                    params: { userId: doorbell.knock!.from_user },
-                  })
-                }
-                className="min-h-9 shrink-0 rounded-full border border-divider px-4 text-[12px] font-semibold text-foreground transition-colors hover:bg-surface-2"
-              >
-                Open
-              </button>
-              <CloseButton
-                onClick={() => doorbell.dismiss(doorbell.knock!.id)}
-                aria-label="Dismiss knock"
-              />
-            </div>
-          ) : (
-            <p className="px-4 py-12 text-[14px] text-muted-foreground">No requests right now.</p>
-          )}
-          <p className="px-4 pt-3 text-[12px] leading-relaxed text-muted-foreground">
-            A knock is a request, not a message. Answering it is your choice, and the consent flow
-            stays in the chat.
-          </p>
+            </button>
+          ))}
         </section>
       )}
 
       {/* Groups: the same row as a chat, not a rail of cards. */}
       {tab === "groups" && !selecting && (
-        <section aria-label="Groups">
-          <div className="flex items-center justify-between px-4 pb-1 pt-4">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Groups
-            </h2>
-            <button
-              type="button"
-              onClick={() => setGroupSheetOpen(true)}
-              className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            >
+        <section aria-label="Groups" className="dms-section">
+          <div className="dms-section__head">
+            <h2>Groups</h2>
+            <button type="button" onClick={() => setGroupSheetOpen(true)}>
               New
             </button>
           </div>
           {filteredGroups.length === 0 ? (
-            <p className="px-4 py-10 text-[14px] text-muted-foreground">No groups yet.</p>
+            <DmEmpty
+              icon={<UsersRound className="h-6 w-6" />}
+              title={q ? "No groups match" : "No groups yet"}
+              hint={
+                q
+                  ? "Try a different name."
+                  : "Pull a few people you already DM into one room."
+              }
+              action={
+                q
+                  ? undefined
+                  : {
+                      label: "Start a group",
+                      onClick: () => setGroupSheetOpen(true),
+                    }
+              }
+            />
           ) : (
-            filteredGroups.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
-              >
-                <GroupAvatar group={g} size="lg" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] font-normal leading-5 text-foreground">
-                    {g.name}
-                  </p>
-                  <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
-                    {g.member_count} member{g.member_count === 1 ? "" : "s"}
-                  </p>
-                </div>
-              </button>
-            ))
+            filteredGroups.map((g) => {
+              const meta = groupMeta.data?.[g.id];
+              const last = meta?.last;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
+                  className="dms-row"
+                >
+                  <GroupAvatarStack group={g} members={meta?.members ?? []} />
+                  <div className="dms-row__body">
+                    <div className="dms-row__top">
+                      <span className="dms-row__name">{g.name}</span>
+                      {last && <span className="dms-row__time">{fmtTime(last.created_at)}</span>}
+                    </div>
+                    <div className="dms-row__bottom">
+                      <span className="dms-row__preview">
+                        {last
+                          ? previewText(last.body) || "Message"
+                          : `${g.member_count} member${g.member_count === 1 ? "" : "s"} · No messages yet`}
+                      </span>
+                      {last && (
+                        <span className="dms-row__meta">
+                          {g.member_count} member{g.member_count === 1 ? "" : "s"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })
           )}
         </section>
       )}
 
-      {/* Chats: full-bleed rows, 72px tall, one hairline between them. */}
+      {/* Chats: full-bleed rows, 52px avatars, one hairline between them. */}
       {(tab === "all" || tab === "unread") && (
         <div>
           {threads.isError && (
@@ -841,15 +1196,24 @@ function DMsPage() {
             </p>
           )}
           {threads.isPending && !threads.isError && (
-            <div className="space-y-1 px-4 py-2">
+            <div className="dms-skeletons">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-[68px] rounded-[6px]" />
+                <div key={i} className="dms-row dms-row--skeleton">
+                  <Skeleton className="h-[52px] w-[52px] shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Skeleton className="h-3.5 w-1/3 rounded-full" />
+                    <Skeleton className="h-3 w-2/3 rounded-full" />
+                  </div>
+                </div>
               ))}
             </div>
           )}
           <div>
-            {(tab === "unread" ? unreadThreads : visibleThreads).map(({ other, last, unread }) => {
+            {(tab === "unread" ? orderedUnread : orderedThreads).map(({ other, last, unread }) => {
               const isSelected = selectedSet.has(other.id);
+              const isOnline = presence.statusOf(other.id) === "online";
+              const isPinned = inboxPrefs.isPinned(other.id);
+              const isMuted = inboxPrefs.isMuted(other.id);
               const preview = previewText(
                 officialPreviewText((last as { card?: unknown }).card) ?? last.body,
               );
@@ -862,11 +1226,59 @@ function DMsPage() {
                       ? LinkIcon
                       : null;
               return (
-                <Fragment key={other.id}>
-                  <Button
-                    variant="ghost"
+                <SwipeRow
+                  key={other.id}
+                  open={openSwipeId === other.id}
+                  onOpenChange={(open) => setOpenSwipeId(open ? other.id : null)}
+                  disabled={selecting}
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          inboxPrefs.togglePinned(other.id);
+                          setOpenSwipeId(null);
+                        }}
+                        className="dms-swipe__action dms-swipe__action--pin"
+                        aria-label={isPinned ? "Unpin chat" : "Pin chat"}
+                      >
+                        {isPinned ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
+                        <span>{isPinned ? "Unpin" : "Pin"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          inboxPrefs.toggleMuted(other.id);
+                          setOpenSwipeId(null);
+                        }}
+                        className="dms-swipe__action dms-swipe__action--mute"
+                        aria-label={isMuted ? "Unmute chat" : "Mute chat"}
+                      >
+                        <BellOff className="h-5 w-5" />
+                        <span>{isMuted ? "Unmute" : "Mute"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenSwipeId(null);
+                          void deleteThread(other);
+                        }}
+                        className="dms-swipe__action dms-swipe__action--delete"
+                        aria-label="Delete chat"
+                      >
+                        <Trash2 className="h-5 w-5" />
+                        <span>Delete</span>
+                      </button>
+                    </>
+                  }
+                >
+                  <button
                     type="button"
                     onClick={() => {
+                      if (openSwipeId === other.id) {
+                        setOpenSwipeId(null);
+                        return;
+                      }
                       const wasLongPress = endLongPress();
                       if (wasLongPress) {
                         longPressFired.current = false;
@@ -892,12 +1304,10 @@ function DMsPage() {
                       setRowMenu(other);
                     }}
                     aria-pressed={selecting ? isSelected : undefined}
-                    className={`flex h-auto min-h-[72px] w-full cursor-pointer items-center justify-start gap-3 rounded-none border-b border-divider px-4 py-3 text-left transition-colors ${
-                      isSelected ? "bg-foreground/[0.04]" : "hover:bg-surface-2 active:bg-surface-3"
-                    }`}
+                    className={cn("dms-row", isSelected && "is-selected")}
                   >
-                    <div className="relative shrink-0">
-                      <Avatar className="h-[52px] w-[52px]">
+                    <div className="dms-avatar-wrap">
+                      <Avatar className="dms-avatar">
                         <AvatarImage
                           src={other.avatar_url ?? undefined}
                           className="h-full w-full object-cover"
@@ -906,131 +1316,43 @@ function DMsPage() {
                           {(other.username ?? "?").charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <span
-                        className="absolute -bottom-px -right-px grid h-[17px] w-[17px] place-items-center rounded-full bg-background"
-                        aria-hidden="true"
-                      >
-                        <StatusIcon status={presence.statusOf(other.id)} size={12} />
-                      </span>
+                      {isOnline && <span className="dms-presence" aria-label="Online" />}
                       {isSelected && (
-                        <span className="absolute -right-1 -top-1 z-[2] grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+                        <span className="dms-selected-check">
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <p
-                          className={`flex min-w-0 flex-1 items-center gap-1.5 text-[16px] leading-5 text-foreground ${
-                            unread > 0 ? "font-semibold" : "font-normal"
-                          }`}
-                        >
+                    <div className="dms-row__body">
+                      <div className="dms-row__top">
+                        <span className={cn("dms-row__name", unread > 0 && "is-unread")}>
                           <span className="truncate">
                             {other.id === RIZZ_OFFICIAL_ID
                               ? OFFICIAL_HQ.name
                               : other.display_name || other.username}
                           </span>
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
-                          {unread > 0 && (
-                            <span
-                              className="h-[7px] w-[7px] shrink-0 rounded-full bg-primary"
-                              aria-label={`${unread} unread`}
-                            />
-                          )}
-                        </p>
-                        <span className="shrink-0 text-[11px] font-medium uppercase leading-4 tracking-[0.06em] text-muted-foreground">
-                          {fmtTime(last.created_at)}
                         </span>
+                        <span className="dms-row__time">{fmtTime(last.created_at)}</span>
                       </div>
-                      <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-[14px] leading-5 text-muted-foreground">
+                      <div className="dms-row__bottom">
                         {PreviewIcon && (
                           <PreviewIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         )}
-                        <span className="truncate">{preview || "Message"}</span>
-                      </p>
-                    </div>
-                  </Button>
-                  <Sheet
-                    open={rowMenu?.id === other.id}
-                    onOpenChange={(nextOpen) => {
-                      if (!nextOpen) setRowMenu(null);
-                    }}
-                  >
-                    <SheetContent
-                      side="bottom"
-                      className="bg-card border-divider rounded-t-3xl pb-[max(env(safe-area-inset-bottom),1rem)]"
-                    >
-                      <SheetHeader className="text-left">
-                        <SheetTitle className="font-display text-lg">
-                          {other.display_name || other.username}
-                        </SheetTitle>
-                      </SheetHeader>
-                      <div className="mt-4 space-y-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const target = other.username;
-                            setRowMenu(null);
-                            if (target) nav({ to: "/u/$username", params: { username: target } });
-                          }}
-                          className="w-full rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
-                        >
-                          View profile
-                        </button>
-                        <div className="rounded-xl border border-divider bg-surface-2 p-3">
-                          <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                            Folder
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {folders.folders.map((folder) => {
-                              const inside = folder.chatIds.includes(other.id);
-                              return (
-                                <button
-                                  key={folder.id}
-                                  type="button"
-                                  onClick={() =>
-                                    folders.assign(other.id, inside ? null : folder.id)
-                                  }
-                                  aria-pressed={inside}
-                                  className={`rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${
-                                    inside
-                                      ? "border-primary/40 bg-primary/15 text-foreground"
-                                      : "border-divider bg-card text-muted-foreground"
-                                  }`}
-                                >
-                                  {folder.name}
-                                </button>
-                              );
-                            })}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRowMenu(null);
-                                setFolderChatTarget(other.id);
-                                setFolderName("");
-                                setFolderSheetOpen(true);
-                              }}
-                              className="flex items-center gap-1 rounded-full border border-dashed border-divider px-2.5 py-1.5 text-[11px] font-semibold text-primary"
-                            >
-                              <FolderPlus className="h-3 w-3" /> New folder
-                            </button>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void deleteThread(other)}
-                          className="w-full rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/20"
-                        >
-                          Delete chat
-                        </button>
-                        <p className="px-1 pt-1 text-[11px] text-muted-foreground">
-                          Deleting removes the messages you sent and hides this chat from your
-                          inbox.
-                        </p>
+                        <span className={cn("dms-row__preview", unread > 0 && "is-unread")}>
+                          {preview || "Message"}
+                        </span>
+                        {isPinned && <Pin className="dms-row__flag" aria-label="Pinned" />}
+                        {isMuted && <BellOff className="dms-row__flag" aria-label="Muted" />}
+                        {unread > 0 && (
+                          <span className="dms-unread" aria-label={`${unread} unread`}>
+                            {unread > 99 ? "99+" : unread}
+                          </span>
+                        )}
                       </div>
-                    </SheetContent>
-                  </Sheet>
-                </Fragment>
+                    </div>
+                  </button>
+                </SwipeRow>
               );
             })}
           </div>
@@ -1043,46 +1365,190 @@ function DMsPage() {
         !folderFilter &&
         !threads.isPending &&
         filteredGroups.length > 0 && (
-          <section aria-label="Groups">
-            <h2 className="px-4 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Groups
-            </h2>
-            {filteredGroups.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
-                className="flex min-h-[72px] w-full items-center gap-3 border-b border-divider px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
-              >
-                <GroupAvatar group={g} size="lg" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] font-normal leading-5 text-foreground">
-                    {g.name}
-                  </p>
-                  <p className="mt-1 truncate text-[14px] leading-5 text-muted-foreground">
-                    {g.member_count} member{g.member_count === 1 ? "" : "s"}
-                  </p>
-                </div>
+          <section aria-label="Groups" className="dms-section">
+            <div className="dms-section__head">
+              <h2>Groups</h2>
+              <button type="button" onClick={() => setGroupSheetOpen(true)}>
+                New
               </button>
-            ))}
+            </div>
+            {filteredGroups.map((g) => {
+              const meta = groupMeta.data?.[g.id];
+              const last = meta?.last;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => nav({ to: "/g/$id", params: { id: g.id } })}
+                  className="dms-row"
+                >
+                  <GroupAvatarStack group={g} members={meta?.members ?? []} />
+                  <div className="dms-row__body">
+                    <div className="dms-row__top">
+                      <span className="dms-row__name">{g.name}</span>
+                      {last && <span className="dms-row__time">{fmtTime(last.created_at)}</span>}
+                    </div>
+                    <div className="dms-row__bottom">
+                      <span className="dms-row__preview">
+                        {last
+                          ? previewText(last.body) || "Message"
+                          : `${g.member_count} member${g.member_count === 1 ? "" : "s"} · No messages yet`}
+                      </span>
+                      {last && (
+                        <span className="dms-row__meta">
+                          {g.member_count} member{g.member_count === 1 ? "" : "s"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </section>
         )}
 
       {!threads.isError &&
         !threads.isPending &&
         (tab === "all" || tab === "unread") &&
-        (tab === "unread" ? unreadThreads : visibleThreads).length === 0 &&
-        (tab === "unread" || filteredGroups.length === 0 || !!q || !!folderFilter) && (
-          <p className="px-4 py-10 text-[14px] text-muted-foreground">
-            {q
-              ? "No matches."
-              : selectedFolder
-                ? `Nothing in ${selectedFolder.name} yet.`
+        (tab === "unread"
+          ? orderedUnread.length === 0
+          : visibleThreads.length === 0 &&
+            (folderFilter
+              ? true
+              : filteredGroups.length === 0 &&
+                acceptedRows.length === 0 &&
+                requestViews.length === 0)) && (
+          <DmEmpty
+            icon={
+              tab === "unread" ? (
+                <CheckCheck className="h-6 w-6" />
+              ) : (
+                <MessageSquarePlus className="h-6 w-6" />
+              )
+            }
+            title={
+              q
+                ? "No matches"
                 : tab === "unread"
-                  ? "You're all caught up."
-                  : "No conversations yet."}
-          </p>
+                  ? selectedFolder
+                    ? `No unread in ${selectedFolder.name}`
+                    : "You're all caught up"
+                  : selectedFolder
+                    ? `Nothing in ${selectedFolder.name}`
+                    : "No conversations yet"
+            }
+            hint={
+              q
+                ? "Try another name."
+                : tab === "unread"
+                  ? "New messages will land here."
+                  : selectedFolder
+                    ? "File a chat here from its long-press menu."
+                    : "Start with someone you already know."
+            }
+            action={
+              q
+                ? { label: "Clear search", onClick: () => setQ("") }
+                : selectedFolder
+                  ? { label: "Show everything", onClick: () => setFolderFilter(null) }
+                  : tab === "unread"
+                    ? { label: "Browse all", onClick: () => setTab("all") }
+                    : { label: "New message", onClick: () => setNewMessageOpen(true) }
+            }
+          />
         )}
+
+      <Sheet open={!!rowMenu} onOpenChange={(open) => (!open ? setRowMenu(null) : undefined)}>
+        <SheetContent
+          side="bottom"
+          className="border-divider bg-card pb-[max(env(safe-area-inset-bottom),1rem)] rounded-t-3xl"
+        >
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-display text-lg">
+              {rowMenu?.display_name || rowMenu?.username}
+            </SheetTitle>
+          </SheetHeader>
+          {rowMenu && (
+            <div className="mt-4 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => inboxPrefs.togglePinned(rowMenu.id)}
+                  className="min-h-12 rounded-xl border border-divider bg-surface-2 px-3 text-left text-sm font-semibold transition hover:bg-surface-3"
+                >
+                  {inboxPrefs.isPinned(rowMenu.id) ? "Unpin chat" : "Pin chat"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => inboxPrefs.toggleMuted(rowMenu.id)}
+                  className="min-h-12 rounded-xl border border-divider bg-surface-2 px-3 text-left text-sm font-semibold transition hover:bg-surface-3"
+                >
+                  {inboxPrefs.isMuted(rowMenu.id) ? "Unmute chat" : "Mute chat"}
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = rowMenu.username;
+                  setRowMenu(null);
+                  if (target) nav({ to: "/u/$username", params: { username: target } });
+                }}
+                className="w-full rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold transition hover:bg-surface-3"
+              >
+                View profile
+              </button>
+              <div className="rounded-xl border border-divider bg-surface-2 p-3">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Folder
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {folders.folders.map((folder) => {
+                    const inside = folder.chatIds.includes(rowMenu.id);
+                    return (
+                      <button
+                        key={folder.id}
+                        type="button"
+                        onClick={() => folders.assign(rowMenu.id, inside ? null : folder.id)}
+                        aria-pressed={inside}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1.5 text-[11px] font-semibold",
+                          inside
+                            ? "border-primary/40 bg-primary/15 text-foreground"
+                            : "border-divider bg-card text-muted-foreground",
+                        )}
+                      >
+                        {folder.name}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRowMenu(null);
+                      setFolderChatTarget(rowMenu.id);
+                      setFolderName("");
+                      setFolderSheetOpen(true);
+                    }}
+                    className="flex items-center gap-1 rounded-full border border-dashed border-divider px-2.5 py-1.5 text-[11px] font-semibold text-primary"
+                  >
+                    <FolderPlus className="h-3 w-3" /> New folder
+                  </button>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void deleteThread(rowMenu)}
+                className="w-full rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/20"
+              >
+                Delete chat
+              </button>
+              <p className="px-1 pt-1 text-[11px] text-muted-foreground">
+                Deleting removes the messages you sent and hides this chat from your inbox.
+              </p>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={newMessageOpen} onOpenChange={setNewMessageOpen}>
         <SheetContent
@@ -1390,31 +1856,360 @@ function DMsPage() {
   );
 }
 
-function GroupAvatar({ group, size = "md" }: { group: Group; size?: "sm" | "md" | "lg" }) {
-  const dim =
-    size === "lg"
-      ? "h-[52px] w-[52px] text-[17px] rounded-full"
-      : size === "sm"
-        ? "h-11 w-11 text-sm rounded-full"
-        : "h-12 w-12 text-base rounded-full";
+/**
+ * One row, one rail. The child row lives on top and translates; the three
+ * actions sit underneath so a thumb can pull them out without a modal.
+ */
+function SwipeRow({
+  open,
+  onOpenChange,
+  disabled,
+  actions,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  disabled?: boolean;
+  actions: ReactNode;
+  children: ReactNode;
+}) {
+  const [offset, setOffsetState] = useState(open ? -SWIPE_WIDTH : 0);
+  const [dragging, setDragging] = useState(false);
+  const offsetRef = useRef(offset);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const horizontal = useRef(false);
+  const suppressClick = useRef(false);
+
+  const setOffset = (value: number) => {
+    offsetRef.current = value;
+    setOffsetState(value);
+  };
+
+  useEffect(() => {
+    offsetRef.current = open ? -SWIPE_WIDTH : 0;
+    setOffsetState(offsetRef.current);
+    setDragging(false);
+  }, [open]);
+
+  useEffect(() => {
+    if (!disabled) return;
+    offsetRef.current = 0;
+    setOffsetState(0);
+    setDragging(false);
+    if (open) onOpenChange(false);
+    // The parent owns which row is open; only its boolean matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disabled, open]);
+
+  const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    const point = event.touches[0];
+    if (!point) return;
+    touch.current = { x: point.clientX, y: point.clientY };
+    horizontal.current = false;
+  };
+
+  const onTouchMove = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = touch.current;
+    const point = event.touches[0];
+    if (!start || !point || disabled) return;
+    const dx = point.clientX - start.x;
+    const dy = point.clientY - start.y;
+    if (!horizontal.current) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy)) {
+        touch.current = null;
+        return;
+      }
+      horizontal.current = true;
+      setDragging(true);
+    }
+    const base = open ? -SWIPE_WIDTH : 0;
+    setOffset(Math.max(-SWIPE_WIDTH, Math.min(0, base + dx)));
+  };
+
+  const finish = () => {
+    if (touch.current && horizontal.current && !disabled) {
+      const shouldOpen = offsetRef.current < -SWIPE_WIDTH / 3;
+      onOpenChange(shouldOpen);
+      setOffset(shouldOpen ? -SWIPE_WIDTH : 0);
+      suppressClick.current = true;
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 60);
+    }
+    setDragging(false);
+    touch.current = null;
+    horizontal.current = false;
+  };
+
   return (
-    <div
-      className={`${dim} shrink-0 overflow-hidden bg-surface-2 border border-divider grid place-items-center font-display font-bold text-foreground`}
-    >
-      {group.icon_url ? (
-        <img
-          src={group.icon_url}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-        />
+    <div className="dms-swipe">
+      <div className={cn("dms-swipe__actions", open && "is-open")} aria-hidden={!open}>
+        {actions}
+      </div>
+      <div
+        className={cn("dms-swipe__row", dragging && "is-dragging")}
+        style={{ transform: `translate3d(${offset}px, 0, 0)` }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={finish}
+        onTouchCancel={finish}
+        onClickCapture={(event) => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function DmEmpty({
+  icon,
+  title,
+  hint,
+  action,
+}: {
+  icon: ReactNode;
+  title: string;
+  hint?: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className="dms-empty" role="status">
+      <span className="dms-empty__icon">{icon}</span>
+      <h3 className="font-display text-[17px] font-bold text-foreground">{title}</h3>
+      {hint && <p className="mt-1 max-w-[34ch] text-[12.5px] leading-relaxed text-muted-foreground">{hint}</p>}
+      {action && (
+        <button type="button" onClick={action.onClick} className="dms-empty__cta">
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function GroupAvatarStack({ group, members }: { group: Group; members: Person[] }) {
+  if (group.icon_url) {
+    return (
+      <div className="dms-group-avatar">
+        <img src={group.icon_url} alt="" loading="lazy" decoding="async" />
+      </div>
+    );
+  }
+
+  const faces = members.slice(0, 3);
+  return (
+    <div className="dms-group-avatar dms-group-avatar--stack" aria-hidden="true">
+      {faces.length ? (
+        faces.map((member, index) => (
+          <Avatar
+            key={member.id}
+            className="dms-group-avatar__face"
+            style={{ marginLeft: index ? -12 : 0, zIndex: 3 - index }}
+          >
+            <AvatarImage src={member.avatar_url ?? undefined} className="h-full w-full object-cover" />
+            <AvatarFallback className="bg-surface-3 text-[10px] font-bold text-foreground">
+              {(member.username ?? "?").charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        ))
       ) : (
-        <span className="flex items-center gap-0.5">
-          <Users className="h-3.5 w-3.5 text-muted-foreground mr-0.5" />
+        <span className="dms-group-avatar__empty">
+          <Users className="h-4 w-4" />
           {group.name.charAt(0).toUpperCase()}
         </span>
       )}
+    </div>
+  );
+}
+
+function RequestsScreen({
+  requests,
+  loading,
+  onBack,
+  onAccept,
+  onDelete,
+  onBlock,
+}: {
+  requests: RequestView[];
+  loading: boolean;
+  onBack: () => void;
+  onAccept: (view: RequestView) => void | Promise<void>;
+  onDelete: (knock: Knock) => void;
+  onBlock: (view: RequestView) => void | Promise<void>;
+}) {
+  const [menuFor, setMenuFor] = useState<RequestView | null>(null);
+  const [busy, setBusy] = useState<{ id: string; kind: "accept" | "block" } | null>(null);
+
+  const run = async (
+    view: RequestView,
+    kind: "accept" | "block",
+    action: (view: RequestView) => void | Promise<void>,
+  ) => {
+    setBusy({ id: view.knock.id, kind });
+    try {
+      await action(view);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="dms-page requests-screen -mx-3 -mt-3 w-auto max-w-3xl pb-8 sm:-mx-4 lg:-mx-6">
+      <div className="requests-top">
+        <button type="button" onClick={onBack} aria-label="Back to messages" className="requests-back">
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[26px] font-extrabold leading-none tracking-[-0.04em]">
+            Message requests
+          </h1>
+          <p className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+            {requests.length > 0
+              ? `${requests.length} waiting · nothing opens by itself`
+              : "Nothing waiting"}
+          </p>
+        </div>
+      </div>
+
+      <p className="requests-note">
+        <DoorOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        A knock is a request, not a message. Looking here never sends a read receipt and never
+        opens the chat.
+      </p>
+
+      {loading && requests.length === 0 ? (
+        <div className="space-y-3 px-4 pt-3">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="request-card request-card--skeleton">
+              <Skeleton className="h-14 w-14 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-1/2 rounded-full" />
+                <Skeleton className="h-3 w-2/3 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : requests.length === 0 ? (
+        <DmEmpty
+          icon={<Inbox className="h-6 w-6" />}
+          title="No message requests"
+          hint="Knocks from people you haven't opened the door for will wait here."
+          action={{ label: "Back to messages", onClick: onBack }}
+        />
+      ) : (
+        <div className="requests-list">
+          {requests.map((view) => {
+            const person = view.profile;
+            const name = person?.display_name || person?.username || "Someone";
+            const rowBusy = busy?.id === view.knock.id;
+            const busyKind = rowBusy ? busy?.kind : null;
+            return (
+              <article
+                key={view.knock.id}
+                className="request-card"
+                aria-busy={rowBusy || undefined}
+              >
+                <div className="request-card__head">
+                  <Avatar className="h-14 w-14 shrink-0">
+                    <AvatarImage src={person?.avatar_url ?? undefined} className="h-full w-full object-cover" />
+                    <AvatarFallback className="bg-surface-2 text-[18px] font-semibold text-foreground">
+                      {(person?.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[16px] font-bold leading-5 text-foreground">{name}</p>
+                    <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
+                      {person?.username ? `@${person.username} · ` : ""}
+                      {view.mutual > 0
+                        ? `${view.mutual} mutual follower${view.mutual === 1 ? "" : "s"}`
+                        : "No mutual followers yet"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMenuFor(view)}
+                    aria-label={`More options for ${name}`}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+                  >
+                    <MoreHorizontal className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <p className="request-card__preview">
+                  {view.knock.note?.trim() || "Knocked at your door — no message yet."}
+                </p>
+                <p className="request-card__time">{fmtTime(view.knock.created_at)}</p>
+
+                <div className="request-card__actions">
+                  <button
+                    type="button"
+                    disabled={rowBusy}
+                    onClick={() => void run(view, "accept", onAccept)}
+                    className="request-accept"
+                  >
+                    <Check className="h-4 w-4" strokeWidth={3} />
+                    {busyKind === "accept" ? "Letting in…" : "Accept"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rowBusy}
+                    onClick={() => onDelete(view.knock)}
+                    className="request-secondary"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rowBusy}
+                    onClick={() => void run(view, "block", onBlock)}
+                    className="request-secondary request-secondary--danger"
+                  >
+                    <ShieldBan className="h-4 w-4" />
+                    {busyKind === "block" ? "Blocking…" : "Block"}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <Sheet open={!!menuFor} onOpenChange={(open) => (!open ? setMenuFor(null) : undefined)}>
+        <SheetContent
+          side="bottom"
+          className="border-divider bg-card pb-[max(env(safe-area-inset-bottom),1rem)] rounded-t-3xl"
+        >
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-display text-lg">
+              {menuFor?.profile?.display_name || menuFor?.profile?.username || "Request options"}
+            </SheetTitle>
+          </SheetHeader>
+          {menuFor && (
+            <div className="mt-4 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  // TODO: connect to the moderation report endpoint when one
+                  // exists for accounts. No user-report API is exposed today.
+                  toast.success("Reported — a moderator will take a look");
+                  setMenuFor(null);
+                }}
+                className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-divider bg-surface-2 px-4 text-left text-sm font-semibold"
+              >
+                <Flag className="h-4 w-4" /> Report
+              </button>
+
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

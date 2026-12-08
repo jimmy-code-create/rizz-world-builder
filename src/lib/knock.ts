@@ -39,7 +39,7 @@ export type KnockVerdict = "live" | "away" | "dnd" | "offline";
 export const PRESENCE_PING_MS = 2 * 60_000;
 export const LIVE_WINDOW_MS = 4 * 60_000;
 /** Knocks older than this are history, not a doorbell. */
-const DOORBELL_WINDOW_MS = 12 * 60 * 60_000;
+export const DOORBELL_WINDOW_MS = 12 * 60 * 60_000;
 
 const knocksTable = () =>
   (supabase as unknown as { from: (table: string) => any }).from("knocks");
@@ -339,6 +339,8 @@ function saveDismissed(ids: Set<string>) {
   } catch {
     /* storage full or private mode: the doorbell just rings once per session */
   }
+  // Other mounted surfaces (the inbox request shelf) share this one list.
+  window.dispatchEvent(new Event("rizz:knocks-dismissed"));
 }
 
 /**
@@ -352,6 +354,17 @@ export function useDoorbell() {
   const [incoming, setIncoming] = useState<Knock | null>(null);
   const dismissedRef = useRef(dismissed);
   dismissedRef.current = dismissed;
+
+  // A request removed from the inbox must stop ringing here too.
+  useEffect(() => {
+    const reload = () => {
+      const next = loadDismissed();
+      dismissedRef.current = next;
+      setDismissed(next);
+    };
+    window.addEventListener("rizz:knocks-dismissed", reload);
+    return () => window.removeEventListener("rizz:knocks-dismissed", reload);
+  }, []);
 
   const query = useQuery({
     queryKey: ["knock-doorbell", user?.id],
@@ -418,6 +431,81 @@ export function useDoorbell() {
       dismiss(knock.id);
       void qc.invalidateQueries({ queryKey: ["knocks"] });
       void qc.invalidateQueries({ queryKey: ["knock-doorbell", user?.id] });
+      void qc.invalidateQueries({ queryKey: ["knock-requests", user?.id] });
+    },
+  };
+}
+
+/**
+ * Every unanswered knock on my door inside the doorbell window. The inbox uses
+ * this for the "Message requests (N)" shelf. Reading this list must never mark
+ * a knock seen: a preview is not consent, and the sender is not told the door
+ * was answered until the recipient actually responds.
+ */
+export function useKnockRequests() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed());
+
+  useEffect(() => {
+    const reload = () => setDismissed(loadDismissed());
+    window.addEventListener("rizz:knocks-dismissed", reload);
+    return () => window.removeEventListener("rizz:knocks-dismissed", reload);
+  }, []);
+
+  const query = useQuery({
+    queryKey: ["knock-requests", user?.id],
+    enabled: !!user?.id,
+    staleTime: 20_000,
+    queryFn: async (): Promise<Knock[]> => {
+      if (!user?.id) return [];
+      const { data, error } = await knocksTable()
+        .select("*")
+        .eq("to_user", user.id)
+        .is("response", null)
+        .gte("created_at", new Date(Date.now() - DOORBELL_WINDOW_MS).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(24);
+      if (error) throw error;
+      return (data ?? []) as Knock[];
+    },
+  });
+
+  useEffect(() => {
+    if (!user?.id) return;
+    return subscribeToKnocks((knock) => {
+      if (knock.to_user !== user.id) return;
+      void qc.invalidateQueries({ queryKey: ["knock-requests", user.id] });
+    });
+  }, [user?.id, qc]);
+
+  /** Local dismissal is the only operation the read-only knocks table allows. */
+  const dismiss = (id: string) => {
+    const next = new Set(dismissed);
+    next.add(id);
+    setDismissed(next);
+    saveDismissed(next);
+  };
+
+  return {
+    requests: (query.data ?? []).filter((knock) => !dismissed.has(knock.id)),
+    loading: query.isLoading,
+    error: query.error,
+    dismiss,
+    refetch: query.refetch,
+    /**
+     * "come_in" is the only accepting answer. The consent flow in the chat
+     * still owns what happens next; this just answers the door.
+     */
+    async respond(id: string, response: KnockResponse) {
+      await respondKnock(id, response);
+      dismiss(id);
+      void qc.invalidateQueries({ queryKey: ["knocks"] });
+      void qc.invalidateQueries({ queryKey: ["knock-doorbell", user?.id] });
+      void qc.invalidateQueries({ queryKey: ["knock-requests", user?.id] });
+      // Accepting a knock creates the DM thread the sender can now open; the
+      // conversation list should not wait for a refresh to show it.
+      void qc.invalidateQueries({ queryKey: ["dm-threads"] });
     },
   };
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -72,6 +73,12 @@ export type ProfileHeaderProps = {
    * compact header leaves more room for the bio and activity below.
    */
   compact?: boolean;
+  /**
+   * The full profile's tall, full-bleed hero. The banner becomes a fixed
+   * 240–280px stage with a curved lower edge and a light scroll parallax; the
+   * compact sheet, card and popover keep the original 3:1 cover.
+   */
+  hero?: boolean;
   className?: string;
 };
 
@@ -101,8 +108,40 @@ export function ProfileHeader({
   surface,
   gutter,
   compact = false,
+  hero = false,
   className,
 }: ProfileHeaderProps) {
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  // Light parallax, not a collapsing header: the hero keeps its 240–280px
+  // stage and only the photo drifts a little under the copy. Writing the CSS
+  // variable avoids a React render for every scroll frame.
+  useEffect(() => {
+    if (!hero || typeof window === "undefined") return;
+    const node = heroRef.current;
+    const scroller = node?.closest("main");
+    if (!node || !(scroller instanceof HTMLElement)) return;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      // The photo is scaled 1.2×, so 22px stays inside the crop and no bare
+      // strip can appear above the banner while the page scrolls.
+      const shift = Math.min(Math.max(scroller.scrollTop * 0.16, 0), 22);
+      node.style.setProperty("--profile-hero-shift", `${shift.toFixed(2)}px`);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(paint);
+    };
+    paint();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+    // A new profile starts at the top even if this mounted surface is reused.
+  }, [hero, user?.id]);
+
   if (!user) return null;
 
   const username = user.username ?? "member";
@@ -123,11 +162,17 @@ export function ProfileHeader({
 
   return (
     <div
-      className={cn("relative isolate w-full", className)}
+      ref={heroRef}
+      data-profile-hero={hero ? "true" : undefined}
+      className={cn("relative isolate w-full", hero && "profile-hero", className)}
       style={
         {
           containerType: "inline-size",
-          "--avatar-size": compact ? "clamp(52px, 16cqw, 84px)" : "clamp(60px, 20cqw, 116px)",
+          "--avatar-size": hero
+            ? "clamp(92px, 28cqw, 128px)"
+            : compact
+              ? "clamp(52px, 16cqw, 84px)"
+              : "clamp(60px, 20cqw, 116px)",
           "--avatar-overhang": frameDecoration ? "calc(var(--avatar-size) * 0.25)" : "0px",
           "--header-gutter": gutter ?? "clamp(12px, 2.6cqw, 24px)",
           "--header-bg": headerSurface,
@@ -139,22 +184,44 @@ export function ProfileHeader({
              branded fallback cover, so an unfinished profile never shows up as
              a black void above the avatar. */}
       <div
-        className="relative w-full touch-none overflow-hidden rounded-3xl sm:touch-auto"
+        className={cn(
+          "relative w-full overflow-hidden rounded-3xl",
+          // Only the draggable preview sheet suppresses the browser's pan
+          // gesture. The full-page hero must let a thumb scroll the profile.
+          onBannerPointerDown && "touch-none sm:touch-auto",
+          hero && "profile-hero__banner rounded-none",
+        )}
         style={{
           // The compact sheet (profile preview) gets a flatter cover so the
           // identity row and its Message / Follow actions stay on screen.
-          aspectRatio: compact ? "4 / 1" : "3 / 1",
+          aspectRatio: hero ? undefined : compact ? "4 / 1" : "3 / 1",
+          height: hero ? "clamp(240px, 68vw, 280px)" : undefined,
           background: banner.background ?? "var(--profile-banner-fallback, var(--surface-2))",
         }}
         onPointerDown={onBannerPointerDown}
       >
+        {/* A real <img> for the hero only: object-fit gives the crop one stable
+            rule, and the transform is the 0.16× parallax the profile writes as
+            --profile-hero-shift. The surface never changes height. */}
+        {hero && banner.imageUrl && (
+          <img
+            src={banner.imageUrl}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="profile-hero__photo pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+
+        {hero && <div aria-hidden className="profile-hero__shade pointer-events-none absolute inset-0 z-10" />}
+
         {/* 1b. Edge vignette: light falls from the top centre and the corners
                 roll into the theme, so the cover reads as a surface rather than
                 a flat rectangle pasted on the page. Four edges, one faint
                 inner rim, and nothing that shifts when the photo loads. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-10 rounded-3xl"
+          className="profile-hero__vignette pointer-events-none absolute inset-0 z-10 rounded-3xl"
           style={{
             background: [
               "linear-gradient(180deg, color-mix(in srgb, var(--overlay) 34%, transparent) 0%, transparent 26%)",
@@ -163,6 +230,8 @@ export function ProfileHeader({
             boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--media-text) 6%, transparent)",
           }}
         />
+
+        {hero && <div aria-hidden className="profile-hero__bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-20" />}
 
         {/* 2. Soft scrim for the avatar/name overlap. */}
         <div
@@ -190,7 +259,11 @@ export function ProfileHeader({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-20"
-          style={{ height: compact ? "calc(100cqw / 4)" : "calc(100cqw / 3)" }}
+          style={{
+            height: hero
+              ? "clamp(240px, 68vw, 280px)"
+              : compact ? "calc(100cqw / 4)" : "calc(100cqw / 3)",
+          }}
         >
           <ProfileEffectArt
             slug={profileEffect}
@@ -208,13 +281,15 @@ export function ProfileHeader({
           style={{ marginTop: "calc(var(--avatar-size) * -0.5)" }}
         >
           <div
-            className="relative inline-flex shrink-0"
+            className={cn("relative inline-flex shrink-0", hero && "profile-hero__avatar")}
             style={{
               width: "var(--avatar-size)",
               height: "var(--avatar-size)",
               // Flush left with the name row and the cards below; the small
               // offset only keeps a decoration's overhang on screen.
-              marginLeft: "calc(var(--avatar-size) * 0.08)",
+              marginLeft: hero
+                ? "calc(var(--avatar-size) * 0.04)"
+                : "calc(var(--avatar-size) * 0.08)",
             }}
           >
             {avatarDecoration && (
@@ -249,6 +324,7 @@ export function ProfileHeader({
                 style={{ boxShadow: `0 0 0 2px ${avatarRing}` }}
               />
             )}
+            {hero && <span aria-hidden className="profile-hero__avatar-ring pointer-events-none absolute inset-0 z-30 rounded-full" />}
             <AvatarStatusBadge emoji={customStatus?.emoji} />
             {statusEnabled && (
               <span
@@ -292,7 +368,14 @@ export function ProfileHeader({
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-nowrap items-center gap-1.5">
-                <h1 className="min-w-0 truncate font-display text-[clamp(20px,5.4cqw,28px)] font-bold leading-tight tracking-tight text-foreground">
+                <h1
+                  className={cn(
+                    "min-w-0 truncate font-display font-bold leading-tight tracking-tight text-foreground",
+                    hero
+                      ? "text-[clamp(28px,7.4cqw,40px)]"
+                      : "text-[clamp(20px,5.4cqw,28px)]",
+                  )}
+                >
                   <Nameplate name={displayName} className="block truncate" />
                 </h1>
                 {featuredBadge && (

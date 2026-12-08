@@ -97,6 +97,78 @@ function cleanPrefs(value: Partial<DmChatPrefs> | null | undefined): DmChatPrefs
   };
 }
 
+export type DmInboxPrefs = {
+  pinned: string[];
+  muted: string[];
+};
+
+const EMPTY_INBOX_PREFS: DmInboxPrefs = { pinned: [], muted: [] };
+const inboxKey = (userId: string) => `rizz:dm-inbox:${userId}`;
+
+function cleanInboxPrefs(value: Partial<DmInboxPrefs> | null | undefined): DmInboxPrefs {
+  return {
+    pinned: Array.isArray(value?.pinned)
+      ? Array.from(new Set(value.pinned.filter((id) => typeof id === "string")))
+      : [],
+    muted: Array.isArray(value?.muted)
+      ? Array.from(new Set(value.muted.filter((id) => typeof id === "string")))
+      : [],
+  };
+}
+
+/**
+ * Inbox-wide arrangements (pin and mute) live with the person, not the chat.
+ * They are presentation state only, so they stay in localStorage: no migration
+ * and no new endpoint, exactly like folders and chat themes.
+ */
+export function useDmInboxPrefs(userId: string | null | undefined) {
+  const key = userId ? inboxKey(userId) : null;
+  const [prefs, setPrefs] = useState<DmInboxPrefs>(() =>
+    cleanInboxPrefs(readJson<Partial<DmInboxPrefs>>(key, EMPTY_INBOX_PREFS)),
+  );
+
+  useEffect(() => {
+    setPrefs(cleanInboxPrefs(readJson<Partial<DmInboxPrefs>>(key, EMPTY_INBOX_PREFS)));
+  }, [key]);
+
+  const togglePinned = useCallback(
+    (chatId: string) => {
+      setPrefs((current) => {
+        const pinned = current.pinned.includes(chatId)
+          ? current.pinned.filter((id) => id !== chatId)
+          : [...current.pinned, chatId];
+        const next = cleanInboxPrefs({ ...current, pinned });
+        writeJson(key, next);
+        return next;
+      });
+    },
+    [key],
+  );
+
+  const toggleMuted = useCallback(
+    (chatId: string) => {
+      setPrefs((current) => {
+        const muted = current.muted.includes(chatId)
+          ? current.muted.filter((id) => id !== chatId)
+          : [...current.muted, chatId];
+        const next = cleanInboxPrefs({ ...current, muted });
+        writeJson(key, next);
+        return next;
+      });
+    },
+    [key],
+  );
+
+  return {
+    pinned: prefs.pinned,
+    muted: prefs.muted,
+    isPinned: (chatId: string) => prefs.pinned.includes(chatId),
+    isMuted: (chatId: string) => prefs.muted.includes(chatId),
+    togglePinned,
+    toggleMuted,
+  };
+}
+
 export function useDmChatPrefs(userId: string | null | undefined, peerId: string | null | undefined) {
   const key = userId && peerId ? chatKey(userId, peerId) : null;
   const [prefs, setPrefs] = useState<DmChatPrefs>(() =>

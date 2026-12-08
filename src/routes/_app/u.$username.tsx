@@ -13,9 +13,9 @@ import { BadgeLine } from "@/components/profile/BadgeInfoPopover";
 import { profileBadgeLineup } from "@/lib/badges";
 import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
-import type { Badge as BadgeType } from "@/lib/badges";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowUpRight,
   Film,
   Hash,
   Heart,
@@ -47,6 +47,7 @@ import { publicCustomStatus, publicStatusOf, statusLabel, usePresence } from "@/
 import { useKnockMood } from "@/lib/knock";
 import { KnockButton } from "@/components/knock/KnockControls";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { ProfileHighlights } from "@/components/profile/ProfileHighlights";
 import { CatFlex } from "@/components/profile/CatFlex";
 import { ProfileEffectArt, isPageProfileEffect } from "@/components/effects/registry";
 import { useWornEffects } from "@/lib/effects";
@@ -68,8 +69,10 @@ function ProfilePage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const nav = useNavigate();
-  const [followerCount, setFollowerCount] = useState(0);
-  const [followingCount, setFollowingCount] = useState(0);
+  // Null until the two counts arrive: a 0 that jumps to 428 later is a lie,
+  // and a skeleton is the honest placeholder while the query is in flight.
+  const [followerCount, setFollowerCount] = useState<number | null>(null);
+  const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [listOpen, setListOpen] = useState<null | "followers" | "following">(null);
   const [statusOpen, setStatusOpen] = useState(false);
@@ -107,8 +110,12 @@ function ProfilePage() {
 
   useEffect(() => {
     if (!profile) return;
+    let cancelled = false;
+    setFollowerCount(null);
+    setFollowingCount(null);
+    setIsFollowing(false);
     (async () => {
-      const [{ count: fol }, { count: ing }] = await Promise.all([
+      const [{ count: fol, error: folError }, { count: ing, error: ingError }] = await Promise.all([
         supabase
           .from("follows")
           .select("*", { count: "exact", head: true })
@@ -118,8 +125,11 @@ function ProfilePage() {
           .select("*", { count: "exact", head: true })
           .eq("follower_id", profile.id),
       ]);
-      setFollowerCount(fol ?? 0);
-      setFollowingCount(ing ?? 0);
+      if (cancelled) return;
+      // A failed count is better shown as zero than as a skeleton that never
+      // resolves; the follow button still works either way.
+      setFollowerCount(folError ? 0 : (fol ?? 0));
+      setFollowingCount(ingError ? 0 : (ing ?? 0));
       if (user && !isMe) {
         const { data } = await supabase
           .from("follows")
@@ -127,9 +137,17 @@ function ProfilePage() {
           .eq("follower_id", user.id)
           .eq("following_id", profile.id)
           .maybeSingle();
-        setIsFollowing(!!data);
+        if (!cancelled) setIsFollowing(!!data);
       }
-    })();
+    })().catch(() => {
+      if (!cancelled) {
+        setFollowerCount(0);
+        setFollowingCount(0);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [profile, user, isMe]);
 
   // Re-render the moment a custom status expires: realtime only fires on row
@@ -250,8 +268,8 @@ function ProfilePage() {
       { id: "likes", label: "Likes", value: sum("like_count"), icon: Heart },
       { id: "comments", label: "Comments", value: sum("comment_count"), icon: MessageCircle },
       { id: "reactions", label: "Reactions", value: sum("reaction_count"), icon: Smile },
-      { id: "followers", label: "Followers", value: followerCount, icon: Users },
-      { id: "following", label: "Following", value: followingCount, icon: UserPlus },
+      { id: "followers", label: "Followers", value: followerCount ?? 0, icon: Users },
+      { id: "following", label: "Following", value: followingCount ?? 0, icon: UserPlus },
       { id: "badges", label: "Badges", value: badges.data?.length ?? 0, icon: BadgesMark },
       { id: "paws", label: "Paws", value: Number(profile?.paw_balance ?? 0), icon: PawPrint },
     ];
@@ -348,11 +366,11 @@ function ProfilePage() {
           .delete()
           .eq("follower_id", user.id)
           .eq("following_id", profile.id);
-        setFollowerCount((c) => c - 1);
+        setFollowerCount((c) => Math.max(0, (c ?? 0) - 1));
         setIsFollowing(false);
       } else {
         await supabase.from("follows").insert({ follower_id: user.id, following_id: profile.id });
-        setFollowerCount((c) => c + 1);
+        setFollowerCount((c) => (c ?? 0) + 1);
         setIsFollowing(true);
       }
     },
@@ -428,6 +446,20 @@ function ProfilePage() {
   // With no gradient the header keeps the app surface; with one it melts into
   // the darkened profile theme.
   const profileSurface = pageBanner.profileBackground ? pageBanner.surface : "var(--background)";
+  // The owner's one entry point to the banner editor: an invitation on a bare
+  // cover, a quiet "change it" once there is art to change.
+  const showAddBanner = isMe && pageBanner.mode === "none";
+  const heroBannerAction = (
+    <Link
+      to="/settings/profile"
+      search={{ part: "banner" }}
+      aria-label={showAddBanner ? "Add a banner to your profile" : "Change your profile banner"}
+      className="profile-glass-pill"
+    >
+      <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      {showAddBanner ? "Add banner" : "Tap to change"}
+    </Link>
+  );
   // Every earned mark can be tapped; the worn one keeps its ring.
   // Only the five profile marks survive, in a fixed order; Purify is injected
   // for subscribers so the subscriber badge always has its slot.
@@ -439,8 +471,8 @@ function ProfilePage() {
     <>
       {isMe ? (
         <>
-          <Link to="/settings/profile">
-            <Button className="h-9 border-0 bg-primary px-3.5 text-[12.5px] font-bold text-primary-foreground shadow-[0_10px_24px_-16px_var(--brand-signal)] hover:bg-primary/90">
+          <Link to="/settings/profile" className="min-w-0 flex-1">
+            <Button className="profile-action-primary w-full px-5 text-[15px]">
               Edit profile
             </Button>
           </Link>
@@ -448,17 +480,17 @@ function ProfilePage() {
             variant="outline"
             size="icon"
             aria-label="Share profile"
-            className="h-9 w-9 border-divider bg-foreground/[0.03] hover:bg-foreground/[0.07]"
+            className="profile-action-glass h-[50px] w-[50px] shrink-0 p-0"
             onClick={() => void shareProfile()}
           >
-            <Share2 className="h-4 w-4" />
+            <Share2 className="h-[18px] w-[18px]" />
           </Button>
         </>
       ) : user ? (
         <>
           {!blockStatus.data && (
             <Button
-              className="h-9 gap-1.5 border-0 bg-primary px-3 text-[12.5px] font-bold text-primary-foreground shadow-[0_10px_24px_-16px_var(--brand-signal)] hover:bg-primary/90"
+              className="profile-action-primary min-w-[8.5rem] flex-1 gap-1.5 px-4 text-[14px]"
               onClick={() => nav({ to: "/dm/$userId", params: { userId: profile.id } })}
             >
               <MessageCircle className="h-4 w-4" /> Message
@@ -469,10 +501,8 @@ function ProfilePage() {
             onClick={() => followMut.mutate()}
             disabled={followMut.isPending}
             className={cn(
-              "h-9 px-3 text-[12.5px] font-bold",
-              isFollowing
-                ? "border-divider bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1]"
-                : "border-divider bg-transparent text-foreground hover:bg-foreground/[0.06]",
+              "profile-action-glass px-4 text-[14px]",
+              isFollowing && "border-primary/35 text-primary",
             )}
           >
             {isFollowing ? "Following" : "Follow"}
@@ -485,7 +515,7 @@ function ProfilePage() {
               mood={knockMood}
               variant="button"
               label="Knock"
-              className="h-9 shrink-0 gap-1.5 border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-foreground/[0.06]"
+              className="profile-action-glass shrink-0 gap-1.5 px-3 text-[13px]"
             />
           )}
           <DropdownMenu>
@@ -494,9 +524,9 @@ function ProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="More profile options"
-                className="h-9 w-9 border-divider bg-foreground/[0.03] hover:bg-foreground/[0.07]"
+                className="profile-action-glass h-[50px] w-[50px] shrink-0 p-0"
               >
-                <MoreHorizontal className="h-4 w-4" />
+                <MoreHorizontal className="h-[18px] w-[18px]" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
@@ -517,10 +547,10 @@ function ProfilePage() {
           variant="outline"
           size="icon"
           aria-label="Share profile"
-          className="h-9 w-9 border-divider bg-foreground/[0.03] hover:bg-foreground/[0.07]"
+          className="profile-action-glass ml-auto h-[50px] w-[50px] p-0"
           onClick={() => void shareProfile()}
         >
-          <Share2 className="h-4 w-4" />
+          <Share2 className="h-[18px] w-[18px]" />
         </Button>
       )}
     </>
@@ -532,7 +562,7 @@ function ProfilePage() {
       // own gutters. Grow into spare viewport space, but never shrink below
       // the content height or the background would stop while the profile
       // keeps scrolling.
-      className="relative isolate -mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 px-3 sm:-mx-4 sm:px-4 md:-mt-4 md:-mb-4 lg:-mx-6 lg:px-6"
+      className="profile-page relative isolate -mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 px-3 sm:-mx-4 sm:px-4 md:-mt-4 md:-mb-4 lg:-mx-6 lg:px-6"
       style={
         pageBanner.profileBackground ? { background: pageBanner.profileBackground } : undefined
       }
@@ -542,8 +572,16 @@ function ProfilePage() {
             the timeline. The profile-wide gradient stays on the outer wrapper
             and continues behind tabs and scrolling profile content. */}
         <div className="relative overflow-hidden">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-0">
+          {/* The hero breaks out of the page gutter in both directions and the
+              wrapper — not the page — owns the clipping, so the effect art
+              cannot drift sideways while the banner still reaches the edges. */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="relative z-0 -mx-3 overflow-hidden sm:-mx-4 lg:-mx-6"
+          >
         <ProfileHeader
+          hero
           user={{
             id: profile.id,
             username: profileUsername,
@@ -559,19 +597,7 @@ function ProfilePage() {
           }}
           status={presenceStatus}
           statusIsSelf={Boolean(isMe)}
-          overlayActions={
-            isMe && pageBanner.mode === "none" ? (
-              <Link
-                to="/settings/profile"
-                search={{ part: "banner" }}
-                aria-label="Add a banner to your profile"
-                className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-3 py-1.5 text-[12px] font-semibold text-foreground shadow-[var(--shadow-2)] backdrop-blur-md transition-colors hover:border-divider hover:bg-overlay/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-              >
-                <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                Add banner
-              </Link>
-            ) : undefined
-          }
+          overlayActions={isMe ? heroBannerAction : undefined}
           customStatus={customStatus}
           statusLine={
             <>
@@ -598,7 +624,7 @@ function ProfilePage() {
             </>
           }
           handleExtra={
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+            <span className="profile-glass-pill">
               <img
                 src="/brand/rizz-cat-logo.svg"
                 alt=""
@@ -618,45 +644,56 @@ function ProfilePage() {
           profileEffect={wornProfileEffect}
           effectOnce
           surface={profileSurface}
-          gutter="clamp(4px, 1.2vw, 8px)"
+          gutter="clamp(16px, 4.8cqw, 30px)"
         />
           </motion.div>
 
           <div className="relative z-20">
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2 px-1 md:px-2">
-          {headerActions}
-        </div>
+        <div className="profile-action-row mt-4 px-1 md:px-2">{headerActions}</div>
 
-        <div className="mt-3 grid grid-cols-4 divide-x divide-divider overflow-hidden rounded-2xl border border-divider bg-foreground/[0.03] backdrop-blur-sm">
-          <StatCell
+        <div className="profile-stat-grid mt-4 px-1 md:px-2">
+          <ProfileStat
+            icon={<Hash className="h-3.5 w-3.5" />}
             label="Posts"
             value={formatNumber(posts.data?.length ?? 0)}
+            loading={posts.isLoading}
             onClick={() => openActivity("posts")}
           />
-          <StatCell
+          <ProfileStat
+            icon={<Users className="h-3.5 w-3.5" />}
             label="Followers"
-            value={formatNumber(followerCount)}
+            value={followerCount === null ? "—" : formatNumber(followerCount)}
+            loading={followerCount === null}
             onClick={() => setListOpen("followers")}
           />
-          <StatCell
+          <ProfileStat
+            icon={<UserPlus className="h-3.5 w-3.5" />}
             label="Following"
-            value={formatNumber(followingCount)}
+            value={followingCount === null ? "—" : formatNumber(followingCount)}
+            loading={followingCount === null}
             onClick={() => setListOpen("following")}
           />
-          <button
-            type="button"
-            onClick={() => nav({ to: "/drops" })}
-            className="px-3 py-2.5 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-          >
-            <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">
-              Paws
-            </p>
-            <p className="mt-0.5 flex items-center gap-1 text-sm font-bold tabular-nums text-primary">
-              <PawPrint className="h-3 w-3 shrink-0" />
-              {formatNumber(profile.paw_balance ?? 0)}
-            </p>
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => nav({ to: "/drops" })}
+          className="profile-paws-row mx-1 md:mx-2"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <PawPrint className="h-[18px] w-[18px]" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.13em] text-muted-foreground">
+              Paws
+            </span>
+            <span className="mt-0.5 block font-display text-lg font-extrabold leading-none tabular-nums text-primary">
+              {formatNumber(profile.paw_balance ?? 0)}
+            </span>
+          </span>
+          <span className="text-[11px] font-semibold text-muted-foreground">Drops</span>
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </button>
 
         {(profile.bio || profile.interests?.length > 0) && (
           <motion.section
@@ -760,6 +797,14 @@ function ProfilePage() {
             )}
           </motion.section>
         )}
+
+        <ProfileHighlights
+          profileId={profile.id}
+          username={profileUsername}
+          displayName={profile.display_name}
+          avatarUrl={profile.avatar_url}
+          isMe={Boolean(isMe)}
+        />
 
           <div className="relative z-20 mt-4">
           <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-divider bg-transparent p-0">
@@ -1122,31 +1167,36 @@ function ProfilePage() {
   );
 }
 
-function StatCell({
+function ProfileStat({
+  icon,
   label,
   value,
+  loading,
   onClick,
 }: {
+  icon: ReactNode;
   label: string;
-  value: string;
+  value: ReactNode;
+  loading?: boolean;
   onClick?: () => void;
 }) {
-  const content = (
-    <>
-      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground/80">
-        {label}
-      </p>
-      <p className="mt-0.5 text-sm font-bold tabular-nums text-foreground">{value}</p>
-    </>
-  );
-  if (!onClick) return <div className="px-3 py-2.5">{content}</div>;
   return (
     <button
       type="button"
       onClick={onClick}
-      className="px-3 py-2.5 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      aria-busy={loading || undefined}
+      className="profile-stat-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
     >
-      {content}
+      <span className="profile-stat-card__icon">{icon}</span>
+      {loading ? (
+        <>
+          <span className="profile-stat-skeleton" aria-hidden="true" />
+          <span className="sr-only">{label} loading</span>
+        </>
+      ) : (
+        <span className="profile-stat-card__value">{value}</span>
+      )}
+      <span className="profile-stat-card__label">{label}</span>
     </button>
   );
 }
