@@ -97,14 +97,14 @@ export function EmojiPicker({
 }) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [tab, setTab] = useState<string>("default");
+  const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
   // The Default smiley tab paints instantly from local data; realm emoji
   // (the network request) only load once someone leaves that tab or searches.
   const emoji = useJoinedEmoji(realmId, tab !== "default" || query.trim().length > 0);
   const rows = emoji.data ?? [];
   const groups = useMemo(() => groupByRealm(rows), [rows]);
-  const [tab, setTab] = useState<string>("default");
-  const [query, setQuery] = useState("");
-  const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => {
     if (open) setRecent(readRecentEmoji());
