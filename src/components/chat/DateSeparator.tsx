@@ -27,13 +27,23 @@ export function formatDayLabel(value: string | number | Date, now: Date = new Da
   });
 }
 
-export function DateSeparator({ date }: { date: string | number | Date }) {
+/**
+ * A quiet day marker: centred, uppercase, tracked, no rules either side. When
+ * the caller knows the first message's clock, it reads like the Instagram DM
+ * stamp — "YESTERDAY 9:02 PM" — instead of a floating chapter heading.
+ */
+export function DateSeparator({
+  date,
+  time,
+}: {
+  date: string | number | Date;
+  time?: string;
+}) {
   const label = formatDayLabel(date);
+  const stamp = time ? `${label} ${time}` : label;
   return (
-    <div className="chat-date-separator" role="separator" aria-label={label}>
-      <span className="chat-date-separator__line" aria-hidden="true" />
-      <span className="chat-date-separator__label">{label}</span>
-      <span className="chat-date-separator__line" aria-hidden="true" />
+    <div className="chat-date-separator" role="separator" aria-label={stamp}>
+      <span className="chat-date-separator__label">{stamp}</span>
     </div>
   );
 }

@@ -118,29 +118,22 @@
   margin-top: 0;
 }
 
-/* Date pills are centred, quiet and line-free; the days read as chapters, not
-   as decorative dividers. */
+/* Date stamps are centred micro-type, exactly like Instagram: no pill, no
+   rules, no chapter weight. */
 .dm-chat .chat-date-separator {
   justify-content: center;
-  gap: 0;
-  margin: 18px 0 10px;
+  margin: 20px 0 12px;
   padding-inline: 16px;
 }
 
-.dm-chat .chat-date-separator__line {
-  display: none;
-}
-
 .dm-chat .chat-date-separator__label {
-  border: 0;
-  border-radius: 999px;
-  background: var(--dm-surface);
-  padding: 6px 12px;
   color: var(--dm-muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  opacity: 0.9;
 }
 
 /* ---------------------------------------------------------------- rows ---- */
@@ -238,10 +231,19 @@
 }
 
 .dm-chat .dm-media .realm-message__body {
+  display: flex;
   width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
   color: var(--dm-text);
   font-size: 16px;
   line-height: 1.35;
+}
+
+/* An outgoing media block hugs the sender's edge; the caption text inside it
+   stays left-aligned so long captions remain readable. */
+.dm-chat .dm-row--mine .dm-media .realm-message__body {
+  align-items: flex-end;
 }
 
 .dm-chat .dm-media .chat-media-frame,

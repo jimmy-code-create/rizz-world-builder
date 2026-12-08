@@ -732,7 +732,15 @@ function GroupRoom() {
             );
             return (
               <Fragment key={m.id}>
-              {newDay && <DateSeparator date={m.created_at} />}
+              {newDay && (
+                <DateSeparator
+                  date={m.created_at}
+                  time={new Date(m.created_at).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                />
+              )}
               <MessageRow
                 id={String(m.id)}
                 author={{

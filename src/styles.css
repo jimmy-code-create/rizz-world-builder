@@ -2240,31 +2240,21 @@
 }
 
 /* ============ DATE SEPARATORS ============ */
+/* A day marker, not a divider: plain centred micro-type, no rules. */
 .chat-date-separator {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: var(--chat-gap-separator) 0 0.25rem;
+  justify-content: center;
+  margin: var(--chat-gap-separator) 0 0.5rem;
   padding-inline: var(--chat-side-padding);
 }
 .chat-date-separator__label {
-  flex: 0 0 auto;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
-  background: color-mix(in srgb, var(--surface-bubble) 80%, transparent);
-  padding: 0.15rem 0.6rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
   color: var(--muted-foreground);
-}
-.chat-date-separator__line {
-  height: 1px;
-  flex: 1 1 auto;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--foreground) 10%, transparent),
-    transparent
-  );
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  opacity: 0.9;
 }
 .realm-message__body a,
 .realm-message__body .mention-highlight {

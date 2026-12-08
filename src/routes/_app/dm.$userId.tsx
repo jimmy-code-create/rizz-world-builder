@@ -38,8 +38,11 @@ import {
   ChevronUp,
   ChevronDown,
   AtSign,
+  Ban,
   Bookmark,
   Images,
+  ShieldAlert,
+  UserRound,
   Palette,
   Pin,
   Timer,
@@ -281,6 +284,7 @@ function DMPage() {
   const [mutedUntil, setMutedUntil] = useState<number | null>(null);
   const lastMuteMinutesRef = useRef<number | null>(null);
   const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
   // Per-chat identity and organisation. Local to this account and this chat so
   // no other surface can inherit a DM nickname or header colour.
   const { prefs, update: updatePrefs } = useDmChatPrefs(user?.id, userId);
@@ -1302,6 +1306,14 @@ function DMPage() {
   const isDeleted = other.isFetched && !other.data;
   const peerBlocked = !!blockStatus.data;
   const headerName = isSelfChat ? "Notes to self (You)" : isDeleted ? "Deleted user" : peerName;
+  // "joined Mar 2025" under the handle, like the profile it links to.
+  const joinedLabel = useMemo(() => {
+    const created = (other.data as { created_at?: string | null } | null)?.created_at;
+    if (!created) return null;
+    const date = new Date(created);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toLocaleDateString([], { month: "short", year: "numeric" });
+  }, [other.data]);
   const chatTitle = prefs.nickname.trim() || headerName;
   const vanishText = vanishLabel(prefs.vanishSeconds);
 
@@ -2213,6 +2225,76 @@ function DMPage() {
             up with the composer. Rows carry their own side padding (the same
             variable realm chat uses) so all three surfaces align identically. */}
           <div className="mx-auto w-full max-w-3xl">
+            {/* The thread opens on the person, not on a bubble: this block
+                scrolls away while the compact header above stays pinned. */}
+            <div className="flex flex-col items-center px-6 pb-5 pt-1 text-center">
+              <Link
+                to="/u/$username"
+                params={{ username: other.data?.username ?? "" }}
+                aria-label={`View ${headerName}'s profile`}
+                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Avatar className="h-[84px] w-[84px]">
+                  <AvatarImage
+                    src={other.data?.avatar_url ?? undefined}
+                    className="h-full w-full object-cover"
+                  />
+                  <AvatarFallback className="bg-surface-2 text-[28px] font-semibold text-foreground">
+                    {headerName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
+
+              <h2 className="mt-3 max-w-full break-words font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+                {headerName}
+              </h2>
+              {(other.data?.username || joinedLabel) && (
+                <p className="mt-1 max-w-full truncate text-[12.5px] leading-5 text-muted-foreground">
+                  {other.data?.username ? `@${other.data.username}` : null}
+                  {other.data?.username && joinedLabel ? " · " : null}
+                  {joinedLabel ? `joined ${joinedLabel}` : null}
+                </p>
+              )}
+
+              <div className="mt-4 grid w-full max-w-[320px] grid-cols-3 gap-1">
+                <Link
+                  to="/u/$username"
+                  params={{ username: other.data?.username ?? "" }}
+                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                >
+                  <UserRound className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    Profile
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSafetyOpen(true)}
+                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                >
+                  <ShieldAlert
+                    className="h-[19px] w-[19px]"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    Safety tips
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmBlockOpen(true)}
+                  disabled={isSelfChat || isOfficial}
+                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 disabled:opacity-40"
+                >
+                  <Ban className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    {blockStatus.data ? "Unblock" : "Block"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
             {hasOlderMessages && (
               <div className="flex justify-center px-4 pb-2">
                 <Button
@@ -2452,7 +2534,7 @@ function DMPage() {
                 if (deletedAt) {
                   return (
                     <div key={m.id} className="chat-message-slot">
-                      {newDay && <DateSeparator date={m.created_at} />}
+                      {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
                       {unreadAnchor?.id === String(m.id) && (
                         <div
                           role="separator"
@@ -2514,7 +2596,7 @@ function DMPage() {
                   ];
                   return (
                     <div key={m.id} className="chat-message-slot">
-                      {newDay && <DateSeparator date={m.created_at} />}
+                      {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
                       {unreadAnchor?.id === String(m.id) && (
                         <div
                           role="separator"
@@ -2597,7 +2679,7 @@ function DMPage() {
                 const card = Boolean(fileCard || pollCard || updateCard || inviteCode);
                 return (
                   <div key={m.id} className="chat-message-slot">
-                    {newDay && <DateSeparator date={m.created_at} />}
+                    {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
                     {knockCards?.map((knock) => (
                       <KnockThreadCard
                         key={knock.id}
@@ -3321,6 +3403,31 @@ function DMPage() {
                 </Button>
               </div>
             )}
+          </div>
+        </ResponsiveOverlay>
+
+        <ResponsiveOverlay
+          open={safetyOpen}
+          onOpenChange={setSafetyOpen}
+          title="Safety tips"
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              A few habits keep a direct message safe.
+            </p>
+            <ul className="space-y-2 text-[13px] leading-relaxed text-foreground">
+              <li>Keep money, codes and links inside the app.</li>
+              <li>Meet first in public, and tell someone where you'll be.</li>
+              <li>Block or report from this thread — they are never told.</li>
+            </ul>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSafetyOpen(false)}
+              className="h-11 w-full rounded-xl"
+            >
+              Got it
+            </Button>
           </div>
         </ResponsiveOverlay>
 

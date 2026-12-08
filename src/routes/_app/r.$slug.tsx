@@ -2267,7 +2267,15 @@ function RealmPage() {
 
               return (
                 <Fragment key={m.id}>
-                  {newDay && <DateSeparator date={m.created_at} />}
+                  {newDay && (
+                    <DateSeparator
+                      date={m.created_at}
+                      time={new Date(m.created_at).toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    />
+                  )}
                   {/* Realm chat is Discord-style flat rows, with full-row long-press and mention highlight */}
                   {/* One swipe gesture shared with DMs and groups. */}
                   <SwipeableMessage
