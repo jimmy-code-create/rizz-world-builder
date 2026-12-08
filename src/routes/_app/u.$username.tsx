@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_app/u/$username")({
 });
 
 type ProfileTab = "posts" | "reels" | "saved";
-type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption">;
+type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption";
 
 function ProfilePage() {
   const { username } = Route.useParams();
@@ -524,7 +524,7 @@ function ProfilePage() {
             <BadgeLine badges={nameBadges} wornSlug={wornSlug} />
           </div>
         ) : null}
-      </Tabs>
+      </div>
 
       {/* ── Stats: hairline cells, no box. ──────────────────────────────── */}
       <div className="mt-4 grid grid-cols-3 divide-x divide-divider border-y border-divider">
