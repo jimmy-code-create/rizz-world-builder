@@ -13,15 +13,30 @@ import { profileBadgeLineup } from "@/lib/badges";
 import { usePurify, withPurifyBadge } from "@/lib/purify";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
+import {
+  Film,
+  ImagePlus,
+  MessageCircle,
+  MoreHorizontal,
+  Share2,
+} from "lucide-react";
+import { toast } from "@/lib/toast";
+import { FollowListDialog } from "@/components/social/FollowListDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { blockUser, isBlocked, unblockUser } from "@/lib/social";
+import { useKnockMood } from "@/lib/knock";
+import { KnockButton } from "@/components/knock/KnockControls";
 import { getBanner } from "@/lib/banner";
 import { fetchMyBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/utils";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { openStatusComposer } from "@/lib/status-composer";
 import { useUserStatus } from "@/lib/user-status";
 import { UserStatusPill } from "@/components/status/UserStatusPill";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { ProfileHighlights } from "@/components/profile/ProfileHighlights";
 
 export const Route = createFileRoute("/_app/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} · RIZZ` }] }),
@@ -29,18 +44,21 @@ export const Route = createFileRoute("/_app/u/$username")({
 });
 
 type ProfileTab = "posts" | "reels" | "saved";
-type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption";
+type GridPost = Pick<FeedPost, "id" | "media_url" | "media_type" | "caption">;
 
 function ProfilePage() {
   const { username } = Route.useParams();
   const { user, refreshProfile } = useAuth();
   const qc = useQueryClient();
   const nav = useNavigate();
-
-  // Skeleton until follower/following counts load: no 0-then-jump.
-  const [followerCount, setFollowerCount] = useState<number | null>(null);
-  const [followingCount, setFollowingCount] = useState<number | null>(null);
+  const purify = usePurify();
+  const bannerInput = useRef<HTMLInputElement | null>(null);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [listOpen, setListOpen] = useState<null | "followers" | "following">(null);
+  const [tab, setTab] = useState<ProfileTab>("posts");
+  const [bannerUploading, setBannerUploading] = useState(false);
 
   const profileQ = useQuery({
     queryKey: ["profile", username],
@@ -66,28 +84,22 @@ function ProfilePage() {
     enabled: !!user && !!profile && !isMe,
   });
 
-  useEffect(() => {
-    if (!profile) return;
-    let cancelled = false;
-    setFollowerCount(null);
-    setFollowingCount(null);
-    setIsFollowing(false);
-    (async () => {
-      const [{ count: fol, error: folError }, { count: ing, error: ingError }] = await Promise.all([
+  useQuery({
+    queryKey: ["follow-counts", profile?.id, user?.id],
+    enabled: !!profile,
+    queryFn: async () => {
+      const [{ count: fol }, { count: ing }] = await Promise.all([
         supabase
           .from("follows")
           .select("*", { count: "exact", head: true })
-          .eq("following_id", profile.id),
+          .eq("following_id", profile!.id),
         supabase
           .from("follows")
           .select("*", { count: "exact", head: true })
-          .eq("follower_id", profile.id),
+          .eq("follower_id", profile!.id),
       ]);
-      if (cancelled) return;
-      // A failed count is better shown as zero than as a skeleton that never
-      // resolves; the follow button still works either way.
-      setFollowerCount(folError ? 0 : (fol ?? 0));
-      setFollowingCount(ingError ? 0 : (ing ?? 0));
+      setFollowerCount(fol ?? 0);
+      setFollowingCount(ing ?? 0);
       if (user && !isMe) {
         const { data } = await supabase
           .from("follows")
@@ -95,17 +107,11 @@ function ProfilePage() {
           .eq("follower_id", user.id)
           .eq("following_id", profile!.id)
           .maybeSingle();
-        if (!cancelled) setIsFollowing(!!data);
-    })().catch(() => {
-      if (!cancelled) {
-        setFollowerCount(0);
-        setFollowingCount(0);
+        setIsFollowing(!!data);
       }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [profile, user, isMe]);
+      return true;
+    },
+  });
 
   const posts = useQuery({
     queryKey: ["user-posts", profile?.id],
@@ -139,8 +145,135 @@ function ProfilePage() {
     enabled: !!user && isMe,
   });
 
-  const highlights = (reelsQ.data ?? []).slice(0, 8);
+  const knockMood = useKnockMood(isMe ? null : profile?.id);
 
+  const shareProfile = async () => {
+    const profileUsername = profile!.username ?? username;
+    const url = `${window.location.origin}/u/${profileUsername}`;
+    const shareData = {
+      title: `@${profileUsername} on RIZZ`,
+      text: profile!.bio || `Check out @${profileUsername} on RIZZ`,
+      url,
+    };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Profile link copied");
+      }
+    } catch {
+      /* The share sheet was dismissed — nothing to report. */
+    }
+  };
+
+  const uploadBanner = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !user || !profile) return;
+    if (!purify.allowed) {
+      openPurifyPaywall("Banner photos");
+      return;
+    }
+    setBannerUploading(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const path = `${user.id}/banner-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ banner_url: data.publicUrl, banner_mode: "image" })
+        .eq("id", user.id);
+      if (error) throw error;
+      await Promise.all([qc.invalidateQueries({ queryKey: ["profile", username] }), refreshProfile()]);
+      toast.success("Banner updated");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't update the banner.");
+    } finally {
+      setBannerUploading(false);
+    }
+  };
+
+  const followMut = useMutation({
+    mutationFn: async () => {
+      if (!user || !profile) return;
+      if (isFollowing) {
+        await supabase
+          .from("follows")
+          .delete()
+          .eq("follower_id", user.id)
+          .eq("following_id", profile.id);
+        setFollowerCount((c) => Math.max(0, c - 1));
+        setIsFollowing(false);
+      } else {
+        await supabase.from("follows").insert({ follower_id: user.id, following_id: profile.id });
+        setFollowerCount((c) => c + 1);
+        setIsFollowing(true);
+      }
+    },
+    onError: (error: Error) => toast.error(error.message),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile", username] }),
+  });
+
+  const blockMut = useMutation({
+    mutationFn: async (nextBlocked: boolean) => {
+      if (!user || !profile) throw new Error("Sign in to manage blocked accounts.");
+      if (nextBlocked) await blockUser(user.id, profile.id);
+      else await unblockUser(user.id, profile.id);
+      return nextBlocked;
+    },
+    onMutate: async (nextBlocked) => {
+      await qc.cancelQueries({ queryKey: blockStatusKey });
+      const previous = qc.getQueryData<boolean>(blockStatusKey);
+      qc.setQueryData(blockStatusKey, nextBlocked);
+      return { previous };
+    },
+    onError: (error: Error, _nextBlocked, context) => {
+      if (context?.previous !== undefined) qc.setQueryData(blockStatusKey, context.previous);
+      toast.error(error.message || "Couldn't update this block");
+    },
+    onSuccess: (blocked) => toast.success(blocked ? "User blocked" : "User unblocked"),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: blockStatusKey });
+    },
+  });
+
+  if (profileQ.isLoading) {
+    return <div className="h-64 animate-pulse rounded-3xl glass" />;
+  }
+  if (profileQ.isError) {
+    return (
+      <div className="py-20 text-center">
+        <h1 className="font-display text-2xl font-bold">Profile couldn’t load</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Check your connection and try again.</p>
+        <Button
+          variant="outline"
+          className="mt-5 glass border-divider"
+          onClick={() => profileQ.refetch()}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (!profile) {
+    return (
+      <div className="py-20 text-center">
+        <h1 className="font-display text-2xl font-bold">Profile not found</h1>
+        <p className="mt-2 text-muted-foreground">@{username} doesn't exist on RIZZ.</p>
+      </div>
+    );
+  }
+
+  const pageBanner = getBanner({
+    banner_url: profile.banner_url,
+    banner_mode: profile.banner_mode,
+    banner_gradient: profile.banner_gradient,
+    updated_at: profile.updated_at,
+  });
   const profileUsername = profile.username ?? username;
   const joined = new Date(profile.created_at).toLocaleDateString(undefined, {
     month: "short",
@@ -151,364 +284,106 @@ function ProfilePage() {
   const nameBadges = profileBadgeLineup(
     withPurifyBadge(distinctBadges(canonBadges(badges.data ?? [])), purify.active),
   );
-
-  const pageBanner = getBanner({
-    banner_url: profile.banner_url,
-    banner_mode: profile.banner_mode,
-    banner_gradient: profile.banner_gradient,
-    updated_at: profile.updated_at,
-  });
-  // With no gradient the header keeps the app surface; with one it melts into
-  // the darkened profile theme.
-  const profileSurface = pageBanner.profileBackground ? pageBanner.surface : "var(--background)";
-  // The owner's one entry point to the banner editor: an invitation on a bare
-  // cover, a quiet "change it" once there is art to change.
-  const showAddBanner = isMe && pageBanner.mode === "none";
-  const heroBannerAction = (
-    <Link
-      to="/settings/profile"
-      search={{ part: "banner" }}
-      aria-label={showAddBanner ? "Add a banner to your profile" : "Change your profile banner"}
-      className="profile-glass-pill"
-    >
-      <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-      {showAddBanner ? "Add banner" : "Tap to change"}
-    </Link>
-  );
-  // Every earned mark can be tapped; the worn one keeps its ring.
-  // Only the five profile marks survive, in a fixed order; Purify is injected
-  // for subscribers so the subscriber badge always has its slot.
-  const headerActions = (
-    <>
-      {isMe ? (
-        <>
-          <Link to="/settings/profile" className="min-w-0 flex-1">
-            <Button className="profile-action-primary w-full px-5 text-[15px]">
-              Edit profile
-            </Button>
-          </Link>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Share profile"
-            className="profile-action-glass h-[50px] w-[50px] shrink-0 p-0"
-            onClick={() => void shareProfile()}
-          >
-            <Share2 className="h-[18px] w-[18px]" />
-            Share
-          </Button>
-        </>
-      ) : user ? (
-        <>
-          {!blockStatus.data && (
-            <Button
-              className="profile-action-primary min-w-[8.5rem] flex-1 gap-1.5 px-4 text-[14px]"
-              onClick={() => nav({ to: "/dm/$userId", params: { userId: profile.id } })}
-            >
-              <MessageCircle className="h-4 w-4" /> Message
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={() => followMut.mutate()}
-            disabled={followMut.isPending}
-            className={cn(
-              "profile-action-glass px-4 text-[14px]",
-              isFollowing && "border-primary/35 text-primary",
-            )}
-          >
-            {isFollowing ? "Following" : "Follow"}
-          </Button>
-          {!blockStatus.data && profile.id !== RIZZ_OFFICIAL_ID && (
-            <KnockButton
-              to={profile.id}
-              username={profile.username ?? ""}
-              displayName={profile.display_name}
-              mood={knockMood}
-              variant="button"
-              label="Request"
-              className="profile-action-glass shrink-0 gap-1.5 rounded-full border-divider px-3 text-[12.5px] font-bold text-foreground hover:bg-surface-2"
-            />
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="More profile options"
-                className="profile-action-glass h-[50px] w-[50px] shrink-0 p-0"
-              >
-                <MoreHorizontal className="h-[18px] w-[18px]" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem onClick={() => void shareProfile()}>
-                <Share2 className="mr-2 h-4 w-4" /> Share profile
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => blockMut.mutate(!blockStatus.data)}
-                className={blockStatus.data ? "text-primary" : "text-destructive"}
-              >
-                {blockStatus.data ? "Unblock" : "Block"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </>
-      ) : (
-        <Button
-          variant="outline"
-          onClick={() => void shareProfile()}
-          className="h-10 flex-1 gap-1.5 rounded-full border-divider text-[13px] font-bold text-foreground hover:bg-surface-2"
-        >
-          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Share
-        </Button>
-      )}
-    </>
-  );
+  const highlights = (reelsQ.data ?? []).slice(0, 8);
+  const tabs: Array<{ id: ProfileTab; label: string }> = [
+    { id: "posts", label: "Posts" },
+    { id: "reels", label: "Reels" },
+    ...(isMe ? [{ id: "saved" as const, label: "Saved" }] : []),
+  ];
+  const gridPosts: GridPost[] =
+    tab === "saved" ? (savedQ.data ?? []) : tab === "reels" ? (reelsQ.data ?? []) : (posts.data ?? []);
+  const activeQuery = tab === "saved" ? savedQ : tab === "reels" ? reelsQ : posts;
 
   return (
-    <div
-      // Full-bleed inside the scroll pane: the negative margins cancel main's
-      // own gutters. Grow into spare viewport space, but never shrink below
-      // the content height or the background would stop while the profile
-      // keeps scrolling.
-      className="profile-page relative isolate -mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 px-3 sm:-mx-4 sm:px-4 md:-mt-4 md:-mb-4 lg:-mx-6 lg:px-6"
-      style={
-        pageBanner.profileBackground ? { background: pageBanner.profileBackground } : undefined
-      }
-    >
-      <Tabs defaultValue="main">
-        {/* Clip only the hero and its worn scene so effects never drift behind
-            the timeline. The profile-wide gradient stays on the outer wrapper
-            and continues behind tabs and scrolling profile content. */}
-        <div className="relative overflow-hidden">
-          {/* The hero breaks out of the page gutter in both directions and the
-              wrapper — not the page — owns the clipping, so the effect art
-              cannot drift sideways while the banner still reaches the edges. */}
-          <ProfileHeader
-            hero
-            user={{
-              id: profile.id,
-              username: profileUsername,
-              displayName: profile.display_name,
-              avatarUrl: profile.avatar_url,
-              bannerUrl: profile.banner_url,
-              bannerMode: profile.banner_mode,
-              bannerGradient: profile.banner_gradient,
-              updatedAt: profile.updated_at,
-              accentColor: profile.accent_color,
-              verified,
-              reducedMotion: Boolean(profile.reduced_motion),
-            }}
-            status={presenceStatus}
-            statusIsSelf={Boolean(isMe)}
-            overlayActions={isMe ? heroBannerAction : undefined}
-            customStatus={customStatus}
-            statusLine={
-              <>
-                {!isMe && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {statusLabel(presenceStatus)}
-                  </p>
-                )}
-                {customStatus && (customStatus.emoji || customStatus.text) ? (
-                  <StatusPill
-                    emoji={customStatus.emoji}
-                    text={customStatus.text}
-                    expiresAt={presenceRow?.custom_status_expires_at ?? null}
-                    onActivate={isMe ? () => setStatusOpen(true) : undefined}
-                    className="mt-1.5"
-                  />
-                ) : isMe ? (
-                  <StatusPill
-                    emptyLabel="+ Set status"
-                    onActivate={() => setStatusOpen(true)}
-                    className="mt-1.5"
-                  />
-                ) : null}
-              </>
-            }
-            handleExtra={
-              <span className="profile-glass-pill">
-                <img
-                  src="/brand/rizz-cat-logo.svg"
-                  alt=""
-                  aria-hidden
-                  className="h-3.5 w-3.5 shrink-0"
-                />
-                Joined {joined}
-              </span>
-            }
-            featuredBadge={
-              nameBadges.length > 0 ? (
-                <BadgeLine badges={nameBadges} wornSlug={wornSlug} />
-              ) : undefined
-            }
-            avatarRing={profileSurface}
-            avatarDecoration={wornEffects.data?.avatar_decoration?.slug ?? null}
-            profileEffect={wornProfileEffect}
-            effectOnce
-            surface={profileSurface}
-            gutter="clamp(16px, 4.8cqw, 30px)"
-          />
-
-          <div className="relative z-20">
-            <div className="profile-action-row mt-4 px-1 md:px-2">{headerActions}</div>
-
-            <div className="profile-stat-grid mt-4 px-1 md:px-2">
-              <ProfileStat
-                icon={<Hash className="h-3.5 w-3.5" />}
-                label="Posts"
-                value={formatNumber(posts.data?.length ?? 0)}
-                loading={posts.isLoading}
-                onClick={() => openActivity("posts")}
-              />
-              <ProfileStat
-                icon={<Users className="h-3.5 w-3.5" />}
-                label="Followers"
-                value={followerCount === null ? "—" : formatNumber(followerCount)}
-                loading={followerCount === null}
-                onClick={() => setListOpen("followers")}
-              />
-              <ProfileStat
-                icon={<UserPlus className="h-3.5 w-3.5" />}
-                label="Following"
-                value={followingCount === null ? "—" : formatNumber(followingCount)}
-                loading={followingCount === null}
-                onClick={() => setListOpen("following")}
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => nav({ to: "/drops" })}
-            className="profile-paws-row mx-1 md:mx-2"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-              <PawPrint className="h-[18px] w-[18px]" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.13em] text-muted-foreground">
-                Paws
-              </span>
-              <span className="mt-0.5 block font-display text-lg font-extrabold leading-none tabular-nums text-primary">
-                {formatNumber(profile.paw_balance ?? 0)}
-              </span>
-            </span>
-            <span className="text-[11px] font-semibold text-muted-foreground">Drops</span>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
-
-          {(profile.bio || profile.interests?.length > 0) && (
-            <section
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.24, ease: "easeOut" }}
-              className="mt-4 rounded-2xl border border-divider bg-foreground/[0.03] p-4 backdrop-blur-sm"
-              aria-label="About me"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                  About me
-                </h2>
-                {isMe && (
-                  <Link
-                    to="/settings/profile"
-                    className="text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    Edit
-                  </Link>
-                )}
-              </div>
-              {profile.bio ? (
-                <div className="mt-2 text-[14px] leading-relaxed text-foreground/90">
-                  <MarkdownText
-                    text={profile.bio}
-                    renderPlainText={(plain) =>
-                      renderCaptionWithTags(plain).map((p, i) => {
-                        if (p.tag) {
-                          return (
-                            <Link
-                              key={i}
-                              to="/tag/$tag"
-                              params={{ tag: p.tag }}
-                              className="font-medium text-primary hover:underline"
-                            >
-                              {p.text}
-                            </Link>
-                          );
-                        }
-                        if (p.mention) {
-                          return (
-                            <Link
-                              key={i}
-                              to="/u/$username"
-                              params={{ username: p.mention }}
-                              className="mention-highlight font-medium hover:underline"
-                            >
-                              {p.text}
-                            </Link>
-                          );
-                        }
-                        if (p.url) {
-                          return (
-                            <a
-                              key={i}
-                              href={p.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="break-words text-primary hover:underline"
-                            >
-                              {p.text}
-                            </a>
-                          );
-                        }
-                        return <EmojiText key={i} text={p.text} />;
-                      })
-                    }
-                  />
-                </div>
-              ) : null}
-            </section>
+    <div className="-mx-3 -mt-3 -mb-3 min-h-[70vh] flex-1 basis-auto shrink-0 sm:-mx-4 md:-mt-4 md:-mb-4 lg:-mx-6">
+      {/* ── Banner: 112px, full bleed, one lime hairline. ─────────────────── */}
+      <div className="relative">
+        <button
+          type="button"
+          disabled={!isMe || bannerUploading}
+          aria-label={isMe ? "Change banner" : undefined}
+          onClick={() => bannerInput.current?.click()}
+          className={cn(
+            "relative block h-28 w-full overflow-hidden border-b border-primary/70 bg-surface-2 text-left",
+            isMe && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
           )}
+          style={
+            pageBanner.imageUrl
+              ? {
+                  backgroundImage: `url("${pageBanner.imageUrl.replace(/"/g, '\\"')}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+          }
+        >
+          <span className="absolute bottom-2 left-3 rounded-full border border-primary/50 bg-overlay/55 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
+            OG · {joinedYear}
+          </span>
+          {isMe ? (
+            <span className="absolute bottom-2 right-3 inline-flex max-w-[60%] items-center gap-1 truncate rounded-full bg-overlay/45 px-2 py-0.5 text-[10px] font-semibold text-foreground/80 backdrop-blur-sm">
+              <ImagePlus className="h-3 w-3 shrink-0" aria-hidden="true" />
+              {bannerUploading ? "Uploading…" : pageBanner.imageUrl ? "Tap to change" : "Add banner"}
+            </span>
+          ) : null}
+        </button>
+        <input
+          ref={bannerInput}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => void uploadBanner(event)}
+        />
+      </div>
 
-          <ProfileHighlights
-            profileId={profile.id}
-            username={profileUsername}
-            displayName={profile.display_name}
-            avatarUrl={profile.avatar_url}
-            isMe={Boolean(isMe)}
-          />
-
-          <div className="relative z-20 mt-4">
-            <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-divider bg-transparent p-0">
-              {[...new Set([...Array(3)].map((_, i) => ({ value: `tab${i}`, label: ["Main", "Activity", "Paws"][i] })))}.map((tab) => (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="relative h-11 rounded-none border-b-2 border-transparent bg-transparent px-4 text-[13px] font-bold text-muted-foreground shadow-none transition-colors after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-150 after:content-[''] hover:text-primary-foreground data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=active]:shadow-none data-[state=active]:after:opacity-100"
-                >
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        </div>
-
-        {pageEffect && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+      {/* ── Avatar, cut into the banner edge with a background ring. ─────── */}
+      <div className="relative z-10 -mt-[58px] flex justify-center">
+        <div className="relative">
+          <Link
+            to={isMe ? "/settings/profile" : "/u/$username"}
+            params={{ username: profileUsername }}
+            aria-label={isMe ? "Change profile photo" : `@${profileUsername}`}
+            className="block h-[116px] w-[116px] overflow-hidden rounded-full bg-surface-2 ring-[3px] ring-background"
           >
-            <ProfileEffectArt
-              slug={pageEffect}
-              animated={!profile.reduced_motion}
-              once
-            />
-          </div>
-        )}
+            {profile.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-[34px] font-extrabold text-muted-foreground">
+                {(profile.display_name || profileUsername).charAt(0).toUpperCase()}
+              </span>
+            )}
+          </Link>
+          {isMe ? (
+            <Link
+              to="/settings/profile"
+              aria-label="Edit avatar"
+              className="absolute bottom-0.5 right-0.5 grid h-7 w-7 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground"
+            >
+              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      {/* ── Identity ─────────────────────────────────────────────────────── */}
+      <div className="px-4 pt-3 text-center">
+        <h1 className="text-[29px] font-extrabold leading-none tracking-[-0.03em] text-foreground">
+          {profile.display_name || profileUsername}
+        </h1>
+        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+          @{profileUsername} · joined {joined}
+        </p>
+        {profile.bio ? (
+          <p className="mx-auto mt-2 line-clamp-2 max-w-[34ch] text-[13px] leading-snug text-muted-foreground">
+            {profile.bio}
+          </p>
+        ) : null}
 
         <div className="mt-3 flex justify-center">
           <UserStatusPill
@@ -782,40 +657,6 @@ function StatCell({
       <span className="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
         {label}
       </span>
-    </button>
-  );
-}
-
-function ProfileStat({
-  icon,
-  label,
-  value,
-  loading,
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: ReactNode;
-  loading?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-busy={loading || undefined}
-      className="profile-stat-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
-    >
-      <span className="profile-stat-card__icon">{icon}</span>
-      {loading ? (
-        <>
-          <span className="profile-stat-skeleton" aria-hidden="true" />
-          <span className="sr-only">{label} loading</span>
-        </>
-      ) : (
-        <span className="profile-stat-card__value">{value}</span>
-      )}
-      <span className="profile-stat-card__label">{label}</span>
     </button>
   );
 }
