@@ -47,8 +47,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { blockUser, isBlocked, unblockUser } from "@/lib/social";
-import { useKnockMood } from "@/lib/knock";
-import { KnockButton } from "@/components/knock/KnockControls";
 import { getBanner } from "@/lib/banner";
 import { fetchMyBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/utils";
@@ -189,8 +187,6 @@ function ProfilePage() {
     queryFn: () => fetchMyBookmarks(user!.id),
     enabled: !!user && isMe,
   });
-
-  const knockMood = useKnockMood(isMe ? null : profile?.id);
 
   const shareProfile = async () => {
     const profileUsername = profile!.username ?? username;
@@ -632,17 +628,6 @@ function ProfilePage() {
                 >
                   {isFollowing ? "Following" : "Follow"}
                 </Button>
-                {!blockStatus.data && profile.id !== RIZZ_OFFICIAL_ID ? (
-                  <KnockButton
-                    to={profile.id}
-                    username={profile.username ?? ""}
-                    displayName={profile.display_name}
-                    mood={knockMood}
-                    variant="button"
-                    label="Request"
-                    className="h-11 shrink-0 gap-1.5 rounded-full border-0 bg-surface-2 px-4 text-[13px] font-semibold text-foreground hover:bg-surface-3"
-                  />
-                ) : null}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button

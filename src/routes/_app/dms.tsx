@@ -14,7 +14,6 @@ import {
   Camera,
   Loader2,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   FolderPlus,
   SquarePen,
@@ -37,7 +36,6 @@ import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
-import { useDoorbell } from "@/lib/knock";
 import { useUserStatus } from "@/lib/user-status";
 import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
@@ -99,7 +97,7 @@ function DMsPage() {
   const [newMessageOpen, setNewMessageOpen] = useState(false);
   const [newMessageQuery, setNewMessageQuery] = useState("");
   const [showFolders, setShowFolders] = useState(false);
-  const [tab, setTab] = useState<"all" | "unread" | "groups" | "requests">("all");
+  const [tab, setTab] = useState<"all" | "unread" | "groups">("all");
   /** A folder chip narrows the list; null is the whole inbox. */
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [folderSheetOpen, setFolderSheetOpen] = useState(false);
@@ -247,7 +245,6 @@ function DMsPage() {
   const presence = usePresenceMap((threads.data ?? []).map((thread) => thread.other.id));
   // Discord's request folder, RIZZ-labelled: a request waits in its own shelf
   // and never opens a chat on its own.
-  const doorbell = useDoorbell();
   const folders = useDmFolders(user?.id);
 
   // Realtime replaces the old 15s poll: the thread list now refreshes when a
@@ -622,7 +619,7 @@ function DMsPage() {
       </div>
 
       {/* Discord's tab clarity, Instagram's restraint: words, one underline. */}
-      {!selecting && tab !== "requests" && (
+      {!selecting && (
         <div
           role="tablist"
           aria-label="Conversation filters"
@@ -668,36 +665,6 @@ function DMsPage() {
         </div>
       )}
 
-      {/* Requests live here now (Instagram-style), not in a tab: the row
-          only appears while someone is waiting at the door. */}
-      {!selecting && tab !== "requests" && doorbell.knock ? (
-        <button
-          type="button"
-          onClick={() => setTab("requests")}
-          className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
-        >
-          <span className="relative shrink-0">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
-              <AvatarFallback className="bg-surface-2 text-[15px] font-semibold text-foreground">
-                {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-none text-primary-foreground ring-2 ring-background">
-              1
-            </span>
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold text-foreground">Requests</span>
-            <span className="block truncate text-[13px] text-muted-foreground">
-              {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}{" "}
-              wants to connect
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </button>
-      ) : null}
-
       {/* Your status: one compact row, opening the same composer the profile
           and account menu use. It shows nothing else when there is no status. */}
       {!selecting && (
@@ -739,7 +706,7 @@ function DMsPage() {
       )}
 
       {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
-      {!selecting && tab !== "requests" && (showFolders || folders.folders.length > 0) && (
+      {!selecting && (showFolders || folders.folders.length > 0) && (
         <>
           <div className="flex items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
@@ -824,72 +791,6 @@ function DMsPage() {
             </p>
           )}
         </>
-      )}
-
-      {/* Requests screen (Instagram-style): back, then the person waiting
-          at the door with Accept / Delete. Accepting opens the chat, where
-          the consent flow still lives — this screen never opens a chat
-          on its own. */}
-      {tab === "requests" && !selecting && (
-        <section aria-label="Requests">
-          <div className="flex items-center gap-1 px-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setTab("all")}
-              aria-label="Back to messages"
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
-            >
-              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-            </button>
-            <h2 className="text-[17px] font-bold text-foreground">Requests</h2>
-          </div>
-          {doorbell.knock ? (
-            <div className="flex items-center gap-3 px-4 py-3">
-              <Avatar className="h-14 w-14 shrink-0">
-                <AvatarImage src={doorbell.knock.from?.avatar_url ?? undefined} />
-                <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
-                  {(doorbell.knock.from?.username ?? "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold leading-5 text-foreground">
-                  {doorbell.knock.from?.display_name || doorbell.knock.from?.username || "Someone"}
-                </p>
-                <p className="mt-0.5 truncate text-[13px] leading-5 text-muted-foreground">
-                  @{doorbell.knock.from?.username ?? "member"} · wants to connect
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  nav({
-                    to: "/dm/$userId",
-                    params: { userId: doorbell.knock!.from_user },
-                  })
-                }
-                className="min-h-9 shrink-0 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground transition-transform active:scale-95"
-              >
-                Accept
-              </button>
-              <button
-                type="button"
-                onClick={() => doorbell.dismiss(doorbell.knock!.id)}
-                aria-label="Dismiss request"
-                className="min-h-9 shrink-0 rounded-full bg-surface-2 px-4 text-[13px] font-bold text-foreground transition-transform active:scale-95"
-              >
-                Delete
-              </button>
-            </div>
-          ) : (
-            <p className="px-4 py-12 text-center text-[14px] text-muted-foreground">
-              No requests right now.
-            </p>
-          )}
-          <p className="px-4 pt-2 text-[12px] leading-relaxed text-muted-foreground">
-            A request is not a message. Answering it is your choice, and the consent flow stays in
-            the chat.
-          </p>
-        </section>
       )}
 
       {/* Groups: the same row as a chat, not a rail of cards. */}

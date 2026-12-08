@@ -86,16 +86,7 @@ import {
   usePresence,
   usePresenceClock,
 } from "@/lib/presence";
-import {
-  markKnocksSeen,
-  relativeLastSeen,
-  sendKnock,
-  useKnockMood,
-  useKnockThread,
-  type Knock,
-} from "@/lib/knock";
-import { KnockThreadCard } from "@/components/knock/KnockThreadCard";
-import { DmKnockStrip } from "@/components/knock/DmKnockStrip";
+import { relativeLastSeen } from "@/lib/knock";
 import { ResponsiveOverlay } from "@/components/ui/responsive-overlay";
 import { useChatReactions } from "@/lib/useChatReactions";
 import { useMediaViewer } from "@/components/media/useMediaViewer";
@@ -263,11 +254,7 @@ function DMPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [callPrompt, setCallPrompt] = useState<null | "offline" | "choose">(null);
   const [pendingCallVideo, setPendingCallVideo] = useState(false);
-  const [callKnockSending, setCallKnockSending] = useState(false);
-  const [callKnockSent, setCallKnockSent] = useState(false);
-  const [callKnockError, setCallKnockError] = useState<string | null>(null);
   const [narrowHeader, setNarrowHeader] = useState(false);
-  const [dismissedStripKey, setDismissedStripKey] = useState<string | null>(null);
   const avatarPressTimer = useRef<number | null>(null);
   const avatarPressStart = useRef<{ x: number; y: number } | null>(null);
   const avatarLongPressed = useRef(false);
@@ -373,13 +360,6 @@ function DMPage() {
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-
-  useEffect(() => {
-    if (callPrompt) return;
-    setCallKnockSending(false);
-    setCallKnockSent(false);
-    setCallKnockError(null);
-  }, [callPrompt]);
 
   useEffect(
     () => () => {
@@ -496,11 +476,8 @@ function DMPage() {
     setReplyTo(null);
     setSearchOpen(false);
     setSearchQ("");
-    setDismissedStripKey(null);
     setCallPrompt(null);
     setPendingCallVideo(false);
-    setCallKnockSent(false);
-    setCallKnockError(null);
   }, [userId]);
 
   const jumpToMessage = (id: string) => {
@@ -1296,11 +1273,6 @@ function DMPage() {
   const peerCustom = publicCustomStatus(peerPresence, false);
   const media = useMediaViewer();
 
-  // Knock Knock: is their app actually open, and what has already been knocked
-  // between the two of us. Knocks ride in the timeline so one that arrived while
-  // the tab was closed is still waiting here.
-  const knockMood = useKnockMood(other.data?.id);
-  const knocks = useKnockThread(userId);
   const peerName = other.data?.display_name || other.data?.username || "They";
 
   const isSelfChat = userId === user?.id;
@@ -1343,34 +1315,6 @@ function DMPage() {
   const lastSeenFull = canShowLastSeen
     ? new Date(peerPresence!.last_seen_at!).toLocaleString()
     : null;
-  const showKnocks = !searchQ && !isOfficial;
-
-  const knockTimeline = useMemo(() => {
-    const byMessage = new Map<string, Knock[]>();
-    const data = msgs.data ?? [];
-    if (!showKnocks || !knocks.length || !data.length) {
-      return { byMessage, trailing: showKnocks ? knocks : [] };
-    }
-    let cursor = 0;
-    for (const message of data) {
-      const at = new Date(message.created_at).getTime();
-      const bucket: Knock[] = [];
-      while (cursor < knocks.length && new Date(knocks[cursor].created_at).getTime() <= at) {
-        bucket.push(knocks[cursor]);
-        cursor += 1;
-      }
-      if (bucket.length) byMessage.set(String(message.id), bucket);
-    }
-    // Anything left is newer than the newest message — a knock that just landed.
-    return { byMessage, trailing: knocks.slice(cursor) };
-  }, [knocks, msgs.data, showKnocks]);
-
-  // Reading the thread is seeing the door: their knock stops showing as unseen.
-  useEffect(() => {
-    if (!userId || !knocks.some((knock) => knock.to_user === user?.id && !knock.seen)) return;
-    void markKnocksSeen(userId);
-  }, [userId, knocks, user?.id]);
-
   // Search keeps the whole thread on screen and marks the matches: filtering
   // to only hits loses the context that makes a search useful, and left the
   // bar with no count or way to step through what it found. "Mentions" narrows
@@ -1528,22 +1472,6 @@ function DMPage() {
       return;
     }
     placeCall(video);
-  };
-
-  const knockFromCallPrompt = async () => {
-    if (!user || callKnockSending || callKnockSent) return;
-    setCallKnockSending(true);
-    setCallKnockError(null);
-    try {
-      await sendKnock(userId, null);
-      setCallKnockSent(true);
-      void qc.invalidateQueries({ queryKey: ["knocks"] });
-      void qc.invalidateQueries({ queryKey: ["knock-doorbell"] });
-    } catch (reason) {
-      setCallKnockError(reason instanceof Error ? reason.message : "Couldn't send the request right now");
-    } finally {
-      setCallKnockSending(false);
-    }
   };
 
   const beginAvatarPress = (event: ReactPointerEvent<HTMLAnchorElement>) => {
@@ -1714,17 +1642,6 @@ function DMPage() {
 
   // Live "Call in progress · Join" state for this conversation.
   const peerInCall = usePeerInCall(userId);
-
-  const stripState =
-    !isSelfChat && !isDeleted && !peerBlocked && doorState !== "online" ? doorState : null;
-  // RIZZ HQ has no door and no presence, so the knock strip never exists there.
-  const showStrip = !isOfficial && stripState !== null && dismissedStripKey !== stripState;
-
-  // Dismissal lasts until the door state itself changes, not until the next
-  // heartbeat bumps last_seen.
-  useEffect(() => {
-    setDismissedStripKey(null);
-  }, [stripState]);
 
   return (
     // Two-pane on desktop: the conversation list sits beside the open chat, the
@@ -2049,29 +1966,6 @@ function DMPage() {
             </div>
           </div>
 
-          <AnimatePresence initial={false}>
-            {showStrip && stripState && (
-              <motion.div
-                key="dm-knock-strip"
-                initial={reduceMotion ? false : { y: -44, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={reduceMotion ? undefined : { y: -44, opacity: 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-x-0 top-full z-10"
-              >
-                <DmKnockStrip
-                  peerId={userId}
-                  name={other.data?.display_name || other.data?.username || "them"}
-                  mood={knockMood}
-                  state={stripState}
-                  lastSeenLabel={lastSeenLabel}
-                  lastSeenFull={lastSeenFull}
-                  knocks={knocks}
-                  onDismiss={() => setDismissedStripKey(stripState)}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           <AnimatePresence initial={false}>
             {searchOpen && (
@@ -2149,42 +2043,26 @@ function DMPage() {
         >
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              A call will ring an app that isn't open. A request waits in their chat and reaches
-              them the moment they come back.
+              {headerName} isn't here right now, so the call may go unanswered.
             </p>
-            {callKnockError && (
-              <p role="alert" className="text-[13px] text-destructive">
-                {callKnockError}
-              </p>
-            )}
             <div className="grid gap-2">
               <Button
                 type="button"
-                onClick={() => void knockFromCallPrompt()}
-                disabled={callKnockSending || callKnockSent}
-                className="h-11 gap-2 rounded-xl font-semibold"
-              >
-                {callKnockSent ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Requested
-                  </>
-                ) : callKnockSending ? (
-                  "Sending…"
-                ) : (
-                  "Request"
-                )}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
                 onClick={() => {
                   setCallPrompt(null);
                   startCall(pendingCallVideo);
                 }}
-                className="h-11 rounded-xl"
+                className="h-11 rounded-xl font-semibold"
               >
                 Call anyway
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCallPrompt(null)}
+                className="h-11 rounded-xl"
+              >
+                Not now
               </Button>
             </div>
           </div>
@@ -2334,9 +2212,6 @@ function DMPage() {
             <Fragment>
               {filteredMsgs.map((m, index) => {
                 const mine = m.sender_id === user?.id;
-                // Knocks that happened right before this message, so the doorbell
-                // reads as part of the conversation instead of a floating toast.
-                const knockCards = knockTimeline.byMessage.get(String(m.id));
                 const deliveryStatus = (m as CachedDirectMessage).delivery_status;
                 const audioPath = (m as any).audio_url as string | null;
                 const replyId = (m as any).reply_to as string | null;
@@ -2571,14 +2446,6 @@ function DMPage() {
                           <span className="h-px flex-1 bg-primary/40" />
                         </div>
                       )}
-                      {knockCards?.map((knock) => (
-                        <KnockThreadCard
-                          key={knock.id}
-                          knock={knock}
-                          mine={knock.from_user === user?.id}
-                          peerName={peerName}
-                        />
-                      ))}
                       <MessageRow
                         id={String(m.id)}
                         author={rowAuthor}
@@ -2633,14 +2500,6 @@ function DMPage() {
                           <span className="h-px flex-1 bg-primary/40" />
                         </div>
                       )}
-                      {knockCards?.map((knock) => (
-                        <KnockThreadCard
-                          key={knock.id}
-                          knock={knock}
-                          mine={knock.from_user === user?.id}
-                          peerName={peerName}
-                        />
-                      ))}
                       <MessageRow
                         {...rowProps}
                         card={false}
@@ -2703,14 +2562,6 @@ function DMPage() {
                 return (
                   <div key={m.id} className="chat-message-slot">
                     {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
-                    {knockCards?.map((knock) => (
-                      <KnockThreadCard
-                        key={knock.id}
-                        knock={knock}
-                        mine={knock.from_user === user?.id}
-                        peerName={peerName}
-                      />
-                    ))}
                     <MessageRow
                       {...rowProps}
                       card={card}
@@ -2979,14 +2830,6 @@ function DMPage() {
                 );
               })}
             </Fragment>
-            {knockTimeline.trailing.map((knock) => (
-              <KnockThreadCard
-                key={knock.id}
-                knock={knock}
-                mine={knock.from_user === user?.id}
-                peerName={peerName}
-              />
-            ))}
             {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
               <div className="px-4 py-8">
                 <div className="text-center">
@@ -3056,7 +2899,7 @@ function DMPage() {
                 <li key={channel}>{channel}</li>
               ))}
             </ul>
-            <p className="official-hq-footer__lock">Replies · calls · knocks — off</p>
+            <p className="official-hq-footer__lock">Replies · calls — off</p>
           </div>
         ) : <ChatComposer
           variant="dm"

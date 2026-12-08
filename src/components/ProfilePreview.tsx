@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -30,7 +25,6 @@ import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { getBanner } from "@/lib/banner";
 import { usePresence, publicStatusOf, statusLabel } from "@/lib/presence";
 import { knockMoodColor, useKnockMood } from "@/lib/knock";
-import { KnockButton } from "@/components/knock/KnockControls";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,8 +69,9 @@ async function fetchPreview(username: string, userId?: string): Promise<PreviewP
   // the id (realm rows, mentions) passes it, so a display name that is not a
   // handle still resolves to the right profile.
   const base = supabase.from("profiles").select("*");
-  const { data, error } = await (userId ? base.eq("id", userId) : base.eq("username", username))
-    .maybeSingle();
+  const { data, error } = await (
+    userId ? base.eq("id", userId) : base.eq("username", username)
+  ).maybeSingle();
   if (error) throw error;
   const profile = (data as unknown as PreviewProfile | null) ?? null;
   if (!profile) return null;
@@ -431,7 +426,10 @@ export function ProfilePreviewDialog({
               isOwnProfile ? (
                 <p className="mt-0.5 text-xs text-muted-foreground">{statusText}</p>
               ) : (
-                <p className="mt-0.5 truncate text-xs" style={{ color: knockMoodColor(knockMood.verdict) }}>
+                <p
+                  className="mt-0.5 truncate text-xs"
+                  style={{ color: knockMoodColor(knockMood.verdict) }}
+                >
                   {knockMood.label}
                   <span className="text-muted-foreground"> · {knockMood.detail}</span>
                 </p>
@@ -527,18 +525,6 @@ export function ProfilePreviewDialog({
                     )}
                     {following.data ? "Following" : "Follow"}
                   </Button>
-                )}
-                {/* RIZZ HQ has no door: knocking the house account is not a thing. */}
-                {!blocked.data && p && p.id !== RIZZ_OFFICIAL_ID && (
-                  <KnockButton
-                    to={p.id}
-                    username={p.username}
-                    displayName={p.display_name}
-                    mood={knockMood}
-                    variant="button"
-                    label="Request"
-                    className="h-11 shrink-0 gap-1.5 border-divider px-3 text-[13px] font-bold text-foreground hover:bg-foreground/[0.06]"
-                  />
                 )}
               </div>
             )}

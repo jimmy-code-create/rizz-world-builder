@@ -62,7 +62,6 @@ import { RizzCat } from "@/components/RizzCat";
 import { AppLoader } from "@/components/AppLoader";
 import { isQuickReturn } from "@/lib/app-activity";
 import { WelcomeTourHost } from "@/components/onboarding/WelcomeTourHost";
-import { KnockDoorbell } from "@/components/knock/KnockDoorbell";
 import { RizzInAppPill } from "@/components/notifications/RizzInAppPill";
 import { usePresenceHeartbeat } from "@/lib/knock";
 import { statusShortLabel, useSelfPresence } from "@/lib/presence";
@@ -754,7 +753,6 @@ export function AppShell() {
       <WelcomeTourHost />
 
       {/* Someone at the door — knocks ring wherever you are in the app. */}
-      <KnockDoorbell />
 
       {/* Foreground pushes land here: one island, never an OS + in-app dupe. */}
       <RizzInAppPill />
@@ -852,8 +850,7 @@ export function AppShell() {
             setComposerQuoteId(null);
             setComposerOrigin(null);
             setComposerOpen(true);
-          }
-          else if (action === "story") setStoryOpen(true);
+          } else if (action === "story") setStoryOpen(true);
           else if (action === "live") setLiveOpen(true);
           else if (action === "reel") nav({ to: "/reels", search: { compose: "1" } });
           else if (action === "bulk-reels") nav({ to: "/reels", search: { bulk: "1" } });
@@ -880,10 +877,7 @@ export function AppShell() {
       {/* Mobile menu — the logo moved in here. One column, no boxes, the
           sections read like a feed list instead of a tile grid. */}
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent
-          side="left"
-          className="w-[86vw] max-w-[340px] border-r-0 bg-background p-0"
-        >
+        <SheetContent side="left" className="w-[86vw] max-w-[340px] border-r-0 bg-background p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>

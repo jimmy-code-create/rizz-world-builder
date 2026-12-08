@@ -1,9 +1,11 @@
 /**
- * Knock Knock — the "are you around?" doorbell.
+ * Presence heartbeat guards, plus the removal of the knock/request-to-chat UI.
  *
- * The feature only works if three things stay true together: a heartbeat that
- * makes "app open" measurable, a knock that survives a closed tab, and controls
- * that appear wherever a person's name does. These guards lock all three.
+ * The data layer (heartbeat, last-seen verdicts, the knocks table) stays,
+ * because presence still reads from it. The request-to-chat surfaces are
+ * gone on purpose: no doorbell popup in the shell, no Requests shelf in the
+ * inbox, no Request button on profiles, no knock strip/cards in a thread and
+ * no knock from the offline call prompt. These guards lock both halves.
  *
  * Run: node tests/knock.test.mjs
  */
@@ -31,10 +33,7 @@ const dmRoute = read("src/routes/_app/dm.$userId.tsx");
 const shell = read("src/components/AppShell.tsx");
 const preview = read("src/components/ProfilePreview.tsx");
 const profilePage = read("src/routes/_app/u.$username.tsx");
-const doorbell = read("src/components/knock/KnockDoorbell.tsx");
-const card = read("src/components/knock/KnockThreadCard.tsx");
-const controls = read("src/components/knock/KnockControls.tsx");
-const strip = read("src/components/knock/DmKnockStrip.tsx");
+const dmsRoute = read("src/routes/_app/dms.tsx");
 
 await check("an open tab is measurable apart from a closed one", async () => {
   // The heartbeat is the only thing that can tell "app open but away" from
@@ -55,7 +54,7 @@ await check("a closed app reads offline within the TTL", async () => {
   );
   assert.ok(presence.includes("usePresenceClock"), "one shared clock rolls the TTL over");
   // Hidden tabs and pagehide stop pinging so the row can drop off.
-  assert.ok(lib.includes("document.visibilityState === \"visible\""), "ping while visible only");
+  assert.ok(lib.includes('document.visibilityState === "visible"'), "ping while visible only");
   assert.ok(lib.includes('"pagehide"'), "pagehide stops the heartbeat");
   assert.ok(lib.includes("stop();"), "hiding the tab clears the timer");
   // DND is the user's own choice and survives a reload.
@@ -85,48 +84,48 @@ await check("a knock survives a closed tab", async () => {
     lib.includes("DOORBELL_WINDOW_MS"),
     "the doorbell looks back far enough to catch a knock sent overnight",
   );
-  // The doorbell is mounted once in the shell, so it rings on every screen.
-  assert.ok(shell.includes("<KnockDoorbell />"));
-  assert.ok(doorbell.includes("useDoorbell()"));
+  // The request-to-chat popup is gone: nothing mounts a doorbell anywhere.
+  assert.ok(!shell.includes("<KnockDoorbell"), "no doorbell popup in the shell");
+  assert.ok(!dmsRoute.includes("useDoorbell"), "the inbox has no request shelf");
 });
 
-await check("knocks live in the conversation, not in a toast", async () => {
-  assert.ok(dmRoute.includes("useKnockThread(userId)"));
-  assert.ok(dmRoute.includes("knockTimeline.byMessage"), "knocks are placed before their message");
-  assert.ok(dmRoute.includes("knockTimeline.trailing"), "a knock newer than every message still shows");
-  assert.ok(dmRoute.includes("markKnocksSeen(userId)"), "reading the thread marks the door seen");
-  assert.ok(card.includes('"You requested a chat"') && card.includes("sent a request 👋"));
+await check("knocks no longer render inside the conversation", async () => {
+  assert.ok(!dmRoute.includes("useKnockThread"), "no knock timeline in the thread");
+  assert.ok(!dmRoute.includes("knockTimeline"), "no knock cards between messages");
+  assert.ok(!dmRoute.includes("markKnocksSeen"), "reading a thread marks nothing");
+  assert.ok(!dmRoute.includes("KnockThreadCard"), "no request cards in the transcript");
 });
 
-await check("the doorbell can be answered like a person would", async () => {
-  assert.match(migration, /CHECK \(response IS NULL OR response IN \('come_in', 'later', 'busy'\)\)/);
+await check("the request-to-chat answers are no longer offered anywhere", async () => {
+  // The response RPC stays in the data layer for old rows; no surface offers it.
   assert.ok(migration.includes("FUNCTION public.respond_knock("));
-  for (const label of ["Accept request", "Not now", "Busy"]) {
-    assert.ok(card.includes(label), `the thread card offers "${label}"`);
-    assert.ok(doorbell.includes(label), `the doorbell offers "${label}"`);
-  }
+  assert.ok(!dmRoute.includes("Accept request"), "the thread offers no accept");
+  assert.ok(!shell.includes("KnockDoorbell"), "no popup offers come_in/later/busy");
+  assert.ok(!dmsRoute.includes("Requests"), "the inbox has no requests screen");
 });
 
 await check("one knock per door, not a mash button", async () => {
   assert.match(migration, /created_at > now\(\) - interval '30 seconds'/);
   assert.ok(migration.includes("public.blocks"), "blocked connections can't knock");
   assert.ok(migration.includes("knocks_note_length"), "a note rides along, capped");
-  assert.ok(lib.includes('RAISE|friendlyKnockError') || lib.includes("friendlyKnockError"));
+  assert.ok(lib.includes("RAISE|friendlyKnockError") || lib.includes("friendlyKnockError"));
 });
 
-await check("the controls sit wherever a name does", async () => {
-  assert.ok(dmRoute.includes("chat-header chat-header--dm"), "the DM header uses its own single-row layout");
-  assert.ok(dmRoute.includes("<DmKnockStrip"), "the knock strip lives under the header");
-  assert.ok(strip.includes("<KnockButton"), "the strip's Request opens the full request sheet");
-  assert.ok(strip.includes("renderTrigger"), "the strip owns the sheet's trigger button");
-  assert.ok(!dmRoute.includes("<KnockButton"), "the header no longer mounts a check-in pill");
+await check("no request controls sit wherever a name does", async () => {
+  assert.ok(
+    dmRoute.includes("chat-header chat-header--dm"),
+    "the DM header uses its own single-row layout",
+  );
+  assert.ok(!dmRoute.includes("DmKnockStrip"), "no knock strip under the header");
+  assert.ok(!dmRoute.includes("sendKnock"), "the thread cannot send a request");
+  assert.ok(!dmRoute.includes("<KnockButton"), "the header mounts no check-in pill");
   assert.ok(!dmRoute.includes("chat-header__call-group"), "the joined call and video pill is gone");
   assert.ok(dmRoute.includes('aria-label="Voice call"'), "voice is one uniform icon button");
   assert.ok(dmRoute.includes('aria-label="Video call"'), "video is one uniform icon button");
   assert.ok(dmRoute.includes('aria-label="More options"'), "more closes the row");
   assert.ok(dmRoute.includes("<Video"), "a video-call icon is visible");
-  assert.ok(preview.includes("<KnockButton"), "the profile card has the request button");
-  assert.ok(profilePage.includes("<KnockButton"), "and so does the full profile");
+  assert.ok(!preview.includes("<KnockButton"), "the profile card has no request button");
+  assert.ok(!profilePage.includes("<KnockButton"), "and neither does the full profile");
   // One computed presence state drives the dot, the subline and the strip.
   assert.ok(dmRoute.includes("doorState"), "presence is derived once");
   assert.match(dmRoute, /peerStatus === "dnd"/, "dnd is one of the live states");
@@ -134,14 +133,13 @@ await check("the controls sit wherever a name does", async () => {
   assert.ok(dmRoute.includes("livePresenceOf"), "the header reads the heartbeat-aware status");
   assert.match(dmRoute, /peerTyping \?[\s\S]{0,160}chat-header__typing/, "typing wins the subline");
   assert.match(dmRoute, /relativeLastSeen/, "then relative last seen when privacy allows");
-  assert.ok(controls.includes("mood.verdict"), "the sheet explains where the knock will land");
-  assert.ok(controls.includes("knockSentMessage"), "and the sender learns what happened");
 });
 
-await check("the doorbell has its own sound", async () => {
+await check("no knock sound is played anywhere", async () => {
   const sound = read("src/lib/notification-sound.ts");
   assert.ok(sound.includes("export function playKnockSound"));
-  assert.ok(doorbell.includes("playKnockSound()"));
+  assert.ok(!shell.includes("playKnockSound"), "the shell never rings for a knock");
+  assert.ok(!dmRoute.includes("playKnockSound"), "the thread never rings for a knock");
   assert.ok(
     sound.includes("shouldStayQuiet()"),
     "the door stays quiet under Do not disturb, like every other sound",
