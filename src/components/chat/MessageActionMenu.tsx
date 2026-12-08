@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import type { LucideIcon } from "lucide-react";
-import { SmilePlus, X } from "lucide-react";
+import { Plus, SmilePlus, X } from "lucide-react";
+import { QUICK_REACTIONS } from "@/lib/reactions";
+import { AnimatedEmoji } from "@/components/motion/AnimatedEmoji";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,6 +23,8 @@ export type MessageActionDescriptor = {
   icon: LucideIcon;
   onSelect: () => void;
   destructive?: boolean;
+  /** Card group in the DM sheet layout (1 = reply…, 2 = copy…, 3 = delete…). */
+  group?: number;
   /** A short explanation shown under the label, Discord-style. */
   description?: string;
 };
@@ -80,10 +84,11 @@ export type MessageActionMenuProps = {
    */
   className?: string;
   /**
-   * "grid" is the DM long-press sheet: actions become an icon grid instead of
-   * a Discord settings list. Realms and groups keep the default "list".
+   * "grid" is the old DM icon grid. "dm" is the current DM sheet: quick
+   * reactions on top, then Discord-style grouped list cards. Realms and
+   * groups keep the default "list".
    */
-  layout?: "list" | "grid";
+  layout?: "list" | "grid" | "dm";
 };
 
 type PressOrigin = {
@@ -171,7 +176,9 @@ export function MessageActionMenu({
       if (!pressOrigin.current) return;
       longPressFired.current = true;
       if (typeof navigator !== "undefined" && navigator.vibrate) {
-        try { navigator.vibrate(35); } catch {}
+        try {
+          navigator.vibrate(35);
+        } catch {}
       }
       onOpenChangeRef.current(true);
     }, LONG_PRESS_DELAY);
@@ -250,7 +257,9 @@ export function MessageActionMenu({
         <p className="flex items-baseline gap-1.5 text-[13px] font-semibold leading-[18px] text-foreground">
           <span className="truncate">{preview.author}</span>
           {preview.time && (
-            <span className="shrink-0 text-[11px] font-normal text-muted-foreground">{preview.time}</span>
+            <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
+              {preview.time}
+            </span>
           )}
         </p>
         <p className="rizz-action-quote mt-0.5 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-[18px] text-muted-foreground">
@@ -351,11 +360,7 @@ export function MessageActionMenu({
   );
 
   const renderGrid = () => (
-    <div
-      role="group"
-      aria-label="Available actions"
-      className="grid grid-cols-4 gap-1 px-1 pb-1"
-    >
+    <div role="group" aria-label="Available actions" className="grid grid-cols-4 gap-1 px-1 pb-1">
       {actions.map((action, index) => {
         const Icon = action.icon;
         return (
@@ -390,6 +395,79 @@ export function MessageActionMenu({
       )}
     </div>
   );
+
+  /**
+   * DM sheet actions: full-width 52px rows grouped into rounded cards
+   * (Reply/Forward/Edit, Copy/Pin/Save, Delete/Unsend/Report). Ungrouped
+   * actions keep their given order in a trailing card.
+   */
+  const renderDmActions = () => {
+    const grouped = [1, 2, 3]
+      .map((group) => actions.filter((action) => action.group === group))
+      .filter((group) => group.length > 0);
+    const ungrouped = actions.filter((action) => !action.group);
+    const cards = [...grouped, ...(ungrouped.length ? [ungrouped] : [])];
+    return (
+      <div role="group" aria-label="Available actions" className="flex flex-col gap-2 px-1 pb-1">
+        {cards.map((card, cardIndex) => (
+          <div key={cardIndex} className="dm-action-group" role="group">
+            {card.map((action, index) => {
+              const Icon = action.icon;
+              return (
+                <button
+                  key={`${action.label}-${index}`}
+                  ref={cardIndex === 0 && index === 0 ? firstActionRef : undefined}
+                  type="button"
+                  onClick={() => select(action)}
+                  className={`dm-action-row-card ${
+                    action.destructive ? "dm-action-row-card--danger" : ""
+                  }`}
+                >
+                  <span className="dm-action-row-card__icon">
+                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        {actions.length === 0 && (
+          <p className="px-2 py-3 text-[13px] text-muted-foreground">No actions available</p>
+        )}
+      </div>
+    );
+  };
+
+  /** DM sheet top row: six quick reactions plus the full-picker button. */
+  const dmQuickRow = reactionBar ? (
+    <div className="flex items-center gap-1.5 px-2 pb-1.5 pt-0.5">
+      {QUICK_REACTIONS.map((emoji) => (
+        <button
+          key={emoji}
+          type="button"
+          aria-label={`React with ${emoji}`}
+          onClick={() => {
+            onOpenChange(false);
+            reactionBar.onPick(emoji);
+          }}
+          className="grid h-11 flex-1 place-items-center rounded-full bg-foreground/[0.07] transition-transform active:scale-90"
+        >
+          <AnimatedEmoji emoji={emoji} size={22} motion="hover" />
+        </button>
+      ))}
+      <button
+        type="button"
+        aria-label="Add reaction"
+        title="Add reaction"
+        onClick={() => setView("reactions")}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-foreground/[0.07] text-muted-foreground transition-transform active:scale-90"
+      >
+        <Plus className="h-5 w-5" aria-hidden="true" />
+      </button>
+      {closeButton}
+    </div>
+  ) : null;
 
   const trigger = (
     <span
@@ -445,24 +523,33 @@ export function MessageActionMenu({
             (focus traps, scroll locks, reaction bars) per channel was the
             long-press jank. Open animation still plays on mount. */}
         {open ? (
-        <SwipeSheet
-          open={open}
-          onOpenChange={onOpenChange}
-          title="Message actions"
-          className="action-sheet rizz-action-menu z-[100] max-h-[78dvh] rounded-t-2xl"
-          bodyClassName="px-2 pb-[max(env(safe-area-inset-bottom),1rem)]"
-        >
-          {menuTopBar(true)}
-          {showingReactions ? (
-            reactionsView
-          ) : (
-            <>
-              {previewHeader}
-              {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
-              {layout === "grid" ? renderGrid() : renderActions(false)}
-            </>
-          )}
-        </SwipeSheet>
+          <SwipeSheet
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Message actions"
+            className="action-sheet rizz-action-menu z-[100] max-h-[78dvh] rounded-t-[26px]"
+            cardClassName={layout === "dm" ? "dm-action-sheet-card" : undefined}
+            bodyClassName={
+              layout === "dm"
+                ? "px-3 pb-[max(env(safe-area-inset-bottom),1rem)]"
+                : "px-2 pb-[max(env(safe-area-inset-bottom),1rem)]"
+            }
+          >
+            {layout === "dm" ? dmQuickRow : menuTopBar(true)}
+            {showingReactions ? (
+              reactionsView
+            ) : (
+              <>
+                {previewHeader}
+                {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
+                {layout === "grid"
+                  ? renderGrid()
+                  : layout === "dm"
+                    ? renderDmActions()
+                    : renderActions(false)}
+              </>
+            )}
+          </SwipeSheet>
         ) : null}
       </>
     );
@@ -472,35 +559,35 @@ export function MessageActionMenu({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       {open ? (
-      <PopoverContent
-        align={align === "left" ? "start" : "end"}
-        side="top"
-        sideOffset={8}
-        collisionPadding={12}
-        aria-label="Message actions"
-        onOpenAutoFocus={(event) => {
-          // With a preview or a reaction bar, the first control is not a plain
-          // action button; leave focus alone so the page doesn't scroll or jump.
-          if (preview || reactionBar || !actions.length) {
+        <PopoverContent
+          align={align === "left" ? "start" : "end"}
+          side="top"
+          sideOffset={8}
+          collisionPadding={12}
+          aria-label="Message actions"
+          onOpenAutoFocus={(event) => {
+            // With a preview or a reaction bar, the first control is not a plain
+            // action button; leave focus alone so the page doesn't scroll or jump.
+            if (preview || reactionBar || !actions.length) {
+              event.preventDefault();
+              return;
+            }
             event.preventDefault();
-            return;
-          }
-          event.preventDefault();
-          firstActionRef.current?.focus();
-        }}
-        className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1.5 shadow-[var(--shadow-2)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95`}
-      >
-        {menuTopBar(false)}
-        {showingReactions ? (
-          reactionsView
-        ) : (
-          <>
-            {previewHeader}
-            {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
-            {layout === "grid" ? renderGrid() : renderActions(true)}
-          </>
-        )}
-      </PopoverContent>
+            firstActionRef.current?.focus();
+          }}
+          className={`rizz-action-menu relative max-h-[min(72dvh,30rem)] w-[min(${showingReactions ? "19.5rem" : "15.5rem"},calc(100vw-1.5rem))] overflow-y-auto rounded-lg border border-divider bg-surface-2 p-1.5 shadow-[var(--shadow-2)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95`}
+        >
+          {menuTopBar(false)}
+          {showingReactions ? (
+            reactionsView
+          ) : (
+            <>
+              {previewHeader}
+              {preview && <div aria-hidden className="mx-1 mb-1 h-px bg-foreground/[0.06]" />}
+              {layout === "grid" ? renderGrid() : renderActions(true)}
+            </>
+          )}
+        </PopoverContent>
       ) : null}
     </Popover>
   );

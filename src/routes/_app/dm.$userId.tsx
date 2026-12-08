@@ -272,6 +272,10 @@ function DMPage() {
   const [mutedUntil, setMutedUntil] = useState<number | null>(null);
   const lastMuteMinutesRef = useRef<number | null>(null);
   const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<{
+    id: string;
+    kind: "unsend" | "for-me";
+  } | null>(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
   // Per-chat identity and organisation. Local to this account and this chat so
   // no other surface can inherit a DM nickname or header colour.
@@ -2128,25 +2132,25 @@ function DMPage() {
           <div className="mx-auto w-full max-w-3xl">
             {/* The thread opens on the person, not on a bubble: this block
                 scrolls away while the compact header above stays pinned. */}
-            <div className="flex flex-col items-center px-6 pb-5 pt-1 text-center">
+            <div className="flex flex-col items-center px-6 pb-3 pt-1 text-center">
               <Link
                 to="/u/$username"
                 params={{ username: other.data?.username ?? "" }}
                 aria-label={`View ${headerName}'s profile`}
                 className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Avatar className="h-[84px] w-[84px]">
+                <Avatar className="h-14 w-14">
                   <AvatarImage
                     src={other.data?.avatar_url ?? undefined}
                     className="h-full w-full object-cover"
                   />
-                  <AvatarFallback className="bg-surface-2 text-[28px] font-semibold text-foreground">
+                  <AvatarFallback className="bg-surface-2 text-[20px] font-semibold text-foreground">
                     {headerName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               </Link>
 
-              <h2 className="mt-3 max-w-full break-words font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+              <h2 className="mt-2 max-w-full break-words font-display text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
                 {headerName}
               </h2>
               {(other.data?.username || joinedLabel) && (
@@ -2157,13 +2161,13 @@ function DMPage() {
                 </p>
               )}
 
-              <div className="mt-4 grid w-full max-w-[320px] grid-cols-3 gap-1">
+              <div className="mt-2 grid w-full max-w-[320px] grid-cols-3 gap-1">
                 <Link
                   to="/u/$username"
                   params={{ username: other.data?.username ?? "" }}
-                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
                 >
-                  <UserRound className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                  <UserRound className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                   <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Profile
                   </span>
@@ -2171,10 +2175,10 @@ function DMPage() {
                 <button
                   type="button"
                   onClick={() => setSafetyOpen(true)}
-                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
                 >
                   <ShieldAlert
-                    className="h-[19px] w-[19px]"
+                    className="h-4 w-4"
                     strokeWidth={1.8}
                     aria-hidden="true"
                   />
@@ -2186,9 +2190,9 @@ function DMPage() {
                   type="button"
                   onClick={() => setConfirmBlockOpen(true)}
                   disabled={isSelfChat || isOfficial}
-                  className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 disabled:opacity-40"
+                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 disabled:opacity-40"
                 >
-                  <Ban className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                  <Ban className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                   <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     {blockStatus.data ? "Unblock" : "Block"}
                   </span>
@@ -2338,6 +2342,7 @@ function DMPage() {
                 // the new reply_to pointer or a legacy `↪` prefix can draw it.
                 const quoteNode = replyId ? (
                   <ReplyQuote
+                    heading={mine ? "You replied" : `${peerName} replied`}
                     author={
                       replySource
                         ? replySource.sender_id === user?.id
@@ -2374,7 +2379,12 @@ function DMPage() {
                     className="dm-reply-quote"
                   >
                     <CornerUpLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="dm-reply-quote__text">{quote}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="dm-reply-quote__heading">
+                        {mine ? "You replied" : `${peerName} replied`}
+                      </span>
+                      <span className="dm-reply-quote__text">{quote}</span>
+                    </span>
                   </span>
                 ) : null;
                 // Everything except the body/card and the swipe callback is the
@@ -2469,6 +2479,7 @@ function DMPage() {
                     {
                       label: "Reply",
                       icon: CornerUpLeft,
+                      group: 1,
                       onSelect: () => setReplyTo({ id: m.id, body: "Voice note", mine }),
                     },
                     ...(mine
@@ -2476,9 +2487,10 @@ function DMPage() {
                           {
                             label: "Unsend",
                             icon: Trash2,
+                            group: 3,
                             destructive: true,
                             onSelect: () => {
-                              void deleteMsg(m.id);
+                              setConfirmDelete({ id: m.id, kind: "unsend" });
                             },
                           },
                         ]
@@ -2521,7 +2533,7 @@ function DMPage() {
                           align={mine ? "right" : "left"}
                           triggerRole="group"
                           actions={audioActions}
-                          layout="grid"
+                          layout="dm"
                           detectPress={false}
                           reactionBar={{
                             onPick: (emoji) => {
@@ -2590,7 +2602,7 @@ function DMPage() {
                           onOpenChange={(o) => (o ? openMessageMenu(m.id) : setOpenMsg(null))}
                           initialView={openMsgView}
                           align={mine ? "right" : "left"}
-                          layout="grid"
+                          layout="dm"
                           // The row owns long-press; the menu keeps double-tap, keyboard
                           // and right-click. Two racing timers double-vibrated.
                           detectPress={false}
@@ -2614,18 +2626,25 @@ function DMPage() {
                           }}
                           actions={[
                             {
-                              label: "Copy text",
-                              icon: Copy,
+                              label: "Reply",
+                              icon: CornerUpLeft,
+                              group: 1,
                               onSelect: () => {
-                                navigator.clipboard.writeText(m.body);
-                                toast.success("Copied");
+                                setReplyTo({ id: m.id, body: rest || m.body, mine });
                               },
                             },
                             {
-                              label: "Reply",
-                              icon: CornerUpLeft,
+                              label: "Forward",
+                              icon: Forward,
+                              group: 1,
                               onSelect: () => {
-                                setReplyTo({ id: m.id, body: rest || m.body, mine });
+                                setForwardDraft(
+                                  shareDraftForMessage({
+                                    body: rest || m.body,
+                                    attachmentUrl: m.attachment_url,
+                                    author: mine ? profile?.username : other.data?.username,
+                                  }),
+                                );
                               },
                             },
                             ...(mine && !deletedAt && !deliveryStatus && (rest ?? "").trim()
@@ -2633,6 +2652,7 @@ function DMPage() {
                                   {
                                     label: "Edit message",
                                     icon: Pencil,
+                                    group: 1,
                                     onSelect: () => {
                                       beginEdit({
                                         id: m.id,
@@ -2645,21 +2665,18 @@ function DMPage() {
                                 ]
                               : []),
                             {
-                              label: "Forward",
-                              icon: Forward,
+                              label: "Copy text",
+                              icon: Copy,
+                              group: 2,
                               onSelect: () => {
-                                setForwardDraft(
-                                  shareDraftForMessage({
-                                    body: rest || m.body,
-                                    attachmentUrl: m.attachment_url,
-                                    author: mine ? profile?.username : other.data?.username,
-                                  }),
-                                );
+                                navigator.clipboard.writeText(m.body);
+                                toast.success("Copied");
                               },
                             },
                             {
                               label: prefs.pinned.includes(String(m.id)) ? "Unpin" : "Pin",
                               icon: Pin,
+                              group: 2,
                               onSelect: () => {
                                 const id = String(m.id);
                                 const next = prefs.pinned.includes(id)
@@ -2674,6 +2691,7 @@ function DMPage() {
                             {
                               label: prefs.saved.includes(String(m.id)) ? "Unsave" : "Save",
                               icon: Bookmark,
+                              group: 2,
                               onSelect: () => {
                                 const id = String(m.id);
                                 const next = prefs.saved.includes(id)
@@ -2685,21 +2703,15 @@ function DMPage() {
                                 );
                               },
                             },
-                            {
-                              label: "Report",
-                              icon: Flag,
-                              onSelect: () => {
-                                toast("Reported");
-                              },
-                            },
                             ...(!deletedAt
                               ? [
                                   {
                                     label: "Delete for me",
                                     icon: Trash2,
+                                    group: 3,
                                     destructive: true,
                                     onSelect: () => {
-                                      void deleteMsgForMe(m.id);
+                                      setConfirmDelete({ id: m.id, kind: "for-me" });
                                     },
                                   },
                                 ]
@@ -2709,9 +2721,23 @@ function DMPage() {
                                   {
                                     label: "Unsend",
                                     icon: Trash2,
+                                    group: 3,
                                     destructive: true,
                                     onSelect: () => {
-                                      void deleteMsg(m.id);
+                                      setConfirmDelete({ id: m.id, kind: "unsend" });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            ...(!mine
+                              ? [
+                                  {
+                                    label: "Report",
+                                    icon: Flag,
+                                    group: 3,
+                                    destructive: true,
+                                    onSelect: () => {
+                                      toast("Reported");
                                     },
                                   },
                                 ]
@@ -2880,7 +2906,7 @@ function DMPage() {
         {showJump && (
           <button
             onClick={() => endRef.current?.scrollIntoView({ behavior: "smooth" })}
-            className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] right-4 z-30 grid h-11 w-11 place-items-center rounded-full chat-bar border border-divider shadow-sm active:scale-95"
+            className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] left-1/2 z-30 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full chat-bar border border-divider shadow-sm active:scale-95"
             aria-label="Scroll to latest"
           >
             <ArrowDown className="h-4 w-4" />
@@ -3311,6 +3337,28 @@ function DMPage() {
           onConfirm={async () => {
             await handleBlock();
             setConfirmBlockOpen(false);
+          }}
+        />
+
+        <ConfirmDialog
+          open={!!confirmDelete}
+          onOpenChange={(open) => {
+            if (!open) setConfirmDelete(null);
+          }}
+          title={confirmDelete?.kind === "unsend" ? "Unsend message?" : "Delete message?"}
+          description={
+            confirmDelete?.kind === "unsend"
+              ? "This message will be removed for everyone in this chat."
+              : "This message will be removed for you only. The other person keeps their copy."
+          }
+          confirmLabel={confirmDelete?.kind === "unsend" ? "Unsend" : "Delete"}
+          tone="danger"
+          onConfirm={async () => {
+            const target = confirmDelete;
+            setConfirmDelete(null);
+            if (!target) return;
+            if (target.kind === "unsend") await deleteMsg(target.id);
+            else await deleteMsgForMe(target.id);
           }}
         />
       </div>

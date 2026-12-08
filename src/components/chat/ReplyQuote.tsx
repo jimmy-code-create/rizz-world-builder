@@ -5,6 +5,8 @@ import { EmojiText } from "@/components/emoji/EmojiText";
 
 type ReplyQuoteProps = {
   author?: string | null;
+  /** Small heading line above the quote text (DMs: "You replied"). */
+  heading?: string | null;
   body?: string | null;
   attachmentUrl?: string | null;
   audioUrl?: string | null;
@@ -20,6 +22,7 @@ type ReplyQuoteProps = {
  */
 export function ReplyQuote({
   author,
+  heading,
   body,
   attachmentUrl,
   audioUrl,
@@ -49,7 +52,13 @@ export function ReplyQuote({
         aria-hidden="true"
       />
       <span className="min-w-0 flex-1 truncate text-[11px] leading-tight">
-        {author ? <span className="mr-1 font-bold text-primary">{author}</span> : null}
+        {heading ? (
+          <span className="dm-reply-quote__heading block text-[10px] font-bold text-foreground">
+            {heading}
+          </span>
+        ) : author ? (
+          <span className="mr-1 font-bold text-primary">{author}</span>
+        ) : null}
         <span className={deleted ? "italic text-muted-foreground" : "text-muted-foreground"}>
           {deleted ? (
             "Original message deleted"
