@@ -8,7 +8,7 @@ import {
   Palette,
   Trash2,
   Loader2,
-  Send,
+  Settings,
   Wand2,
   Undo2,
   Copy,
@@ -38,7 +38,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CloseButton } from "@/components/ui/close-button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/lib/toast";
@@ -143,7 +143,7 @@ const NUDGE = "grid h-8 w-8 place-items-center rounded-lg text-muted-foreground 
 const STEP = "grid h-8 w-8 place-items-center rounded-lg border border-divider bg-foreground/[0.04] text-foreground transition-colors hover:bg-foreground/[0.09] active:scale-95";
 
 const STICKER_TABS: StickerTab[] = ["Emoji", "Icons", "Mood", "Gen Z", "Hinglish", "Desi pop"];
-const TEXT_COLORS = ["#ffffff","#000000","#c8ff3d","#8a8a92","#22d3ee","#fde047","#f97316","#10b981"];
+const TEXT_COLORS = ["#ffffff","#000000","#ef4444","#f97316","#fde047","#10b981","#22d3ee","#3b82f6","#a855f7","#c8ff3d"];
 /** Canvas + editor font stacks, matched to RIZZ (Bricolage display). */
 const fontFor = (k?: string) => {
   if (k === "serif-quote") return fontStack("serif-quote");
@@ -159,7 +159,7 @@ const CANVAS_W = 1080;
 const CANVAS_H = 1920;
 
 export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onClose: () => void; onPosted?: () => void }) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   // Set when the file picker was opened from the sticker tab: the upload
   // becomes a free-floating sticker instead of the backdrop.
@@ -174,6 +174,8 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
   const [bg, setBg] = useState<string>("#131315");
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<"text" | "sticker" | "filter" | "bg" | "caption" | "privacy" | "templates" | "layers" | "brush" | "tune" | "motion" | null>(null);
+  // TikTok's rail ends in a chevron that unfolds the deeper tools.
+  const [moreOpen, setMoreOpen] = useState(false);
   // Which tab the selected-layer panel shows. Dragging text on a phone is a
   // fine motor skill; the Move tab gives every layer explicit, reversible
   // nudges plus a rotate dial, and Font/Colour are one tap away instead of
@@ -235,7 +237,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
     if (!open) {
       setFile(null); setMediaUrl(null); setIsVideo(false);
       setOverlays([]); setSelected(null); setFilter("none");
-      setBg("#131315"); setPanel(null);
+      setBg("#131315"); setPanel(null); setMoreOpen(false);
       setHistory([]); setEditingId(null);
       setAudience("everyone"); setHiddenFrom([]); setCaption("");
       setEditorText(""); setPeopleQuery(""); setPeopleHits([]);
@@ -356,7 +358,7 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
     // centre instead — the same band the phrase stickers already use — and the
     // member drags it wherever they want from there.
     setOverlays((o) => [...o, { id, kind:"text", value:"Tap to edit", x:0.5, y:0.62, scale:1, rotate:0, color:"#ffffff", font:"rizz-display", style:"classic", live: opts?.live }]);
-    setSelected(id); setPanel(null); setEditingId(id);
+    setSelected(id); setPanel(null); setEditingId(id); setEditTab("font");
   };
   const addSticker = (s: string) => {
     const id = crypto.randomUUID();
@@ -917,31 +919,87 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
       className="fixed inset-0 z-[100] bg-media-bg text-media-text flex flex-col overscroll-none"
       style={{ height: "100dvh" }}
     >
-      <div className="flex items-center justify-between px-3 py-2 shrink-0" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
-        <CloseButton onClick={onClose} aria-label="Close" className="glass-strong" />
-        <div className="flex items-center gap-2">
-          <button onClick={undo} disabled={history.length === 0} className="h-9 w-9 rounded-full glass-strong grid place-items-center disabled:opacity-40" aria-label="Undo">
+      {/* TikTok top bar: back + undo/redo on the left, the text toolbar
+          (font, colour disc, move, Done) while typing, otherwise Settings. */}
+      <div className="relative z-20 flex shrink-0 items-center justify-between px-2" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))", paddingBottom: "0.25rem" }}>
+        <div className="flex items-center gap-0.5">
+          <button type="button" onClick={onClose} aria-label="Close story editor" className="grid h-10 w-10 place-items-center rounded-full text-media-text transition-colors hover:bg-foreground/10">
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button onClick={undo} disabled={history.length === 0} className="grid h-9 w-9 place-items-center rounded-full text-media-text/80 transition-colors hover:bg-foreground/10 disabled:opacity-35" aria-label="Undo">
             <Undo2 className="h-5 w-5" />
           </button>
-          <button onClick={redo} disabled={redoStack.length === 0} className="h-9 w-9 rounded-full glass-strong grid place-items-center disabled:opacity-40" aria-label="Redo">
+          <button onClick={redo} disabled={redoStack.length === 0} className="grid h-9 w-9 place-items-center rounded-full text-media-text/80 transition-colors hover:bg-foreground/10 disabled:opacity-35" aria-label="Redo">
             <Redo2 className="h-5 w-5" />
           </button>
-          <div className="text-sm font-semibold hidden xs:block sm:block">New story</div>
         </div>
-        <Button onClick={() => void post()} disabled={busy} size="sm" className="bg-primary text-primary-foreground shadow-md rounded-full px-4 h-9">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Send className="h-4 w-4 mr-1.5" /> Share</>}
-        </Button>
+
+        {sel?.kind === "text" ? (
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => setEditTab("font")}
+              aria-label="Fonts and text styles"
+              aria-pressed={editTab === "font"}
+              className={`grid h-10 w-10 place-items-center rounded-full text-media-text transition-colors ${editTab === "font" ? "bg-foreground/20" : "hover:bg-foreground/10"}`}
+            >
+              <span className="text-[20px] font-black leading-none">A</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditTab("colour")}
+              aria-label="Text colour"
+              aria-pressed={editTab === "colour"}
+              className={`grid h-10 w-10 place-items-center rounded-full transition-colors ${editTab === "colour" ? "bg-foreground/20" : "hover:bg-foreground/10"}`}
+            >
+              <span
+                aria-hidden="true"
+                className="h-7 w-7 rounded-full border border-foreground/70"
+                style={{ background: "conic-gradient(from 210deg, #ff2e63, #ff9f0a, #f6e94b, #37d67a, #22d3ee, #4b6bff, #b44bff, #ff2e63)" }}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditTab("move")}
+              aria-label="Move text"
+              aria-pressed={editTab === "move"}
+              className={`grid h-10 w-10 place-items-center rounded-full text-media-text transition-colors ${editTab === "move" ? "bg-foreground/20" : "hover:bg-foreground/10"}`}
+            >
+              <Move className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const el = textEditorRef.current;
+                el?.blur();
+                setSelected(null);
+              }}
+              className="ml-1 rounded-full px-3 py-2 text-[15px] font-bold text-media-text transition-colors hover:bg-foreground/10"
+            >
+              Done
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPanel(panel === "privacy" ? null : "privacy")}
+            aria-label="Story settings"
+            className="grid h-10 w-10 place-items-center rounded-full text-media-text transition-colors hover:bg-foreground/10"
+          >
+            <Settings className="h-6 w-6" />
+          </button>
+        )}
       </div>
 
       {/* Canvas stage — 9:16 */}
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-2 pb-1">
+      <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
         <div
           ref={stageRef}
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
           onPointerCancel={onStagePointerUp}
-          className="relative max-h-full max-w-full flex-none rounded-2xl border border-divider shadow-md overflow-hidden select-none touch-none"
+          className="relative max-h-full max-w-full flex-none overflow-hidden select-none touch-none"
           style={{
             aspectRatio: "9 / 16",
             background: mediaUrl ? "#000" : bg,
@@ -1169,91 +1227,160 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
             </button>
           )}
         </div>
+
+        {/* TikTok-style vertical tool rail, floating over the canvas edge. */}
+        {!sel && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 flex items-center">
+            <div className="pointer-events-auto flex max-h-full flex-col items-center gap-0.5 overflow-y-auto px-0.5 py-2 no-scrollbar">
+              <RailBtn icon={<Settings className="h-5 w-5" />} label="Settings" active={panel === "privacy"} onClick={() => setPanel(panel === "privacy" ? null : "privacy")} />
+              <RailBtn icon={<Type className="h-5 w-5" />} label="Text" onClick={() => addText()} />
+              <RailBtn icon={<Smile className="h-5 w-5" />} label="Stickers" active={panel === "sticker"} onClick={() => setPanel(panel === "sticker" ? null : "sticker")} />
+              <RailBtn icon={<AtSign className="h-5 w-5" />} label="Caption" active={panel === "caption"} onClick={() => setPanel(panel === "caption" ? null : "caption")} />
+              <RailBtn icon={<Wand2 className="h-5 w-5" />} label="Filters" active={panel === "filter"} onClick={() => setPanel(panel === "filter" ? null : "filter")} />
+              <RailBtn icon={<LayoutGrid className="h-5 w-5" />} label="Templates" active={panel === "templates"} onClick={() => setPanel(panel === "templates" ? null : "templates")} />
+              <RailBtn icon={<Layers className="h-5 w-5" />} label="Layers" active={panel === "layers"} onClick={() => setPanel(panel === "layers" ? null : "layers")} />
+              <RailBtn icon={<ChevronUp className={`h-5 w-5 transition-transform ${moreOpen ? "rotate-180" : ""}`} />} label="More" active={moreOpen} onClick={() => setMoreOpen((value) => !value)} />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Selected layer panel.
-          This was one horizontally scrolling strip: on a 360px phone the rotate
-          dial and the fonts sat past the fold, so "font" and "rotate" looked
-          missing and the only way to place words was a drag. Three tabs keep
-          every control on screen, and Move carries explicit nudges plus a
-          rotate stepper for when a finger drag is too coarse. */}
-      {sel && (
-        <div className="shrink-0 px-2 pb-1">
-          <div className="glass-strong rounded-2xl p-1.5">
-            <div className="flex items-center gap-1.5 px-0.5">
-              <span className="rounded-md bg-foreground/[0.07] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                {sel.kind === "text" ? "Text" : sel.kind === "image" ? "Photo" : "Sticker"}
+      {/* Layer sheet. Text gets TikTok's font carousel and colour swatches;
+          stickers and photos keep the transform controls. */}
+      {sel && sel.kind !== "text" && (
+        <div className="shrink-0 px-3 pb-1">
+          <div className="glass-strong rounded-2xl p-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {sel.kind === "image" ? "Photo" : "Sticker"} · {Math.round(sel.scale * 100)}% · {Math.round(sel.rotate)}°
               </span>
-              <span className={`truncate text-[10px] font-semibold tabular-nums ${sel.locked ? "text-warning" : "text-muted-foreground"}`}>
-                {sel.locked ? "locked · " : ""}{Math.round(sel.scale * 100)}% · {Math.round(sel.rotate)}°
-              </span>
+              <div className="flex items-center gap-0.5">
+                <button type="button" onClick={toggleLockSelected} aria-label={sel.locked ? "Unlock layer" : "Lock layer"} aria-pressed={!!sel.locked} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10">
+                  <Lock className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={duplicateSelected} aria-label="Duplicate" className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10">
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={removeSelected} aria-label="Delete" className="grid h-8 w-8 place-items-center rounded-lg text-destructive transition-colors hover:bg-destructive/20">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
+            <div className="mt-2 flex items-center gap-2">
+              <div className="grid shrink-0 grid-cols-3 gap-0.5 rounded-xl border border-divider bg-overlay/25 p-1" aria-label="Move layer">
+                <span aria-hidden="true" className="h-8 w-8" />
+                <button type="button" onClick={() => nudgeSelected(0, -0.015)} aria-label="Move layer up" className={NUDGE}><ChevronUp className="h-4 w-4" /></button>
+                <span aria-hidden="true" className="h-8 w-8" />
+                <button type="button" onClick={() => nudgeSelected(-0.015, 0)} aria-label="Move layer left" className={NUDGE}><ChevronLeft className="h-4 w-4" /></button>
+                <button type="button" onClick={() => updateSelected({ x: 0.5, y: 0.5 })} aria-label="Centre layer on the canvas" className={NUDGE}><Target className="h-4 w-4" /></button>
+                <button type="button" onClick={() => nudgeSelected(0.015, 0)} aria-label="Move layer right" className={NUDGE}><ChevronRight className="h-4 w-4" /></button>
+                <span aria-hidden="true" className="h-8 w-8" />
+                <button type="button" onClick={() => nudgeSelected(0, 0.015)} aria-label="Move layer down" className={NUDGE}><ChevronDown className="h-4 w-4" /></button>
+                <span aria-hidden="true" className="h-8 w-8" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => rotateSelected(-15)} aria-label="Rotate 15 degrees left" className={STEP}><RotateCcw className="h-4 w-4" /></button>
+                  <span className="min-w-[46px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.rotate)}°</span>
+                  <button type="button" onClick={() => rotateSelected(15)} aria-label="Rotate 15 degrees right" className={STEP}><RotateCw className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => updateSelected({ rotate: 0 })} className="ml-auto rounded-lg border border-divider px-1.5 py-1 text-[10px] font-bold text-muted-foreground">0°</button>
+                </div>
+                <Slider
+                  value={[sel.rotate]}
+                  min={-180}
+                  max={180}
+                  step={1}
+                  onValueChange={([v]) => updateSelected({ rotate: v })}
+                  aria-label="Rotation"
+                />
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => updateSelected({ scale: Math.max(0.2, Number((sel.scale - 0.1).toFixed(2))) })} aria-label="Make smaller" className={STEP}><Minus className="h-4 w-4" /></button>
+                  <span className="min-w-[46px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.scale * 100)}%</span>
+                  <button type="button" onClick={() => updateSelected({ scale: Math.min(4, Number((sel.scale + 0.1).toFixed(2))) })} aria-label="Make bigger" className={STEP}><Plus className="h-4 w-4" /></button>
+                  <div className="ml-auto flex items-center gap-0.5">
+                    <button type="button" onClick={() => reorderSelected(1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label="Bring forward"><ChevronUp className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => reorderSelected(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label="Send back"><ChevronDown className="h-4 w-4" /></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
-            {sel.kind === "text" && (
-              <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl bg-overlay/30 p-0.5" role="tablist" aria-label="Text tools">
-                {([
-                  ["move", "Move", Move],
-                  ["font", "Font", Type],
-                  ["colour", "Colour", Palette],
-                ] as const).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={editTab === id}
-                    onClick={() => setEditTab(id)}
-                    className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                      editTab === id ? "bg-foreground/15 text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {label}
+      {sel?.kind === "text" && (
+        <div className="shrink-0 px-3" style={{ paddingBottom: "max(0.6rem, env(safe-area-inset-bottom))" }}>
+          {editTab === "font" && (
+            <div className="space-y-2">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Text style">
+                {TEXT_STYLES.map((s) => {
+                  const activeStyle = sel.style === s.id || (!sel.style && s.id === "classic");
+                  return (
+                    <button key={s.id} onClick={() => updateSelected({ style: s.id })} aria-pressed={activeStyle}
+                      className={"h-8 shrink-0 rounded-full border px-3 text-[11px] font-bold " + (activeStyle ? "border-foreground/70 bg-foreground/15 text-foreground" : "border-divider text-muted-foreground")}>
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-end gap-1.5 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Font">
+                {FONTS.map((f) => (
+                  <button key={f.id} onClick={() => updateSelected({ font: f.id })} aria-pressed={sel.font === f.id}
+                    className={"flex min-w-[86px] shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 pb-1.5 pt-2 " + (sel.font === f.id ? "border-foreground/70 bg-foreground/10" : "border-transparent")}>
+                    <span className="text-[21px] leading-none" style={{ fontFamily: f.stack }}>Aa</span>
+                    <span className="max-w-[78px] truncate text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{f.label}</span>
                   </button>
                 ))}
               </div>
-            )}
-
-            {(sel.kind !== "text" || editTab === "move") && (
-              <div className="mt-2 flex items-center gap-2">
-                <div className="grid shrink-0 grid-cols-3 gap-0.5 rounded-xl border border-divider bg-overlay/25 p-1" aria-label="Move layer">
+            </div>
+          )}
+          {editTab === "colour" && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                {TEXT_COLORS.map((c) => (
+                  <button key={c} onClick={() => updateSelected({ color: c })} aria-label={"Text colour " + c} aria-pressed={sel.color === c}
+                    className={"h-9 w-9 shrink-0 rounded-full border-2 transition-transform " + (sel.color === c ? "scale-110 border-foreground" : "border-transparent")}
+                    style={{ background: c }} />
+                ))}
+                <label className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-divider text-muted-foreground">
+                  <Palette className="h-4 w-4" />
+                  <input type="color" aria-label="Custom text colour" value={sel.color ?? "#ffffff"} onChange={(e) => updateSelected({ color: e.target.value })} className="sr-only" />
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => updateSelected({ live: !sel.live })} aria-pressed={!!sel.live}
+                  className={"flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold " + (sel.live ? "border-primary/60 bg-primary/15 text-primary" : "border-divider text-muted-foreground")}>
+                  <Sparkle className="h-3.5 w-3.5" /> Living text
+                </button>
+                <button type="button" onClick={duplicateSelected} aria-label="Duplicate text" className="grid h-9 w-9 place-items-center rounded-full border border-divider text-muted-foreground">
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={removeSelected} aria-label="Delete text" className="grid h-9 w-9 place-items-center rounded-full border border-divider text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+          {editTab === "move" && (
+            <div className="glass-strong rounded-2xl p-2">
+              <div className="flex items-center gap-2">
+                <div className="grid shrink-0 grid-cols-3 gap-0.5 rounded-xl border border-divider bg-overlay/25 p-1" aria-label="Move text">
                   <span aria-hidden="true" className="h-8 w-8" />
-                  <button type="button" onClick={() => nudgeSelected(0, -0.015)} aria-label="Move layer up" className={NUDGE}>
-                    <ChevronUp className="h-4 w-4" />
-                  </button>
+                  <button type="button" onClick={() => nudgeSelected(0, -0.015)} aria-label="Move text up" className={NUDGE}><ChevronUp className="h-4 w-4" /></button>
                   <span aria-hidden="true" className="h-8 w-8" />
-                  <button type="button" onClick={() => nudgeSelected(-0.015, 0)} aria-label="Move layer left" className={NUDGE}>
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button type="button" onClick={() => updateSelected({ x: 0.5, y: 0.5 })} aria-label="Centre layer on the canvas" className={NUDGE}>
-                    <Target className="h-4 w-4" />
-                  </button>
-                  <button type="button" onClick={() => nudgeSelected(0.015, 0)} aria-label="Move layer right" className={NUDGE}>
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+                  <button type="button" onClick={() => nudgeSelected(-0.015, 0)} aria-label="Move text left" className={NUDGE}><ChevronLeft className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => updateSelected({ x: 0.5, y: 0.5 })} aria-label="Centre text on the canvas" className={NUDGE}><Target className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => nudgeSelected(0.015, 0)} aria-label="Move text right" className={NUDGE}><ChevronRight className="h-4 w-4" /></button>
                   <span aria-hidden="true" className="h-8 w-8" />
-                  <button type="button" onClick={() => nudgeSelected(0, 0.015)} aria-label="Move layer down" className={NUDGE}>
-                    <ChevronDown className="h-4 w-4" />
-                  </button>
+                  <button type="button" onClick={() => nudgeSelected(0, 0.015)} aria-label="Move text down" className={NUDGE}><ChevronDown className="h-4 w-4" /></button>
                   <span aria-hidden="true" className="h-8 w-8" />
                 </div>
-
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-center gap-1">
-                    <span className="w-8 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Turn</span>
-                    <button type="button" onClick={() => rotateSelected(-15)} aria-label="Rotate 15 degrees left" className={STEP}>
-                      <RotateCcw className="h-4 w-4" />
-                    </button>
-                    <span className="min-w-[40px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.rotate)}°</span>
-                    <button type="button" onClick={() => rotateSelected(15)} aria-label="Rotate 15 degrees right" className={STEP}>
-                      <RotateCw className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => updateSelected({ rotate: 0 })}
-                      className="ml-auto rounded-lg border border-divider px-1.5 py-1 text-[10px] font-bold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      0°
-                    </button>
+                    <button type="button" onClick={() => rotateSelected(-15)} aria-label="Rotate 15 degrees left" className={STEP}><RotateCcw className="h-4 w-4" /></button>
+                    <span className="min-w-[46px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.rotate)}°</span>
+                    <button type="button" onClick={() => rotateSelected(15)} aria-label="Rotate 15 degrees right" className={STEP}><RotateCw className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => updateSelected({ rotate: 0 })} className="ml-auto rounded-lg border border-divider px-1.5 py-1 text-[10px] font-bold text-muted-foreground">0°</button>
                   </div>
                   <Slider
                     value={[sel.rotate]}
@@ -1264,96 +1391,24 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
                     aria-label="Rotation"
                   />
                   <div className="flex items-center gap-1">
-                    <span className="w-8 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Size</span>
-                    <button
-                      type="button"
-                      onClick={() => updateSelected({ scale: Math.max(0.2, Number((sel.scale - 0.1).toFixed(2))) })}
-                      aria-label="Make smaller"
-                      className={STEP}
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="min-w-[40px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.scale * 100)}%</span>
-                    <button
-                      type="button"
-                      onClick={() => updateSelected({ scale: Math.min(4, Number((sel.scale + 0.1).toFixed(2))) })}
-                      aria-label="Make bigger"
-                      className={STEP}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
+                    <button type="button" onClick={() => updateSelected({ scale: Math.max(0.2, Number((sel.scale - 0.1).toFixed(2))) })} aria-label="Make smaller" className={STEP}><Minus className="h-4 w-4" /></button>
+                    <span className="min-w-[46px] text-center text-[11px] font-bold tabular-nums">{Math.round(sel.scale * 100)}%</span>
+                    <button type="button" onClick={() => updateSelected({ scale: Math.min(4, Number((sel.scale + 0.1).toFixed(2))) })} aria-label="Make bigger" className={STEP}><Plus className="h-4 w-4" /></button>
                   </div>
                 </div>
               </div>
-            )}
-            {sel.kind === "text" && editTab === "colour" && (
-              <div className="mt-2 flex items-center gap-1.5">
-                {TEXT_COLORS.map((c) => (
-                  <button key={c} onClick={() => updateSelected({ color: c })}
-                    aria-pressed={sel.color === c}
-                    className={`h-8 flex-1 rounded-lg border-2 transition-transform ${sel.color===c ? "scale-105 border-divider" : "border-divider"}`}
-                    style={{ background: c }} aria-label={`Text colour ${c}`} />
-                ))}
+              <div className="mt-1.5 flex items-center justify-end gap-1 border-t border-divider pt-1.5">
+                <button type="button" onClick={() => reorderSelected(1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label="Bring forward"><ChevronUp className="h-4 w-4" /></button>
+                <button type="button" onClick={() => reorderSelected(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label="Send back"><ChevronDown className="h-4 w-4" /></button>
+                <button type="button" onClick={toggleLockSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label={sel.locked ? "Unlock layer" : "Lock layer"} aria-pressed={!!sel.locked}><Lock className="h-4 w-4" /></button>
+                <button type="button" onClick={duplicateSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10" aria-label="Duplicate"><Copy className="h-4 w-4" /></button>
+                <button type="button" onClick={removeSelected} className="grid h-8 w-8 place-items-center rounded-lg text-destructive transition-colors hover:bg-destructive/20" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
               </div>
-            )}
-            {sel.kind === "text" && editTab === "colour" && (
-              <div className="mt-1.5 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateSelected({ live: !sel.live })}
-                  aria-pressed={!!sel.live}
-                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-[10px] font-bold ${sel.live ? "border-primary/60 bg-primary/15 text-primary" : "border-divider text-muted-foreground"}`}
-                >
-                  <Sparkle className="h-3 w-3" /> Living text
-                </button>
-                <span className="min-w-0 text-[10px] leading-tight text-muted-foreground">
-                  Breathes in the editor · shares as a 3s clip
-                </span>
-              </div>
-            )}
-            {sel.kind === "text" && editTab === "font" && (
-              <div className="mt-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="group" aria-label="Text style">
-                {TEXT_STYLES.map((s) => (
-                  <button key={s.id} onClick={() => updateSelected({ style: s.id })}
-                    aria-pressed={sel.style === s.id || (!sel.style && s.id === "classic")}
-                    className={`h-8 shrink-0 rounded-lg border px-2 text-[10px] font-semibold ${sel.style===s.id || (!sel.style && s.id==="classic") ? "bg-foreground/15 border-divider" : "border-divider text-muted-foreground"}`}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {sel.kind === "text" && editTab === "font" && (
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                {FONTS.map((f) => (
-                  <button key={f.id} onClick={() => updateSelected({ font: f.id })}
-                    aria-pressed={sel.font === f.id}
-                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-2.5 transition-colors ${sel.font===f.id ? "border-primary/60 bg-primary/12" : "border-divider bg-foreground/[0.03]"}`}>
-                    <span className="text-[17px] leading-none" style={{ fontFamily: f.stack }}>Aa</span>
-                    <span className="truncate text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{f.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="mt-2 flex items-center justify-end gap-1 border-t border-divider pt-1.5">
-              <button type="button" onClick={() => reorderSelected(1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Bring forward">
-                <ChevronUp className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={() => reorderSelected(-1)} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Send back">
-                <ChevronDown className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={toggleLockSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label={sel.locked ? "Unlock layer" : "Lock layer"} aria-pressed={!!sel.locked}>
-                <Lock className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={duplicateSelected} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground" aria-label="Duplicate">
-                <Copy className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={removeSelected} className="grid h-8 w-8 place-items-center rounded-lg text-destructive transition-colors hover:bg-destructive/20" aria-label="Delete">
-                <Trash2 className="h-4 w-4" />
-              </button>
             </div>
-          </div>
+          )}
         </div>
       )}
+
 
       {/* Mentions inside story text: the same picker the chat composer uses,
           filtered as you type and picked by tap or Enter. */}
@@ -1797,29 +1852,41 @@ export function StoryComposer({ open, onClose, onPosted }: { open: boolean; onCl
         </div>
       )}
 
-      {/* Bottom action bar */}
-      <div className="px-2 pt-1 shrink-0" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
-        {/* Horizontally scrollable so every tool keeps a 44px target at 375px. */}
-        <div className="glass-strong flex items-center gap-1 overflow-x-auto rounded-2xl p-2 scrollbar-hide" style={{ WebkitOverflowScrolling: "touch" }}>
-          <ToolBtn icon={<ImageIcon className="h-4 w-4" />} label="Media" onClick={() => fileRef.current?.click()} />
-          <ToolBtn icon={<LayoutGrid className="h-4 w-4" />} label="Sets" onClick={() => setPanel(panel === "templates" ? null : "templates")} />
-          <ToolBtn icon={<Type className="h-4 w-4" />} label="Text" onClick={() => addText()} />
-          <ToolBtn icon={<Sparkle className="h-4 w-4" />} label="Live text" onClick={() => addText({ live: true })} />
-          <ToolBtn icon={<AtSign className="h-4 w-4" />} label="Mention" onClick={() => setPanel(panel === "caption" ? null : "caption")} />
-          <ToolBtn icon={<Smile className="h-4 w-4" />} label="Sticker" onClick={() => setPanel(panel === "sticker" ? null : "sticker")} />
-          <ToolBtn icon={<Brush className="h-4 w-4" />} label="Brush" onClick={() => setPanel(panel === "brush" ? null : "brush")} />
-          <ToolBtn icon={<Waves className="h-4 w-4" />} label="Motion" onClick={() => setPanel(panel === "motion" ? null : "motion")} />
-          <ToolBtn icon={<Layers className="h-4 w-4" />} label="Layers" onClick={() => setPanel(panel === "layers" ? null : "layers")} />
-          <ToolBtn icon={<Wand2 className="h-4 w-4" />} label="Filter" onClick={() => setPanel(panel === "filter" ? null : "filter")} />
-          <ToolBtn icon={<Palette className="h-4 w-4" />} label="Tune" onClick={() => setPanel(panel === "tune" ? null : "tune")} />
-          <ToolBtn icon={<Palette className="h-4 w-4" />} label="BG" onClick={() => setPanel(panel === "bg" ? null : "bg")} disabled={!!mediaUrl} />
-          <ToolBtn
-            icon={<Lock className="h-4 w-4" />}
-            label={AUDIENCE_OPTIONS.find((option) => option.id === audience)!.label.split(" ")[0]}
-            onClick={() => setPanel(panel === "privacy" ? null : "privacy")}
-          />
+      {/* Bottom bar: TikTok's “Your Story” pill is the post CTA. */}
+      {!sel && (
+        <div className="shrink-0 px-3 pt-1" style={{ paddingBottom: "max(0.6rem, env(safe-area-inset-bottom))" }}>
+          {moreOpen && (
+            <div className="glass-strong mb-2 flex items-center gap-1 overflow-x-auto rounded-2xl p-2 scrollbar-hide" style={{ WebkitOverflowScrolling: "touch" }}>
+              <ToolBtn icon={<ImageIcon className="h-4 w-4" />} label="Media" onClick={() => fileRef.current?.click()} />
+              <ToolBtn icon={<Sparkle className="h-4 w-4" />} label="Live text" onClick={() => addText({ live: true })} />
+              <ToolBtn icon={<Brush className="h-4 w-4" />} label="Brush" onClick={() => setPanel(panel === "brush" ? null : "brush")} />
+              <ToolBtn icon={<Waves className="h-4 w-4" />} label="Motion" onClick={() => setPanel(panel === "motion" ? null : "motion")} />
+              <ToolBtn icon={<Palette className="h-4 w-4" />} label="Tune" onClick={() => setPanel(panel === "tune" ? null : "tune")} />
+              <ToolBtn icon={<Palette className="h-4 w-4" />} label="BG" onClick={() => setPanel(panel === "bg" ? null : "bg")} disabled={!!mediaUrl} />
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => void post()}
+            disabled={busy}
+            className="mx-auto flex h-[52px] w-full max-w-[430px] items-center justify-center gap-2 rounded-full bg-foreground text-background shadow-lg transition active:scale-[.99] disabled:opacity-70"
+          >
+            {busy ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <Avatar className="h-7 w-7">
+                  <AvatarImage src={profile?.avatar_url ?? undefined} alt="" />
+                  <AvatarFallback className="text-[11px] font-bold">
+                    {(profile?.username ?? "you").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-[15px] font-bold">Your Story</span>
+              </>
+            )}
+          </button>
         </div>
-      </div>
+      )}
       <input ref={fileRef} hidden type="file" accept="image/*,video/*" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
     </motion.div>
     </FullScreenLayer>
@@ -2109,6 +2176,23 @@ function ToolBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; la
     >
       <span className="h-7 w-7 rounded-lg bg-foreground/5 grid place-items-center">{icon}</span>
       <span className="text-[10px] text-muted-foreground">{label}</span>
+    </button>
+  );
+}
+
+/** TikTok's right-rail button: icon over a small shadowed label. */
+function RailBtn({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick: () => void; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex w-[58px] shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 text-media-text transition-colors hover:bg-foreground/10 ${active ? "bg-foreground/15" : ""}`}
+    >
+      <span className="grid h-8 w-8 place-items-center">{icon}</span>
+      <span className="text-[10px] font-semibold leading-none" style={{ textShadow: "0 1px 3px rgba(0,0,0,.65)" }}>
+        {label}
+      </span>
     </button>
   );
 }

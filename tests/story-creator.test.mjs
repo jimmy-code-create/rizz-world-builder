@@ -256,20 +256,23 @@ await check("pressing the move handle can't close the editor under the finger", 
   );
 });
 
-await check("the selected layer panel keeps move, rotate and font on screen", async () => {
+await check("the selected layer sheet keeps move, rotate and font on screen", async () => {
   // The old toolbar was one horizontally scrolling strip: rotate and the fonts
-  // sat past the fold on a 360px phone, so placing a layer relied on a drag
-  // alone. The panel is tabbed, and status plus reset live next to the tabs.
+  // sat past the fold on a 360px phone. TikTok's story editor replaces it with
+  // a top text toolbar (fonts, colour, move, Done) plus bottom sheets, so the
+  // same three tools stay one tap away instead of scrolling.
   assert.ok(
     !composerSrc.includes('className="glass-strong rounded-2xl p-2 flex items-center gap-2 overflow-x-auto no-scrollbar"'),
     "the endless scrolling toolbar must be gone",
   );
-  for (const label of ["\"move\", \"Move\"", "\"font\", \"Font\"", "\"colour\", \"Colour\""]) {
-    assert.ok(composerSrc.includes(label), `missing tab ${label}`);
+  for (const label of ["Fonts and text styles", "Text colour", "Move text"]) {
+    assert.ok(composerSrc.includes(`aria-label="${label}"`), `missing text toolbar control ${label}`);
   }
   assert.ok(
-    composerSrc.includes('role="tablist"') && composerSrc.includes('aria-selected={editTab === id}'),
-    "the tabs must be real tabs, not decoration",
+    composerSrc.includes('aria-pressed={editTab === "font"}') &&
+      composerSrc.includes('aria-pressed={editTab === "colour"}') &&
+      composerSrc.includes('aria-pressed={editTab === "move"}'),
+    "the text toolbar must announce the active tool",
   );
   // Move: explicit nudges, a centre reset, a 15° stepper and a degree reset.
   assert.ok(composerSrc.includes("nudgeSelected(0, -0.015)"), "up nudge missing");
