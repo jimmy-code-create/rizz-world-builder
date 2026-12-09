@@ -647,7 +647,9 @@ export function ChatComposer({
               "motion-reduce:transition-none",
               disabled
                 ? "border-divider bg-muted"
-                : "border-divider bg-card focus-within:border-foreground/25",
+                : isDm
+                  ? "border-divider bg-card focus-within:border-foreground/25"
+                  : "border-transparent bg-foreground/[0.08] focus-within:bg-foreground/[0.11]",
             )}
             style={isDm ? undefined : { minHeight: 48 }}
           >

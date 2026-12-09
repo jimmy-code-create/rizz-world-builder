@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Compass, MessageCircle, Plus } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft,
   ChevronDown,
@@ -184,6 +189,43 @@ export function RealmChannelHub({
 
   const accent = realmAccent || "var(--accent)";
   const reduceMotion = useReducedMotion();
+  const nav = useNavigate();
+  const { user } = useAuth();
+  // The left rail (Discord's server column): every realm the viewer belongs
+  // to, same cached query the realms page uses.
+  const myRealms = useQuery({
+    queryKey: ["my-realms", user?.id],
+    enabled: !!user,
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("realm_members")
+        .select("realm_id, realm:realms!realm_members_realm_id_fkey(*)")
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      return (
+        (data ?? []) as Array<{
+          realm_id: string;
+          realm: {
+            id: string;
+            slug: string;
+            name: string;
+            icon_url: string | null;
+            accent_color: string | null;
+          } | null;
+        }>
+      )
+        .map((row) => row.realm)
+        .filter(Boolean) as Array<{
+        id: string;
+        slug: string;
+        name: string;
+        icon_url: string | null;
+        accent_color: string | null;
+      }>;
+    },
+  });
   const initial = (realmName || "?").charAt(0).toUpperCase();
 
   const rowToneFor = (room: RealmRoom) =>
@@ -208,15 +250,13 @@ export function RealmChannelHub({
           transition={{ duration: 0.22, delay: Math.min(roomIndex * 0.03, 0.3), ease: "easeOut" }}
         >
           <div
-            className={`relative flex min-h-[68px] w-full min-w-0 items-center gap-1 rounded-[22px] border p-3 transition-colors ${
-              isActive ? "border-primary/50" : "border-divider bg-foreground/[0.03]"
-            } ${rowTone}`}
+            className={`relative flex min-h-11 w-full min-w-0 items-center gap-1 rounded-lg px-2 transition-colors ${rowTone}`}
           >
             {isActive && (
               <motion.span
                 layoutId={`realm-active-channel-${realmId ?? "realm"}`}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-2xl bg-primary/[0.14] ring-1 ring-primary/30"
+                className="absolute inset-0 rounded-lg bg-foreground/[0.09]"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
@@ -226,15 +266,10 @@ export function RealmChannelHub({
               aria-pressed={isActive}
               className="relative z-10 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none"
             >
-              <span
-                className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
-                  isActive
-                    ? "bg-primary/25 text-primary"
-                    : "bg-foreground/[0.07] text-muted-foreground"
-                }`}
-              >
-                <RoomIcon className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <RoomIcon
+                className={`h-5 w-5 shrink-0 ${isActive ? "text-foreground" : "text-muted-foreground"}`}
+                aria-hidden="true"
+              />
               <span className="min-w-0 flex-1 truncate text-[15px]">{room.name}</span>
               {room.mods_only && (
                 <LockKeyhole className="h-3.5 w-3.5 shrink-0 opacity-70" aria-label="Mods only" />
@@ -299,63 +334,41 @@ export function RealmChannelHub({
         type="button"
         aria-pressed={isActive}
         onClick={() => selectRoom(room.id)}
-        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{
           type: "spring",
-          stiffness: 380,
-          damping: 32,
-          delay: Math.min(roomIndex * 0.04, 0.35),
+          stiffness: 480,
+          damping: 36,
+          delay: Math.min(roomIndex * 0.025, 0.3),
         }}
-        className={`relative flex min-h-[118px] flex-col items-start gap-2 overflow-hidden rounded-[22px] border p-3.5 text-left transition-[border-color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] ${
-          isActive
-            ? "border-primary/50 bg-primary/[0.1]"
-            : "border-divider bg-foreground/[0.03] hover:bg-foreground/[0.06]"
-        }`}
+        className="relative flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
       >
         {isActive && (
           <motion.span
             layoutId={`realm-active-channel-${realmId ?? "realm"}`}
             aria-hidden="true"
-            className="absolute inset-0 rounded-[22px] bg-primary/[0.14] ring-1 ring-primary/40"
+            className="absolute inset-0 rounded-lg bg-foreground/[0.09]"
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
           />
         )}
+        <RoomIcon
+          className={`relative z-10 h-5 w-5 shrink-0 ${isActive ? "text-foreground" : "text-muted-foreground"}`}
+          aria-hidden="true"
+        />
         <span
-          className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
-            isActive ? "bg-primary/25 text-primary" : "bg-foreground/[0.07] text-muted-foreground"
+          className={`relative z-10 min-w-0 flex-1 truncate text-[15px] ${
+            isActive ? "font-semibold text-foreground" : "font-medium text-muted-foreground"
           }`}
         >
-          <RoomIcon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <span className="relative z-10 line-clamp-2 text-[15px] font-bold leading-snug text-foreground">
           {room.name}
         </span>
-        <span className="relative z-10 line-clamp-2 text-[12px] leading-snug text-muted-foreground">
-          {room.topic?.trim() ||
-            (room.kind === "announcement"
-              ? "Announcements"
-              : room.kind === "forum"
-                ? "Community board"
-                : "Text channel")}
-        </span>
-        <span className="relative z-10 mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-          {room.mods_only && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.08] px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-              <LockKeyhole className="h-3 w-3" aria-hidden="true" /> Mods
-            </span>
-          )}
-          {room.is_default && (
-            <span className="rounded-full bg-foreground/[0.08] px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-              Default
-            </span>
-          )}
-          {isActive && (
-            <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" /> Open
-            </span>
-          )}
-        </span>
+        {room.mods_only && (
+          <LockKeyhole
+            className="relative z-10 h-3.5 w-3.5 shrink-0 opacity-70"
+            aria-label="Mods only"
+          />
+        )}
       </motion.button>
     );
   };
@@ -375,26 +388,13 @@ export function RealmChannelHub({
             aria-hidden="true"
           />
           <span className="truncate">{title}</span>
-          <span className="ml-auto rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
+          <span className="ml-auto pr-1 text-[10px] font-semibold tabular-nums opacity-60">
             {groupRooms.length}
           </span>
         </button>
 
         {!isCollapsed && (
-          <div className="space-y-2.5">
-            {groupRooms.some((room) => room.kind !== "voice") && (
-              <div className="grid grid-cols-2 gap-2.5 px-1">
-                {groupRooms
-                  .filter((room) => room.kind !== "voice")
-                  .map((room, i) => renderRoom(room, i))}
-              </div>
-            )}
-            <div className="space-y-2.5 px-1">
-              {groupRooms
-                .filter((room) => room.kind === "voice")
-                .map((room, i) => renderRoom(room, i))}
-            </div>
-          </div>
+          <div className="space-y-0.5 px-1">{groupRooms.map((room, i) => renderRoom(room, i))}</div>
         )}
       </section>
     );
@@ -407,7 +407,7 @@ export function RealmChannelHub({
       aria-label={`${realmName} channels`}
       aria-hidden={inline ? undefined : !open}
       className={cn(
-        "realm-channels-page flex w-full flex-col bg-background",
+        "realm-channels-page flex w-full flex-row bg-background",
         inline
           ? "h-full min-h-0"
           : cn(
@@ -416,93 +416,179 @@ export function RealmChannelHub({
             ),
       )}
     >
-      <div
-        className="flex shrink-0 items-center gap-2 border-b border-divider px-2 pb-2.5"
-        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
+      {/* Discord's server rail (phones): DMs, discovery, then your realms
+          with the active one squared off. The desktop shell sidebar already
+          does this job, so the rail only renders below md. */}
+      <aside
+        aria-label="Your realms"
+        className="hidden w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-divider bg-background px-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:flex"
       >
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Back to realms"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
-        >
-          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-        </button>
-        <span
-          className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-[17px] font-extrabold text-foreground shadow-sm ring-2 ring-white/10"
-          style={{ background: accent }}
-        >
-          {realmIconUrl ? (
-            <img src={realmIconUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-          ) : (
-            initial
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[19px] font-extrabold leading-tight tracking-tight">
-            {realmName}
-          </h1>
-          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/[0.14] px-2 py-0.5 font-bold text-success">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-              <span className="tabular-nums">{onlineCount ?? 0} Online</span>
-            </span>
-            <span className="inline-flex shrink-0 items-center rounded-full bg-foreground/[0.06] px-2 py-0.5 font-semibold tabular-nums">
-              {memberCount ?? 0} Members
-            </span>
-          </p>
+        <div className="relative flex w-full justify-center">
+          <Link
+            to="/dms"
+            aria-label="Direct messages"
+            className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.08] text-foreground transition-[border-radius] hover:rounded-[18px]"
+          >
+            <MessageCircle className="h-6 w-6" aria-hidden="true" />
+          </Link>
         </div>
-        <button
-          type="button"
-          onClick={onSearch}
-          aria-label={`Search ${realmName}`}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+        <div className="relative flex w-full justify-center">
+          <Link
+            to="/realms"
+            aria-label="Explore realms"
+            className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.08] text-foreground transition-[border-radius] hover:rounded-[18px]"
+          >
+            <Compass className="h-6 w-6" aria-hidden="true" />
+          </Link>
+        </div>
+        <span aria-hidden="true" className="my-1 h-px w-8 rounded-full bg-divider" />
+        {(myRealms.data ?? []).map((realm) => {
+          const active = realm.id === realmId;
+          return (
+            <div key={realm.id} className="relative flex w-full justify-center">
+              {active && (
+                <motion.span
+                  layoutId="realm-rail-active"
+                  aria-hidden="true"
+                  className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-foreground"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <button
+                type="button"
+                aria-label={realm.name}
+                aria-current={active ? "page" : undefined}
+                onClick={() => void nav({ to: "/r/$slug", params: { slug: realm.slug } })}
+                className={`grid h-12 w-12 place-items-center overflow-hidden text-[16px] font-bold text-foreground transition-[border-radius] ${
+                  active ? "rounded-[18px]" : "rounded-full hover:rounded-[18px]"
+                }`}
+                style={{
+                  background: realm.accent_color || "var(--surface-2)",
+                }}
+              >
+                {realm.icon_url ? (
+                  <img
+                    src={realm.icon_url}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  realm.name.charAt(0).toUpperCase()
+                )}
+              </button>
+            </div>
+          );
+        })}
+        <div className="relative flex w-full justify-center">
+          <button
+            type="button"
+            aria-label="Find more realms"
+            onClick={() => void nav({ to: "/realms" })}
+            className="grid h-12 w-12 place-items-center rounded-full border-2 border-dashed border-divider text-success transition-[border-radius] hover:rounded-[18px]"
+          >
+            <Plus className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div
+          className="flex shrink-0 items-center gap-2 px-2 pb-1.5"
+          style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
         >
-          <Search className="h-[19px] w-[19px]" aria-hidden="true" />
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to realms"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <span
+            className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full text-[16px] font-extrabold text-foreground ring-1 ring-border"
+            style={{ background: accent }}
+          >
+            {realmIconUrl ? (
+              <img
+                src={realmIconUrl}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initial
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-display text-[19px] font-extrabold leading-tight tracking-tight">
+              {realmName}
+            </h1>
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12px] text-muted-foreground">
+              <span className="truncate tabular-nums">{memberCount ?? 0} Members</span>
+              <span aria-hidden="true" className="text-muted-foreground/50">
+                ·
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+                <span className="tabular-nums">{onlineCount ?? 0} Online</span>
+              </span>
+            </p>
+          </div>
+        </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[max(env(safe-area-inset-bottom),0.85rem)] pt-1 [touch-action:pan-y]">
-        {/* A new realm's list fades in rather than re-entering the page. */}
-        <div key={realmId ?? realmName} className="realm-hub-swap">
-          {loading && rooms.length === 0 ? (
-            // Skeletons, not "No channels yet": the list is on its way.
-            <div className="grid grid-cols-2 gap-2.5 px-2 py-2" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div
-                  key={index}
-                  className="min-h-[118px] animate-pulse rounded-[22px] bg-foreground/[0.05] p-3.5"
-                >
-                  <span className="block h-10 w-10 rounded-2xl bg-foreground/[0.07]" />
-                  <span className="mt-3 block h-3.5 w-3/4 rounded-full bg-foreground/[0.07]" />
-                  <span className="mt-2 block h-2.5 w-1/2 rounded-full bg-foreground/[0.05]" />
-                </div>
-              ))}
-            </div>
-          ) : rooms.length === 0 ? (
-            <div className="grid min-h-52 place-items-center px-6 text-center">
-              <div>
-                <Users className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
-                <p className="mt-3 text-sm font-semibold">No channels yet</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Open the server menu to create the first one.
-                </p>
+        <div className="shrink-0 px-3 pb-2 pt-1.5">
+          <button
+            type="button"
+            onClick={onSearch}
+            aria-label={`Search ${realmName}`}
+            className="flex h-10 w-full items-center gap-2 rounded-lg bg-foreground/[0.06] px-3 text-left text-[14px] text-muted-foreground transition-colors hover:bg-foreground/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+          >
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Search
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[max(env(safe-area-inset-bottom),0.85rem)] pt-1 [touch-action:pan-y]">
+          {/* A new realm's list fades in rather than re-entering the page. */}
+          <div key={realmId ?? realmName} className="realm-hub-swap">
+            {loading && rooms.length === 0 ? (
+              // Skeletons, not "No channels yet": the list is on its way.
+              <div className="space-y-1 px-2 py-2" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, index) => (
+                  <div key={index} className="flex items-center gap-2.5 px-2 py-2">
+                    <span className="h-[18px] w-[18px] shrink-0 rounded-md bg-foreground/[0.07]" />
+                    <span
+                      className="h-3.5 rounded-full bg-foreground/[0.07]"
+                      style={{ width: `${52 + ((index * 13) % 34)}%` }}
+                    />
+                  </div>
+                ))}
               </div>
-            </div>
-          ) : (
-            <div className="space-y-0.5">
-              {customGroups.map(({ category, rooms: categoryRooms }) =>
-                categoryRooms.length > 0
-                  ? renderGroup(`category:${category.id}`, category.name, categoryRooms)
-                  : null,
-              )}
-              {CATEGORY_ORDER.map((key) =>
-                groupedRooms[key].length > 0
-                  ? renderGroup(key, CATEGORY_META[key].title, groupedRooms[key])
-                  : null,
-              )}
-            </div>
-          )}
+            ) : rooms.length === 0 ? (
+              <div className="grid min-h-52 place-items-center px-6 text-center">
+                <div>
+                  <Users className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
+                  <p className="mt-3 text-sm font-semibold">No channels yet</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Open the server menu to create the first one.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-0.5">
+                {customGroups.map(({ category, rooms: categoryRooms }) =>
+                  categoryRooms.length > 0
+                    ? renderGroup(`category:${category.id}`, category.name, categoryRooms)
+                    : null,
+                )}
+                {CATEGORY_ORDER.map((key) =>
+                  groupedRooms[key].length > 0
+                    ? renderGroup(key, CATEGORY_META[key].title, groupedRooms[key])
+                    : null,
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

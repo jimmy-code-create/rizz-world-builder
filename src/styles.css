@@ -2259,6 +2259,33 @@
   opacity: 0.9;
 }
 .realm-message__body a,
+/* Discord reply connector: a curved elbow from the quote down to the
+   avatar, with the quoted author + text on one muted line above the message. */
+.realm-message__body .realm-reply-quote {
+  position: relative;
+  margin: 0 0 1px 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.realm-message__body .realm-reply-quote::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 1px;
+  width: 20px;
+  height: 18px;
+  border-left: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  border-bottom-left-radius: 6px;
+}
+
+.realm-message__body .realm-reply-quote:hover {
+  background: transparent;
+}
+
 .realm-message__body .mention-highlight {
   overflow-wrap: break-word;
 }

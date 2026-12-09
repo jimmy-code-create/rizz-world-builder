@@ -1559,23 +1559,7 @@ function RealmPage() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] ring-1 ring-primary/45"
-          style={{ background: c.accent_color || "var(--accent)" }}
-        >
-          {c.icon_url ? (
-            <img
-              src={c.icon_url}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Icon className="h-5 w-5 text-foreground" />
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 justify-center">
+        <div className="min-w-0 flex-1">
           <button
             type="button"
             aria-haspopup="dialog"
@@ -1584,16 +1568,39 @@ function RealmPage() {
             onClick={() => {
               if (chatOpen) closeChat();
             }}
-            className="flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-divider bg-foreground/[0.04] px-3 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+            className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <CurrentRoomIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="truncate text-sm font-semibold text-foreground">
+            <CurrentRoomIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="truncate text-[16px] font-bold leading-tight text-foreground">
               {currentRoom ? (currentRoom.kind === "voice" ? "" : "#") : ""}
               {currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}
             </span>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </button>
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+            <span className="shrink-0 tabular-nums">
+              {(members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline").length} Online
+            </span>
+            {currentRoom?.topic ? (
+              <>
+                <span aria-hidden="true" className="text-muted-foreground/50">
+                  ·
+                </span>
+                <span className="min-w-0 truncate">{currentRoom.topic}</span>
+              </>
+            ) : null}
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+        >
+          <Search className="h-5 w-5" aria-hidden="true" />
+        </button>
 
         {!joined && (
           <Button
@@ -2632,6 +2639,7 @@ function RealmPage() {
                         >
                             {m.reply_to ? (
                               <ReplyQuote
+                                className="realm-reply-quote"
                                 author={replyAuthorName}
                                 body={replySource?.body ?? null}
                                 attachmentUrl={replySource?.attachment_url ?? null}
