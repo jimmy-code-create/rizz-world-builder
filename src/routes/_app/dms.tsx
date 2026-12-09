@@ -50,6 +50,7 @@ import {
 import { resolveAppleSearch } from "@/lib/music-resolve";
 import { Music, Pause, Play } from "lucide-react";
 import { openStatusComposer } from "@/lib/status-composer";
+import { subscribeSafely } from "@/lib/realtime";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OFFICIAL_HQ, officialPreviewText } from "@/lib/official";
@@ -268,7 +269,7 @@ function DMsPage() {
     if (!user) return;
     const refresh = () => qc.invalidateQueries({ queryKey: ["dm-threads", user.id] });
     const asSender = supabase
-      .channel(`dm-threads-sent-${user.id}`)
+      .channel(`dm-threads-sent-${user.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -278,10 +279,10 @@ function DMsPage() {
           filter: `sender_id=eq.${user.id}`,
         },
         refresh,
-      )
-      .subscribe();
+      );
+    subscribeSafely(asSender);
     const asRecipient = supabase
-      .channel(`dm-threads-received-${user.id}`)
+      .channel(`dm-threads-received-${user.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -291,11 +292,33 @@ function DMsPage() {
           filter: `recipient_id=eq.${user.id}`,
         },
         refresh,
-      )
-      .subscribe();
+      );
+    subscribeSafely(asRecipient);
     return () => {
       supabase.removeChannel(asSender);
       supabase.removeChannel(asRecipient);
+    };
+  }, [user, qc]);
+
+  // Socket death on mobile must not strand the inbox: resync on return.
+  useEffect(() => {
+    if (!user) return;
+    let lastSync = 0;
+    const sync = () => {
+      const now = Date.now();
+      if (now - lastSync < 2000) return;
+      lastSync = now;
+      void qc.invalidateQueries({ queryKey: ["dm-threads", user.id] });
+      void qc.invalidateQueries({ queryKey: ["my-groups", user.id] });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") sync();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", sync);
     };
   }, [user, qc]);
 
@@ -303,13 +326,13 @@ function DMsPage() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel(`dms-groups-${user.id}`)
+      .channel(`dms-groups-${user.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "group_members", filter: `user_id=eq.${user.id}` },
         () => qc.invalidateQueries({ queryKey: ["my-groups", user.id] }),
-      )
-      .subscribe();
+      );
+    subscribeSafely(channel);
     return () => {
       supabase.removeChannel(channel);
     };

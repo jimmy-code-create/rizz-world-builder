@@ -190,7 +190,7 @@ function GroupRoom() {
   useEffect(() => {
     if (!groupReady) return;
     const queryKey = ["group-msgs", id] as const;
-    const ch = supabase.channel(`group-${id}`)
+    const ch = supabase.channel(`group-${id}-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_messages", filter: `group_id=eq.${id}` }, ({ new: message }) => {
         const row = message as { id: string; author_id: string; body: string };
         const current = qc.getQueryData<CachedGroupMessage[]>(queryKey) ?? [];
@@ -213,6 +213,19 @@ function GroupRoom() {
       });
     return () => { supabase.removeChannel(ch); };
   }, [groupReady, id, qc, user?.id]);
+
+  useEffect(() => {
+    const sync = () => {
+      if (document.visibilityState === "visible")
+        void qc.invalidateQueries({ queryKey: ["group-msgs", id] });
+    };
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, [id, qc]);
 
   useEffect(() => {
     const list = messagesListRef.current;

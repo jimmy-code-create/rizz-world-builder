@@ -605,7 +605,7 @@ function RealmPage() {
       roomId ? ["realm-room-messages", roomId] : ["realm-messages", realmId];
 
     const channel = supabase
-      .channel(`realm-messages-${realmId}`)
+      .channel(`realm-messages-${realmId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `realm_id=eq.${realmId}` },
@@ -673,6 +673,26 @@ function RealmPage() {
       supabase.removeChannel(channel);
     };
   }, [realm.data?.id, qc]);
+
+  // Socket death on mobile must not strand the room: resync on return
+  // (the app disables focus-refetch globally, so stale rooms sat until a
+  // manual refresh).
+  useEffect(() => {
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      if (activeRoomId) {
+        void qc.invalidateQueries({ queryKey: ["realm-room-messages", activeRoomId] });
+      } else if (realm.data?.id) {
+        void qc.invalidateQueries({ queryKey: ["realm-messages", realm.data.id] });
+      }
+    };
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, [activeRoomId, realm.data?.id, qc]);
 
   // Default to the room the link named, then the channel this device last had
   // open in this realm, then the realm's default room.
@@ -881,7 +901,7 @@ function RealmPage() {
     if (!realm.data) return;
     const realmId = realm.data.id;
     const channel = supabase
-      .channel(`realm-rooms-${realmId}`)
+      .channel(`realm-rooms-${realmId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "realm_rooms", filter: `realm_id=eq.${realmId}` },

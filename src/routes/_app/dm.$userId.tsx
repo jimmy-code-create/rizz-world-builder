@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Fragment,
   startTransition,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -590,63 +591,168 @@ function DMPage() {
   // angle brackets.
   const mentionLabels = useMentionLabels((msgs.data ?? []).map((row) => row.body));
 
+  // Latest ping settings for the realtime handler, kept in a ref so a
+  // profile or mute change never tears down and recreates the channel
+  // (reusing a live topic throws inside the effect and freezes the chat).
+  const livePingRef = useRef<{ mutedUntil: number | null; username: string | undefined }>({
+    mutedUntil,
+    username: profile?.username,
+  });
+  livePingRef.current = { mutedUntil, username: profile?.username };
+
+  const syncingMissedRef = useRef(false);
+  /** Continuity net: pull anything newer than the cache (socket death on
+   *  mobile, a missed broadcast) and merge it in order. Runs on reconnect,
+   *  on focus/visible, and every 20s while the chat is open, so new
+   *  messages appear without anyone refreshing the page. */
+  const syncMissedMessages = useCallback(async () => {
+    if (!user || syncingMissedRef.current) return;
+    const current = qc.getQueryData<CachedDirectMessage[]>(["dm", user.id, userId]) ?? [];
+    const anchored = current.filter((m) => !m.id.startsWith("pending-"));
+    if (!anchored.length) return; // the main fetch is still the source of truth
+    syncingMissedRef.current = true;
+    try {
+      const lastTs = anchored.reduce(
+        (max, m) => (m.created_at > max ? m.created_at : max),
+        anchored[0].created_at,
+      );
+      const { data, error } = await supabase
+        .from("direct_messages")
+        .select("*")
+        .or(
+          `and(sender_id.eq.${user.id},recipient_id.eq.${userId}),and(sender_id.eq.${userId},recipient_id.eq.${user.id})`,
+        )
+        .gt("created_at", lastTs)
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (error || !data?.length) return;
+      const { data: hiddenRows } = await (supabase.from as any)("direct_message_hides")
+        .select("message_id")
+        .eq("user_id", user.id)
+        .in(
+          "message_id",
+          data.map((row: { id: string }) => row.id),
+        );
+      const hidden = new Set(
+        ((hiddenRows ?? []) as Array<{ message_id: string }>).map((row) => row.message_id),
+      );
+      const fresh = (data as CachedDirectMessage[]).filter((row) => !hidden.has(row.id));
+      if (!fresh.length) return;
+      qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (cache = []) => {
+        const ids = new Set(cache.map((m) => m.id));
+        return [...cache, ...fresh.filter((row) => !ids.has(row.id))].sort(
+          (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
+        );
+      });
+    } catch {
+      /* the next sync (focus, reconnect, interval) retries */
+    } finally {
+      syncingMissedRef.current = false;
+    }
+  }, [user, userId, qc]);
+
   useEffect(() => {
     if (!user) return;
+    const onInsert = ({ new: message }: { new: unknown }) => {
+      const row = message as any;
+      const participants = new Set([user.id, userId]);
+      if (
+        !participants.has(row.sender_id) ||
+        !participants.has(row.recipient_id) ||
+        row.sender_id === row.recipient_id
+      )
+        return;
+      qc.setQueryData<any[]>(["dm", user.id, userId], (current) => {
+        if (!current || current.some((item) => item.id === row.id)) return current;
+        return [...current, row].sort((a, b) => a.created_at.localeCompare(b.created_at));
+      });
+      const { mutedUntil: liveMutedUntil, username } = livePingRef.current;
+      if (row.sender_id !== user.id && row.recipient_id === user.id && !liveMutedUntil && username) {
+        const body = String(row.body ?? "").toLowerCase();
+        if (body.includes(`@${username.toLowerCase()}`)) playMentionPing();
+      }
+    };
+    const onUpdate = ({ new: message }: { new: unknown }) => {
+      const row = message as CachedDirectMessage;
+      qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current) =>
+        current?.map((item) => (item.id === row.id ? { ...item, ...row } : item)),
+      );
+    };
+    const onDelete = ({ old: message }: { old: unknown }) => {
+      const row = message as any;
+      qc.setQueryData<any[]>(["dm", user.id, userId], (current) =>
+        current?.filter((item) => item.id !== row.id),
+      );
+    };
+    // Filtered bindings (one direction each) and a unique topic per mount:
+    // reusing a joined topic makes `.on()` throw, which used to freeze the
+    // chat until a hard refresh.
     const ch = supabase
-      .channel(`dm-${user.id}-${userId}`)
+      .channel(`dm-${user.id}-${userId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "direct_messages" },
-        ({ new: message }) => {
-          const row = message as any;
-          const participants = new Set([user.id, userId]);
-          if (
-            !participants.has(row.sender_id) ||
-            !participants.has(row.recipient_id) ||
-            row.sender_id === row.recipient_id
-          )
-            return;
-          qc.setQueryData<any[]>(["dm", user.id, userId], (current) => {
-            if (!current || current.some((item) => item.id === row.id)) return current;
-            return [...current, row].sort((a, b) => a.created_at.localeCompare(b.created_at));
-          });
-          // A ping that makes no sound is not a ping. Muted chats stay quiet.
-          if (
-            row.sender_id !== user.id &&
-            row.recipient_id === user.id &&
-            !mutedUntil &&
-            profile?.username
-          ) {
-            const body = String(row.body ?? "").toLowerCase();
-            if (body.includes(`@${profile.username.toLowerCase()}`)) playMentionPing();
-          }
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "direct_messages",
+          filter: `sender_id=eq.${userId}`,
         },
+        onInsert,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "direct_messages",
+          filter: `sender_id=eq.${user.id}`,
+        },
+        onInsert,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "direct_messages",
+          filter: `sender_id=eq.${user.id}`,
+        },
+        onUpdate,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "direct_messages",
+          filter: `recipient_id=eq.${user.id}`,
+        },
+        onUpdate,
       )
       .on(
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "direct_messages" },
-        ({ old: message }) => {
-          const row = message as any;
-          qc.setQueryData<any[]>(["dm", user.id, userId], (current) =>
-            current?.filter((item) => item.id !== row.id),
-          );
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "direct_messages" },
-        ({ new: message }) => {
-          const row = message as CachedDirectMessage;
-          qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current) =>
-            current?.map((item) => (item.id === row.id ? { ...item, ...row } : item)),
-          );
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(ch);
+        onDelete,
+      );
+    subscribeSafely(ch, (status) => {
+      if (status === "SUBSCRIBED") void syncMissedMessages();
+    });
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void syncMissedMessages();
     };
-  }, [user, userId, qc, mutedUntil, profile?.username]);
+    const onFocus = () => void syncMissedMessages();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onFocus);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void syncMissedMessages();
+    }, 20_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(interval);
+      void supabase.removeChannel(ch);
+    };
+  }, [user, userId, qc, syncMissedMessages]);
 
   const loadOlderMessages = async () => {
     if (!user || loadingOlderMessages || !hasOlderMessages) return;
@@ -796,6 +902,11 @@ function DMPage() {
       .filter((m: any) => m.recipient_id === user.id && !m.read)
       .map((m: any) => m.id);
     if (unread.length === 0) return;
+    // Clear the unread state locally right away; the UPDATE broadcast and
+    // the sender's read ticks follow from the write itself.
+    qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current) =>
+      current?.map((m) => ((unread as string[]).includes(m.id) ? { ...m, read: true } : m)),
+    );
     supabase
       .from("direct_messages")
       .update({ read: true })
