@@ -642,14 +642,11 @@ export function ChatComposer({
 
           <div
             className={cn(
-              "dm-composer-pill relative flex min-w-0 flex-1 items-center border transition-colors duration-150",
-              isDm ? "rounded-[20px]" : "rounded-[26px] shadow-sm",
+              "dm-composer-pill relative flex min-w-0 flex-1 items-center rounded-[20px] border shadow-sm transition-colors duration-150",
               "motion-reduce:transition-none",
               disabled
                 ? "border-divider bg-muted"
-                : isDm
-                  ? "border-divider bg-card focus-within:border-foreground/25"
-                  : "border-transparent bg-foreground/[0.08] focus-within:bg-foreground/[0.11]",
+                : "border-divider bg-card focus-within:border-foreground/25",
             )}
             style={isDm ? undefined : { minHeight: 48 }}
           >

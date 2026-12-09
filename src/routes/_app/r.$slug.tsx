@@ -376,9 +376,6 @@ function RealmPage() {
     const channel = currentRoom ? ` · #${displayRoomName(currentRoom.name)}` : "";
     document.title = `${displayRoomName(realm.data.name)}${channel} · RIZZ`;
   }, [realm.data?.name, currentRoom?.name]);
-  const CurrentRoomIcon = currentRoom
-    ? (TYPE_ICON[currentRoom.kind as keyof typeof TYPE_ICON] ?? Hash)
-    : Hash;
   const typingMembers = members.data ?? [];
   const realmTyping = useChatTyping(
     joined && realm.data && activeRoom?.kind !== "voice" && activeRoom?.kind !== "forum"
@@ -1541,86 +1538,106 @@ function RealmPage() {
         void nav({ to: "/r/$slug", params: { slug }, search: {}, replace: true });
       }}
     >
-      <div
-        className="realm-deck__bar realm-deck__bar--top chrome relative z-20 flex shrink-0 items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-4"
-        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
+      <header
+        className="chat-header chat-header--dm relative z-20 shrink-0"
+        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.25rem)" }}
       >
-        {/* Back goes to the channel page, not straight out of the realm: that
-            is how another channel is one tap away. The channel page's own back
-            arrow is what leaves for the rooms list. */}
-        <button
-          type="button"
-          onClick={() => {
-            if (chatOpen) closeChat();
-            else void nav({ to: "/realms" });
-          }}
-          aria-label={chatOpen ? "Back to channels" : "Back to realms"}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div className="min-w-0 flex-1">
+        <div className="chat-header__row">
+          {/* Back goes to the channel page, not straight out of the realm: that
+              is how another channel is one tap away. The channel page's own back
+              arrow is what leaves for the rooms list. Same header anatomy as DM
+              chat: back, identity (avatar + name + status), actions. */}
           <button
             type="button"
-            aria-haspopup="dialog"
-            aria-expanded={!chatOpen}
-            aria-label={`Open channels. Current channel: ${currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}`}
             onClick={() => {
               if (chatOpen) closeChat();
+              else void nav({ to: "/realms" });
             }}
-            className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={chatOpen ? "Back to channels" : "Back to realms"}
+            className="chat-header__action"
           >
-            <CurrentRoomIcon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="truncate text-[16px] font-bold leading-tight text-foreground">
-              {currentRoom ? (currentRoom.kind === "voice" ? "" : "#") : ""}
-              {currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}
-            </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ArrowLeft aria-hidden="true" />
           </button>
-          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
-            <span className="shrink-0 tabular-nums">
-              {(members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline").length} Online
+
+          <div className="chat-header__identity">
+            <span
+              className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full text-[14px] font-extrabold text-foreground ring-1 ring-border"
+              style={{ background: c.accent_color || "var(--accent)" }}
+              aria-hidden="true"
+            >
+              {c.icon_url ? (
+                <img src={c.icon_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+              ) : (
+                displayRoomName(c.name).charAt(0).toUpperCase()
+              )}
             </span>
-            {currentRoom?.topic ? (
-              <>
-                <span aria-hidden="true" className="text-muted-foreground/50">
-                  ·
+            <div className="chat-header__text">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={!chatOpen}
+                aria-label={`Open channels. Current channel: ${currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}`}
+                onClick={() => {
+                  if (chatOpen) closeChat();
+                }}
+                className="flex max-w-full items-center gap-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="truncate text-[16px] font-bold leading-tight text-foreground">
+                  {currentRoom ? (currentRoom.kind === "voice" ? "" : "#") : ""}
+                  {currentRoom ? displayRoomName(currentRoom.name) : displayRoomName(c.name)}
                 </span>
-                <span className="min-w-0 truncate">{currentRoom.topic}</span>
-              </>
-            ) : null}
-          </p>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </button>
+              <p className="chat-header__status flex min-w-0 items-center gap-1.5">
+                <span className="inline-flex shrink-0 items-center gap-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+                  <span className="tabular-nums">
+                    {(members.data ?? []).filter((member) => presence.statusOf(member.user_id) !== "offline").length} Online
+                  </span>
+                </span>
+                {currentRoom?.topic ? (
+                  <>
+                    <span aria-hidden="true" className="text-muted-foreground/50">
+                      ·
+                    </span>
+                    <span className="min-w-0 truncate">{currentRoom.topic}</span>
+                  </>
+                ) : null}
+              </p>
+            </div>
+          </div>
+
+          <div className="chat-header__actions">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+              className="chat-header__action"
+            >
+              <Search aria-hidden="true" />
+            </button>
+            {!joined && (
+              <Button
+                size="sm"
+                onClick={() => void handleJoin()}
+                className="h-8 shrink-0 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground hover:bg-primary/90"
+              >
+                Join
+              </Button>
+            )}
+            <button
+              type="button"
+              aria-label="Realm menu"
+              aria-haspopup="dialog"
+              onClick={openServerMenu}
+              className="chat-header__action"
+            >
+              <MoreHorizontal aria-hidden="true" />
+            </button>
+          </div>
         </div>
+      </header>
 
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label="Search"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
-        >
-          <Search className="h-5 w-5" aria-hidden="true" />
-        </button>
-
-        {!joined && (
-          <Button
-            size="sm"
-            onClick={() => void handleJoin()}
-            className="h-8 shrink-0 rounded-full bg-primary px-3 text-[11px] font-bold text-primary-foreground hover:bg-primary/90"
-          >
-            Join
-          </Button>
-        )}
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label="Realm menu"
-          aria-haspopup="dialog"
-          onClick={openServerMenu}
-          className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-        >
-          <MoreHorizontal className="h-5 w-5" />
-        </Button>
         <Dialog
           open={membersOpen}
           onOpenChange={(next) => {
@@ -1746,7 +1763,6 @@ function RealmPage() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
 
       {/* One message, full size: opened from "View message" in the long-press
           menu, for text that the chat row has to wrap tightly. */}
