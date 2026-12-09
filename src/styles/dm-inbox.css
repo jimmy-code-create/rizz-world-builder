@@ -646,3 +646,26 @@
     margin-right: -16px;
   }
 }
+
+/* Playing-note equalizer: three bars bouncing in the bubble while the
+   preview plays. Transform/opacity only, stops for reduced motion. */
+@keyframes note-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.note-eq-bar {
+  transform-origin: bottom;
+  animation: note-eq 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-eq-bar {
+    animation: none;
+  }
+}

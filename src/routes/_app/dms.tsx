@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -39,7 +39,8 @@ import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
 import { useUserStatus, useUserStatuses, type UserStatus } from "@/lib/user-status";
-import { Music } from "lucide-react";
+import { resolveAppleSearch } from "@/lib/music-resolve";
+import { Music, Pause, Play } from "lucide-react";
 import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
@@ -402,6 +403,63 @@ function DMsPage() {
     [activeThreads, presence],
   );
   const peerStatuses = useUserStatuses(visibleThreads.map(({ other }) => other.id));
+  // Note previews: one shared <audio>, resolved lazily per track and cached.
+  const [playingNoteId, setPlayingNoteId] = useState<string | null>(null);
+  const noteAudioRef = useRef<HTMLAudioElement | null>(null);
+  const notePreviewCacheRef = useRef(new Map<string, string | null>());
+  const stopNoteAudio = useCallback(() => {
+    noteAudioRef.current?.pause();
+    noteAudioRef.current = null;
+    setPlayingNoteId(null);
+  }, []);
+  useEffect(() => stopNoteAudio, [stopNoteAudio]);
+  const toggleNotePreview = useCallback(
+    async (userId: string, track: { title: string; artist: string | null }) => {
+      if (playingNoteId === userId) {
+        stopNoteAudio();
+        return;
+      }
+      stopNoteAudio();
+      let url = notePreviewCacheRef.current.get(userId);
+      if (url === undefined) {
+        const result = await resolveAppleSearch(`${track.title} ${track.artist ?? ""}`.trim());
+        url = result.ok ? result.track.preview : null;
+        notePreviewCacheRef.current.set(userId, url);
+      }
+      if (!url) {
+        toast.info("No preview available for this track");
+        return;
+      }
+      const audio = new Audio(url);
+      audio.volume = 0.7;
+      audio.onended = () => setPlayingNoteId(null);
+      noteAudioRef.current = audio;
+      try {
+        await audio.play();
+        setPlayingNoteId(userId);
+      } catch {
+        toast.error("Couldn't play that preview");
+        noteAudioRef.current = null;
+      }
+    },
+    [playingNoteId, stopNoteAudio],
+  );
+  /** Solid, saturated bubble colour per person (hash of the user id). */
+  const noteColorFor = (seed: string) => {
+    const palette = [
+      "#ff8a00",
+      "#ff2e7e",
+      "#7c5cff",
+      "#0bb8a6",
+      "#3d8bff",
+      "#ff4655",
+      "#d946ef",
+      "#f5b301",
+    ];
+    let hash = 0;
+    for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+    return palette[hash % palette.length]!;
+  };
   /** IG note lines: a bold title over a muted subline (track/artist, second
    *  line of the status text, or where they are shrug-free). */
   const noteLines = (status: UserStatus | null | undefined) => {
@@ -715,8 +773,8 @@ function DMsPage() {
             aria-label="Set your status"
             className="flex w-[84px] shrink-0 flex-col items-center transition-transform active:scale-95"
           >
-            <span className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] bg-foreground/[0.09] px-2.5 py-[7px] text-center shadow-sm">
-              <span className="flex w-full items-center justify-center gap-1 text-[12px] font-bold leading-tight text-foreground">
+            <span className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] bg-primary px-2.5 py-[7px] text-center shadow-md">
+              <span className="flex w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight text-primary-foreground">
                 {myStatus?.track?.title && (
                   <Music className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
                 )}
@@ -725,7 +783,7 @@ function DMsPage() {
                 </span>
               </span>
               {myStatus && noteLines(myStatus).sub && (
-                <span className="w-full truncate text-[10.5px] leading-tight text-muted-foreground">
+                <span className="w-full truncate text-[10.5px] font-medium leading-tight text-primary-foreground/65">
                   {noteLines(myStatus).sub}
                 </span>
               )}
@@ -750,51 +808,91 @@ function DMsPage() {
           </button>
 
           {onlineThreads.map(({ other, unread }) => {
-            const lines = noteLines(peerStatuses.data?.[other.id]);
-            return (
-              <button
-                key={other.id}
-                type="button"
-                onClick={() => handleRowTap(other)}
-                aria-label={`Message ${other.display_name || other.username || "friend"}`}
-                className="flex w-[84px] shrink-0 flex-col items-center transition-transform active:scale-95"
-              >
+            const note = peerStatuses.data?.[other.id];
+            const lines = noteLines(note);
+            const color = noteColorFor(other.id);
+            const isPlaying = playingNoteId === other.id;
+            const bubble = (
+              <>
+                <span className="flex w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight text-white">
+                  {lines.music ? (
+                    isPlaying ? (
+                      <span className="flex h-3 shrink-0 items-end gap-[2px]" aria-hidden="true">
+                        {[0, 1, 2].map((bar) => (
+                          <span
+                            key={bar}
+                            className="note-eq-bar block h-3 w-[3px] rounded-full bg-white"
+                            style={{ animationDelay: `${bar * 0.18}s` }}
+                          />
+                        ))}
+                      </span>
+                    ) : (
+                      <Music className="h-3 w-3 shrink-0 text-white/85" aria-hidden="true" />
+                    )
+                  ) : null}
+                  <span className="truncate">{lines.title}</span>
+                </span>
+                {lines.sub && (
+                  <span className="w-full truncate text-[10.5px] font-medium leading-tight text-white/70">
+                    {lines.sub}
+                  </span>
+                )}
                 <span
-                  className={`relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-sm ${
-                    unread > 0 ? "bg-primary/20" : "bg-foreground/[0.09]"
-                  }`}
-                >
-                  <span className="flex w-full items-center justify-center gap-1 text-[12px] font-bold leading-tight text-foreground">
-                    {lines.music && (
-                      <Music className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
-                    )}
-                    <span className="truncate">{lines.title}</span>
-                  </span>
-                  {lines.sub && (
-                    <span className="w-full truncate text-[10.5px] leading-tight text-muted-foreground">
-                      {lines.sub}
-                    </span>
-                  )}
+                  aria-hidden="true"
+                  className="absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit"
+                />
+              </>
+            );
+            return (
+              <div key={other.id} className="flex w-[84px] shrink-0 flex-col items-center">
+                {note?.track ? (
+                  <button
+                    type="button"
+                    onClick={() => void toggleNotePreview(other.id, note.track!)}
+                    aria-label={
+                      isPlaying
+                        ? `Pause preview of ${lines.title}`
+                        : `Play preview of ${lines.title}`
+                    }
+                    aria-pressed={isPlaying}
+                    className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-md transition-transform active:scale-95"
+                    style={{ backgroundColor: color }}
+                  >
+                    {bubble}
+                    <span className="sr-only">{isPlaying ? "Pause" : "Play"} preview</span>
+                    {isPlaying ? <Pause className="sr-only" aria-hidden="true" /> : null}
+                  </button>
+                ) : (
                   <span
-                    aria-hidden="true"
-                    className={`absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit`}
-                  />
-                </span>
-                <span className="relative block">
-                  <Avatar className="h-[60px] w-[60px]">
-                    <AvatarImage src={other.avatar_url ?? undefined} />
-                    <AvatarFallback className="bg-surface-2 text-[19px] font-semibold text-foreground">
-                      {(other.username ?? "?").charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-background">
-                    <StatusIcon status={presence.statusOf(other.id)} size={12} />
+                    className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-md"
+                    style={{ backgroundColor: color }}
+                  >
+                    {bubble}
                   </span>
-                </span>
-                <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
-                  {other.display_name || other.username}
-                </span>
-              </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleRowTap(other)}
+                  aria-label={`Message ${other.display_name || other.username || "friend"}`}
+                  className="flex flex-col items-center transition-transform active:scale-95"
+                >
+                  <span className="relative block">
+                    <Avatar className="h-[60px] w-[60px]">
+                      <AvatarImage src={other.avatar_url ?? undefined} />
+                      <AvatarFallback className="bg-surface-2 text-[19px] font-semibold text-foreground">
+                        {(other.username ?? "?").charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-background">
+                      <StatusIcon status={presence.statusOf(other.id)} size={12} />
+                    </span>
+                  </span>
+                  <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
+                    {other.display_name || other.username}
+                  </span>
+                  {unread > 0 && <span className="sr-only">{unread} unread</span>}
+                </button>
+              </div>
             );
           })}
         </div>
