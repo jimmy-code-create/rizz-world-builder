@@ -30,7 +30,10 @@ export function UserStatusPill({
           className,
         )}
       >
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden="true" />
+        <span
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60"
+          aria-hidden="true"
+        />
         <span className="truncate">{emptyLabel}</span>
       </button>
     );
@@ -41,7 +44,11 @@ export function UserStatusPill({
 
   const inner = (
     <>
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+      <span
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+        style={status.bubbleColor ? { backgroundColor: status.bubbleColor } : undefined}
+        aria-hidden="true"
+      />
       {status.body ? (
         <span className="min-w-0 truncate text-[12.5px] font-medium leading-tight text-foreground">
           {status.body}
@@ -76,7 +83,8 @@ export function UserStatusPill({
 
   const shell = cn(
     "relative inline-flex min-h-8 max-w-full items-center gap-2 overflow-hidden rounded-full border border-divider bg-surface-2/80 px-3 py-1.5 text-left",
-    onActivate && "transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    onActivate &&
+      "transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     className,
   );
 

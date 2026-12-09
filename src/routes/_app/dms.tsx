@@ -38,7 +38,13 @@ import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
-import { useUserStatus, useUserStatuses, type UserStatus } from "@/lib/user-status";
+import {
+  loadMyBubbleColor,
+  noteBubbleForeground,
+  useUserStatus,
+  useUserStatuses,
+  type UserStatus,
+} from "@/lib/user-status";
 import { resolveAppleSearch } from "@/lib/music-resolve";
 import { Music, Pause, Play } from "lucide-react";
 import { openStatusComposer } from "@/lib/status-composer";
@@ -414,16 +420,25 @@ function DMsPage() {
   }, []);
   useEffect(() => stopNoteAudio, [stopNoteAudio]);
   const toggleNotePreview = useCallback(
-    async (userId: string, track: { title: string; artist: string | null }) => {
+    async (
+      userId: string,
+      track: { title: string; artist: string | null; previewUrl?: string | null },
+    ) => {
       if (playingNoteId === userId) {
         stopNoteAudio();
         return;
       }
       stopNoteAudio();
-      let url = notePreviewCacheRef.current.get(userId);
-      if (url === undefined) {
-        const result = await resolveAppleSearch(`${track.title} ${track.artist ?? ""}`.trim());
-        url = result.ok ? result.track.preview : null;
+      // A stored real preview plays instantly; older notes resolve live once.
+      let url: string | null | undefined = track.previewUrl || undefined;
+      if (!url) {
+        url = notePreviewCacheRef.current.get(userId);
+        if (url === undefined) {
+          const result = await resolveAppleSearch(`${track.title} ${track.artist ?? ""}`.trim());
+          url = result.ok ? result.track.preview : null;
+          notePreviewCacheRef.current.set(userId, url);
+        }
+      } else {
         notePreviewCacheRef.current.set(userId, url);
       }
       if (!url) {
@@ -444,6 +459,79 @@ function DMsPage() {
     },
     [playingNoteId, stopNoteAudio],
   );
+  // IG-style note reactions: tap a note bubble (long-press a music note) and
+  // send an emoji straight into that chat — it lands as an emoji-only message.
+  const [noteReactionTarget, setNoteReactionTarget] = useState<{
+    id: string;
+    name: string;
+    username: string;
+    title: string;
+    color: string;
+  } | null>(null);
+  const [sendingNoteReaction, setSendingNoteReaction] = useState(false);
+  const noteLongPressTimer = useRef<number | null>(null);
+  const noteLongPressFired = useRef(false);
+  useEffect(
+    () => () => {
+      if (noteLongPressTimer.current) window.clearTimeout(noteLongPressTimer.current);
+    },
+    [],
+  );
+  const openNoteReactions = useCallback(
+    (target: { id: string; name: string; username: string; title: string; color: string }) => {
+      stopNoteAudio();
+      setNoteReactionTarget(target);
+    },
+    [stopNoteAudio],
+  );
+  const notePressHandlers = (target: {
+    id: string;
+    name: string;
+    username: string;
+    title: string;
+    color: string;
+  }) => ({
+    onPointerDown: () => {
+      noteLongPressFired.current = false;
+      noteLongPressTimer.current = window.setTimeout(() => {
+        noteLongPressFired.current = true;
+        openNoteReactions(target);
+      }, 450);
+    },
+    onPointerUp: () => {
+      if (noteLongPressTimer.current) window.clearTimeout(noteLongPressTimer.current);
+    },
+    onPointerLeave: () => {
+      if (noteLongPressTimer.current) window.clearTimeout(noteLongPressTimer.current);
+    },
+    onPointerCancel: () => {
+      if (noteLongPressTimer.current) window.clearTimeout(noteLongPressTimer.current);
+    },
+    onContextMenu: (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      openNoteReactions(target);
+    },
+    onDoubleClick: () => openNoteReactions(target),
+  });
+  const sendNoteReaction = async (emoji: string) => {
+    const target = noteReactionTarget;
+    if (!user || !target || sendingNoteReaction) return;
+    setSendingNoteReaction(true);
+    const { error } = await supabase.from("direct_messages").insert({
+      sender_id: user.id,
+      recipient_id: target.id,
+      body: emoji,
+    });
+    setSendingNoteReaction(false);
+    if (error) {
+      toast.error("Couldn't send that reaction");
+      return;
+    }
+    toast.success(`Reacted to ${target.name}'s note`);
+    setNoteReactionTarget(null);
+    void qc.invalidateQueries({ queryKey: ["dm-threads", user.id] });
+    void qc.invalidateQueries({ queryKey: ["dm", user.id, target.id] });
+  };
   /** Solid, saturated bubble colour per person (hash of the user id). */
   const noteColorFor = (seed: string) => {
     const palette = [
@@ -488,6 +576,7 @@ function DMsPage() {
   // Status lines for the rows and the "you" row. One query for the whole list;
   // the database has already filtered what this viewer may see.
   const myStatus = useUserStatus(user?.id);
+  const myBubbleColor = myStatus?.bubbleColor ?? loadMyBubbleColor(user?.id);
   const myAvatar = (user?.user_metadata?.avatar_url as string | undefined) ?? null;
   const myName =
     (typeof user?.user_metadata?.username === "string" && user.user_metadata.username) ||
@@ -759,9 +848,10 @@ function DMsPage() {
         </div>
       )}
 
-      {/* Notes (Instagram-style): tailed speech bubbles over big avatars —
-          your note first (always there, opens the status composer), then
-          friends who are active right now with their status inside. */}
+      {/* Notes (Instagram-style): solid tailed bubbles that hug their text
+          over big avatars — your note first (opens the status composer), then
+          active friends. Tap a bubble to react (long-press a music note to
+          react instead of playing); tap the avatar to open the chat. */}
       {!selecting && tab !== "groups" && (
         <div
           aria-label="Active now"
@@ -771,38 +861,51 @@ function DMsPage() {
             type="button"
             onClick={openStatusComposer}
             aria-label="Set your status"
-            className="flex w-[84px] shrink-0 flex-col items-center transition-transform active:scale-95"
+            className="flex shrink-0 flex-col items-center transition-transform active:scale-95"
           >
-            <span className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] bg-primary px-2.5 py-[7px] text-center shadow-md">
-              <span className="flex w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight text-primary-foreground">
+            <span
+              className={`relative z-10 -mb-1.5 flex max-w-[144px] flex-col items-center rounded-[20px] px-3 py-[7px] text-center shadow-sm ${
+                myBubbleColor ? "" : "bg-primary text-primary-foreground"
+              }`}
+              style={
+                myBubbleColor
+                  ? { backgroundColor: myBubbleColor, color: noteBubbleForeground(myBubbleColor) }
+                  : undefined
+              }
+            >
+              <span className="flex max-w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight">
                 {myStatus?.track?.title && (
-                  <Music className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+                  <Music className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
                 )}
                 <span className="truncate">
                   {myStatus ? noteLines(myStatus).title : "Share a status"}
                 </span>
               </span>
               {myStatus && noteLines(myStatus).sub && (
-                <span className="w-full truncate text-[10.5px] font-medium leading-tight text-primary-foreground/65">
+                <span className="w-full truncate text-[10.5px] font-medium leading-tight opacity-70">
                   {noteLines(myStatus).sub}
                 </span>
               )}
               <span
                 aria-hidden="true"
-                className="absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit"
+                className="absolute -bottom-[3px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-inherit"
               />
             </span>
-            <span className="relative grid h-[60px] w-[60px] shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[19px] font-bold text-foreground">
-              {myAvatar ? (
-                <img src={myAvatar} alt="" className="h-full w-full object-cover" />
-              ) : (
-                myName.charAt(0).toUpperCase()
-              )}
-              <span className="absolute bottom-0 right-0 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
-                <Plus className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+            <span className="relative block h-[60px] w-[60px] shrink-0">
+              <span className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-surface-2 text-[19px] font-bold text-foreground">
+                {myAvatar ? (
+                  <img src={myAvatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  myName.charAt(0).toUpperCase()
+                )}
               </span>
+              {!myStatus && (
+                <span className="absolute -bottom-0.5 -right-0.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm ring-2 ring-background">
+                  <Plus className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                </span>
+              )}
             </span>
-            <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
+            <span className="mt-1.5 w-[84px] truncate text-center text-[12px] font-medium text-foreground/80">
               Your note
             </span>
           </button>
@@ -810,70 +913,92 @@ function DMsPage() {
           {onlineThreads.map(({ other, unread }) => {
             const note = peerStatuses.data?.[other.id];
             const lines = noteLines(note);
-            const color = noteColorFor(other.id);
+            const color = note?.bubbleColor || noteColorFor(other.id);
+            const fg = noteBubbleForeground(color);
             const isPlaying = playingNoteId === other.id;
+            const displayName = other.display_name || other.username || "Friend";
+            const reactionTarget = {
+              id: other.id,
+              name: displayName,
+              username: other.username ?? "",
+              title: lines.title,
+              color,
+            };
             const bubble = (
               <>
-                <span className="flex w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight text-white">
+                <span className="flex max-w-full items-center justify-center gap-1 text-[12px] font-extrabold leading-tight">
                   {lines.music ? (
                     isPlaying ? (
                       <span className="flex h-3 shrink-0 items-end gap-[2px]" aria-hidden="true">
                         {[0, 1, 2].map((bar) => (
                           <span
                             key={bar}
-                            className="note-eq-bar block h-3 w-[3px] rounded-full bg-white"
+                            className="note-eq-bar block h-3 w-[3px] rounded-full bg-current"
                             style={{ animationDelay: `${bar * 0.18}s` }}
                           />
                         ))}
                       </span>
                     ) : (
-                      <Music className="h-3 w-3 shrink-0 text-white/85" aria-hidden="true" />
+                      <Music className="h-3 w-3 shrink-0 opacity-85" aria-hidden="true" />
                     )
                   ) : null}
-                  <span className="truncate">{lines.title}</span>
+                  <span className="max-w-[118px] truncate">{lines.title}</span>
                 </span>
                 {lines.sub && (
-                  <span className="w-full truncate text-[10.5px] font-medium leading-tight text-white/70">
+                  <span className="w-full truncate text-[10.5px] font-medium leading-tight opacity-70">
                     {lines.sub}
                   </span>
                 )}
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit"
+                  className="absolute -bottom-[3px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-inherit"
                 />
               </>
             );
+            const bubbleClass =
+              "relative z-10 -mb-1.5 flex max-w-[144px] flex-col items-center rounded-[20px] px-3 py-[7px] text-center shadow-sm transition-transform active:scale-95";
             return (
-              <div key={other.id} className="flex w-[84px] shrink-0 flex-col items-center">
+              <div key={other.id} className="flex shrink-0 flex-col items-center">
                 {note?.track ? (
                   <button
                     type="button"
-                    onClick={() => void toggleNotePreview(other.id, note.track!)}
+                    {...notePressHandlers(reactionTarget)}
+                    onClick={() => {
+                      if (noteLongPressFired.current) {
+                        noteLongPressFired.current = false;
+                        return;
+                      }
+                      void toggleNotePreview(other.id, note.track!);
+                    }}
                     aria-label={
                       isPlaying
-                        ? `Pause preview of ${lines.title}`
-                        : `Play preview of ${lines.title}`
+                        ? `Pause preview of ${lines.title}. Long-press to react.`
+                        : `Play preview of ${lines.title}. Long-press to react.`
                     }
                     aria-pressed={isPlaying}
-                    className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-md transition-transform active:scale-95"
-                    style={{ backgroundColor: color }}
+                    className={bubbleClass}
+                    style={{ backgroundColor: color, color: fg }}
                   >
                     {bubble}
                     <span className="sr-only">{isPlaying ? "Pause" : "Play"} preview</span>
                     {isPlaying ? <Pause className="sr-only" aria-hidden="true" /> : null}
                   </button>
                 ) : (
-                  <span
-                    className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-md"
-                    style={{ backgroundColor: color }}
+                  <button
+                    type="button"
+                    {...notePressHandlers(reactionTarget)}
+                    onClick={() => openNoteReactions(reactionTarget)}
+                    aria-label={`React to ${displayName}'s note: ${lines.title}`}
+                    className={bubbleClass}
+                    style={{ backgroundColor: color, color: fg }}
                   >
                     {bubble}
-                  </span>
+                  </button>
                 )}
                 <button
                   type="button"
                   onClick={() => handleRowTap(other)}
-                  aria-label={`Message ${other.display_name || other.username || "friend"}`}
+                  aria-label={`Message ${displayName}`}
                   className="flex flex-col items-center transition-transform active:scale-95"
                 >
                   <span className="relative block">
@@ -887,8 +1012,8 @@ function DMsPage() {
                       <StatusIcon status={presence.statusOf(other.id)} size={12} />
                     </span>
                   </span>
-                  <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
-                    {other.display_name || other.username}
+                  <span className="mt-1.5 w-[84px] truncate text-center text-[12px] font-medium text-foreground/80">
+                    {displayName}
                   </span>
                   {unread > 0 && <span className="sr-only">{unread} unread</span>}
                 </button>
@@ -897,6 +1022,93 @@ function DMsPage() {
           })}
         </div>
       )}
+
+      <Sheet
+        open={noteReactionTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setNoteReactionTarget(null);
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl border-divider bg-card pb-[max(env(safe-area-inset-bottom),1rem)]"
+        >
+          <SheetHeader className="text-left">
+            <SheetTitle className="font-display text-lg">
+              {noteReactionTarget ? `React to ${noteReactionTarget.name}'s note` : "React to note"}
+            </SheetTitle>
+          </SheetHeader>
+          {noteReactionTarget ? (
+            <div className="pt-4">
+              <div className="flex justify-center">
+                <span
+                  className="relative flex max-w-[220px] flex-col items-center rounded-[20px] px-4 py-2.5 text-center shadow-sm"
+                  style={{
+                    backgroundColor: noteReactionTarget.color,
+                    color: noteBubbleForeground(noteReactionTarget.color),
+                  }}
+                >
+                  <span className="max-w-[190px] truncate text-[14px] font-extrabold leading-tight">
+                    {noteReactionTarget.title}
+                  </span>
+                  {noteReactionTarget.username ? (
+                    <span className="mt-0.5 text-[11px] font-medium opacity-70">
+                      @{noteReactionTarget.username}
+                    </span>
+                  ) : null}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-[3px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-inherit"
+                  />
+                </span>
+              </div>
+              <div className="mt-6 grid grid-cols-4 gap-2" role="group" aria-label="Reactions">
+                {(
+                  [
+                    ["❤️", "heart"],
+                    ["😂", "joy"],
+                    ["😮", "wow"],
+                    ["😢", "sad"],
+                    ["👏", "clap"],
+                    ["🔥", "fire"],
+                    ["👍", "thumbs up"],
+                    ["🎉", "party"],
+                  ] as const
+                ).map(([emoji, label]) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    disabled={sendingNoteReaction}
+                    onClick={() => void sendNoteReaction(emoji)}
+                    aria-label={`Send ${label} reaction`}
+                    className="grid h-14 place-items-center rounded-2xl bg-foreground/[0.04] text-[26px] leading-none transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-90 disabled:opacity-50"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = noteReactionTarget.id;
+                  setNoteReactionTarget(null);
+                  if (navTimer.current) window.clearTimeout(navTimer.current);
+                  navTimer.current = null;
+                  nav({ to: "/dm/$userId", params: { userId: targetId } });
+                }}
+                className="mt-4 h-11 w-full rounded-full border border-divider text-[13.5px] font-bold text-foreground transition-colors hover:bg-foreground/[0.04] active:scale-[0.99]"
+              >
+                Open chat instead
+              </button>
+              {sendingNoteReaction ? (
+                <p className="mt-2 text-center text-[11.5px] text-muted-foreground">
+                  Sending reaction…
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
 
       {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
       {!selecting && (showFolders || folders.folders.length > 0) && (

@@ -1,8 +1,4 @@
-import {
-  detectMusicSource,
-  looksLikeMusicLink,
-  type MusicSourceKind,
-} from "@/lib/music-sources";
+import { detectMusicSource, looksLikeMusicLink, type MusicSourceKind } from "@/lib/music-sources";
 
 /**
  * Turning what someone typed into a queue row.
@@ -71,6 +67,49 @@ export async function resolveAppleSearch(query: string): Promise<ResolveMusicRes
 }
 
 /**
+ * Library search for pickers (status notes, composers): every matching song
+ * with its real, directly playable preview and artwork — not just the top hit.
+ * Returns [] on any failure so callers can show an empty state.
+ */
+export async function searchAppleSongs(query: string, limit = 12): Promise<ResolvedMusicTrack[]> {
+  const term = query.trim();
+  if (!term) return [];
+  try {
+    const params = new URLSearchParams({
+      term,
+      media: "music",
+      entity: "song",
+      limit: String(Math.min(Math.max(limit, 1), 25)),
+    });
+    const response = await fetch(`https://itunes.apple.com/search?${params}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { results?: Record<string, unknown>[] };
+    return (payload.results ?? [])
+      .filter(
+        (hit): hit is Record<string, unknown> & { trackName: string } =>
+          typeof hit.trackName === "string" && Boolean(hit.trackName.trim()),
+      )
+      .map((hit) => ({
+        title: hit.trackName.trim(),
+        artist: typeof hit.artistName === "string" ? hit.artistName : null,
+        url: typeof hit.trackViewUrl === "string" ? hit.trackViewUrl : null,
+        artwork:
+          typeof hit.artworkUrl100 === "string"
+            ? hit.artworkUrl100.replace(/\/100x100bb\./, "/600x600bb.")
+            : null,
+        preview: typeof hit.previewUrl === "string" ? hit.previewUrl : null,
+        duration: typeof hit.trackTimeMillis === "number" ? Math.round(hit.trackTimeMillis) : null,
+      }));
+  } catch (error) {
+    console.error("[music-resolve] Apple library search failed", error);
+    return [];
+  }
+}
+
+/**
  * YouTube metadata through the public oEmbed endpoint: no API key, and it tells
  * us whether the video exists and allows embedding. Playback itself always goes
  * through the official IFrame player — nothing is downloaded or extracted.
@@ -84,7 +123,10 @@ export async function resolveYouTubeLink(url: string): Promise<ResolveMusicResul
     });
 
     if (response.status === 401 || response.status === 403) {
-      return fail("embedding_blocked", "That video's owner doesn't allow it to play outside YouTube.");
+      return fail(
+        "embedding_blocked",
+        "That video's owner doesn't allow it to play outside YouTube.",
+      );
     }
     // 404 for a removed video; 400 when the id is malformed or the URL is not a
     // playable video at all. Both mean "there is nothing here to play".
@@ -143,12 +185,19 @@ export async function resolveDirectAudio(url: string): Promise<ResolveMusicResul
     console.debug("[music-resolve] HEAD failed for a direct audio link", error);
   }
 
-  if (contentType && !/^audio\/|^application\/(ogg|octet-stream)|^video\/(mp4|webm)/i.test(contentType)) {
+  if (
+    contentType &&
+    !/^audio\/|^application\/(ogg|octet-stream)|^video\/(mp4|webm)/i.test(contentType)
+  ) {
     return fail("not_audio", "That link isn't an audio file, so the bot can't play it.");
   }
 
   const name = decodeURIComponent(url.split("/").pop()?.split(/[?#]/)[0] ?? "");
-  const title = name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim() || "Audio link";
+  const title =
+    name
+      .replace(/\.[a-z0-9]+$/i, "")
+      .replace(/[_-]+/g, " ")
+      .trim() || "Audio link";
 
   return {
     ok: true,
@@ -217,7 +266,14 @@ async function resolveAppleLink(url: string, trackId?: string): Promise<ResolveM
     return {
       ok: true,
       kind: "apple",
-      track: { title: "Apple Music link", artist: null, url, artwork: null, preview: null, duration: null },
+      track: {
+        title: "Apple Music link",
+        artist: null,
+        url,
+        artwork: null,
+        preview: null,
+        duration: null,
+      },
     };
   }
   const searched = await resolveAppleSearch(query);
@@ -227,7 +283,14 @@ async function resolveAppleLink(url: string, trackId?: string): Promise<ResolveM
     return {
       ok: true,
       kind: "apple",
-      track: { title: slug || "Apple Music link", artist: null, url, artwork: null, preview: null, duration: null },
+      track: {
+        title: slug || "Apple Music link",
+        artist: null,
+        url,
+        artwork: null,
+        preview: null,
+        duration: null,
+      },
     };
   }
   return { ...searched, kind: "apple", track: { ...searched.track, url } };
