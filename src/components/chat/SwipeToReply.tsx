@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
  * DMs all wrap their rows in this component, so the threshold, the drag feel,
  * the arrow and the spring back can never drift between them.
  *
- * Reply works in BOTH directions on a message (Discord rightward, Instagram
- * leftward): whichever way you fling the row, it arms the reply rail on that
- * side. The one piece of screen a message never owns is the first 22px of
- * the left edge — that stays the chat screen's swipe-back gesture
- * (ChatSlideScreen), and the screen stands down the moment a row claims a
- * drag (`data-swipe-active`), so the two gestures never fight.
+ * Reply is RIGHTWARD only, Discord-style: fling a message to the right and
+ * the reply pill rides in from the left edge. A leftward drag stands down
+ * untouched. The first 22px of the left edge stays the chat screen's
+ * swipe-back gesture (ChatSlideScreen), and the screen stands down the
+ * moment a row claims a drag (`data-swipe-active`), so the two gestures
+ * never fight.
  * Everything is painted directly to the DOM during the drag — no React state
  * per pointermove — and the spring is CSS.
  *
@@ -236,6 +236,12 @@ export function SwipeableMessage({
       if (absX < SWIPE_REPLY.axisLock && absY < SWIPE_REPLY.axisLock) return false;
       // Horizontal wins when it clearly leads, even with a little thumb lean.
       if (absX >= SWIPE_REPLY.axisLock && absX * SWIPE_REPLY.axisLean >= absY) {
+        // Leftward is not a reply (Discord replies rightward): stand down
+        // without capturing the touch, so nothing else claims it either.
+        if (dx < 0) {
+          state.axis = "y";
+          return false;
+        }
         const host = hostRef.current;
         state.axis = "x";
         const content = contentRef.current;
