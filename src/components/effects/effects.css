@@ -171,6 +171,13 @@
   .fx-orbit-spin,
   .fx-heart-rise,
   .fx-flame-flicker,
+  .fx-spin-slow,
+  .fx-spin-rev,
+  .fx-neon-scan,
+  .fx-bubble-rise,
+  .fx-float-up,
+  .fx-shooting,
+  .fx-sakura-fall,
   .fx-frame-drift {
     animation: none !important;
   }
@@ -220,4 +227,76 @@
   to {
     transform: scaleY(1.1) scaleX(0.96);
   }
+}
+
+/* Detailed-effect motion: slow orbital spins, rising bubbles/embers,
+   a shooting star and falling petals. Transform/opacity only. */
+.fx-spin-slow {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-spin-slow 26s linear infinite;
+}
+
+.fx-spin-rev {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-spin-rev 34s linear infinite;
+}
+
+.fx-neon-scan {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-spin-slow 7s linear infinite;
+}
+
+.fx-bubble-rise {
+  transform-box: view-box;
+  animation: fx-bubble-rise 3.6s ease-in-out infinite;
+}
+
+.fx-float-up {
+  transform-box: view-box;
+  animation: fx-float-up 3.4s ease-in-out infinite;
+}
+
+.fx-shooting {
+  transform-box: view-box;
+  animation: fx-shooting 4.4s ease-in-out infinite;
+}
+
+.fx-sakura-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-sakura-fall 5.2s ease-in-out infinite;
+}
+
+@keyframes fx-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fx-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes fx-bubble-rise {
+  0%, 100% { transform: translateY(0); opacity: 0.85; }
+  50% { transform: translateY(-6px); opacity: 1; }
+}
+
+@keyframes fx-float-up {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(-5px); opacity: 0.55; }
+}
+
+@keyframes fx-shooting {
+  0%, 55%, 100% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  38% { transform: translate(-42px, 27px); opacity: 0; }
+}
+
+@keyframes fx-sakura-fall {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(38deg); }
 }

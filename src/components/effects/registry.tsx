@@ -31,6 +31,11 @@ export const EFFECT_ART: Record<string, EffectArt> = {
   "fx-pixel-hearts": { kind: "avatar", variant: "pixelhearts" },
   "fx-ember-flame": { kind: "avatar", variant: "ember" },
   "fx-astro-stars": { kind: "avatar", variant: "astro" },
+  "fx-deep-ocean": { kind: "avatar", variant: "deepocean" },
+  "fx-sakura-bloom": { kind: "avatar", variant: "sakura" },
+  "fx-neon-cyber": { kind: "avatar", variant: "neoncyber" },
+  "fx-royal-gold": { kind: "avatar", variant: "royalgold" },
+  "fx-galaxy-nebula": { kind: "avatar", variant: "galaxy" },
   "fx-ivory-filigree": {
     kind: "avatar-image",
     src: "/effects/fx-ivory-filigree.png",
