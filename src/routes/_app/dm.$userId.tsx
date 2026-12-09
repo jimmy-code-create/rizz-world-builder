@@ -81,7 +81,12 @@ import { reactionHaptic } from "@/components/chat/ReactionBurst";
 import { MessageLinkPreviews } from "@/components/chat/LinkPreviews";
 import { useHiddenLinkPreviews } from "@/lib/link-preview";
 import { CustomStatusLine, PresenceWord } from "@/components/presence/StatusDot";
-import { livePresenceOf, publicCustomStatus, usePresence, usePresenceClock } from "@/lib/presence";
+import {
+  livePresenceOf,
+  publicCustomStatus,
+  usePresence,
+  usePresenceClock,
+} from "@/lib/presence";
 import { relativeLastSeen } from "@/lib/knock";
 import { emojiOnlyCount as emojiOnlyCountOf } from "@/lib/unicode-emoji";
 import { ResponsiveOverlay } from "@/components/ui/responsive-overlay";
@@ -172,16 +177,7 @@ export const Route = createFileRoute("/_app/dm/$userId")({
   validateSearch: (search: Record<string, unknown>): { message?: string } => ({
     message: typeof search.message === "string" && search.message ? search.message : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Direct messages · RIZZ" },
-      { name: "description", content: "Your RIZZ conversations and official alerts." },
-      { property: "og:title", content: "Direct messages · RIZZ" },
-      { property: "og:description", content: "Your RIZZ conversations and official alerts." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Direct messages · RIZZ" }, { name: "description", content: "Your RIZZ conversations and official alerts." }, { property: "og:title", content: "Direct messages · RIZZ" }, { property: "og:description", content: "Your RIZZ conversations and official alerts." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DMPage,
 });
 
@@ -518,6 +514,7 @@ function DMPage() {
       window.clearInterval(timer);
       window.clearTimeout(stop);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.message]);
 
   const other = useQuery({
@@ -974,7 +971,11 @@ function DMPage() {
     ]);
 
     optimistic.forEach((row, index) => {
-      void deliverPendingMessage(row.id, row.body, index === 0 ? composerText : undefined);
+      void deliverPendingMessage(
+        row.id,
+        row.body,
+        index === 0 ? composerText : undefined,
+      );
     });
   };
 
@@ -1099,10 +1100,7 @@ function DMPage() {
         releaseChatFileDraft(target);
         imageObjectUrlsRef.current.delete(target.preview ?? "");
         if (target.path) {
-          void supabase.storage
-            .from("chat-media")
-            .remove([target.path])
-            .catch(() => {});
+          void supabase.storage.from("chat-media").remove([target.path]).catch(() => {});
         }
       }
       return current.filter((_, i) => i !== index);
@@ -1648,8 +1646,7 @@ function DMPage() {
       "What's the vibe today?",
     ];
   })();
-  const firstLine =
-    other.data?.bio?.split("\n")[0]?.trim() || other.data?.status_text?.trim() || null;
+  const firstLine = other.data?.bio?.split("\n")[0]?.trim() || other.data?.status_text?.trim() || null;
   const vibe = (other.data?.interests ?? []).slice(0, 3);
 
   // Live "Call in progress · Join" state for this conversation.
@@ -1659,1808 +1656,1809 @@ function DMPage() {
     // Two-pane on desktop: the conversation list sits beside the open chat, the
     // phone layout keeps the single column and uses /dms for the list.
     <ChatSlideScreen onExit={() => nav({ to: "/dms" })} label="Direct message">
-      <div className="flex h-full min-h-0 w-full overflow-hidden">
-        <DmThreadRail activeId={userId} />
-        {/* The column is exactly as tall as the app shell's space above the
+    <div className="flex h-full min-h-0 w-full overflow-hidden">
+      <DmThreadRail activeId={userId} />
+      {/* The column is exactly as tall as the app shell's space above the
           keyboard. Pinning it to a JS-measured visualViewport height (the
           earlier workaround) fought Android's own scroll-into-view and left a
           black void under the composer, so the shell's `h-dvh` plus the
           `interactive-widget=resizes-content` viewport do the job instead. */}
-        <div
-          className={`dm-chat dm-bubbles--${prefs.bubbleStyle} relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden`}
-          style={wallpaperStyle(wallpaper)}
-        >
-          {/* The dimmer exists for the phone's bottom sheet. On a desktop the menu
+      <div
+        className={`dm-chat dm-bubbles--${prefs.bubbleStyle} relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden`}
+        style={wallpaperStyle(wallpaper)}
+      >
+        {/* The dimmer exists for the phone's bottom sheet. On a desktop the menu
           is a popover beside the message, exactly like Discord's — dimming the
           whole conversation for it made the hover toolbar feel like a modal. */}
-          {openMsg && isMobile && (
-            <div
-              aria-hidden="true"
-              onClick={() => setOpenMsg(null)}
-              className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
-            />
-          )}
-          <header className="chat-header chat-header--dm">
-            <div className="chat-header__row">
-              <ChatSlideBackButton label="Back to messages" className="chat-header__action">
-                <ArrowLeft aria-hidden="true" />
-              </ChatSlideBackButton>
+        {openMsg && isMobile && (
+          <div
+            aria-hidden="true"
+            onClick={() => setOpenMsg(null)}
+            className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
+          />
+        )}
+        <header className="chat-header chat-header--dm">
+          <div className="chat-header__row">
+            <ChatSlideBackButton label="Back to messages" className="chat-header__action">
+              <ArrowLeft aria-hidden="true" />
+            </ChatSlideBackButton>
 
-              <div className="chat-header__identity">
+            <div className="chat-header__identity">
+              <Link
+                to="/u/$username"
+                params={{ username: other.data?.username ?? "" }}
+                aria-label={`View ${headerName}'s profile`}
+                title={other.data?.avatar_url ? "Hold to view photo" : undefined}
+                onPointerDown={beginAvatarPress}
+                onPointerMove={moveAvatarPress}
+                onPointerUp={endAvatarPress}
+                onPointerCancel={endAvatarPress}
+                onPointerLeave={endAvatarPress}
+                onClick={(event) => {
+                  if (!avatarLongPressed.current) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  avatarLongPressed.current = false;
+                }}
+                onContextMenu={(event) => event.preventDefault()}
+                className="dm-header__avatar shrink-0 touch-manipulation rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="relative inline-flex h-9 w-9 shrink-0">
+                  <Avatar
+                    className={`h-9 w-9 border-0 shadow-none ${doorState !== "offline" && !isOfficial ? "ring-2 ring-primary/70" : "ring-0"}`}
+                  >
+                    <AvatarImage src={other.data?.avatar_url ?? undefined} />
+                    <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
+                      {(other.data?.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {isOfficial ? (
+                    <span className="official-avatar-check" aria-hidden="true">
+                      <BadgeCheck />
+                    </span>
+                  ) : doorState !== "offline" ? (
+                    <span
+                      aria-hidden="true"
+                      className={`dm-presence-dot dm-presence-dot--${doorState}`}
+                    />
+                  ) : null}
+                </span>
+              </Link>
+
+              <div className="chat-header__text min-w-0 flex-1">
                 <Link
                   to="/u/$username"
                   params={{ username: other.data?.username ?? "" }}
-                  aria-label={`View ${headerName}'s profile`}
-                  title={other.data?.avatar_url ? "Hold to view photo" : undefined}
-                  onPointerDown={beginAvatarPress}
-                  onPointerMove={moveAvatarPress}
-                  onPointerUp={endAvatarPress}
-                  onPointerCancel={endAvatarPress}
-                  onPointerLeave={endAvatarPress}
-                  onClick={(event) => {
-                    if (!avatarLongPressed.current) return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    avatarLongPressed.current = false;
-                  }}
-                  onContextMenu={(event) => event.preventDefault()}
-                  className="dm-header__avatar shrink-0 touch-manipulation rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span className="relative inline-flex h-9 w-9 shrink-0">
-                    <Avatar
-                      className={`h-9 w-9 border-0 shadow-none ${doorState !== "offline" && !isOfficial ? "ring-2 ring-primary/70" : "ring-0"}`}
-                    >
-                      <AvatarImage src={other.data?.avatar_url ?? undefined} />
-                      <AvatarFallback className="bg-surface-2 text-foreground font-semibold text-xs">
-                        {(other.data?.username ?? "?").charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    {isOfficial ? (
-                      <span className="official-avatar-check" aria-hidden="true">
-                        <BadgeCheck />
-                      </span>
-                    ) : doorState !== "offline" ? (
+                  <p className="dm-header__name flex min-w-0 items-center gap-2 font-semibold">
+                    <span className="truncate" title={chatTitle}>
+                      {isOfficial ? OFFICIAL_HQ.name : chatTitle}
+                    </span>
+                    {isOfficial && <OfficialRizzBadge />}
+                    {vanishText && !isOfficial ? (
                       <span
-                        aria-hidden="true"
-                        className={`dm-presence-dot dm-presence-dot--${doorState}`}
-                      />
-                    ) : null}
-                  </span>
-                </Link>
-
-                <div className="chat-header__text min-w-0 flex-1">
-                  <Link
-                    to="/u/$username"
-                    params={{ username: other.data?.username ?? "" }}
-                    className="block min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    <p className="dm-header__name flex min-w-0 items-center gap-2 font-semibold">
-                      <span className="truncate" title={chatTitle}>
-                        {isOfficial ? OFFICIAL_HQ.name : chatTitle}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground"
+                        title={`Vanishing messages · ${vanishText}`}
+                        aria-label={`Vanishing messages, ${vanishText}`}
+                      >
+                        <Timer className="h-3 w-3" aria-hidden="true" />
+                        {vanishText}
                       </span>
-                      {isOfficial && <OfficialRizzBadge />}
-                      {vanishText && !isOfficial ? (
-                        <span
-                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground"
-                          title={`Vanishing messages · ${vanishText}`}
-                          aria-label={`Vanishing messages, ${vanishText}`}
-                        >
-                          <Timer className="h-3 w-3" aria-hidden="true" />
-                          {vanishText}
-                        </span>
-                      ) : null}
-                    </p>
-                  </Link>
-                  {!peerBlocked && !isDeleted && (
-                    <div
-                      className="dm-header__status chat-header__status"
-                      aria-live={peerTyping ? "polite" : undefined}
-                    >
-                      {isOfficial ? (
-                        <span className="truncate text-muted-foreground">{OFFICIAL_HQ.blurb}</span>
-                      ) : peerTyping ? (
-                        <span className="chat-header__typing">
-                          <TypingMascot size={12} className="typing-mascot--header" />
-                          typing
-                        </span>
-                      ) : peerUserStatus ? (
-                        <span className="flex min-w-0 items-center gap-1.5">
-                          <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate text-foreground">
-                            {peerUserStatus.body ||
-                              peerUserStatus.location ||
-                              peerUserStatus.track?.title}
-                          </span>
-                          {peerUserStatus.body && peerUserStatus.location ? (
-                            <span className="truncate text-muted-foreground">
-                              · {peerUserStatus.location}
-                            </span>
-                          ) : peerUserStatus.body && peerUserStatus.track ? (
-                            <span className="truncate text-muted-foreground">
-                              · {peerUserStatus.track.title}
-                            </span>
-                          ) : null}
-                        </span>
-                      ) : peerCustom ? (
-                        <CustomStatusLine
-                          status={peerCustom}
-                          className="chat-header__custom min-w-0"
-                        />
-                      ) : isSelfChat ? (
-                        <span className="truncate text-muted-foreground">
-                          Only you can see this
-                        </span>
-                      ) : doorState !== "offline" ? (
-                        <PresenceWord
-                          status={doorState === "around" ? "idle" : doorState}
-                          size={10}
-                        />
-                      ) : lastSeenLabel ? (
-                        <span
-                          className="truncate text-muted-foreground"
-                          title={lastSeenFull ?? undefined}
-                          aria-label={
-                            lastSeenFull ? `${lastSeenLabel}. ${lastSeenFull}` : lastSeenLabel
-                          }
-                        >
-                          {lastSeenLabel}
-                        </span>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="chat-header__actions" role="group" aria-label="Conversation actions">
-                {!isDeleted && !isSelfChat && !isOfficial && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => requestCall(false)}
-                      aria-label="Voice call"
-                      title={
-                        peerBlocked
-                          ? "Calls are unavailable while this person is blocked"
-                          : "Voice call"
-                      }
-                      disabled={peerBlocked}
-                      className="chat-header__action"
-                    >
-                      <Phone aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => requestCall(true)}
-                      aria-label="Video call"
-                      title={
-                        peerBlocked
-                          ? "Calls are unavailable while this person is blocked"
-                          : "Video call"
-                      }
-                      disabled={peerBlocked}
-                      className="chat-header__action"
-                    >
-                      <Video aria-hidden="true" />
-                    </button>
-                  </>
-                )}
-
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      aria-label="More options"
-                      title="More"
-                      className="chat-header__action"
-                    >
-                      <MoreVertical aria-hidden="true" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    sideOffset={8}
-                    className="glass-strong min-w-[14rem] rounded-2xl border-divider p-2"
+                    ) : null}
+                  </p>
+                </Link>
+                {!peerBlocked && !isDeleted && (
+                  <div
+                    className="dm-header__status chat-header__status"
+                    aria-live={peerTyping ? "polite" : undefined}
                   >
-                    <DropdownMenuItem
-                      onSelect={() => setSearchOpen(true)}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Search className="h-5 w-5" aria-hidden="true" />
-                      <span>Search in chat</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setSharedMediaOpen(true)}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Images className="h-5 w-5" aria-hidden="true" />
-                      <span>Shared media</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setPinnedOpen(true)}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Pin className="h-5 w-5" aria-hidden="true" />
-                      <span>Pinned &amp; saved</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="my-1" />
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setNicknameDraft(prefs.nickname);
-                        setChatLookOpen(true);
-                      }}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Palette className="h-5 w-5" aria-hidden="true" />
-                      <span>Chat look &amp; nickname</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setNicknameDraft(prefs.nickname);
-                        setChatLookOpen(true);
-                      }}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Timer className="h-5 w-5" aria-hidden="true" />
-                      <span>Vanishing mode{vanishText ? ` · ${vanishText}` : ""}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="my-1" />
-                    {peerInCall && (
-                      <>
-                        <DropdownMenuItem
-                          onSelect={() =>
-                            nav({
-                              to: "/call/$userId",
-                              params: { userId },
-                              search: { video: false },
-                            })
-                          }
-                          className="gap-3 rounded-xl px-4 py-3"
-                        >
-                          <Phone className="h-5 w-5 text-success" aria-hidden="true" />
-                          <span>Join call in progress</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator className="my-1" />
-                      </>
-                    )}
-                    <DropdownMenuItem asChild>
-                      <Link
-                        to="/u/$username"
-                        params={{ username: other.data?.username ?? "" }}
+                    {isOfficial ? (
+                      <span className="truncate text-muted-foreground">{OFFICIAL_HQ.blurb}</span>
+                    ) : peerTyping ? (
+                      <span className="chat-header__typing">
+                        <TypingMascot size={12} className="typing-mascot--header" />
+                        typing
+                      </span>
+                    ) : peerUserStatus ? (
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-foreground">
+                          {peerUserStatus.body || peerUserStatus.location || peerUserStatus.track?.title}
+                        </span>
+                        {peerUserStatus.body && peerUserStatus.location ? (
+                          <span className="truncate text-muted-foreground">
+                            · {peerUserStatus.location}
+                          </span>
+                        ) : peerUserStatus.body && peerUserStatus.track ? (
+                          <span className="truncate text-muted-foreground">
+                            · {peerUserStatus.track.title}
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : peerCustom ? (
+                      <CustomStatusLine
+                        status={peerCustom}
+                        className="chat-header__custom min-w-0"
+                      />
+                    ) : isSelfChat ? (
+                      <span className="truncate text-muted-foreground">Only you can see this</span>
+                    ) : doorState !== "offline" ? (
+                      <PresenceWord
+                        status={doorState === "around" ? "idle" : doorState}
+                        size={10}
+                      />
+                    ) : lastSeenLabel ? (
+                      <span
+                        className="truncate text-muted-foreground"
+                        title={lastSeenFull ?? undefined}
+                        aria-label={
+                          lastSeenFull ? `${lastSeenLabel}. ${lastSeenFull}` : lastSeenLabel
+                        }
+                      >
+                        {lastSeenLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="chat-header__actions" role="group" aria-label="Conversation actions">
+              {!isDeleted && !isSelfChat && !isOfficial && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => requestCall(false)}
+                    aria-label="Voice call"
+                    title={
+                      peerBlocked
+                        ? "Calls are unavailable while this person is blocked"
+                        : "Voice call"
+                    }
+                    disabled={peerBlocked}
+                    className="chat-header__action"
+                  >
+                    <Phone aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => requestCall(true)}
+                    aria-label="Video call"
+                    title={
+                      peerBlocked
+                        ? "Calls are unavailable while this person is blocked"
+                        : "Video call"
+                    }
+                    disabled={peerBlocked}
+                    className="chat-header__action"
+                  >
+                    <Video aria-hidden="true" />
+                  </button>
+                </>
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="More options"
+                    title="More"
+                    className="chat-header__action"
+                  >
+                    <MoreVertical aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="glass-strong min-w-[14rem] rounded-2xl border-divider p-2"
+                >
+                  <DropdownMenuItem
+                    onSelect={() => setSearchOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Search className="h-5 w-5" aria-hidden="true" />
+                    <span>Search in chat</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setSharedMediaOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Images className="h-5 w-5" aria-hidden="true" />
+                    <span>Shared media</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setPinnedOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Pin className="h-5 w-5" aria-hidden="true" />
+                    <span>Pinned &amp; saved</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="my-1" />
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setNicknameDraft(prefs.nickname);
+                      setChatLookOpen(true);
+                    }}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Palette className="h-5 w-5" aria-hidden="true" />
+                    <span>Chat look &amp; nickname</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setNicknameDraft(prefs.nickname);
+                      setChatLookOpen(true);
+                    }}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Timer className="h-5 w-5" aria-hidden="true" />
+                    <span>
+                      Vanishing mode{vanishText ? ` · ${vanishText}` : ""}
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="my-1" />
+                  {peerInCall && (
+                    <>
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          nav({ to: "/call/$userId", params: { userId }, search: { video: false } })
+                        }
                         className="gap-3 rounded-xl px-4 py-3"
                       >
-                        <Users className="h-5 w-5" aria-hidden="true" />
-                        <span>View profile</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={shareProfile}
+                        <Phone className="h-5 w-5 text-success" aria-hidden="true" />
+                        <span>Join call in progress</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="my-1" />
+                    </>
+                  )}
+                  <DropdownMenuItem asChild>
+                    <Link
+                      to="/u/$username"
+                      params={{ username: other.data?.username ?? "" }}
                       className="gap-3 rounded-xl px-4 py-3"
                     >
-                      <Copy className="h-5 w-5" aria-hidden="true" />
-                      <span>Share profile</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="my-1" />
-                    <DropdownMenuItem onSelect={markUnread} className="gap-3 rounded-xl px-4 py-3">
-                      <Bell className="h-5 w-5" aria-hidden="true" />
-                      <span>Mark as unread</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={exportMessages}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <Download className="h-5 w-5" aria-hidden="true" />
-                      <span>Export loaded messages</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setWallpaperOpen(true)}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <ImagePlus className="h-5 w-5" aria-hidden="true" />
-                      <span>Chat wallpaper</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setMuteOpen(true)}
-                      className="gap-3 rounded-xl px-4 py-3"
-                    >
-                      <BellOff className="h-5 w-5" aria-hidden="true" />
-                      <span>Mute conversation</span>
-                    </DropdownMenuItem>
-                    {/* Blocking the house account would silence the only channel
+                      <Users className="h-5 w-5" aria-hidden="true" />
+                      <span>View profile</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={shareProfile} className="gap-3 rounded-xl px-4 py-3">
+                    <Copy className="h-5 w-5" aria-hidden="true" />
+                    <span>Share profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="my-1" />
+                  <DropdownMenuItem onSelect={markUnread} className="gap-3 rounded-xl px-4 py-3">
+                    <Bell className="h-5 w-5" aria-hidden="true" />
+                    <span>Mark as unread</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={exportMessages}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <Download className="h-5 w-5" aria-hidden="true" />
+                    <span>Export loaded messages</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setWallpaperOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                    <span>Chat wallpaper</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setMuteOpen(true)}
+                    className="gap-3 rounded-xl px-4 py-3"
+                  >
+                    <BellOff className="h-5 w-5" aria-hidden="true" />
+                    <span>Mute conversation</span>
+                  </DropdownMenuItem>
+                  {/* Blocking the house account would silence the only channel
                       that carries removals and safety notices, so it is not offered. */}
-                    {!isOfficial && (
-                      <>
-                        <DropdownMenuSeparator className="my-1" />
-                        <DropdownMenuItem
-                          onSelect={() => setConfirmBlockOpen(true)}
-                          className="gap-3 rounded-xl px-4 py-3 text-destructive focus:text-destructive"
-                        >
-                          <X className="h-5 w-5" aria-hidden="true" />
-                          <span>{blockStatus.data ? "Unblock user" : "Block user"}</span>
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+                  {!isOfficial && (
+                    <>
+                      <DropdownMenuSeparator className="my-1" />
+                      <DropdownMenuItem
+                        onSelect={() => setConfirmBlockOpen(true)}
+                        className="gap-3 rounded-xl px-4 py-3 text-destructive focus:text-destructive"
+                      >
+                        <X className="h-5 w-5" aria-hidden="true" />
+                        <span>{blockStatus.data ? "Unblock user" : "Block user"}</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
+          </div>
 
-            <AnimatePresence initial={false}>
-              {searchOpen && (
-                <motion.div
-                  key="dm-search"
-                  initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.18,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  role="search"
-                  aria-label="Search this conversation"
-                  className="chat-header__search absolute inset-x-0 top-full z-30"
-                >
-                  <div className="flex items-center gap-2 px-3 py-2">
-                    <Search
-                      className="h-[18px] w-[18px] shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <Input
-                      ref={searchInputRef}
-                      autoFocus
-                      value={searchQ}
-                      onChange={(event) => setSearchQ(event.target.value)}
-                      placeholder="Search loaded messages…"
-                      aria-label="Search messages"
-                      autoComplete="off"
-                      className="glass h-10 border-divider"
-                    />
-                    <CloseButton
-                      onClick={() => {
-                        setSearchOpen(false);
-                        setSearchQ("");
-                        setSearchMentionsOnly(false);
-                      }}
-                      aria-label="Close search and clear"
-                      className="shrink-0"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 px-3 pb-2">
-                    <button
-                      type="button"
-                      onClick={() => setSearchMentionsOnly((on) => !on)}
-                      aria-pressed={searchMentionsOnly}
-                      className={`flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
-                        searchMentionsOnly
-                          ? "border-primary/40 bg-primary/15 text-foreground"
-                          : "border-divider bg-card text-muted-foreground"
-                      }`}
-                    >
-                      <AtSign className="h-3.5 w-3.5" aria-hidden="true" />
-                      Mentions
-                    </button>
-                    <span className="text-[10.5px] text-muted-foreground">
-                      {searchMatches.length
-                        ? `${searchMatches.length} match${searchMatches.length === 1 ? "" : "es"}`
-                        : searchQ || searchMentionsOnly
-                          ? "No matches"
-                          : "Type to search"}
-                    </span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </header>
 
-          <ResponsiveOverlay
-            open={callPrompt === "offline"}
-            onOpenChange={(open) => {
-              if (!open) setCallPrompt(null);
-            }}
-            title={`${headerName} is offline.`}
-          >
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                {headerName} isn't here right now, so the call may go unanswered.
-              </p>
-              <div className="grid gap-2">
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setCallPrompt(null);
-                    startCall(pendingCallVideo);
-                  }}
-                  className="h-11 rounded-xl font-semibold"
-                >
-                  Call anyway
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setCallPrompt(null)}
-                  className="h-11 rounded-xl"
-                >
-                  Not now
-                </Button>
-              </div>
-            </div>
-          </ResponsiveOverlay>
+          <AnimatePresence initial={false}>
+            {searchOpen && (
+              <motion.div
+                key="dm-search"
+                initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.18,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                role="search"
+                aria-label="Search this conversation"
+                className="chat-header__search absolute inset-x-0 top-full z-30"
+              >
+                <div className="flex items-center gap-2 px-3 py-2">
+                  <Search
+                    className="h-[18px] w-[18px] shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    ref={searchInputRef}
+                    autoFocus
+                    value={searchQ}
+                    onChange={(event) => setSearchQ(event.target.value)}
+                    placeholder="Search loaded messages…"
+                    aria-label="Search messages"
+                    autoComplete="off"
+                    className="glass h-10 border-divider"
+                  />
+                  <CloseButton
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQ("");
+                      setSearchMentionsOnly(false);
+                    }}
+                    aria-label="Close search and clear"
+                    className="shrink-0"
+                  />
+                </div>
+                <div className="flex items-center gap-2 px-3 pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setSearchMentionsOnly((on) => !on)}
+                    aria-pressed={searchMentionsOnly}
+                    className={`flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
+                      searchMentionsOnly
+                        ? "border-primary/40 bg-primary/15 text-foreground"
+                        : "border-divider bg-card text-muted-foreground"
+                    }`}
+                  >
+                    <AtSign className="h-3.5 w-3.5" aria-hidden="true" />
+                    Mentions
+                  </button>
+                  <span className="text-[10.5px] text-muted-foreground">
+                    {searchMatches.length
+                      ? `${searchMatches.length} match${searchMatches.length === 1 ? "" : "es"}`
+                      : searchQ || searchMentionsOnly
+                        ? "No matches"
+                        : "Type to search"}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
 
-          <ResponsiveOverlay
-            open={callPrompt === "choose"}
-            onOpenChange={(open) => {
-              if (!open) setCallPrompt(null);
-            }}
-            title="Call"
-          >
+        <ResponsiveOverlay
+          open={callPrompt === "offline"}
+          onOpenChange={(open) => {
+            if (!open) setCallPrompt(null);
+          }}
+          title={`${headerName} is offline.`}
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {headerName} isn't here right now, so the call may go unanswered.
+            </p>
             <div className="grid gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setCallPrompt(null);
-                  placeCall(false);
+                  startCall(pendingCallVideo);
                 }}
-                className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="h-11 rounded-xl font-semibold"
               >
-                <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                <span className="text-sm font-semibold">Voice call</span>
-              </button>
+                Call anyway
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCallPrompt(null)}
+                className="h-11 rounded-xl"
+              >
+                Not now
+              </Button>
+            </div>
+          </div>
+        </ResponsiveOverlay>
+
+        <ResponsiveOverlay
+          open={callPrompt === "choose"}
+          onOpenChange={(open) => {
+            if (!open) setCallPrompt(null);
+          }}
+          title="Call"
+        >
+          <div className="grid gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCallPrompt(null);
+                placeCall(false);
+              }}
+              className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Phone className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm font-semibold">Voice call</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCallPrompt(null);
+                placeCall(true);
+              }}
+              className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Video className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              <span className="text-sm font-semibold">Video call</span>
+            </button>
+          </div>
+        </ResponsiveOverlay>
+
+        <div
+          ref={scrollRef}
+          onClick={media.onMediaClick}
+          className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 pb-3"
+        >
+          {media.viewer}
+          {unreadAnchor && (
+            <div className="sticky top-0 z-20 flex justify-center px-4 pb-2">
               <button
                 type="button"
-                onClick={() => {
-                  setCallPrompt(null);
-                  placeCall(true);
-                }}
-                className="flex h-14 items-center gap-3 rounded-xl border border-divider/70 px-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => jumpToMessage(unreadAnchor.id)}
+                className="flex min-h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary px-3 text-[11px] font-bold text-primary-foreground shadow-sm active:scale-95"
               >
-                <Video className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-                <span className="text-sm font-semibold">Video call</span>
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                Jump to first unread
+                <span className="rounded-full bg-primary-foreground/20 px-1.5 text-[10px] tabular-nums">
+                  {unreadAnchor.count}
+                </span>
               </button>
             </div>
-          </ResponsiveOverlay>
+          )}
+          {/* The conversation column is capped and centred so the messages line
+            up with the composer. Rows carry their own side padding (the same
+            variable realm chat uses) so all three surfaces align identically. */}
+          <div className="mx-auto w-full max-w-3xl">
+            {/* The thread opens on the person, not on a bubble: this block
+                scrolls away while the compact header above stays pinned. */}
+            <div className="relative flex flex-col items-center px-6 pb-2 pt-8 text-center">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 blur-3xl"
+                style={{
+                  background: `color-mix(in srgb, ${other.data?.accent_color || "var(--primary)"} 32%, transparent)`,
+                }}
+              />
+              <Link
+                to="/u/$username"
+                params={{ username: other.data?.username ?? "" }}
+                aria-label={`View ${headerName}'s profile`}
+                className="relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span
+                  aria-hidden="true"
+                  className="avatar-ring-conic absolute inset-0 rounded-full"
+                  style={
+                    { "--avatar-ring-color": other.data?.accent_color || "var(--primary)" } as CSSProperties
+                  }
+                />
+                <Avatar className="relative z-[1] h-[84px] w-[84px]">
+                  <AvatarImage
+                    src={other.data?.avatar_url ?? undefined}
+                    className="h-full w-full object-cover"
+                  />
+                  <AvatarFallback className="bg-surface-2 text-[28px] font-semibold text-foreground">
+                    {headerName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {doorState !== "offline" && (
+                  <span className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-6 w-6 place-items-center rounded-full bg-background">
+                    <span aria-hidden="true" className={`dm-presence-dot dm-presence-dot--${doorState}`} />
+                  </span>
+                )}
+              </Link>
 
-          <div
-            ref={scrollRef}
-            onClick={media.onMediaClick}
-            className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 pb-3"
-          >
-            {media.viewer}
-            {unreadAnchor && (
-              <div className="sticky top-0 z-20 flex justify-center px-4 pb-2">
+              <h2 className="relative mt-3.5 max-w-full break-words font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+                {headerName}
+              </h2>
+              {(other.data?.username || joinedLabel) && (
+                <p className="relative mt-1 max-w-full truncate text-[13px] leading-5 text-muted-foreground">
+                  {other.data?.username ? `@${other.data.username}` : null}
+                  {other.data?.username && joinedLabel ? " · " : null}
+                  {joinedLabel ? `joined ${joinedLabel}` : null}
+                </p>
+              )}
+
+              <div className="relative mt-5 flex items-start justify-center gap-6">
+                <Link
+                  to="/u/$username"
+                  params={{ username: other.data?.username ?? "" }}
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
+                >
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
+                    <UserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    Profile
+                  </span>
+                </Link>
                 <button
                   type="button"
-                  onClick={() => jumpToMessage(unreadAnchor.id)}
-                  className="flex min-h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary px-3 text-[11px] font-bold text-primary-foreground shadow-sm active:scale-95"
+                  onClick={() => setSafetyOpen(true)}
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
                 >
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  Jump to first unread
-                  <span className="rounded-full bg-primary-foreground/20 px-1.5 text-[10px] tabular-nums">
-                    {unreadAnchor.count}
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
+                    <ShieldAlert className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    Safety tips
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmBlockOpen(true)}
+                  disabled={isSelfChat || isOfficial}
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none disabled:opacity-40"
+                >
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-destructive/15 group-hover:text-destructive group-active:scale-95">
+                    <Ban className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    {blockStatus.data ? "Unblock" : "Block"}
                   </span>
                 </button>
               </div>
-            )}
-            {/* The conversation column is capped and centred so the messages line
-            up with the composer. Rows carry their own side padding (the same
-            variable realm chat uses) so all three surfaces align identically. */}
-            <div className="mx-auto w-full max-w-3xl">
-              {/* The thread opens on the person, not on a bubble: this block
-                scrolls away while the compact header above stays pinned. */}
-              <div className="relative flex flex-col items-center px-6 pb-2 pt-8 text-center">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 blur-3xl"
-                  style={{
-                    background: `color-mix(in srgb, ${other.data?.accent_color || "var(--primary)"} 32%, transparent)`,
-                  }}
-                />
-                <Link
-                  to="/u/$username"
-                  params={{ username: other.data?.username ?? "" }}
-                  aria-label={`View ${headerName}'s profile`}
-                  className="relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            </div>
+
+
+            {hasOlderMessages && (
+              <div className="flex justify-center px-4 pb-2">
+                <Button
+                  onClick={loadOlderMessages}
+                  disabled={loadingOlderMessages}
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs text-muted-foreground"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="avatar-ring-conic absolute inset-0 rounded-full"
-                    style={
-                      {
-                        "--avatar-ring-color": other.data?.accent_color || "var(--primary)",
-                      } as CSSProperties
+                  {loadingOlderMessages ? "Loading earlier messages…" : "Load earlier messages"}
+                </Button>
+              </div>
+            )}
+            <Fragment>
+              {filteredMsgs.map((m, index) => {
+                const mine = m.sender_id === user?.id;
+                const deliveryStatus = (m as CachedDirectMessage).delivery_status;
+                const audioPath = (m as any).audio_url as string | null;
+                const replyId = (m as any).reply_to as string | null;
+                const replySource = replyId
+                  ? (msgs.data ?? []).find((row: any) => row.id === replyId)
+                  : null;
+                const replyDeleted = Boolean(
+                  replyId &&
+                  (missingReplies.has(replyId) ||
+                    (replySource as { deleted_at?: string | null } | null)?.deleted_at),
+                );
+                const quote = (m.body || "").startsWith("↪ ")
+                  ? (m.body as string).split("\n")[0].slice(2)
+                  : null;
+                const rest = quote ? (m.body as string).split("\n").slice(1).join("\n") : m.body;
+                // Prefer the authoritative column. The old fallback searched the
+                // whole body with `includes`, so a common phrase could jump to the
+                // wrong message; matching the quoted prefix is at least directional.
+                const quotedMessageId = quote
+                  ? ((m as CachedDirectMessage).reply_to ??
+                    (msgs.data ?? []).find(
+                      (candidate) =>
+                        String(candidate.id) !== String(m.id) &&
+                        (candidate.body || "").startsWith(quote),
+                    )?.id ??
+                    null)
+                  : null;
+                // A shared post/reel travels as its permalink: the raw URL is swapped
+                // for a real card (SharedPostCards) right under the message.
+                const restText = withoutShareLinks(rest);
+                // A poll message carries its question in the body as a fallback for
+                // older clients; the card is the real message, so the text is not
+                // repeated above it.
+                const pollCard = asChatPollCard((m as { card?: unknown }).card);
+                // A house broadcast draws as a notice, not as chat text.
+                const updateCard = asOfficialUpdateCard((m as { card?: unknown }).card);
+                // Old image-only messages stored the literal words “📷 Image” as
+                // their body. A photo should stand on its own, not repeat itself in
+                // a caption, so that placeholder is not text.
+                const messageText = pollCard || isMediaPlaceholderText(restText) ? "" : restText;
+                const hasText = !!messageText.trim();
+                const mediaOnly = isOnlyMediaMarker(messageText);
+                const previous = filteredMsgs[index - 1];
+                // A new calendar day always opens a group (and a divider) — the
+                // five-minute burst rule must not swallow midnight.
+                const newDay = !previous || dayKey(previous.created_at) !== dayKey(m.created_at);
+                const startsGroup =
+                  newDay ||
+                  previous.sender_id !== m.sender_id ||
+                  new Date(m.created_at).getTime() - new Date(previous.created_at).getTime() >
+                    5 * 60 * 1000;
+                const next = filteredMsgs[index + 1];
+                // The avatar belongs to the bottom of an author burst, so the
+                // row needs to know whether the next message continues it.
+                const endsGroup =
+                  !next ||
+                  next.sender_id !== m.sender_id ||
+                  dayKey(next.created_at) !== dayKey(m.created_at) ||
+                  new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >
+                    5 * 60 * 1000;
+                const deletedAt = (m as CachedDirectMessage).deleted_at;
+                // Consecutive unsent rows collapse into one dashed line. Only
+                // the same sender and the same day are folded together, so a
+                // midnight divider is never swallowed.
+                const previousUnsent =
+                  Boolean(deletedAt) &&
+                  index > 0 &&
+                  Boolean((filteredMsgs[index - 1] as CachedDirectMessage).deleted_at) &&
+                  filteredMsgs[index - 1].sender_id === m.sender_id &&
+                  dayKey(filteredMsgs[index - 1].created_at) === dayKey(m.created_at);
+                let unsentCount = 1;
+                let unsentEndIndex = index;
+                if (deletedAt) {
+                  for (let j = index + 1; j < filteredMsgs.length; j += 1) {
+                    const row = filteredMsgs[j] as CachedDirectMessage;
+                    if (
+                      !row.deleted_at ||
+                      row.sender_id !== m.sender_id ||
+                      dayKey(row.created_at) !== dayKey(m.created_at)
+                    )
+                      break;
+                    unsentCount += 1;
+                    unsentEndIndex = j;
+                  }
+                }
+                const lastUnsent = filteredMsgs[unsentEndIndex];
+                const afterUnsent = filteredMsgs[unsentEndIndex + 1];
+                const unsentEndsGroup =
+                  !afterUnsent ||
+                  afterUnsent.sender_id !== m.sender_id ||
+                  dayKey(afterUnsent.created_at) !== dayKey(m.created_at) ||
+                  new Date(afterUnsent.created_at).getTime() -
+                    new Date(lastUnsent.created_at).getTime() >
+                    5 * 60 * 1000;
+                if (previousUnsent) return null;
+                const inviteUrl = rest?.match(/(?:https?:\/\/[^\s]+)?\/join\/[a-z0-9_-]+/i)?.[0];
+                const inviteCode = inviteUrl ? extractInviteCode(inviteUrl) : "";
+                const inviteText = inviteUrl ? rest?.replace(inviteUrl, "").trim() : "";
+                const rowAuthor = {
+                  id: m.sender_id,
+                  name: mine
+                    ? profile?.display_name || profile?.username || "You"
+                    : other.data?.display_name || other.data?.username || "User",
+                  username: mine ? profile?.username : other.data?.username,
+                  avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
+                };
+                const rowTime = new Date(m.created_at).toLocaleTimeString([], {
+                  hour: "numeric",
+                  minute: "2-digit",
+                });
+                const rowReceipt =
+                  mine && newestMineId === String(m.id)
+                    ? deliveryStatus === "sending"
+                      ? ("Sending" as const)
+                      : deliveryStatus === "failed"
+                        ? null
+                        : m.read
+                          ? ("Seen" as const)
+                          : ("Sent" as const)
+                    : null;
+                const rowFailed = mine && deliveryStatus === "failed";
+                // A quote is context for the bubble, not text inside it: it sits
+                // above the lime or charcoal edge, Instagram-style, and either
+                // the new reply_to pointer or a legacy `↪` prefix can draw it.
+                const quoteNode = replyId ? (
+                  <ReplyQuote
+                    heading={mine ? "You replied" : `${peerName} replied`}
+                    author={
+                      replySource
+                        ? replySource.sender_id === user?.id
+                          ? "You"
+                          : peerName
+                        : null
+                    }
+                    body={replySource?.body ?? null}
+                    attachmentUrl={replySource?.attachment_url ?? null}
+                    audioUrl={(replySource as any)?.audio_url ?? null}
+                    deleted={replyDeleted}
+                    className="dm-reply-quote"
+                    onJump={
+                      missingReplies.has(replyId) ? undefined : () => void jumpToReply(replyId)
                     }
                   />
-                  <Avatar className="relative z-[1] h-[84px] w-[84px]">
-                    <AvatarImage
-                      src={other.data?.avatar_url ?? undefined}
-                      className="h-full w-full object-cover"
-                    />
-                    <AvatarFallback className="bg-surface-2 text-[28px] font-semibold text-foreground">
-                      {headerName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {doorState !== "offline" && (
-                    <span className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-6 w-6 place-items-center rounded-full bg-background">
-                      <span
-                        aria-hidden="true"
-                        className={`dm-presence-dot dm-presence-dot--${doorState}`}
-                      />
-                    </span>
-                  )}
-                </Link>
-
-                <h2 className="relative mt-3.5 max-w-full break-words font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
-                  {headerName}
-                </h2>
-                {(other.data?.username || joinedLabel) && (
-                  <p className="relative mt-1 max-w-full truncate text-[13px] leading-5 text-muted-foreground">
-                    {other.data?.username ? `@${other.data.username}` : null}
-                    {other.data?.username && joinedLabel ? " · " : null}
-                    {joinedLabel ? `joined ${joinedLabel}` : null}
-                  </p>
-                )}
-
-                <div className="relative mt-5 flex items-start justify-center gap-6">
-                  <Link
-                    to="/u/$username"
-                    params={{ username: other.data?.username ?? "" }}
-                    className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
+                ) : quote ? (
+                  <span
+                    role="button"
+                    tabIndex={quotedMessageId ? 0 : -1}
+                    data-swipe-ignore="true"
+                    aria-label={quotedMessageId ? "Jump to the replied message" : undefined}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (quotedMessageId) jumpToMessage(String(quotedMessageId));
+                    }}
+                    onKeyDown={(event) => {
+                      if (!quotedMessageId || (event.key !== "Enter" && event.key !== " "))
+                        return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      jumpToMessage(String(quotedMessageId));
+                    }}
+                    className="dm-reply-quote"
                   >
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
-                      <UserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                      Profile
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSafetyOpen(true)}
-                    className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
-                  >
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
-                      <ShieldAlert className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                      Safety tips
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmBlockOpen(true)}
-                    disabled={isSelfChat || isOfficial}
-                    className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none disabled:opacity-40"
-                  >
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-destructive/15 group-hover:text-destructive group-active:scale-95">
-                      <Ban className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                      {blockStatus.data ? "Unblock" : "Block"}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {hasOlderMessages && (
-                <div className="flex justify-center px-4 pb-2">
-                  <Button
-                    onClick={loadOlderMessages}
-                    disabled={loadingOlderMessages}
-                    variant="ghost"
-                    size="sm"
-                    className="text-xs text-muted-foreground"
-                  >
-                    {loadingOlderMessages ? "Loading earlier messages…" : "Load earlier messages"}
-                  </Button>
-                </div>
-              )}
-              <Fragment>
-                {filteredMsgs.map((m, index) => {
-                  const mine = m.sender_id === user?.id;
-                  const deliveryStatus = (m as CachedDirectMessage).delivery_status;
-                  const audioPath = (m as any).audio_url as string | null;
-                  const replyId = (m as any).reply_to as string | null;
-                  const replySource = replyId
-                    ? (msgs.data ?? []).find((row: any) => row.id === replyId)
-                    : null;
-                  const replyDeleted = Boolean(
-                    replyId &&
-                    (missingReplies.has(replyId) ||
-                      (replySource as { deleted_at?: string | null } | null)?.deleted_at),
-                  );
-                  const quote = (m.body || "").startsWith("↪ ")
-                    ? (m.body as string).split("\n")[0].slice(2)
-                    : null;
-                  const rest = quote ? (m.body as string).split("\n").slice(1).join("\n") : m.body;
-                  // Prefer the authoritative column. The old fallback searched the
-                  // whole body with `includes`, so a common phrase could jump to the
-                  // wrong message; matching the quoted prefix is at least directional.
-                  const quotedMessageId = quote
-                    ? ((m as CachedDirectMessage).reply_to ??
-                      (msgs.data ?? []).find(
-                        (candidate) =>
-                          String(candidate.id) !== String(m.id) &&
-                          (candidate.body || "").startsWith(quote),
-                      )?.id ??
-                      null)
-                    : null;
-                  // A shared post/reel travels as its permalink: the raw URL is swapped
-                  // for a real card (SharedPostCards) right under the message.
-                  const restText = withoutShareLinks(rest);
-                  // A poll message carries its question in the body as a fallback for
-                  // older clients; the card is the real message, so the text is not
-                  // repeated above it.
-                  const pollCard = asChatPollCard((m as { card?: unknown }).card);
-                  // A house broadcast draws as a notice, not as chat text.
-                  const updateCard = asOfficialUpdateCard((m as { card?: unknown }).card);
-                  // Old image-only messages stored the literal words “📷 Image” as
-                  // their body. A photo should stand on its own, not repeat itself in
-                  // a caption, so that placeholder is not text.
-                  const messageText = pollCard || isMediaPlaceholderText(restText) ? "" : restText;
-                  const hasText = !!messageText.trim();
-                  const mediaOnly = isOnlyMediaMarker(messageText);
-                  const previous = filteredMsgs[index - 1];
-                  // A new calendar day always opens a group (and a divider) — the
-                  // five-minute burst rule must not swallow midnight.
-                  const newDay = !previous || dayKey(previous.created_at) !== dayKey(m.created_at);
-                  const startsGroup =
-                    newDay ||
-                    previous.sender_id !== m.sender_id ||
-                    new Date(m.created_at).getTime() - new Date(previous.created_at).getTime() >
-                      5 * 60 * 1000;
-                  const next = filteredMsgs[index + 1];
-                  // The avatar belongs to the bottom of an author burst, so the
-                  // row needs to know whether the next message continues it.
-                  const endsGroup =
-                    !next ||
-                    next.sender_id !== m.sender_id ||
-                    dayKey(next.created_at) !== dayKey(m.created_at) ||
-                    new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >
-                      5 * 60 * 1000;
-                  const deletedAt = (m as CachedDirectMessage).deleted_at;
-                  // Consecutive unsent rows collapse into one dashed line. Only
-                  // the same sender and the same day are folded together, so a
-                  // midnight divider is never swallowed.
-                  const previousUnsent =
-                    Boolean(deletedAt) &&
-                    index > 0 &&
-                    Boolean((filteredMsgs[index - 1] as CachedDirectMessage).deleted_at) &&
-                    filteredMsgs[index - 1].sender_id === m.sender_id &&
-                    dayKey(filteredMsgs[index - 1].created_at) === dayKey(m.created_at);
-                  let unsentCount = 1;
-                  let unsentEndIndex = index;
-                  if (deletedAt) {
-                    for (let j = index + 1; j < filteredMsgs.length; j += 1) {
-                      const row = filteredMsgs[j] as CachedDirectMessage;
-                      if (
-                        !row.deleted_at ||
-                        row.sender_id !== m.sender_id ||
-                        dayKey(row.created_at) !== dayKey(m.created_at)
-                      )
-                        break;
-                      unsentCount += 1;
-                      unsentEndIndex = j;
-                    }
-                  }
-                  const lastUnsent = filteredMsgs[unsentEndIndex];
-                  const afterUnsent = filteredMsgs[unsentEndIndex + 1];
-                  const unsentEndsGroup =
-                    !afterUnsent ||
-                    afterUnsent.sender_id !== m.sender_id ||
-                    dayKey(afterUnsent.created_at) !== dayKey(m.created_at) ||
-                    new Date(afterUnsent.created_at).getTime() -
-                      new Date(lastUnsent.created_at).getTime() >
-                      5 * 60 * 1000;
-                  if (previousUnsent) return null;
-                  const inviteUrl = rest?.match(/(?:https?:\/\/[^\s]+)?\/join\/[a-z0-9_-]+/i)?.[0];
-                  const inviteCode = inviteUrl ? extractInviteCode(inviteUrl) : "";
-                  const inviteText = inviteUrl ? rest?.replace(inviteUrl, "").trim() : "";
-                  const rowAuthor = {
-                    id: m.sender_id,
-                    name: mine
-                      ? profile?.display_name || profile?.username || "You"
-                      : other.data?.display_name || other.data?.username || "User",
-                    username: mine ? profile?.username : other.data?.username,
-                    avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
-                  };
-                  const rowTime = new Date(m.created_at).toLocaleTimeString([], {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  });
-                  const rowReceipt =
-                    mine && newestMineId === String(m.id)
-                      ? deliveryStatus === "sending"
-                        ? ("Sending" as const)
-                        : deliveryStatus === "failed"
-                          ? null
-                          : m.read
-                            ? ("Seen" as const)
-                            : ("Sent" as const)
-                      : null;
-                  const rowFailed = mine && deliveryStatus === "failed";
-                  // A quote is context for the bubble, not text inside it: it sits
-                  // above the lime or charcoal edge, Instagram-style, and either
-                  // the new reply_to pointer or a legacy `↪` prefix can draw it.
-                  const quoteNode = replyId ? (
-                    <ReplyQuote
-                      heading={mine ? "You replied" : `${peerName} replied`}
-                      author={
-                        replySource ? (replySource.sender_id === user?.id ? "You" : peerName) : null
-                      }
-                      body={replySource?.body ?? null}
-                      attachmentUrl={replySource?.attachment_url ?? null}
-                      audioUrl={(replySource as any)?.audio_url ?? null}
-                      deleted={replyDeleted}
-                      className="dm-reply-quote"
-                      onJump={
-                        missingReplies.has(replyId) ? undefined : () => void jumpToReply(replyId)
-                      }
-                    />
-                  ) : quote ? (
-                    <span
-                      role="button"
-                      tabIndex={quotedMessageId ? 0 : -1}
-                      data-swipe-ignore="true"
-                      aria-label={quotedMessageId ? "Jump to the replied message" : undefined}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (quotedMessageId) jumpToMessage(String(quotedMessageId));
-                      }}
-                      onKeyDown={(event) => {
-                        if (!quotedMessageId || (event.key !== "Enter" && event.key !== " "))
-                          return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        jumpToMessage(String(quotedMessageId));
-                      }}
-                      className="dm-reply-quote"
-                    >
-                      <CornerUpLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 flex-1">
-                        <span className="dm-reply-quote__heading">
-                          {mine ? "You replied" : `${peerName} replied`}
-                        </span>
-                        <span className="dm-reply-quote__text">{quote}</span>
+                    <CornerUpLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="dm-reply-quote__heading">
+                        {mine ? "You replied" : `${peerName} replied`}
                       </span>
+                      <span className="dm-reply-quote__text">{quote}</span>
                     </span>
-                  ) : null;
-                  // Everything except the body/card and the swipe callback is the
-                  // same for text, cards and voice notes, so the three branches
-                  // cannot drift apart.
-                  const rowProps: Omit<MessageRowProps, "children" | "card" | "onSwipeReply"> = {
-                    id: String(m.id),
-                    author: rowAuthor,
-                    time: rowTime,
-                    startsGroup,
-                    endsGroup,
-                    variant: "dm",
-                    mine,
-                    receipt: rowReceipt,
-                    failed: rowFailed,
-                    onRetry: () =>
-                      void deliverPendingMessage(m.id, m.body, undefined, {
-                        url: m.attachment_url,
-                        card: (m as { card?: unknown }).card ?? null,
-                      }),
-                    quote: quoteNode,
-                    animateIn: index === filteredMsgs.length - 1,
-                    lifted: openMsg === m.id,
-                    highlighted: highlighted === m.id,
-                    onLongPress: () => openMessageMenu(m.id),
-                    onQuickReact: () => openMessageMenu(m.id, "reactions"),
-                    onMoreActions: () => openMessageMenu(m.id),
-                    onAuthorClick: (mine ? profile?.username : other.data?.username)
-                      ? () =>
-                          void nav({
-                            to: "/u/$username",
-                            params: {
-                              username: (mine ? profile?.username : other.data?.username) as string,
-                            },
-                          })
-                      : undefined,
-                    below: (
-                      <ReactionChips
-                        scope="dm"
-                        messageId={m.id}
-                        groups={reactions.groupsFor(m.id)}
-                        reactorsFor={reactions.reactorsFor}
-                        align={mine ? "right" : "left"}
-                        hidden={!!deletedAt || String(m.id).startsWith("pending-")}
-                        pulse={reactions.lastPulse}
-                        onToggle={(emoji) => reactions.toggle(m.id, emoji)}
-                      />
-                    ),
-                  };
-                  if (deletedAt) {
-                    return (
-                      <div key={m.id} className="chat-message-slot">
-                        {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
-                        {unreadAnchor?.id === String(m.id) && (
-                          <div
-                            role="separator"
-                            aria-label={`${unreadAnchor.count} unread messages`}
-                            className="flex items-center gap-2 px-4 py-2"
-                          >
-                            <span className="h-px flex-1 bg-primary/40" />
-                            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
-                              New · {unreadAnchor.count}
-                            </span>
-                            <span className="h-px flex-1 bg-primary/40" />
-                          </div>
-                        )}
-                        <MessageRow
-                          id={String(m.id)}
-                          author={rowAuthor}
-                          time={rowTime}
-                          startsGroup={startsGroup}
-                          endsGroup={unsentEndsGroup}
-                          variant="dm"
-                          mine={mine}
-                          unsent
-                          unsentCount={unsentCount}
-                          animateIn={index === filteredMsgs.length - 1}
-                          highlighted={highlighted === m.id}
-                        >
-                          {null}
-                        </MessageRow>
-                      </div>
-                    );
-                  }
-                  if (audioPath) {
-                    const audioActions = [
-                      {
-                        label: "Reply",
-                        icon: CornerUpLeft,
-                        group: 1,
-                        onSelect: () => setReplyTo({ id: m.id, body: "Voice note", mine }),
-                      },
-                      ...(mine
-                        ? [
-                            {
-                              label: "Unsend",
-                              icon: Trash2,
-                              group: 3,
-                              destructive: true,
-                              onSelect: () => {
-                                setConfirmDelete({ id: m.id, kind: "unsend" });
-                              },
-                            },
-                          ]
-                        : []),
-                    ];
-                    return (
-                      <div key={m.id} className="chat-message-slot">
-                        {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
-                        {unreadAnchor?.id === String(m.id) && (
-                          <div
-                            role="separator"
-                            aria-label={`${unreadAnchor.count} unread messages`}
-                            className="flex items-center gap-2 px-4 py-2"
-                          >
-                            <span className="h-px flex-1 bg-primary/40" />
-                            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
-                              New · {unreadAnchor.count}
-                            </span>
-                            <span className="h-px flex-1 bg-primary/40" />
-                          </div>
-                        )}
-                        <MessageRow
-                          {...rowProps}
-                          card={false}
-                          onSwipeReply={
-                            deliveryStatus
-                              ? undefined
-                              : () => {
-                                  setReplyTo({ id: m.id, body: "Voice note", mine });
-                                  composerRef.current?.focus();
-                                }
-                          }
-                        >
-                          <MessageActionMenu
-                            open={openMsg === m.id}
-                            onOpenChange={(open) =>
-                              open ? openMessageMenu(m.id) : setOpenMsg(null)
-                            }
-                            initialView={openMsgView}
-                            align={mine ? "right" : "left"}
-                            triggerRole="group"
-                            actions={audioActions}
-                            layout="dm"
-                            detectPress={false}
-                            reactionBar={{
-                              onPick: (emoji) => {
-                                void react(m.id, emoji);
-                                setOpenMsg(null);
-                              },
-                            }}
-                            onDoubleTap={() => void doubleTapHeart(m.id)}
-                            preview={{
-                              author: mine
-                                ? "You"
-                                : other.data?.display_name || other.data?.username || "User",
-                              time: rowTime,
-                              body: "🎤 Voice note",
-                              avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
-                            }}
-                          >
-                            <VoiceNoteBubble
-                              path={audioPath}
-                              durationMs={(m as any).duration_ms ?? null}
-                              mine={mine}
-                              bare
-                            />
-                          </MessageActionMenu>
-                        </MessageRow>
-                      </div>
-                    );
-                  }
-                  const fileCard = asChatFileCard((m as { card?: unknown }).card);
-                  const sharedCard = sharedPostIds(m.body).length > 0;
-                  // A picture, GIF, video or reel is the message: it draws on the
-                  // plain background instead of inside a bubble. Files, polls,
-                  // invites and notices are still cards with their own frame.
-                  const hasMedia = Boolean(
-                    m.attachment_url || sharedCard || hasMediaMarker(messageText),
-                  );
-                  const card = Boolean(fileCard || pollCard || updateCard || inviteCode);
+                  </span>
+                ) : null;
+                // Everything except the body/card and the swipe callback is the
+                // same for text, cards and voice notes, so the three branches
+                // cannot drift apart.
+                const rowProps: Omit<
+                  MessageRowProps,
+                  "children" | "card" | "onSwipeReply"
+                > = {
+                  id: String(m.id),
+                  author: rowAuthor,
+                  time: rowTime,
+                  startsGroup,
+                  endsGroup,
+                  variant: "dm",
+                  mine,
+                  receipt: rowReceipt,
+                  failed: rowFailed,
+                  onRetry: () =>
+                    void deliverPendingMessage(m.id, m.body, undefined, {
+                      url: m.attachment_url,
+                      card: (m as { card?: unknown }).card ?? null,
+                    }),
+                  quote: quoteNode,
+                  animateIn: index === filteredMsgs.length - 1,
+                  lifted: openMsg === m.id,
+                  highlighted: highlighted === m.id,
+                  onLongPress: () => openMessageMenu(m.id),
+                  onQuickReact: () => openMessageMenu(m.id, "reactions"),
+                  onMoreActions: () => openMessageMenu(m.id),
+                  onAuthorClick: (mine ? profile?.username : other.data?.username)
+                    ? () =>
+                        void nav({
+                          to: "/u/$username",
+                          params: {
+                            username: (mine
+                              ? profile?.username
+                              : other.data?.username) as string,
+                          },
+                        })
+                    : undefined,
+                  below: (
+                    <ReactionChips
+                      scope="dm"
+                      messageId={m.id}
+                      groups={reactions.groupsFor(m.id)}
+                      reactorsFor={reactions.reactorsFor}
+                      align={mine ? "right" : "left"}
+                      hidden={!!deletedAt || String(m.id).startsWith("pending-")}
+                      pulse={reactions.lastPulse}
+                      onToggle={(emoji) => reactions.toggle(m.id, emoji)}
+                    />
+                  ),
+                };
+                if (deletedAt) {
                   return (
                     <div key={m.id} className="chat-message-slot">
                       {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
+                      {unreadAnchor?.id === String(m.id) && (
+                        <div
+                          role="separator"
+                          aria-label={`${unreadAnchor.count} unread messages`}
+                          className="flex items-center gap-2 px-4 py-2"
+                        >
+                          <span className="h-px flex-1 bg-primary/40" />
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
+                            New · {unreadAnchor.count}
+                          </span>
+                          <span className="h-px flex-1 bg-primary/40" />
+                        </div>
+                      )}
+                      <MessageRow
+                        id={String(m.id)}
+                        author={rowAuthor}
+                        time={rowTime}
+                        startsGroup={startsGroup}
+                        endsGroup={unsentEndsGroup}
+                        variant="dm"
+                        mine={mine}
+                        unsent
+                        unsentCount={unsentCount}
+                        animateIn={index === filteredMsgs.length - 1}
+                        highlighted={highlighted === m.id}
+                      >
+                        {null}
+                      </MessageRow>
+                    </div>
+                  );
+                }
+                if (audioPath) {
+                  const audioActions = [
+                    {
+                      label: "Reply",
+                      icon: CornerUpLeft,
+                      group: 1,
+                      onSelect: () => setReplyTo({ id: m.id, body: "Voice note", mine }),
+                    },
+                    ...(mine
+                      ? [
+                          {
+                            label: "Unsend",
+                            icon: Trash2,
+                            group: 3,
+                            destructive: true,
+                            onSelect: () => {
+                              setConfirmDelete({ id: m.id, kind: "unsend" });
+                            },
+                          },
+                        ]
+                      : []),
+                  ];
+                  return (
+                    <div key={m.id} className="chat-message-slot">
+                      {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
+                      {unreadAnchor?.id === String(m.id) && (
+                        <div
+                          role="separator"
+                          aria-label={`${unreadAnchor.count} unread messages`}
+                          className="flex items-center gap-2 px-4 py-2"
+                        >
+                          <span className="h-px flex-1 bg-primary/40" />
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary">
+                            New · {unreadAnchor.count}
+                          </span>
+                          <span className="h-px flex-1 bg-primary/40" />
+                        </div>
+                      )}
                       <MessageRow
                         {...rowProps}
-                        card={card}
-                        media={hasMedia}
-                        emojiOnlyCount={
-                          card || hasMedia ? null : emojiOnlyCountOf(rest ?? m.body ?? "")
-                        }
+                        card={false}
                         onSwipeReply={
-                          deletedAt || deliveryStatus
+                          deliveryStatus
                             ? undefined
                             : () => {
-                                setReplyTo({
-                                  id: m.id,
-                                  body: rest || m.body,
-                                  mine,
-                                  attachmentUrl: m.attachment_url ?? null,
-                                });
-                                // Stay inside the pointer-up gesture so iOS raises the
-                                // keyboard; the composer's effect is only a fallback.
+                                setReplyTo({ id: m.id, body: "Voice note", mine });
                                 composerRef.current?.focus();
                               }
                         }
                       >
-                        {inviteCode ? (
-                          <GroupInviteMessageCard code={inviteCode} message={inviteText ?? ""} />
-                        ) : (
-                          <MessageActionMenu
-                            open={openMsg === m.id}
-                            onOpenChange={(o) => (o ? openMessageMenu(m.id) : setOpenMsg(null))}
-                            initialView={openMsgView}
-                            align={mine ? "right" : "left"}
-                            layout="dm"
-                            // The row owns long-press; the menu keeps double-tap, keyboard
-                            // and right-click. Two racing timers double-vibrated.
-                            detectPress={false}
-                            reactionBar={{
-                              onPick: (emoji) => {
-                                void react(m.id, emoji);
-                                setOpenMsg(null);
-                              },
-                            }}
-                            onDoubleTap={() => void doubleTapHeart(m.id)}
-                            preview={{
-                              author: mine
-                                ? "You"
-                                : other.data?.display_name || other.data?.username || "User",
-                              time: new Date(m.created_at).toLocaleTimeString([], {
-                                hour: "numeric",
-                                minute: "2-digit",
-                              }),
-                              body: m.body,
-                              avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
-                            }}
-                            actions={[
-                              {
-                                label: "Reply",
-                                icon: CornerUpLeft,
-                                group: 1,
-                                onSelect: () => {
-                                  setReplyTo({ id: m.id, body: rest || m.body, mine });
-                                },
-                              },
-                              {
-                                label: "Forward",
-                                icon: Forward,
-                                group: 1,
-                                onSelect: () => {
-                                  setForwardDraft(
-                                    shareDraftForMessage({
-                                      body: rest || m.body,
-                                      attachmentUrl: m.attachment_url,
-                                      author: mine ? profile?.username : other.data?.username,
-                                    }),
-                                  );
-                                },
-                              },
-                              ...(mine && !deletedAt && !deliveryStatus && (rest ?? "").trim()
-                                ? [
-                                    {
-                                      label: "Edit message",
-                                      icon: Pencil,
-                                      group: 1,
-                                      onSelect: () => {
-                                        beginEdit({
-                                          id: m.id,
-                                          body: m.body,
-                                          prefix: quote ? `↪ ${quote}\n` : "",
-                                          text: rest ?? "",
-                                        });
-                                      },
-                                    },
-                                  ]
-                                : []),
-                              {
-                                label: "Copy text",
-                                icon: Copy,
-                                group: 2,
-                                onSelect: () => {
-                                  navigator.clipboard.writeText(m.body);
-                                  toast.success("Copied");
-                                },
-                              },
-                              {
-                                label: prefs.pinned.includes(String(m.id)) ? "Unpin" : "Pin",
-                                icon: Pin,
-                                group: 2,
-                                onSelect: () => {
-                                  const id = String(m.id);
-                                  const next = prefs.pinned.includes(id)
-                                    ? prefs.pinned.filter((item) => item !== id)
-                                    : [...prefs.pinned, id];
-                                  updatePrefs({ pinned: next });
-                                  toast.success(
-                                    next.includes(id) ? "Pinned in this chat" : "Unpinned",
-                                  );
-                                },
-                              },
-                              {
-                                label: prefs.saved.includes(String(m.id)) ? "Unsave" : "Save",
-                                icon: Bookmark,
-                                group: 2,
-                                onSelect: () => {
-                                  const id = String(m.id);
-                                  const next = prefs.saved.includes(id)
-                                    ? prefs.saved.filter((item) => item !== id)
-                                    : [...prefs.saved, id];
-                                  updatePrefs({ saved: next });
-                                  toast.success(
-                                    next.includes(id) ? "Saved for later" : "Removed from saved",
-                                  );
-                                },
-                              },
-                              ...(!deletedAt
-                                ? [
-                                    {
-                                      label: "Delete for me",
-                                      icon: Trash2,
-                                      group: 3,
-                                      destructive: true,
-                                      onSelect: () => {
-                                        setConfirmDelete({ id: m.id, kind: "for-me" });
-                                      },
-                                    },
-                                  ]
-                                : []),
-                              ...(mine && !deletedAt
-                                ? [
-                                    {
-                                      label: "Unsend",
-                                      icon: Trash2,
-                                      group: 3,
-                                      destructive: true,
-                                      onSelect: () => {
-                                        setConfirmDelete({ id: m.id, kind: "unsend" });
-                                      },
-                                    },
-                                  ]
-                                : []),
-                              ...(!mine
-                                ? [
-                                    {
-                                      label: "Report",
-                                      icon: Flag,
-                                      group: 3,
-                                      destructive: true,
-                                      onSelect: () => {
-                                        toast("Reported");
-                                      },
-                                    },
-                                  ]
-                                : []),
-                            ]}
-                          >
-                            <div
-                              className={`realm-message__body select-none touch-manipulation ${
-                                deliveryStatus ? "opacity-60" : ""
-                              }`}
-                              style={{ WebkitTouchCallout: "none", touchAction: "pan-y" }}
-                            >
-                              {fileCard ? (
-                                <ChatFileCardView
-                                  file={fileCard}
-                                  className={hasText ? "mb-1" : ""}
-                                />
-                              ) : m.attachment_url ? (
-                                <ChatMessageMedia
-                                  src={m.attachment_url}
-                                  alt="Image shared in chat"
-                                  className={hasText ? "mb-1" : ""}
-                                />
-                              ) : null}
-                              {updateCard ? <OfficialUpdateCard card={updateCard} /> : null}
-                              {!hasText || updateCard ? null : (
-                                <div
-                                  className={
-                                    m.attachment_url || fileCard || mediaOnly
-                                      ? "chat-media-caption"
-                                      : ""
-                                  }
-                                >
-                                  {renderGifSegments(messageText).map((seg, si) =>
-                                    seg.isGif || seg.isSticker ? (
-                                      <GifContent key={si}>{seg.marker ?? ""}</GifContent>
-                                    ) : (
-                                      <MarkdownText
-                                        key={si}
-                                        text={seg.value}
-                                        renderPlainText={(plain) =>
-                                          renderCaptionWithTags(plain).map((p, pi) =>
-                                            p.mentionToken ? (
-                                              <span
-                                                key={`${si}-${pi}`}
-                                                className="mention-highlight font-medium"
-                                              >
-                                                {mentionLabels(p.mentionToken)}
-                                              </span>
-                                            ) : p.mention ? (
-                                              <Link
-                                                key={`${si}-${pi}`}
-                                                to="/u/$username"
-                                                params={{ username: p.mention }}
-                                                onClick={(e) => e.stopPropagation()}
-                                                className={`mention-highlight font-medium ${mine ? "underline decoration-media-text/60" : "hover:underline"}`}
-                                              >
-                                                {p.text}
-                                              </Link>
-                                            ) : p.tag ? (
-                                              <Link
-                                                key={`${si}-${pi}`}
-                                                to="/tag/$tag"
-                                                params={{ tag: p.tag }}
-                                                onClick={(e) => e.stopPropagation()}
-                                                className="font-medium text-primary hover:underline"
-                                              >
-                                                {p.text}
-                                              </Link>
-                                            ) : p.url ? (
-                                              <a
-                                                key={`${si}-${pi}`}
-                                                href={p.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={(e) => e.stopPropagation()}
-                                                className="break-words text-primary hover:underline"
-                                              >
-                                                {p.text}
-                                              </a>
-                                            ) : (
-                                              <EmojiText key={`${si}-${pi}`} text={p.text} />
-                                            ),
-                                          )
-                                        }
-                                      />
-                                    ),
-                                  )}
-                                </div>
-                              )}
-                              {pollCard && !deletedAt && (
-                                <ChatPollCard card={pollCard} canVote={!blockStatus.data} />
-                              )}
-                            </div>
-                          </MessageActionMenu>
-                        )}
-                        <SharedPostCards
-                          text={m.body}
-                          receipt={
-                            deletedAt || String(m.id).startsWith("pending-")
-                              ? null
-                              : { messageId: String(m.id), scope: "dm", mine: Boolean(mine) }
+                        <MessageActionMenu
+                          open={openMsg === m.id}
+                          onOpenChange={(open) =>
+                            open ? openMessageMenu(m.id) : setOpenMsg(null)
                           }
-                        />
-                        <MessageLinkPreviews
-                          // Internal permalinks are cards now; previews stay for the
-                          // outside web, so the same URL never renders twice.
-                          text={messageText}
-                          messageId={m.id}
-                          scope="dm"
-                          canHide={mine}
-                          removed={removedPreviews.hidden.has(m.id)}
-                        />
+                          initialView={openMsgView}
+                          align={mine ? "right" : "left"}
+                          triggerRole="group"
+                          actions={audioActions}
+                          layout="dm"
+                          detectPress={false}
+                          reactionBar={{
+                            onPick: (emoji) => {
+                              void react(m.id, emoji);
+                              setOpenMsg(null);
+                            },
+                          }}
+                          onDoubleTap={() => void doubleTapHeart(m.id)}
+                          preview={{
+                            author: mine
+                              ? "You"
+                              : other.data?.display_name || other.data?.username || "User",
+                            time: rowTime,
+                            body: "🎤 Voice note",
+                            avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
+                          }}
+                        >
+                          <VoiceNoteBubble
+                            path={audioPath}
+                            durationMs={(m as any).duration_ms ?? null}
+                            mine={mine}
+                            bare
+                          />
+                        </MessageActionMenu>
                       </MessageRow>
                     </div>
                   );
-                })}
-              </Fragment>
-              {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
-                <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-3">
-                  <div className="text-center">
-                    <p className="text-[16px] font-semibold leading-6 text-foreground">
-                      {firstLine ?? "This is the very first line. Make it a good one."}
+                }
+                const fileCard = asChatFileCard((m as { card?: unknown }).card);
+                const sharedCard = sharedPostIds(m.body).length > 0;
+                // A picture, GIF, video or reel is the message: it draws on the
+                // plain background instead of inside a bubble. Files, polls,
+                // invites and notices are still cards with their own frame.
+                const hasMedia = Boolean(
+                  m.attachment_url || sharedCard || hasMediaMarker(messageText),
+                );
+                const card = Boolean(fileCard || pollCard || updateCard || inviteCode);
+                return (
+                  <div key={m.id} className="chat-message-slot">
+                    {newDay && <DateSeparator date={m.created_at} time={rowTime} />}
+                    <MessageRow
+                      {...rowProps}
+                      card={card}
+                      media={hasMedia}
+                      emojiOnlyCount={
+                        card || hasMedia ? null : emojiOnlyCountOf(rest ?? m.body ?? "")
+                      }
+                      onSwipeReply={
+                        deletedAt || deliveryStatus
+                          ? undefined
+                          : () => {
+                              setReplyTo({
+                                id: m.id,
+                                body: rest || m.body,
+                                mine,
+                                attachmentUrl: m.attachment_url ?? null,
+                              });
+                              // Stay inside the pointer-up gesture so iOS raises the
+                              // keyboard; the composer's effect is only a fallback.
+                              composerRef.current?.focus();
+                            }
+                      }
+                    >
+                      {inviteCode ? (
+                        <GroupInviteMessageCard code={inviteCode} message={inviteText ?? ""} />
+                      ) : (
+                        <MessageActionMenu
+                          open={openMsg === m.id}
+                          onOpenChange={(o) => (o ? openMessageMenu(m.id) : setOpenMsg(null))}
+                          initialView={openMsgView}
+                          align={mine ? "right" : "left"}
+                          layout="dm"
+                          // The row owns long-press; the menu keeps double-tap, keyboard
+                          // and right-click. Two racing timers double-vibrated.
+                          detectPress={false}
+                          reactionBar={{
+                            onPick: (emoji) => {
+                              void react(m.id, emoji);
+                              setOpenMsg(null);
+                            },
+                          }}
+                          onDoubleTap={() => void doubleTapHeart(m.id)}
+                          preview={{
+                            author: mine
+                              ? "You"
+                              : other.data?.display_name || other.data?.username || "User",
+                            time: new Date(m.created_at).toLocaleTimeString([], {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            }),
+                            body: m.body,
+                            avatarUrl: mine ? profile?.avatar_url : other.data?.avatar_url,
+                          }}
+                          actions={[
+                            {
+                              label: "Reply",
+                              icon: CornerUpLeft,
+                              group: 1,
+                              onSelect: () => {
+                                setReplyTo({ id: m.id, body: rest || m.body, mine });
+                              },
+                            },
+                            {
+                              label: "Forward",
+                              icon: Forward,
+                              group: 1,
+                              onSelect: () => {
+                                setForwardDraft(
+                                  shareDraftForMessage({
+                                    body: rest || m.body,
+                                    attachmentUrl: m.attachment_url,
+                                    author: mine ? profile?.username : other.data?.username,
+                                  }),
+                                );
+                              },
+                            },
+                            ...(mine && !deletedAt && !deliveryStatus && (rest ?? "").trim()
+                              ? [
+                                  {
+                                    label: "Edit message",
+                                    icon: Pencil,
+                                    group: 1,
+                                    onSelect: () => {
+                                      beginEdit({
+                                        id: m.id,
+                                        body: m.body,
+                                        prefix: quote ? `↪ ${quote}\n` : "",
+                                        text: rest ?? "",
+                                      });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            {
+                              label: "Copy text",
+                              icon: Copy,
+                              group: 2,
+                              onSelect: () => {
+                                navigator.clipboard.writeText(m.body);
+                                toast.success("Copied");
+                              },
+                            },
+                            {
+                              label: prefs.pinned.includes(String(m.id)) ? "Unpin" : "Pin",
+                              icon: Pin,
+                              group: 2,
+                              onSelect: () => {
+                                const id = String(m.id);
+                                const next = prefs.pinned.includes(id)
+                                  ? prefs.pinned.filter((item) => item !== id)
+                                  : [...prefs.pinned, id];
+                                updatePrefs({ pinned: next });
+                                toast.success(
+                                  next.includes(id) ? "Pinned in this chat" : "Unpinned",
+                                );
+                              },
+                            },
+                            {
+                              label: prefs.saved.includes(String(m.id)) ? "Unsave" : "Save",
+                              icon: Bookmark,
+                              group: 2,
+                              onSelect: () => {
+                                const id = String(m.id);
+                                const next = prefs.saved.includes(id)
+                                  ? prefs.saved.filter((item) => item !== id)
+                                  : [...prefs.saved, id];
+                                updatePrefs({ saved: next });
+                                toast.success(
+                                  next.includes(id) ? "Saved for later" : "Removed from saved",
+                                );
+                              },
+                            },
+                            ...(!deletedAt
+                              ? [
+                                  {
+                                    label: "Delete for me",
+                                    icon: Trash2,
+                                    group: 3,
+                                    destructive: true,
+                                    onSelect: () => {
+                                      setConfirmDelete({ id: m.id, kind: "for-me" });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            ...(mine && !deletedAt
+                              ? [
+                                  {
+                                    label: "Unsend",
+                                    icon: Trash2,
+                                    group: 3,
+                                    destructive: true,
+                                    onSelect: () => {
+                                      setConfirmDelete({ id: m.id, kind: "unsend" });
+                                    },
+                                  },
+                                ]
+                              : []),
+                            ...(!mine
+                              ? [
+                                  {
+                                    label: "Report",
+                                    icon: Flag,
+                                    group: 3,
+                                    destructive: true,
+                                    onSelect: () => {
+                                      toast("Reported");
+                                    },
+                                  },
+                                ]
+                              : []),
+                          ]}
+                        >
+                          <div
+                            className={`realm-message__body select-none touch-manipulation ${
+                              deliveryStatus ? "opacity-60" : ""
+                            }`}
+                            style={{ WebkitTouchCallout: "none", touchAction: "pan-y" }}
+                          >
+                            {fileCard ? (
+                              <ChatFileCardView
+                                file={fileCard}
+                                className={hasText ? "mb-1" : ""}
+                              />
+                            ) : m.attachment_url ? (
+                              <ChatMessageMedia
+                                src={m.attachment_url}
+                                alt="Image shared in chat"
+                                className={hasText ? "mb-1" : ""}
+                              />
+                            ) : null}
+                            {updateCard ? <OfficialUpdateCard card={updateCard} /> : null}
+                            {!hasText || updateCard ? null : (
+                              <div
+                                className={
+                                  m.attachment_url || fileCard || mediaOnly
+                                    ? "chat-media-caption"
+                                    : ""
+                                }
+                              >
+                                {renderGifSegments(messageText).map((seg, si) =>
+                                  seg.isGif || seg.isSticker ? (
+                                    <GifContent key={si}>{seg.marker ?? ""}</GifContent>
+                                  ) : (
+                                    <MarkdownText
+                                      key={si}
+                                      text={seg.value}
+                                      renderPlainText={(plain) =>
+                                        renderCaptionWithTags(plain).map((p, pi) =>
+                                          p.mentionToken ? (
+                                            <span
+                                              key={`${si}-${pi}`}
+                                              className="mention-highlight font-medium"
+                                            >
+                                              {mentionLabels(p.mentionToken)}
+                                            </span>
+                                          ) : p.mention ? (
+                                            <Link
+                                              key={`${si}-${pi}`}
+                                              to="/u/$username"
+                                              params={{ username: p.mention }}
+                                              onClick={(e) => e.stopPropagation()}
+                                              className={`mention-highlight font-medium ${mine ? "underline decoration-media-text/60" : "hover:underline"}`}
+                                            >
+                                              {p.text}
+                                            </Link>
+                                          ) : p.tag ? (
+                                            <Link
+                                              key={`${si}-${pi}`}
+                                              to="/tag/$tag"
+                                              params={{ tag: p.tag }}
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="font-medium text-primary hover:underline"
+                                            >
+                                              {p.text}
+                                            </Link>
+                                          ) : p.url ? (
+                                            <a
+                                              key={`${si}-${pi}`}
+                                              href={p.url}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="break-words text-primary hover:underline"
+                                            >
+                                              {p.text}
+                                            </a>
+                                          ) : (
+                                            <EmojiText key={`${si}-${pi}`} text={p.text} />
+                                          ),
+                                        )
+                                      }
+                                    />
+                                  ),
+                                )}
+                              </div>
+                            )}
+                            {pollCard && !deletedAt && (
+                              <ChatPollCard card={pollCard} canVote={!blockStatus.data} />
+                            )}
+                          </div>
+                        </MessageActionMenu>
+                      )}
+                      <SharedPostCards
+                        text={m.body}
+                        receipt={
+                          deletedAt || String(m.id).startsWith("pending-")
+                            ? null
+                            : { messageId: String(m.id), scope: "dm", mine: Boolean(mine) }
+                        }
+                      />
+                      <MessageLinkPreviews
+                        // Internal permalinks are cards now; previews stay for the
+                        // outside web, so the same URL never renders twice.
+                        text={messageText}
+                        messageId={m.id}
+                        scope="dm"
+                        canHide={mine}
+                        removed={removedPreviews.hidden.has(m.id)}
+                      />
+                    </MessageRow>
+                  </div>
+                );
+              })}
+            </Fragment>
+            {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
+              <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-3">
+                <div className="text-center">
+                  <p className="text-[16px] font-semibold leading-6 text-foreground">
+                    {firstLine ?? "This is the very first line. Make it a good one."}
+                  </p>
+                  {vibe.length > 0 && (
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                      {vibe.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-full border border-primary/25 bg-primary/[0.08] px-2.5 py-1 text-[11px] font-bold text-primary"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-7 border-t border-divider pt-5 text-left">
+                    <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Break the ice
                     </p>
-                    {vibe.length > 0 && (
-                      <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                        {vibe.map((item) => (
-                          <span
-                            key={item}
-                            className="rounded-full border border-primary/25 bg-primary/[0.08] px-2.5 py-1 text-[11px] font-bold text-primary"
-                          >
-                            {item}
+                    <div className="mt-3 grid gap-2">
+                      {icebreakers.map((line) => (
+                        <button
+                          key={line}
+                          type="button"
+                          onClick={() => sendIcebreaker(line)}
+                          className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[18px] border border-divider bg-foreground/[0.03] px-4 py-3 text-left transition-all hover:border-primary/40 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99]"
+                        >
+                          <span className="min-w-0 text-[14px] font-medium text-foreground">{line}</span>
+                          <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                            Send
                           </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-7 border-t border-divider pt-5 text-left">
-                      <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
-                        <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        Break the ice
-                      </p>
-                      <div className="mt-3 grid gap-2">
-                        {icebreakers.map((line) => (
-                          <button
-                            key={line}
-                            type="button"
-                            onClick={() => sendIcebreaker(line)}
-                            className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[18px] border border-divider bg-foreground/[0.03] px-4 py-3 text-left transition-all hover:border-primary/40 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99]"
-                          >
-                            <span className="min-w-0 text-[14px] font-medium text-foreground">
-                              {line}
-                            </span>
-                            <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                              Send
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>
-              )}
-              {peerTyping && <DmTypingBubble />}
-              <div ref={endRef} />
-            </div>
-          </div>
-
-          {showJump && (
-            <button
-              onClick={() => endRef.current?.scrollIntoView({ behavior: "smooth" })}
-              className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] left-1/2 z-30 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full chat-bar border border-divider shadow-sm active:scale-95"
-              aria-label="Scroll to latest"
-            >
-              <ArrowDown className="h-4 w-4" />
-            </button>
-          )}
-
-          {isOfficial ? (
-            <div className="official-hq-footer">
-              <div className="official-hq-footer__head">
-                <span className="official-hq-footer__mark">RIZZ HQ</span>
-                <span className="official-hq-footer__tag">{OFFICIAL_HQ.tagline}</span>
               </div>
-              <p className="official-hq-footer__blurb">{OFFICIAL_HQ.blurb}</p>
-              <ul className="official-hq-footer__channels" aria-label="What arrives here">
-                {OFFICIAL_HQ.channels.map((channel) => (
-                  <li key={channel}>{channel}</li>
-                ))}
-              </ul>
-              <p className="official-hq-footer__lock">Replies · calls — off</p>
+            )}
+            {peerTyping && <DmTypingBubble />}
+            <div ref={endRef} />
+          </div>
+        </div>
+
+        {showJump && (
+          <button
+            onClick={() => endRef.current?.scrollIntoView({ behavior: "smooth" })}
+            className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] left-1/2 z-30 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full chat-bar border border-divider shadow-sm active:scale-95"
+            aria-label="Scroll to latest"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </button>
+        )}
+
+        {isOfficial ? (
+          <div className="official-hq-footer">
+            <div className="official-hq-footer__head">
+              <span className="official-hq-footer__mark">RIZZ HQ</span>
+              <span className="official-hq-footer__tag">{OFFICIAL_HQ.tagline}</span>
             </div>
-          ) : (
-            <ChatComposer
-              variant="dm"
+            <p className="official-hq-footer__blurb">{OFFICIAL_HQ.blurb}</p>
+            <ul className="official-hq-footer__channels" aria-label="What arrives here">
+              {OFFICIAL_HQ.channels.map((channel) => (
+                <li key={channel}>{channel}</li>
+              ))}
+            </ul>
+            <p className="official-hq-footer__lock">Replies · calls — off</p>
+          </div>
+        ) : <ChatComposer
+          variant="dm"
+          value={body}
+          onChange={(next, nextCaret) => {
+            // The contenteditable paints the character itself, so the field is
+            // already correct before React runs. Marking the page update
+            // non-urgent stops a re-render of this whole route from sitting
+            // between two keystrokes: the next key interrupts it instead of
+            // queueing behind it. That is the difference between typing in a
+            // short thread and typing in a long one.
+            startTransition(() => {
+              setBody(next);
+              setCaret(nextCaret);
+            });
+            broadcastTyping();
+          }}
+          onSend={send}
+          onPickEmoji={(token) => {
+            const el = composerRef.current;
+            if (!el) return;
+            el.insertEmoji(token);
+            const next = el.getValue();
+            setBody(next);
+            setCaret(el.getCaret());
+          }}
+          onSendMarker={(marker) => {
+            if (!user) return;
+            hapticSend();
+            const pendingId = `pending-${crypto.randomUUID()}`;
+            if (replyTo) pendingReplyRef.current.set(pendingId, replyTo.id);
+            const optimistic: CachedDirectMessage = {
+              id: pendingId,
+              sender_id: user.id,
+              recipient_id: userId,
+              body: marker,
+              created_at: new Date().toISOString(),
+              read: false,
+              audio_url: null,
+              duration_ms: null,
+              reply_to: replyTo?.id ?? null,
+              story_id: null,
+              deleted_at: null,
+              delivery_status: "sending",
+              attachment_url: null,
+              card: null,
+            };
+            qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current = []) => [
+              ...current,
+              optimistic,
+            ]);
+            void deliverPendingMessage(pendingId, marker);
+          }}
+          onFilesSelected={addFiles}
+          pendingFiles={pendingFiles as PendingComposerFile[]}
+          onRemovePendingFile={removePendingFile}
+          avatarUrl={profile?.avatar_url ?? null}
+          scrollRef={scrollRef}
+          recentPhotos={recentPhotos}
+          onPickRecentPhoto={(url) => void pickRecentPhoto(url)}
+          onSchedule={scheduleSend}
+          scheduleDisabled={!body.trim()}
+          placeholder={other.data?.username ? `Message ${other.data.username}` : "Message"}
+          maxLength={MAX_MESSAGE_LENGTH}
+          inputRef={composerRef}
+          resolveEmoji={(parts) => emojiUrlById.get(parts.id) ?? null}
+          disabled={Boolean(blockStatus.data)}
+          disabledHint="You can't message this person"
+          sending={sendingVoice}
+          canSend={Boolean(body.trim() || pendingFiles.length)}
+          recording={recording}
+          recordMs={recMs}
+          onRecordStart={() => void beginVoiceNote()}
+          onRecordEnd={() => void finishVoiceNote(false)}
+          onRecordCancel={() => void finishVoiceNote(true)}
+          onKeyUp={() => setCaret(composerRef.current?.getCaret() ?? 0)}
+          onTextareaClick={() => {
+            setCaret(composerRef.current?.getCaret() ?? 0);
+            scrollChatToLatest(scrollRef.current);
+          }}
+          onFocus={() => scrollChatToLatest(scrollRef.current)}
+          onPasteFiles={addFiles}
+          reply={
+            editing
+              ? {
+                  mode: "edit",
+                  label: "Editing message",
+                  preview: editing.text || "Message",
+                  onCancel: cancelEdit,
+                  onJump: () => jumpToMessage(editing.id),
+                }
+              : replyTo
+                ? {
+                    label: `Replying to ${replyTo.mine ? "yourself" : `@${other.data?.username ?? "them"}`}`,
+                    preview: replyPreviewText({
+                      body: replyTo.body,
+                      attachmentUrl: replyTo.attachmentUrl,
+                    }),
+                    onCancel: () => setReplyTo(null),
+                    onJump: () => void jumpToReply(replyTo.id),
+                  }
+                : null
+          }
+          mentions={
+            <MentionAutocomplete
               value={body}
-              onChange={(next, nextCaret) => {
-                // The contenteditable paints the character itself, so the field is
-                // already correct before React runs. Marking the page update
-                // non-urgent stops a re-render of this whole route from sitting
-                // between two keystrokes: the next key interrupts it instead of
-                // queueing behind it. That is the difference between typing in a
-                // short thread and typing in a long one.
-                startTransition(() => {
-                  setBody(next);
-                  setCaret(nextCaret);
-                });
-                broadcastTyping();
-              }}
-              onSend={send}
-              onPickEmoji={(token) => {
+              caret={caret}
+              memberIds={userId ? ([user?.id, userId].filter(Boolean) as string[]) : undefined}
+              emptyHint="Only the two of you are in this chat."
+              onPick={(username) => {
+                const next = replaceMention(body, caret, username);
+                setBody(next.value);
+                setCaret(next.caret);
                 const el = composerRef.current;
-                if (!el) return;
-                el.insertEmoji(token);
-                const next = el.getValue();
-                setBody(next);
-                setCaret(el.getCaret());
+                if (el)
+                  requestAnimationFrame(() => {
+                    el.focus();
+                    el.setSelection(next.caret);
+                  });
               }}
-              onSendMarker={(marker) => {
-                if (!user) return;
-                hapticSend();
-                const pendingId = `pending-${crypto.randomUUID()}`;
-                if (replyTo) pendingReplyRef.current.set(pendingId, replyTo.id);
-                const optimistic: CachedDirectMessage = {
-                  id: pendingId,
-                  sender_id: user.id,
-                  recipient_id: userId,
-                  body: marker,
-                  created_at: new Date().toISOString(),
-                  read: false,
-                  audio_url: null,
-                  duration_ms: null,
-                  reply_to: replyTo?.id ?? null,
-                  story_id: null,
-                  deleted_at: null,
-                  delivery_status: "sending",
-                  attachment_url: null,
-                  card: null,
-                };
-                qc.setQueryData<CachedDirectMessage[]>(["dm", user.id, userId], (current = []) => [
-                  ...current,
-                  optimistic,
-                ]);
-                void deliverPendingMessage(pendingId, marker);
-              }}
-              onFilesSelected={addFiles}
-              pendingFiles={pendingFiles as PendingComposerFile[]}
-              onRemovePendingFile={removePendingFile}
-              avatarUrl={profile?.avatar_url ?? null}
-              scrollRef={scrollRef}
-              recentPhotos={recentPhotos}
-              onPickRecentPhoto={(url) => void pickRecentPhoto(url)}
-              onSchedule={scheduleSend}
-              scheduleDisabled={!body.trim()}
-              placeholder={other.data?.username ? `Message ${other.data.username}` : "Message"}
-              maxLength={MAX_MESSAGE_LENGTH}
-              inputRef={composerRef}
-              resolveEmoji={(parts) => emojiUrlById.get(parts.id) ?? null}
-              disabled={Boolean(blockStatus.data)}
-              disabledHint="You can't message this person"
-              sending={sendingVoice}
-              canSend={Boolean(body.trim() || pendingFiles.length)}
-              recording={recording}
-              recordMs={recMs}
-              onRecordStart={() => void beginVoiceNote()}
-              onRecordEnd={() => void finishVoiceNote(false)}
-              onRecordCancel={() => void finishVoiceNote(true)}
-              onKeyUp={() => setCaret(composerRef.current?.getCaret() ?? 0)}
-              onTextareaClick={() => {
-                setCaret(composerRef.current?.getCaret() ?? 0);
-                scrollChatToLatest(scrollRef.current);
-              }}
-              onFocus={() => scrollChatToLatest(scrollRef.current)}
-              onPasteFiles={addFiles}
-              reply={
-                editing
-                  ? {
-                      mode: "edit",
-                      label: "Editing message",
-                      preview: editing.text || "Message",
-                      onCancel: cancelEdit,
-                      onJump: () => jumpToMessage(editing.id),
-                    }
-                  : replyTo
-                    ? {
-                        label: `Replying to ${replyTo.mine ? "yourself" : `@${other.data?.username ?? "them"}`}`,
-                        preview: replyPreviewText({
-                          body: replyTo.body,
-                          attachmentUrl: replyTo.attachmentUrl,
-                        }),
-                        onCancel: () => setReplyTo(null),
-                        onJump: () => void jumpToReply(replyTo.id),
-                      }
-                    : null
-              }
-              mentions={
-                <MentionAutocomplete
-                  value={body}
-                  caret={caret}
-                  memberIds={userId ? ([user?.id, userId].filter(Boolean) as string[]) : undefined}
-                  emptyHint="Only the two of you are in this chat."
-                  onPick={(username) => {
-                    const next = replaceMention(body, caret, username);
-                    setBody(next.value);
-                    setCaret(next.caret);
-                    const el = composerRef.current;
-                    if (el)
-                      requestAnimationFrame(() => {
-                        el.focus();
-                        el.setSelection(next.caret);
-                      });
-                  }}
-                />
-              }
             />
-          )}
+          }
+        />}
 
-          <ShareToChatSheet
-            open={!!forwardDraft}
-            onOpenChange={(next) => {
-              if (!next) setForwardDraft(null);
-            }}
-            draft={forwardDraft}
-          />
+        <ShareToChatSheet
+          open={!!forwardDraft}
+          onOpenChange={(next) => {
+            if (!next) setForwardDraft(null);
+          }}
+          draft={forwardDraft}
+        />
 
-          <SharedMediaSheet
-            open={sharedMediaOpen}
-            onOpenChange={setSharedMediaOpen}
-            messages={filteredMsgs as any}
-            onJump={(id) => {
-              setSharedMediaOpen(false);
-              jumpToMessage(id);
-            }}
-            onForward={({ body, attachmentUrl }) => {
-              setForwardDraft(
-                shareDraftForMessage({
-                  body,
-                  attachmentUrl,
-                  author: profile?.username ?? null,
-                }),
-              );
-            }}
-          />
+        <SharedMediaSheet
+          open={sharedMediaOpen}
+          onOpenChange={setSharedMediaOpen}
+          messages={filteredMsgs as any}
+          onJump={(id) => {
+            setSharedMediaOpen(false);
+            jumpToMessage(id);
+          }}
+          onForward={({ body, attachmentUrl }) => {
+            setForwardDraft(
+              shareDraftForMessage({
+                body,
+                attachmentUrl,
+                author: profile?.username ?? null,
+              }),
+            );
+          }}
+        />
 
-          <ResponsiveOverlay open={chatLookOpen} onOpenChange={setChatLookOpen} title="Chat look">
-            <div className="space-y-5">
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">Inbox</p>
+        <ResponsiveOverlay
+          open={chatLookOpen}
+          onOpenChange={setChatLookOpen}
+          title="Chat look"
+        >
+          <div className="space-y-5">
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Inbox</p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={inboxPrefs.isPinned(userId)}
+                onClick={() => {
+                  const wasPinned = inboxPrefs.isPinned(userId);
+                  inboxPrefs.togglePinned(userId);
+                  toast.success(wasPinned ? "Chat unpinned" : "Chat pinned to top of Messages");
+                }}
+                className="mt-2 flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-divider px-3 text-left"
+              >
+                {inboxPrefs.isPinned(userId) ? (
+                  <PinOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <Pin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1 text-[13px] font-semibold text-foreground">
+                  Pin chat to top
+                </span>
+                <span
+                  className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
+                    inboxPrefs.isPinned(userId) ? "bg-primary" : "bg-foreground/15"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`absolute top-1 h-4 w-4 rounded-full bg-background transition-transform ${
+                      inboxPrefs.isPinned(userId) ? "translate-x-5" : "translate-x-1"
+                    }`}
+                  />
+                </span>
+              </button>
+              <p className="mt-1 text-[10.5px] text-muted-foreground">
+                Pinned chats stay at the top of Messages. Only you see this.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="dm-nickname" className="text-xs font-semibold text-muted-foreground">
+                Nickname
+              </label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  id="dm-nickname"
+                  value={nicknameDraft}
+                  onChange={(event) => setNicknameDraft(event.target.value.slice(0, 32))}
+                  placeholder={peerName}
+                  className="glass border-divider"
+                />
+                <Button
+                  onClick={() => {
+                    updatePrefs({ nickname: nicknameDraft.trim() });
+                    toast.success("Nickname saved");
+                  }}
+                  className="shrink-0 rounded-xl bg-primary px-4 text-primary-foreground"
+                >
+                  Save
+                </Button>
+              </div>
+              <p className="mt-1 text-[10.5px] text-muted-foreground">
+                Only you see this name, only in this chat.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Header colour</p>
+              <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  role="switch"
-                  aria-checked={inboxPrefs.isPinned(userId)}
-                  onClick={() => {
-                    const wasPinned = inboxPrefs.isPinned(userId);
-                    inboxPrefs.togglePinned(userId);
-                    toast.success(wasPinned ? "Chat unpinned" : "Chat pinned to top of Messages");
-                  }}
-                  className="mt-2 flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-divider px-3 text-left"
+                  onClick={() => updatePrefs({ themeId: null })}
+                  aria-pressed={!prefs.themeId}
+                  className={`min-h-9 rounded-full border px-3 text-[11px] font-semibold ${
+                    !prefs.themeId
+                      ? "border-primary/50 bg-primary/10"
+                      : "border-divider bg-card text-muted-foreground"
+                  }`}
                 >
-                  {inboxPrefs.isPinned(userId) ? (
-                    <PinOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  ) : (
-                    <Pin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  )}
-                  <span className="min-w-0 flex-1 text-[13px] font-semibold text-foreground">
-                    Pin chat to top
-                  </span>
-                  <span
-                    className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
-                      inboxPrefs.isPinned(userId) ? "bg-primary" : "bg-foreground/15"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <span
-                      className={`absolute top-1 h-4 w-4 rounded-full bg-background transition-transform ${
-                        inboxPrefs.isPinned(userId) ? "translate-x-5" : "translate-x-1"
-                      }`}
-                    />
-                  </span>
+                  Plain
                 </button>
-                <p className="mt-1 text-[10.5px] text-muted-foreground">
-                  Pinned chats stay at the top of Messages. Only you see this.
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="dm-nickname"
-                  className="text-xs font-semibold text-muted-foreground"
-                >
-                  Nickname
-                </label>
-                <div className="mt-1 flex gap-2">
-                  <Input
-                    id="dm-nickname"
-                    value={nicknameDraft}
-                    onChange={(event) => setNicknameDraft(event.target.value.slice(0, 32))}
-                    placeholder={peerName}
-                    className="glass border-divider"
-                  />
-                  <Button
-                    onClick={() => {
-                      updatePrefs({ nickname: nicknameDraft.trim() });
-                      toast.success("Nickname saved");
-                    }}
-                    className="shrink-0 rounded-xl bg-primary px-4 text-primary-foreground"
-                  >
-                    Save
-                  </Button>
-                </div>
-                <p className="mt-1 text-[10.5px] text-muted-foreground">
-                  Only you see this name, only in this chat.
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">Header colour</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                {DM_THEMES.map((theme) => (
                   <button
+                    key={theme.id}
                     type="button"
-                    onClick={() => updatePrefs({ themeId: null })}
-                    aria-pressed={!prefs.themeId}
-                    className={`min-h-9 rounded-full border px-3 text-[11px] font-semibold ${
-                      !prefs.themeId
+                    onClick={() => updatePrefs({ themeId: theme.id })}
+                    aria-label={theme.label}
+                    aria-pressed={prefs.themeId === theme.id}
+                    className={`grid h-9 w-9 place-items-center rounded-full border-2 transition-transform ${
+                      prefs.themeId === theme.id
+                        ? "scale-110 border-foreground"
+                        : "border-transparent"
+                    }`}
+                    style={{ background: theme.color }}
+                  >
+                    {prefs.themeId === theme.id && <Check className="h-4 w-4 text-black/70" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Message bubbles</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {DM_BUBBLE_STYLES.map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => updatePrefs({ bubbleStyle: style.id })}
+                    aria-pressed={prefs.bubbleStyle === style.id}
+                    className={`min-h-10 rounded-xl border px-2 text-[11.5px] font-semibold ${
+                      prefs.bubbleStyle === style.id
                         ? "border-primary/50 bg-primary/10"
                         : "border-divider bg-card text-muted-foreground"
                     }`}
                   >
-                    Plain
+                    {style.label}
                   </button>
-                  {DM_THEMES.map((theme) => (
-                    <button
-                      key={theme.id}
-                      type="button"
-                      onClick={() => updatePrefs({ themeId: theme.id })}
-                      aria-label={theme.label}
-                      aria-pressed={prefs.themeId === theme.id}
-                      className={`grid h-9 w-9 place-items-center rounded-full border-2 transition-transform ${
-                        prefs.themeId === theme.id
-                          ? "scale-110 border-foreground"
-                          : "border-transparent"
-                      }`}
-                      style={{ background: theme.color }}
-                    >
-                      {prefs.themeId === theme.id && <Check className="h-4 w-4 text-black/70" />}
-                    </button>
-                  ))}
-                </div>
+                ))}
               </div>
-
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">Message bubbles</p>
-                <div className="mt-2 grid grid-cols-2 gap-1.5">
-                  {DM_BUBBLE_STYLES.map((style) => (
-                    <button
-                      key={style.id}
-                      type="button"
-                      onClick={() => updatePrefs({ bubbleStyle: style.id })}
-                      aria-pressed={prefs.bubbleStyle === style.id}
-                      className={`min-h-10 rounded-xl border px-2 text-[11.5px] font-semibold ${
-                        prefs.bubbleStyle === style.id
-                          ? "border-primary/50 bg-primary/10"
-                          : "border-divider bg-card text-muted-foreground"
-                      }`}
-                    >
-                      {style.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
-                  Rounded is the chat bubble look. Square keeps bubbles with sharp corners. TikTok
-                  adds the tailed corner. Discord drops bubbles entirely — plain text rows.
-                  Emoji-only messages never wear a bubble in any style.
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">Vanishing mode</p>
-                <div className="mt-2 grid grid-cols-2 gap-1.5">
-                  {DM_VANISH_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => updatePrefs({ vanishSeconds: preset.seconds })}
-                      aria-pressed={prefs.vanishSeconds === preset.seconds}
-                      className={`min-h-10 rounded-xl border text-[11.5px] font-semibold ${
-                        prefs.vanishSeconds === preset.seconds
-                          ? "border-primary/50 bg-primary/10"
-                          : "border-divider bg-card text-muted-foreground"
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
-                  <Timer className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                  The timer shows as a small icon in the header. Turning it on does not delete
-                  existing messages.
-                </p>
-              </div>
+              <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+                Rounded is the chat bubble look. Square keeps bubbles with
+                sharp corners. TikTok adds the tailed corner. Discord drops
+                bubbles entirely — plain text rows. Emoji-only messages
+                never wear a bubble in any style.
+              </p>
             </div>
-          </ResponsiveOverlay>
 
-          <ResponsiveOverlay open={pinnedOpen} onOpenChange={setPinnedOpen} title="Pinned & saved">
-            <div className="space-y-4">
-              {[
-                { label: "Pinned", ids: prefs.pinned },
-                { label: "Saved", ids: prefs.saved },
-              ].map((group) => (
-                <div key={group.label}>
-                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    {group.label}
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground">Vanishing mode</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {DM_VANISH_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => updatePrefs({ vanishSeconds: preset.seconds })}
+                    aria-pressed={prefs.vanishSeconds === preset.seconds}
+                    className={`min-h-10 rounded-xl border text-[11.5px] font-semibold ${
+                      prefs.vanishSeconds === preset.seconds
+                        ? "border-primary/50 bg-primary/10"
+                        : "border-divider bg-card text-muted-foreground"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <Timer className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                The timer shows as a small icon in the header. Turning it on does not delete
+                existing messages.
+              </p>
+            </div>
+          </div>
+        </ResponsiveOverlay>
+
+        <ResponsiveOverlay
+          open={pinnedOpen}
+          onOpenChange={setPinnedOpen}
+          title="Pinned & saved"
+        >
+          <div className="space-y-4">
+            {[
+              { label: "Pinned", ids: prefs.pinned },
+              { label: "Saved", ids: prefs.saved },
+            ].map((group) => (
+              <div key={group.label}>
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {group.label}
+                </p>
+                {group.ids.length === 0 ? (
+                  <p className="mt-1 text-[12px] text-muted-foreground">
+                    Nothing {group.label.toLowerCase()} yet.
                   </p>
-                  {group.ids.length === 0 ? (
-                    <p className="mt-1 text-[12px] text-muted-foreground">
-                      Nothing {group.label.toLowerCase()} yet.
-                    </p>
-                  ) : (
-                    <div className="mt-1.5 space-y-1.5">
-                      {group.ids.map((id) => {
-                        const message = (msgs.data ?? []).find((row: any) => String(row.id) === id);
-                        return (
-                          <div
-                            key={id}
-                            className="flex items-center gap-2 rounded-xl border border-divider px-3 py-2"
+                ) : (
+                  <div className="mt-1.5 space-y-1.5">
+                    {group.ids.map((id) => {
+                      const message = (msgs.data ?? []).find(
+                        (row: any) => String(row.id) === id,
+                      );
+                      return (
+                        <div
+                          key={id}
+                          className="flex items-center gap-2 rounded-xl border border-divider px-3 py-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinnedOpen(false);
+                              jumpToMessage(id);
+                            }}
+                            className="min-w-0 flex-1 truncate text-left text-[12.5px] text-foreground"
                           >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPinnedOpen(false);
-                                jumpToMessage(id);
-                              }}
-                              className="min-w-0 flex-1 truncate text-left text-[12.5px] text-foreground"
-                            >
-                              {message?.body?.trim() || "Media message"}
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`Remove from ${group.label}`}
-                              onClick={() =>
-                                updatePrefs(
-                                  group.label === "Pinned"
-                                    ? { pinned: prefs.pinned.filter((item) => item !== id) }
-                                    : { saved: prefs.saved.filter((item) => item !== id) },
-                                )
-                              }
-                              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5"
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
-              <p className="text-[10px] text-muted-foreground">
-                Pins and saves live in this chat on this device.
-              </p>
-            </div>
-          </ResponsiveOverlay>
+                            {message?.body?.trim() || "Media message"}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove from ${group.label}`}
+                            onClick={() =>
+                              updatePrefs(
+                                group.label === "Pinned"
+                                  ? { pinned: prefs.pinned.filter((item) => item !== id) }
+                                  : { saved: prefs.saved.filter((item) => item !== id) },
+                              )
+                            }
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/5"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+            <p className="text-[10px] text-muted-foreground">
+              Pins and saves live in this chat on this device.
+            </p>
+          </div>
+        </ResponsiveOverlay>
 
-          <WallpaperSheet
-            open={wallpaperOpen}
-            onOpenChange={setWallpaperOpen}
-            kind="dm"
-            chatId={userId}
-            userId={user?.id}
-            value={wallpaper}
-            onChange={setWallpaper}
-          />
+        <WallpaperSheet
+          open={wallpaperOpen}
+          onOpenChange={setWallpaperOpen}
+          kind="dm"
+          chatId={userId}
+          userId={user?.id}
+          value={wallpaper}
+          onChange={setWallpaper}
+        />
 
-          <ResponsiveOverlay
-            open={muteOpen}
-            onOpenChange={(next) => {
-              if (!muteBusy) setMuteOpen(next);
-            }}
-            title="Mute conversation"
-          >
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                You won&apos;t receive notifications from this conversation.
+        <ResponsiveOverlay
+          open={muteOpen}
+          onOpenChange={(next) => {
+            if (!muteBusy) setMuteOpen(next);
+          }}
+          title="Mute conversation"
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              You won&apos;t receive notifications from this conversation.
+            </p>
+            {muteError && (
+              <p role="alert" className="text-sm text-destructive">
+                {muteError}
               </p>
-              {muteError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {muteError}
-                </p>
-              )}
-              {muteStatus.data || mutedUntil ? (
-                <Button
-                  onClick={handleUnmute}
-                  disabled={muteBusy}
-                  className="h-11 w-full rounded-xl"
-                >
-                  {muteBusy ? "Unmuting…" : "Unmute"}
-                </Button>
-              ) : (
-                <div className="grid gap-2">
-                  {MUTE_PRESETS.map((preset) => (
-                    <Button
-                      key={preset.minutes}
-                      onClick={() => void handleMute(preset.minutes)}
-                      disabled={muteBusy}
-                      className="h-11 rounded-xl"
-                    >
-                      {muteBusy && lastMuteMinutesRef.current === preset.minutes
-                        ? "Muting…"
-                        : `Mute for ${preset.label}`}
-                    </Button>
-                  ))}
+            )}
+            {muteStatus.data || mutedUntil ? (
+              <Button onClick={handleUnmute} disabled={muteBusy} className="h-11 w-full rounded-xl">
+                {muteBusy ? "Unmuting…" : "Unmute"}
+              </Button>
+            ) : (
+              <div className="grid gap-2">
+                {MUTE_PRESETS.map((preset) => (
                   <Button
-                    onClick={() => void handleMute(null)}
+                    key={preset.minutes}
+                    onClick={() => void handleMute(preset.minutes)}
                     disabled={muteBusy}
-                    variant="outline"
                     className="h-11 rounded-xl"
                   >
-                    {muteBusy && lastMuteMinutesRef.current === null
+                    {muteBusy && lastMuteMinutesRef.current === preset.minutes
                       ? "Muting…"
-                      : "Mute until I turn it back on"}
+                      : `Mute for ${preset.label}`}
                   </Button>
-                </div>
-              )}
-            </div>
-          </ResponsiveOverlay>
+                ))}
+                <Button
+                  onClick={() => void handleMute(null)}
+                  disabled={muteBusy}
+                  variant="outline"
+                  className="h-11 rounded-xl"
+                >
+                  {muteBusy && lastMuteMinutesRef.current === null
+                    ? "Muting…"
+                    : "Mute until I turn it back on"}
+                </Button>
+              </div>
+            )}
+          </div>
+        </ResponsiveOverlay>
 
-          <ResponsiveOverlay open={safetyOpen} onOpenChange={setSafetyOpen} title="Safety tips">
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                A few habits keep a direct message safe.
-              </p>
-              <ul className="space-y-2 text-[13px] leading-relaxed text-foreground">
-                <li>Keep money, codes and links inside the app.</li>
-                <li>Meet first in public, and tell someone where you'll be.</li>
-                <li>Block or report from this thread — they are never told.</li>
-              </ul>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setSafetyOpen(false)}
-                className="h-11 w-full rounded-xl"
-              >
-                Got it
-              </Button>
-            </div>
-          </ResponsiveOverlay>
+        <ResponsiveOverlay
+          open={safetyOpen}
+          onOpenChange={setSafetyOpen}
+          title="Safety tips"
+        >
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              A few habits keep a direct message safe.
+            </p>
+            <ul className="space-y-2 text-[13px] leading-relaxed text-foreground">
+              <li>Keep money, codes and links inside the app.</li>
+              <li>Meet first in public, and tell someone where you'll be.</li>
+              <li>Block or report from this thread — they are never told.</li>
+            </ul>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSafetyOpen(false)}
+              className="h-11 w-full rounded-xl"
+            >
+              Got it
+            </Button>
+          </div>
+        </ResponsiveOverlay>
 
-          <ConfirmDialog
-            open={confirmBlockOpen}
-            onOpenChange={setConfirmBlockOpen}
-            title={blockStatus.data ? "Unblock user?" : `Block ${headerName}?`}
-            description={
-              blockStatus.data
-                ? "They'll be able to message and call you again."
-                : "They won't be able to message or call you. You can unblock anytime in Settings."
-            }
-            confirmLabel={blockStatus.data ? "Unblock" : "Block"}
-            tone={blockStatus.data ? "default" : "danger"}
-            onConfirm={async () => {
-              await handleBlock();
-              setConfirmBlockOpen(false);
-            }}
-          />
+        <ConfirmDialog
+          open={confirmBlockOpen}
+          onOpenChange={setConfirmBlockOpen}
+          title={blockStatus.data ? "Unblock user?" : `Block ${headerName}?`}
+          description={
+            blockStatus.data
+              ? "They'll be able to message and call you again."
+              : "They won't be able to message or call you. You can unblock anytime in Settings."
+          }
+          confirmLabel={blockStatus.data ? "Unblock" : "Block"}
+          tone={blockStatus.data ? "default" : "danger"}
+          onConfirm={async () => {
+            await handleBlock();
+            setConfirmBlockOpen(false);
+          }}
+        />
 
-          <ConfirmDialog
-            open={!!confirmDelete}
-            onOpenChange={(open) => {
-              if (!open) setConfirmDelete(null);
-            }}
-            title={confirmDelete?.kind === "unsend" ? "Unsend message?" : "Delete message?"}
-            description={
-              confirmDelete?.kind === "unsend"
-                ? "This message will be removed for everyone in this chat."
-                : "This message will be removed for you only. The other person keeps their copy."
-            }
-            confirmLabel={confirmDelete?.kind === "unsend" ? "Unsend" : "Delete"}
-            tone="danger"
-            onConfirm={async () => {
-              const target = confirmDelete;
-              setConfirmDelete(null);
-              if (!target) return;
-              if (target.kind === "unsend") await deleteMsg(target.id);
-              else await deleteMsgForMe(target.id);
-            }}
-          />
-        </div>
+        <ConfirmDialog
+          open={!!confirmDelete}
+          onOpenChange={(open) => {
+            if (!open) setConfirmDelete(null);
+          }}
+          title={confirmDelete?.kind === "unsend" ? "Unsend message?" : "Delete message?"}
+          description={
+            confirmDelete?.kind === "unsend"
+              ? "This message will be removed for everyone in this chat."
+              : "This message will be removed for you only. The other person keeps their copy."
+          }
+          confirmLabel={confirmDelete?.kind === "unsend" ? "Unsend" : "Delete"}
+          tone="danger"
+          onConfirm={async () => {
+            const target = confirmDelete;
+            setConfirmDelete(null);
+            if (!target) return;
+            if (target.kind === "unsend") await deleteMsg(target.id);
+            else await deleteMsgForMe(target.id);
+          }}
+        />
       </div>
+    </div>
     </ChatSlideScreen>
   );
 }

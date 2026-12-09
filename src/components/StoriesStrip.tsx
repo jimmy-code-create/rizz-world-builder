@@ -53,12 +53,7 @@ type Story = {
   music?: unknown;
   view_count: number;
   visibility: "public" | "close_friends" | "followers" | "following";
-  author: {
-    username: string;
-    display_name: string | null;
-    avatar_url: string | null;
-    accent_color: string | null;
-  } | null;
+  author: { username: string; display_name: string | null; avatar_url: string | null; accent_color: string | null } | null;
 };
 
 const SEEN_KEY = "rizz:story-seen";
@@ -109,12 +104,8 @@ export function StoriesStrip() {
         supabase.from("follows").select("follower_id").eq("following_id", user.id),
       ]);
 
-      const followingIds = new Set(
-        (myFollowings ?? []).map((r: { following_id: string }) => r.following_id),
-      );
-      const followingMeSet = new Set(
-        (authorsFollowingMe ?? []).map((r: { follower_id: string }) => r.follower_id),
-      );
+      const followingIds = new Set((myFollowings ?? []).map((r: { following_id: string }) => r.following_id));
+      const followingMeSet = new Set((authorsFollowingMe ?? []).map((r: { follower_id: string }) => r.follower_id));
 
       // Home page feed only shows stories from accounts we follow (plus our own)
       const filtered = rawStories.filter((s) => {
@@ -254,7 +245,9 @@ export function StoriesStrip() {
 
   useEffect(() => {
     const active = new Set(stories.map((s) => s.author_id));
-    const unseen = new Set(grouped.filter((g) => hasUnseen(g)).map((g) => g[0].author_id));
+    const unseen = new Set(
+      grouped.filter((g) => hasUnseen(g)).map((g) => g[0].author_id),
+    );
     useStoriesStore.getState().setActiveAuthors(active, unseen);
   }, [stories, seen, grouped]);
 
@@ -300,9 +293,7 @@ export function StoriesStrip() {
                   <Avatar className="h-full w-full">
                     <AvatarImage src={profile?.avatar_url ?? undefined} />
                     <AvatarFallback className="bg-primary/20 text-sm font-bold text-primary">
-                      {(profile?.display_name || profile?.username || "You")
-                        .charAt(0)
-                        .toUpperCase()}
+                      {(profile?.display_name || profile?.username || "You").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 </span>
@@ -336,66 +327,55 @@ export function StoriesStrip() {
               </div>
             ))}
 
-          {grouped
-            .filter((g) => g[0].author_id !== user?.id)
-            .map((group) => {
-              const story = group[0];
-              const unseen = hasUnseen(group);
-              const actualIdx = grouped.indexOf(group);
-              return (
-                <button
-                  type="button"
-                  key={story.author_id}
-                  onClick={() => {
-                    hapticButton();
-                    setViewing(actualIdx);
-                    markSeen(story.author_id, story.created_at);
-                  }}
-                  className="flex shrink-0 flex-col items-center gap-1.5 transition-transform hover:scale-[1.03] active:scale-95"
-                  aria-label={`${unseen ? "Unseen story" : "Story"} from @${story.author?.username ?? "user"}`}
+          {grouped.filter((g) => g[0].author_id !== user?.id).map((group) => {
+            const story = group[0];
+            const unseen = hasUnseen(group);
+            const actualIdx = grouped.indexOf(group);
+            return (
+              <button
+                type="button"
+                key={story.author_id}
+                onClick={() => {
+                  hapticButton();
+                  setViewing(actualIdx);
+                  markSeen(story.author_id, story.created_at);
+                }}
+                className="flex shrink-0 flex-col items-center gap-1.5 transition-transform hover:scale-[1.03] active:scale-95"
+                aria-label={`${unseen ? "Unseen story" : "Story"} from @${story.author?.username ?? "user"}`}
+              >
+                <span
+                  className={`relative block h-[68px] w-[68px] rounded-full min-[400px]:h-[76px] min-[400px]:w-[76px] ${
+                    unseen ? "story-ring-unseen p-[3px]" : "story-ring-seen p-[3px]"
+                  }`}
                 >
-                  <span
-                    className={`relative block h-[68px] w-[68px] rounded-full min-[400px]:h-[76px] min-[400px]:w-[76px] ${
-                      unseen ? "story-ring-unseen p-[3px]" : "story-ring-seen p-[3px]"
-                    }`}
-                  >
-                    <span className="flex h-full w-full items-center justify-center rounded-full bg-background p-[2.5px]">
-                      <Avatar className="h-full w-full">
-                        <AvatarImage src={story.author?.avatar_url ?? undefined} />
-                        <AvatarFallback className="bg-primary/20 text-sm font-bold text-primary">
-                          {(story.author?.username ?? "?").charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                  <span className="flex h-full w-full items-center justify-center rounded-full bg-background p-[2.5px]">
+                    <Avatar className="h-full w-full">
+                      <AvatarImage src={story.author?.avatar_url ?? undefined} />
+                      <AvatarFallback className="bg-primary/20 text-sm font-bold text-primary">
+                        {(story.author?.username ?? "?").charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </span>
+                  {story.like_count > 0 && (
+                    <span className="absolute -bottom-1 -right-1 z-10 inline-flex items-center gap-0.5 rounded-full border border-divider bg-overlay/85 px-1.5 py-0.5 text-[9px] font-bold text-media-text shadow-sm">
+                      <Heart className="h-2.5 w-2.5 fill-danger text-danger" aria-hidden="true" />
+                      {story.like_count}
                     </span>
-                    {story.like_count > 0 && (
-                      <span className="absolute -bottom-1 -right-1 z-10 inline-flex items-center gap-0.5 rounded-full border border-divider bg-overlay/85 px-1.5 py-0.5 text-[9px] font-bold text-media-text shadow-sm">
-                        <Heart className="h-2.5 w-2.5 fill-danger text-danger" aria-hidden="true" />
-                        {story.like_count}
-                      </span>
-                    )}
-                  </span>
-                  <span className="w-[68px] truncate text-center text-[11px] font-medium leading-tight text-foreground/80 min-[400px]:w-[76px]">
-                    @{story.author?.username ?? "?"}
-                  </span>
-                </button>
-              );
-            })}
+                  )}
+                </span>
+                <span className="w-[68px] truncate text-center text-[11px] font-medium leading-tight text-foreground/80 min-[400px]:w-[76px]">
+                  @{story.author?.username ?? "?"}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {!loading && loadError && (
-        <div
-          role="alert"
-          className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3"
-        >
+        <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3">
           <span className="text-xs">Stories couldn't be loaded.</span>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 text-xs"
-            onClick={() => void load()}
-          >
+          <Button type="button" size="sm" variant="outline" className="h-8 text-xs" onClick={() => void load()}>
             Try again
           </Button>
         </div>
@@ -417,19 +397,14 @@ export function StoriesStrip() {
             onPrev={() => {
               const previous = viewing - 1 >= 0 ? viewing - 1 : null;
               setViewing(previous);
-              if (previous !== null)
-                markSeen(grouped[previous][0].author_id, grouped[previous][0].created_at);
+              if (previous !== null) markSeen(grouped[previous][0].author_id, grouped[previous][0].created_at);
             }}
           />
         )}
       </AnimatePresence>
       <AnimatePresence>
         {composerOpen && (
-          <StoryComposer
-            open={composerOpen}
-            onClose={() => setComposerOpen(false)}
-            onPosted={load}
-          />
+          <StoryComposer open={composerOpen} onClose={() => setComposerOpen(false)} onPosted={load} />
         )}
       </AnimatePresence>
     </>
@@ -569,10 +544,7 @@ function StoryViewer({
     timerStartedAt.current = Date.now();
     return () => {
       clearTimeout(timer);
-      remainingMs.current = Math.max(
-        0,
-        remainingMs.current - (Date.now() - timerStartedAt.current),
-      );
+      remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - timerStartedAt.current));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, storyId, group.length, paused, user]);
@@ -618,17 +590,10 @@ function StoryViewer({
           >
             <div className="absolute left-4 right-4 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 flex gap-1">
               {group.map((_, index) => (
-                <div
-                  key={index}
-                  className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/20"
-                >
+                <div key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/20">
                   <div
                     className={`h-full bg-surface transition-all ${
-                      index < idx
-                        ? "w-full"
-                        : index === idx
-                          ? "w-full animate-[progress_5s_linear]"
-                          : "w-0"
+                      index < idx ? "w-full" : index === idx ? "w-full animate-[progress_5s_linear]" : "w-0"
                     }`}
                     style={{ animationPlayState: paused ? "paused" : "running" }}
                   />
@@ -648,9 +613,7 @@ function StoryViewer({
             <div className="absolute left-3 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 flex items-center gap-2 rounded-full bg-overlay/45 px-2 py-1.5 backdrop-blur-md">
               <Avatar className="h-7 w-7 ring-1 ring-border">
                 <AvatarImage src={story.author?.avatar_url ?? undefined} />
-                <AvatarFallback>
-                  {(story.author?.username ?? "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
+                <AvatarFallback>{(story.author?.username ?? "?").charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
               <Link
                 to="/u/$username"
@@ -686,8 +649,7 @@ function StoryViewer({
                 aria-label="See story viewers and likes"
                 className="absolute right-16 top-[calc(env(safe-area-inset-top,0px)+1.75rem)] z-30 inline-flex h-11 items-center gap-1.5 rounded-full border border-divider bg-overlay/55 px-3 text-xs text-foreground backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Eye className="h-4 w-4" />{" "}
-                {story.like_count > 0 ? `${story.like_count} ❤` : "Viewers"}
+                <Eye className="h-4 w-4" /> {story.like_count > 0 ? `${story.like_count} ❤` : "Viewers"}
               </button>
             )}
 
@@ -774,18 +736,10 @@ function StoryViewer({
 
               {storyMusic && (
                 <>
-                  <audio
-                    ref={musicRef}
-                    src={storyMusic.previewUrl}
-                    loop
-                    playsInline
-                    className="hidden"
-                  />
+                  <audio ref={musicRef} src={storyMusic.previewUrl} loop playsInline className="hidden" />
                   <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex max-w-[75%] items-center gap-1.5 rounded-full bg-overlay/55 px-2.5 py-1.5 text-[11px] font-semibold text-media-text backdrop-blur-md">
                     <Music2 className="h-3.5 w-3.5" />
-                    <span className="truncate">
-                      {storyMusic.title} · {storyMusic.artist}
-                    </span>
+                    <span className="truncate">{storyMusic.title} · {storyMusic.artist}</span>
                   </div>
                 </>
               )}
@@ -825,12 +779,7 @@ function StoryViewer({
                       {part.text}
                     </Link>
                   ) : part.tag ? (
-                    <Link
-                      key={index}
-                      to="/tag/$tag"
-                      params={{ tag: part.tag }}
-                      className="font-medium text-primary hover:underline"
-                    >
+                    <Link key={index} to="/tag/$tag" params={{ tag: part.tag }} className="font-medium text-primary hover:underline">
                       {part.text}
                     </Link>
                   ) : (
@@ -863,9 +812,7 @@ function StoryViewer({
                 </div>
                 {reactorCounts.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-foreground/[0.06] px-2.5 py-2">
-                    <span className="mr-0.5 text-xs font-semibold text-muted-foreground">
-                      Reactions
-                    </span>
+                    <span className="mr-0.5 text-xs font-semibold text-muted-foreground">Reactions</span>
                     {reactorCounts.map(([emoji, count]) => (
                       <span
                         key={emoji}
@@ -882,21 +829,14 @@ function StoryViewer({
                 {viewers.isLoading ? (
                   <p className="text-sm text-muted-foreground">Loading viewers…</p>
                 ) : viewers.isError ? (
-                  <p className="text-sm text-muted-foreground">
-                    Viewer details aren't available right now.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Viewer details aren't available right now.</p>
                 ) : (viewers.data ?? []).length ? (
                   <div className="max-h-[50dvh] space-y-2 overflow-y-auto">
                     {viewers.data!.map((row: any, index: number) => (
-                      <div
-                        key={`${row.viewed_at}-${index}`}
-                        className="flex items-center gap-3 rounded-xl p-2"
-                      >
+                      <div key={`${row.viewed_at}-${index}`} className="flex items-center gap-3 rounded-xl p-2">
                         <Avatar className="h-9 w-9">
                           <AvatarImage src={row.viewer?.avatar_url ?? undefined} />
-                          <AvatarFallback>
-                            {(row.viewer?.username ?? "?").charAt(0).toUpperCase()}
-                          </AvatarFallback>
+                          <AvatarFallback>{(row.viewer?.username ?? "?").charAt(0).toUpperCase()}</AvatarFallback>
                         </Avatar>
                         <span className="min-w-0 flex-1 truncate text-sm font-medium">
                           {row.viewer?.display_name || `@${row.viewer?.username ?? "user"}`}

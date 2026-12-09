@@ -77,35 +77,24 @@ export function UserAvatar({
   const isNamedSize = typeof size === "string" && size in AVATAR_SIZES;
   const config = isNamedSize ? AVATAR_SIZES[size as AvatarSize] : null;
   const pixelBox = typeof size === "number" ? size : config ? config.box : 40;
-  const fontClass = config
-    ? config.font
-    : pixelBox >= 72
-      ? "text-2xl"
-      : pixelBox >= 48
-        ? "text-base"
-        : "text-xs";
+  const fontClass = config ? config.font : pixelBox >= 72 ? "text-2xl" : pixelBox >= 48 ? "text-base" : "text-xs";
   const dotSize = config ? config.dot : Math.max(7, Math.round(pixelBox * 0.22));
 
   const storiesStore = useStoriesStore();
   const palette = React.useMemo(
     () => getAvatarPalette(fallback || alt || userId || ""),
-    [fallback, alt, userId],
+    [fallback, alt, userId]
   );
 
-  const storyStatus =
-    hasStory !== undefined
-      ? hasStory === true
+  const storyStatus = hasStory !== undefined
+    ? (hasStory === true ? "unseen" : hasStory === false ? "none" : hasStory)
+    : userId
+      ? storiesStore.unseenAuthorIds.has(userId)
         ? "unseen"
-        : hasStory === false
-          ? "none"
-          : hasStory
-      : userId
-        ? storiesStore.unseenAuthorIds.has(userId)
-          ? "unseen"
-          : storiesStore.activeAuthorIds.has(userId)
-            ? "seen"
-            : "none"
-        : "none";
+        : storiesStore.activeAuthorIds.has(userId)
+          ? "seen"
+          : "none"
+      : "none";
 
   const avatarElement = (
     <div
@@ -119,7 +108,7 @@ export function UserAvatar({
             ? `${pixelBox >= 48 ? "p-[3px]" : "p-[2px]"} story-ring-unseen`
             : storyStatus === "seen"
               ? "p-[2px] story-ring-seen"
-              : "",
+              : ""
         )}
       >
         <AvatarPrimitive.Root
@@ -188,10 +177,7 @@ const Avatar = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Root
     ref={ref}
-    className={cn(
-      "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-divider bg-surface-2 shadow-none ring-0",
-      className,
-    )}
+    className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-divider bg-surface-2 shadow-none ring-0", className)}
     {...props}
   />
 ));
