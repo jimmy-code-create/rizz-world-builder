@@ -27,6 +27,10 @@ export const EFFECT_ART: Record<string, EffectArt> = {
   "fx-chubby-paws": { kind: "avatar", variant: "paws" },
   "fx-chubby-bloom": { kind: "avatar", variant: "bloom" },
   "fx-web-veil": { kind: "profile", variant: "veil" },
+  "fx-orbit-ring": { kind: "avatar", variant: "orbit" },
+  "fx-pixel-hearts": { kind: "avatar", variant: "pixelhearts" },
+  "fx-ember-flame": { kind: "avatar", variant: "ember" },
+  "fx-astro-stars": { kind: "avatar", variant: "astro" },
   "fx-ivory-filigree": {
     kind: "avatar-image",
     src: "/effects/fx-ivory-filigree.png",
@@ -126,7 +130,10 @@ export function ProfileEffectArt({
           alt=""
           aria-hidden="true"
           draggable={false}
-          className={cn("pointer-events-none absolute inset-0 h-full w-full object-cover", className)}
+          className={cn(
+            "pointer-events-none absolute inset-0 h-full w-full object-cover",
+            className,
+          )}
         />
       );
     }
@@ -150,11 +157,6 @@ export function ProfileEffectArt({
 
   if (art.kind !== "profile") return null;
   return (
-    <WebProfileEffect
-      variant={art.variant}
-      animated={animated}
-      once={once}
-      className={className}
-    />
+    <WebProfileEffect variant={art.variant} animated={animated} once={once} className={className} />
   );
 }

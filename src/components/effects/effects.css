@@ -168,7 +168,56 @@
   .fx-chubby *,
   .fx-web,
   .fx-web *,
+  .fx-orbit-spin,
+  .fx-heart-rise,
+  .fx-flame-flicker,
   .fx-frame-drift {
     animation: none !important;
+  }
+}
+
+.fx-orbit-spin {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-orbit-spin 9s linear infinite;
+}
+
+.fx-heart-rise {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-heart-rise 2.6s ease-in-out infinite;
+}
+
+.fx-flame-flicker {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  animation: fx-flame-flicker 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes fx-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fx-heart-rise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes fx-flame-flicker {
+  from {
+    transform: scaleY(0.92) scaleX(1.04);
+  }
+  to {
+    transform: scaleY(1.1) scaleX(0.96);
   }
 }

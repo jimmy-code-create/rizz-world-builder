@@ -31,7 +31,8 @@ const file = (path) => new URL(`../${path}`, import.meta.url);
 const baseMigration = read("supabase/migrations/20261104000000_effects_shop_v3.sql");
 const mediaMigration = read("supabase/migrations/20261105000000_effects_shop_media.sql");
 const retireMigration = read("supabase/migrations/20261109000000_retire_web_slinger.sql");
-const catalogueSql = `${baseMigration}\n${mediaMigration}`;
+const moreMigration = read("supabase/migrations/20261209010000_more_avatar_effects.sql");
+const catalogueSql = `${baseMigration}\n${mediaMigration}\n${moreMigration}`;
 const registry = read("src/components/effects/registry.tsx");
 const chubby = read("src/components/effects/ChubbyDecoration.tsx");
 const web = read("src/components/effects/WebProfileEffect.tsx");
@@ -42,7 +43,8 @@ const profilePage = read("src/routes/_app/u.$username.tsx");
 const preview = read("src/components/ProfilePreview.tsx");
 const header = read("src/components/profile/ProfileHeader.tsx");
 
-const slugsIn = (text, pattern) => [...new Set([...text.matchAll(pattern)].map((m) => m[1]))].sort();
+const slugsIn = (text, pattern) =>
+  [...new Set([...text.matchAll(pattern)].map((m) => m[1]))].sort();
 
 await check("the catalogue ships both shelves", async () => {
   assert.match(catalogueSql, /'avatar_decoration'/);
@@ -55,9 +57,7 @@ await check("the catalogue ships both shelves", async () => {
 
 await check("every seeded slug has art, and every drawn slug is seeded", async () => {
   const retired = slugsIn(retireMigration, /'(fx-[a-z-]+)'/g);
-  const seeded = slugsIn(catalogueSql, /'(fx-[a-z-]+)'/g).filter(
-    (slug) => !retired.includes(slug),
-  );
+  const seeded = slugsIn(catalogueSql, /'(fx-[a-z-]+)'/g).filter((slug) => !retired.includes(slug));
   const drawn = slugsIn(registry, /"(fx-[a-z-]+)":/g);
   assert.deepEqual(drawn, seeded);
 });
@@ -110,7 +110,10 @@ await check("both premium pieces cost 2,099 Paws or $1.99", async () => {
   assert.ok(effectsLib.includes("price_cents"));
   assert.ok(effectsLib.includes("formatCardPrice"));
   assert.ok(shop.includes("formatCardPrice(effect.price_cents)"), "the card shows the money price");
-  assert.ok(shop.includes("formatCardPrice(staged.price_cents)"), "the sheet shows the money price");
+  assert.ok(
+    shop.includes("formatCardPrice(staged.price_cents)"),
+    "the sheet shows the money price",
+  );
 });
 
 await check("the scene sits over the banner but under the identity row", async () => {
@@ -130,11 +133,14 @@ await check("full-profile effects stop on the same line as the gradient", async 
   // the tab bar end together, so nothing paints over the feed below.
   assert.ok(profilePage.includes('className="relative overflow-hidden"'), "the hero is a clip");
   const hero = profilePage.slice(profilePage.indexOf('<div className="relative overflow-hidden"'));
-  const heroEnd = hero.indexOf("<TabsContent value=\"main\"");
+  const heroEnd = hero.indexOf('<TabsContent value="main"');
   assert.ok(hero.indexOf("{pageEffect && (") > 0, "the wash renders inside the clip");
   assert.ok(hero.indexOf("{pageEffect && (") < heroEnd, "and before the tab content starts");
   assert.ok(profilePage.includes("effectOnce"), "the profile plays its entrance once");
-  assert.ok(shop.includes("isPageProfileEffect(effect.slug)"), "the shop preview shows the wash too");
+  assert.ok(
+    shop.includes("isPageProfileEffect(effect.slug)"),
+    "the shop preview shows the wash too",
+  );
 });
 
 await check("buying, wearing and removing go through the server RPCs", async () => {
@@ -203,7 +209,10 @@ await check("the small profile cards wear the same effects", async () => {
     "the feed preview shows the full-profile decoration too",
   );
   const profileCardSource = read("src/components/profile/ProfileCard.tsx");
-  assert.ok(profileCardSource.includes("useWornEffects(userId)"), "the compact card asks for cosmetics");
+  assert.ok(
+    profileCardSource.includes("useWornEffects(userId)"),
+    "the compact card asks for cosmetics",
+  );
   assert.ok(profileCardSource.includes("avatarDecoration={worn.data?.avatar_decoration?.slug"));
   assert.ok(profileCardSource.includes("profileEffect={worn.data?.profile_effect?.slug"));
 });
