@@ -625,7 +625,7 @@ export function ChatComposer({
               title="Attach"
               aria-expanded={isDm ? attachOpen : panel === "attach"}
               className={cn(
-                "dm-composer-action dm-composer-attach chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40",
+                "dm-composer-action dm-composer-attach chat-composer-disc grid h-10 w-10 shrink-0 place-items-center rounded-full border border-transparent bg-foreground/[0.08] text-muted-foreground transition-all hover:bg-foreground/[0.14] hover:text-foreground active:scale-95 disabled:opacity-40",
                 (isDm ? attachOpen : panel === "attach") && "border-primary/60 text-primary",
               )}
             >

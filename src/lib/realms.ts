@@ -52,7 +52,12 @@ export type RealmMessage = {
   created_at: string;
   reply_to: string | null;
   attachment_url: string | null;
-  sender?: { username: string; display_name: string | null; avatar_url: string | null; accent_color: string | null };
+  sender?: {
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+    accent_color: string | null;
+  };
 };
 
 export type RealmMember = {
@@ -60,7 +65,12 @@ export type RealmMember = {
   user_id: string;
   role: "owner" | "mod" | "member";
   joined_at: string;
-  profile?: { username: string; display_name: string | null; avatar_url: string | null; accent_color: string | null };
+  profile?: {
+    username: string;
+    display_name: string | null;
+    avatar_url: string | null;
+    accent_color: string | null;
+  };
 };
 
 export type RealmInvitePreview = {
@@ -167,8 +177,8 @@ export async function sendRealmMessage(
   attachmentUrl?: string | null,
   replyToId?: string | null,
   card?: import("@/integrations/supabase/types").Database["public"]["Tables"]["messages"]["Insert"]["card"],
-) {
-  const { error } = await supabase
+): Promise<RealmMessage> {
+  const { data, error } = await supabase
     .from("messages")
     .insert({
       realm_id: realmId,
@@ -177,8 +187,11 @@ export async function sendRealmMessage(
       ...(attachmentUrl ? { attachment_url: attachmentUrl } : {}),
       ...(replyToId ? { reply_to: replyToId } : {}),
       ...(card ? { card } : {}),
-    });
+    })
+    .select(`*, ${MESSAGE_SENDER_SELECT}, ${MESSAGE_BOT_SELECT}`)
+    .single();
   if (error) throw error;
+  return data as unknown as RealmMessage;
 }
 
 /**
@@ -186,7 +199,12 @@ export async function sendRealmMessage(
  * emoji; leave it, lose them), so the cached answer is dropped here instead of
  * waiting out its stale window.
  */
-const EMOJI_QUERY_KEYS = [["available-emojis"], ["emoji-lookup"], ["joined-realms"], ["shared-emoji"]];
+const EMOJI_QUERY_KEYS = [
+  ["available-emojis"],
+  ["emoji-lookup"],
+  ["joined-realms"],
+  ["shared-emoji"],
+];
 
 async function forgetEmojiCache() {
   const { getQueryClient } = await import("@/lib/query-client");
@@ -196,7 +214,9 @@ async function forgetEmojiCache() {
 }
 
 export async function joinRealm(realmId: string, userId: string) {
-  const { error } = await supabase.from("realm_members").insert({ realm_id: realmId, user_id: userId });
+  const { error } = await supabase
+    .from("realm_members")
+    .insert({ realm_id: realmId, user_id: userId });
   if (error && !error.message.includes("duplicate")) throw error;
   await forgetEmojiCache();
 }
@@ -260,7 +280,7 @@ export async function joinRealmPublic(realmId: string): Promise<"joined" | Realm
   const { data, error } = await supabase.rpc("join_realm", { _realm_id: realmId });
   if (error) throw error;
   await forgetEmojiCache();
-  return (data as string) as "joined" | RealmRole;
+  return data as string as "joined" | RealmRole;
 }
 
 export async function leaveRealmSecure(realmId: string) {
@@ -297,7 +317,9 @@ export function extractRealmInviteCode(value: string): string {
   const withoutQuery = input.split(/[?#]/, 1)[0];
   const lastSegment = withoutQuery.split("/").filter(Boolean).at(-1) ?? input;
   try {
-    return decodeURIComponent(lastSegment).replace(/[^a-z0-9]/gi, "").toLowerCase();
+    return decodeURIComponent(lastSegment)
+      .replace(/[^a-z0-9]/gi, "")
+      .toLowerCase();
   } catch {
     return lastSegment.replace(/[^a-z0-9]/gi, "").toLowerCase();
   }
@@ -307,7 +329,15 @@ export async function previewRealmInvite(code: string): Promise<RealmInvitePrevi
   const { data, error } = await supabase.rpc("preview_realm_invite", { _code: code });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  return (row ?? { status: "invalid", realm_id: null, realm_name: null, topic: null, icon_url: null, accent_color: null, member_count: null }) as RealmInvitePreview;
+  return (row ?? {
+    status: "invalid",
+    realm_id: null,
+    realm_name: null,
+    topic: null,
+    icon_url: null,
+    accent_color: null,
+    member_count: null,
+  }) as RealmInvitePreview;
 }
 
 export async function acceptRealmInvite(code: string): Promise<string> {
@@ -348,7 +378,7 @@ export async function deleteRealm(realmId: string) {
 export async function realmRoleOf(realmId: string, userId: string): Promise<RealmRole | null> {
   const { data, error } = await supabase.rpc("realm_role_of", { _realm: realmId, _user: userId });
   if (error) throw error;
-  return (data as string | null) as RealmRole | null;
+  return data as string | null as RealmRole | null;
 }
 
 export async function listRealmMembers(realmId: string) {
@@ -515,30 +545,43 @@ export async function sendRealmRoomMessage(
   attachmentUrl?: string | null,
   replyToId?: string | null,
   card?: import("@/integrations/supabase/types").Database["public"]["Tables"]["messages"]["Insert"]["card"],
-) {
-  const { data: room, error: roomError } = await supabase
-    .from("realm_rooms")
-    .select("realm_id")
-    .eq("id", roomId)
-    .maybeSingle();
-  if (roomError) throw roomError;
-  if (!room) throw new Error("Room not found");
-  const { error } = await supabase
+  realmIdHint?: string,
+): Promise<RealmMessage> {
+  // Callers that already know the realm (the realm page) pass it so the send
+  // is a single insert instead of lookup-then-insert.
+  let realmId = realmIdHint;
+  if (!realmId) {
+    const { data: room, error: roomError } = await supabase
+      .from("realm_rooms")
+      .select("realm_id")
+      .eq("id", roomId)
+      .maybeSingle();
+    if (roomError) throw roomError;
+    if (!room) throw new Error("Room not found");
+    realmId = room.realm_id;
+  }
+  const { data, error } = await supabase
     .from("messages")
     .insert({
-      realm_id: room.realm_id,
+      realm_id: realmId,
       realm_room_id: roomId,
       sender_id: senderId,
       body,
       ...(attachmentUrl ? { attachment_url: attachmentUrl } : {}),
       ...(replyToId ? { reply_to: replyToId } : {}),
       ...(card ? { card } : {}),
-    });
+    })
+    .select(`*, ${MESSAGE_SENDER_SELECT}, ${MESSAGE_BOT_SELECT}`)
+    .single();
   if (error) throw error;
+  return data as unknown as RealmMessage;
 }
 
 export async function kickRealmMember(realmId: string, userId: string) {
-  const { error } = await supabase.rpc("kick_realm_member", { _realm_id: realmId, _user_id: userId });
+  const { error } = await supabase.rpc("kick_realm_member", {
+    _realm_id: realmId,
+    _user_id: userId,
+  });
   if (error) throw error;
 }
 
@@ -552,7 +595,10 @@ export async function banRealmMember(realmId: string, userId: string, reason?: s
 }
 
 export async function unbanRealmMember(realmId: string, userId: string) {
-  const { error } = await supabase.rpc("unban_realm_member", { _realm_id: realmId, _user_id: userId });
+  const { error } = await supabase.rpc("unban_realm_member", {
+    _realm_id: realmId,
+    _user_id: userId,
+  });
   if (error) throw error;
 }
 

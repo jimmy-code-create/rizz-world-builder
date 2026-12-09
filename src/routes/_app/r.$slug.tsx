@@ -1193,45 +1193,100 @@ function RealmPage() {
       return false;
     }
 
-    setSending(true);
-    try {
-      const ready = files.filter((file) => file.status === "ready" && file.url);
-      if (files.length && !ready.length) {
-        toast.error("Those files didn't finish uploading. Try again.");
-        return false;
-      }
-
-      // A message row carries one attachment, so extra files follow as their own
-      // rows — a photo album, with the caption on the first one.
-      const [first, ...rest] = ready;
-      if (!text.trim() && !first) return false;
-      if (activeRoomId && activeRoom?.kind !== "voice") {
-        await sendRealmRoomMessage(
-          activeRoomId,
-          user.id,
-          text.trim(),
-          first?.url ?? null,
-          replyId,
-          first?.card ?? null,
-        );
-        for (const file of rest) {
-          await sendRealmRoomMessage(activeRoomId, user.id, "", file.url, null, file.card ?? null);
-        }
-        await qc.invalidateQueries({ queryKey: ["realm-room-messages", activeRoomId] });
-      } else {
-        await sendRealmMessage(c.id, user.id, text.trim(), first?.url ?? null, replyId, first?.card ?? null);
-        for (const file of rest) {
-          await sendRealmMessage(c.id, user.id, "", file.url, null, file.card ?? null);
-        }
-      }
-      setReplyTo(null);
-      return true;
-    } catch (e: any) {
-      toast.error(e.message);
+    const ready = files.filter((file) => file.status === "ready" && file.url);
+    if (files.length && !ready.length) {
+      toast.error("Those files didn't finish uploading. Try again.");
       return false;
-    } finally {
-      setSending(false);
     }
+
+    // A message row carries one attachment, so extra files follow as their own
+    // rows — a photo album, with the caption on the first one.
+    const [first, ...rest] = ready;
+    const trimmed = text.trim();
+    if (!trimmed && !first) return false;
+
+    // Instant send: paint the optimistic rows NOW (composer clears and the
+    // transcript grows this frame), then reconcile in the background. The
+    // server round-trip and the old refetch-everything are off the critical
+    // path; failure removes the rows and restores the draft.
+    const inRoom = Boolean(activeRoomId && activeRoom?.kind !== "voice");
+    const cacheKey = inRoom
+      ? (["realm-room-messages", activeRoomId] as const)
+      : (["realm-messages", c.id] as const);
+    const senderProfile = {
+      username: profile?.username ?? "you",
+      display_name: profile?.display_name ?? null,
+      avatar_url: profile?.avatar_url ?? null,
+      accent_color: profile?.accent_color ?? null,
+    };
+    const drafts = (ready.length ? ready : [undefined]).map((file, i) => file);
+    const optimisticRows = drafts.map(
+      (file) =>
+        ({
+          id: `pending-${crypto.randomUUID()}`,
+          realm_id: c.id,
+          realm_room_id: inRoom ? activeRoomId : null,
+          sender_id: user.id,
+          body: file === drafts[0] ? trimmed : "",
+          attachment_url: file?.url ?? null,
+          card: file?.card ?? null,
+          reply_to: file === drafts[0] ? replyId : null,
+          audio_url: null,
+          created_at: new Date().toISOString(),
+          sender: senderProfile,
+        }) as RealmMessage,
+    );
+    const optimisticIds = new Set(optimisticRows.map((row) => row.id));
+    qc.setQueryData<RealmMessage[]>(cacheKey, (current = []) => [...current, ...optimisticRows]);
+    setReplyTo(null);
+
+    void (async () => {
+      try {
+        const savedRows: RealmMessage[] = [];
+        if (inRoom) {
+          savedRows.push(
+            await sendRealmRoomMessage(
+              activeRoomId!,
+              user.id,
+              trimmed,
+              first?.url ?? null,
+              replyId,
+              first?.card ?? null,
+              c.id,
+            ),
+          );
+          for (const file of rest) {
+            savedRows.push(
+              await sendRealmRoomMessage(activeRoomId!, user.id, "", file.url, null, file.card ?? null, c.id),
+            );
+          }
+        } else {
+          savedRows.push(
+            await sendRealmMessage(c.id, user.id, trimmed, first?.url ?? null, replyId, first?.card ?? null),
+          );
+          for (const file of rest) {
+            savedRows.push(await sendRealmMessage(c.id, user.id, "", file.url, null, file.card ?? null));
+          }
+        }
+        qc.setQueryData<RealmMessage[]>(cacheKey, (current = []) => {
+          // Realtime may have already inserted the saved rows; drop those
+          // copies, then swap each optimistic placeholder for its saved row.
+          const savedIds = new Set(savedRows.map((row) => row.id));
+          const withoutSaved = current.filter((row) => !savedIds.has(row.id));
+          return withoutSaved.map((row, index) => {
+            const savedIndex = optimisticRows.findIndex((opt) => opt.id === row.id);
+            return savedIndex >= 0 ? (savedRows[savedIndex] ?? row) : row;
+          });
+        });
+      } catch (e: any) {
+        qc.setQueryData<RealmMessage[]>(cacheKey, (current = []) =>
+          current.filter((row) => !optimisticIds.has(row.id)),
+        );
+        toast.error(e?.message ?? "Couldn't send that message");
+        if (trimmed) composerRef.current?.insert(trimmed);
+      }
+    })();
+    return true;
   };
 
   /** Jumps to a pinned message and flashes it briefly. */
