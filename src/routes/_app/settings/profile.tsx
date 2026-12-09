@@ -1,18 +1,25 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useI18n, tf } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import {
+  Bell,
   Check,
   ChevronLeft,
   ChevronRight,
   Heart,
   Image as ImageIcon,
   Loader2,
+  Palette,
   Save,
+  Shield,
+  Sliders,
   Sparkles,
   Upload,
+  UserCog,
   UserRound,
+  Volume2,
+  type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { SettingsCard, SettingsSubPage } from "@/components/settings/SettingsSubPage";
+import { SettingsCard } from "@/components/settings/SettingsSubPage";
 import { DEFAULT_AVATARS } from "@/lib/default-avatars";
 import { CustomEmoji } from "@/components/CustomEmoji";
 import { TUTORIAL_INTERESTS } from "@/lib/emoji.js";
@@ -340,12 +347,19 @@ function ProfileSettingsPage() {
       >
         <SettingsCard className="space-y-5">
           <div className="flex items-center gap-4">
-            <Avatar className="h-20 w-20 ring-2 ring-primary/40">
-              <AvatarImage src={profile.avatar_url ?? undefined} />
-              <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
+            <span className="relative block h-20 w-20 shrink-0">
+              <span
+                aria-hidden="true"
+                className="avatar-ring-conic absolute inset-0 rounded-full"
+                style={{ "--avatar-ring-color": accent } as CSSProperties}
+              />
+              <Avatar className="relative z-[1] h-full w-full">
+                <AvatarImage src={profile.avatar_url ?? undefined} />
+                <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">
+                  {initial}
+                </AvatarFallback>
+              </Avatar>
+            </span>
             <label className="cursor-pointer">
               <input
                 type="file"
@@ -353,14 +367,16 @@ function ProfileSettingsPage() {
                 hidden
                 onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0], "avatar")}
               />
-              <span className="inline-flex items-center gap-2 rounded-xl border border-divider glass-strong px-4 py-2 text-sm font-medium hover:bg-foreground/5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/15">
                 <Upload className="h-4 w-4" /> Upload a photo
               </span>
             </label>
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_pick_cats")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_pick_cats")}
+            </Label>
             <div
               className="mt-2 grid grid-cols-6 gap-2"
               role="radiogroup"
@@ -398,30 +414,36 @@ function ProfileSettingsPage() {
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_username")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_username")}
+            </Label>
             <Input
               value={profile.username ?? ""}
               readOnly
-              className="mt-1 border-divider bg-transparent text-muted-foreground"
+              className="mt-1.5 h-11 rounded-xl border-divider bg-foreground/[0.04] text-muted-foreground"
             />
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_display_name")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_display_name")}
+            </Label>
             <Input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value.slice(0, 40))}
-              className="mt-1 border-divider bg-transparent"
+              className="mt-1.5 h-11 rounded-xl border-divider bg-foreground/[0.04]"
             />
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_bio")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_bio")}
+            </Label>
             <Textarea
               value={bio}
               onChange={(e) => setBio(e.target.value.slice(0, 240))}
               rows={3}
-              className="mt-1 resize-none border-divider bg-transparent"
+              className="mt-1.5 min-h-[100px] resize-none rounded-xl border-divider bg-foreground/[0.04]"
             />
             <p className="mt-1 text-[10px] text-muted-foreground">{240 - bio.length} chars left</p>
           </div>
@@ -458,7 +480,9 @@ function ProfileSettingsPage() {
             </Link>
           )}
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_banner")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_banner")}
+            </Label>
             <div className="mt-2">
               <BannerGradientPicker
                 imageUrl={profile.banner_url}
@@ -476,7 +500,9 @@ function ProfileSettingsPage() {
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground">{t("profile_accent")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_accent")}
+            </Label>
             <div className="mt-1 flex items-center gap-3">
               <input
                 type="color"
@@ -511,7 +537,9 @@ function ProfileSettingsPage() {
       >
         <SettingsCard className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <Label className="text-xs text-muted-foreground">{t("profile_interests")}</Label>
+            <Label className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">
+              {t("profile_interests")}
+            </Label>
             <span className="text-[11px] tabular-nums text-muted-foreground">
               {interests.length} / 6 selected
             </span>
@@ -554,85 +582,195 @@ function ProfileSettingsPage() {
     );
   }
 
+  const moreSettings: Array<{
+    to:
+      | "/settings/appearance"
+      | "/settings/notifications"
+      | "/settings/voice"
+      | "/settings/preferences"
+      | "/settings/blocked"
+      | "/settings/account";
+    label: string;
+    description: string;
+    icon: LucideIcon;
+  }> = [
+    {
+      to: "/settings/appearance",
+      label: "Appearance",
+      description: "Theme, text size and density",
+      icon: Palette,
+    },
+    {
+      to: "/settings/notifications",
+      label: "Notifications",
+      description: "What pings you, and how",
+      icon: Bell,
+    },
+    {
+      to: "/settings/voice",
+      label: "Voice & video",
+      description: "Mic, camera and sounds",
+      icon: Volume2,
+    },
+    {
+      to: "/settings/preferences",
+      label: "Preferences",
+      description: "Chat and app behaviour",
+      icon: Sliders,
+    },
+    {
+      to: "/settings/blocked",
+      label: "Blocked accounts",
+      description: "People you have blocked",
+      icon: Shield,
+    },
+    {
+      to: "/settings/account",
+      label: "Account",
+      description: "Email and account safety",
+      icon: UserCog,
+    },
+  ];
+
   return (
-    <SettingsSubPage
-      title="Profile"
-      description="How the rest of RIZZ sees you — one part at a time."
-      icon={<UserRound className="h-5 w-5" />}
-    >
-      <SettingsCard className="space-y-2">
-        <Label className="text-xs text-muted-foreground">Live preview</Label>
-        <div
-          className="overflow-hidden rounded-3xl border border-divider bg-surface-2"
-          style={
-            previewBanner.profileBackground
-              ? { background: previewBanner.profileBackground }
-              : undefined
-          }
-        >
-          <ProfileHeader
-            user={previewUser}
-            status="offline"
-            surface={previewBanner.surface}
-            gutter="16px"
-            handleExtra={
-              joined ? (
-                <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                  <img
-                    src="/brand/rizz-cat-logo.svg"
-                    alt=""
-                    aria-hidden
-                    className="h-3.5 w-3.5 shrink-0"
-                  />
-                  Joined {joined}
-                </span>
-              ) : undefined
-            }
-          />
+    <div className="mx-auto w-full max-w-5xl space-y-4 pb-4">
+      <Link
+        to="/settings"
+        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeft className="h-4 w-4" />
+        Settings
+      </Link>
+
+      <header className="flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md">
+          <UserRound className="h-5 w-5" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-display text-xl font-bold sm:text-2xl">Profile</h1>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            How the rest of RIZZ sees you — one part at a time.
+          </p>
         </div>
-        <p className="text-[10px] text-muted-foreground">
-          This is exactly how the banner, avatar, name row and profile gradient render on your
-          profile.
-        </p>
-      </SettingsCard>
+      </header>
 
-      <nav className="overflow-hidden rounded-2xl border border-divider glass">
-        {parts.map((row, index) => (
-          <button
-            key={row.id}
-            type="button"
-            onClick={() => openPart(row.id)}
-            className={`flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
-              index > 0 ? "border-t border-divider" : ""
-            }`}
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-primary">
-              {row.icon}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold leading-tight">{row.label}</span>
-              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                {row.description}
-              </span>
-            </span>
-            <span className="max-w-[38%] shrink-0 truncate text-[11px] font-semibold text-muted-foreground">
-              {row.summary}
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
-        ))}
-      </nav>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Left column: the parts, then every other setting one tap away. */}
+        <div className="order-2 min-w-0 space-y-4 lg:order-1">
+          <nav className="overflow-hidden rounded-2xl border border-divider glass">
+            {parts.map((row, index) => (
+              <button
+                key={row.id}
+                type="button"
+                onClick={() => openPart(row.id)}
+                className={`flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+                  index > 0 ? "border-t border-divider" : ""
+                }`}
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary">
+                  {row.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold leading-tight">{row.label}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {row.description}
+                  </span>
+                </span>
+                <span className="max-w-[38%] shrink-0 truncate rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] font-bold text-muted-foreground">
+                  {row.summary}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            ))}
+          </nav>
 
-      {profile.username && (
-        <Link
-          to="/u/$username"
-          params={{ username: profile.username }}
-          className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-primary transition-opacity hover:opacity-80"
-        >
-          View your profile
-          <ChevronRight className="h-3.5 w-3.5" />
-        </Link>
-      )}
-    </SettingsSubPage>
+          <div>
+            <h2 className="px-1 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+              More settings
+            </h2>
+            <nav className="overflow-hidden rounded-2xl border border-divider glass">
+              {moreSettings.map((row, index) => (
+                <Link
+                  key={row.to}
+                  to={row.to}
+                  className={`flex min-h-[56px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-foreground/5 ${
+                    index > 0 ? "border-t border-divider" : ""
+                  }`}
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-primary">
+                    <row.icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold leading-tight">{row.label}</span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {row.description}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {profile.username && (
+            <Link
+              to="/u/$username"
+              params={{ username: profile.username }}
+              className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-primary transition-opacity hover:opacity-80"
+            >
+              View your profile
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
+
+        {/* Right column: the live preview, exactly as visitors see it. */}
+        <div className="order-1 lg:sticky lg:top-6 lg:order-2">
+          <SettingsCard className="space-y-2.5 p-0 shadow-xl">
+            <div
+              className="overflow-hidden rounded-t-2xl"
+              style={
+                previewBanner.profileBackground
+                  ? { background: previewBanner.profileBackground }
+                  : undefined
+              }
+            >
+              <ProfileHeader
+                user={previewUser}
+                status="offline"
+                surface={previewBanner.surface}
+                gutter="16px"
+                avatarRing={accent}
+                avatarRingStyle="conic"
+                statusLine={
+                  bio ? (
+                    <p className="mt-1 line-clamp-2 max-w-[34ch] text-[12.5px] leading-snug text-muted-foreground">
+                      {bio}
+                    </p>
+                  ) : undefined
+                }
+                handleExtra={
+                  joined ? (
+                    <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                      <img
+                        src="/brand/rizz-cat-logo.svg"
+                        alt=""
+                        aria-hidden
+                        className="h-3.5 w-3.5 shrink-0"
+                      />
+                      Joined {joined}
+                    </span>
+                  ) : undefined
+                }
+              />
+            </div>
+            <p className="px-4 pb-3 text-[10.5px] leading-relaxed text-muted-foreground">
+              This is exactly how the banner, avatar, name row and profile gradient render on your
+              profile — edits show here before you save them.
+            </p>
+          </SettingsCard>
+        </div>
+      </div>
+    </div>
   );
 }

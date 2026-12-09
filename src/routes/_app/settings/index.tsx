@@ -21,6 +21,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PresenceSheet } from "@/components/presence/PresenceSheet";
 import { AvatarWithStatus, CustomStatusLine } from "@/components/presence/StatusDot";
 import { statusLabel, useSelfPresence } from "@/lib/presence";
+import { getBanner } from "@/lib/banner";
 
 export const Route = createFileRoute("/_app/settings/")({
   head: () => ({ meta: [{ title: "Settings · RIZZ" }] }),
@@ -51,54 +52,70 @@ function SettingsHubPage() {
   const presence = useSelfPresence();
 
   // Built per render (not module scope) so labels follow the live language.
-  const SECTIONS: SettingsSection[] = [
+  // Grouped Discord-style: User settings / App settings / Privacy & safety.
+  const GROUPS: Array<{ heading: string; items: SettingsSection[] }> = [
     {
-      to: "/settings/profile",
-      label: t("profile"),
-      description: t("settings_profile_desc"),
-      icon: UserRound,
+      heading: "User settings",
+      items: [
+        {
+          to: "/settings/profile",
+          label: t("profile"),
+          description: t("settings_profile_desc"),
+          icon: UserRound,
+        },
+        {
+          to: "/purify",
+          label: "Purify",
+          description: "$1 / month · gradients, banner photos, GIFs",
+          icon: Crown,
+        },
+      ],
     },
     {
-      to: "/purify",
-      label: "Purify",
-      description: "$1 / month · gradients, banner photos, GIFs",
-      icon: Crown,
+      heading: "App settings",
+      items: [
+        {
+          to: "/settings/appearance",
+          label: t("appearance"),
+          description: t("settings_appearance_desc"),
+          icon: Palette,
+        },
+        {
+          to: "/settings/notifications",
+          label: t("notifications"),
+          description: t("settings_notifications_desc"),
+          icon: Bell,
+        },
+        {
+          to: "/settings/voice",
+          label: t("settings_voice_label"),
+          description: t("settings_voice_desc"),
+          icon: Volume2,
+        },
+        {
+          to: "/settings/preferences",
+          label: t("preferences"),
+          description: t("settings_preferences_desc"),
+          icon: Sliders,
+        },
+      ],
     },
     {
-      to: "/settings/appearance",
-      label: t("appearance"),
-      description: t("settings_appearance_desc"),
-      icon: Palette,
-    },
-    {
-      to: "/settings/notifications",
-      label: t("notifications"),
-      description: t("settings_notifications_desc"),
-      icon: Bell,
-    },
-    {
-      to: "/settings/voice",
-      label: t("settings_voice_label"),
-      description: t("settings_voice_desc"),
-      icon: Volume2,
-    },
-    {
-      to: "/settings/preferences",
-      label: t("preferences"),
-      description: t("settings_preferences_desc"),
-      icon: Sliders,
-    },
-    {
-      to: "/settings/blocked",
-      label: t("settings_blocked_label"),
-      description: t("settings_blocked_desc"),
-      icon: Shield,
-    },
-    {
-      to: "/settings/account",
-      label: t("settings_account_label"),
-      description: t("settings_account_desc"),
-      icon: UserCog,
+      heading: "Privacy & safety",
+      items: [
+        {
+          to: "/settings/blocked",
+          label: t("settings_blocked_label"),
+          description: t("settings_blocked_desc"),
+          icon: Shield,
+        },
+        {
+          to: "/settings/account",
+          label: t("settings_account_label"),
+          description: t("settings_account_desc"),
+          icon: UserCog,
+        },
+      ],
     },
   ];
 
@@ -110,7 +127,7 @@ function SettingsHubPage() {
   const initial = (profile.display_name || profile.username || "?").charAt(0).toUpperCase();
 
   return (
-    <div className="max-w-xl space-y-4 lg:grid lg:max-w-4xl lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+    <div className="mx-auto w-full max-w-xl space-y-4 pb-4">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -128,19 +145,36 @@ function SettingsHubPage() {
 
       <Link
         to="/settings/profile"
-        className="flex items-center gap-3.5 rounded-2xl border border-divider glass p-3.5 transition-colors hover:bg-foreground/5"
+        className="group block overflow-hidden rounded-3xl border border-divider bg-surface-2 shadow-sm transition-colors hover:border-primary/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <Avatar className="h-12 w-12 ring-2 ring-primary/40">
-          <AvatarImage src={profile.avatar_url ?? undefined} />
-          <AvatarFallback className="bg-primary text-primary-foreground text-lg font-bold">
-            {initial}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{profile.display_name || profile.username}</p>
-          <p className="truncate text-xs text-muted-foreground">@{profile.username}</p>
-        </div>
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+        <span
+          aria-hidden="true"
+          className="block h-16 w-full"
+          style={{
+            background: getBanner(profile).background,
+          }}
+        />
+        <span className="flex items-center gap-3 px-4 pb-3.5">
+          <span className="-mt-7 shrink-0">
+            <Avatar className="h-14 w-14 ring-[3px] ring-background">
+              <AvatarImage src={profile.avatar_url ?? undefined} />
+              <AvatarFallback className="bg-primary text-lg font-extrabold text-primary-foreground">
+                {initial}
+              </AvatarFallback>
+            </Avatar>
+          </span>
+          <span className="min-w-0 flex-1 pt-1">
+            <span className="block truncate text-[15px] font-extrabold text-foreground">
+              {profile.display_name || profile.username}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              @{profile.username}
+            </span>
+          </span>
+          <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-extrabold text-primary-foreground shadow-sm transition-transform group-active:scale-95">
+            Edit profile
+          </span>
+        </span>
       </Link>
 
       <Link
@@ -184,35 +218,42 @@ function SettingsHubPage() {
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       </button>
 
-      <nav className="overflow-hidden rounded-2xl border border-divider glass">
-        {SECTIONS.map((section, index) => (
-          <Link
-            key={section.to}
-            to={section.to}
-            className={`flex min-h-[56px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-foreground/5 ${
-              index > 0 ? "border-t border-divider" : ""
-            }`}
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-primary">
-              <section.icon className="h-4.5 w-4.5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-sm font-semibold leading-tight">
-                {section.label}
-                {section.soon && (
-                  <span className="rounded-full border border-primary px-1.5 py-0.5 text-[9px] font-bold leading-none text-primary">
-                    {t("soon")}
+      {GROUPS.map((group) => (
+        <div key={group.heading}>
+          <h2 className="px-1 pb-1.5 pt-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+            {group.heading}
+          </h2>
+          <nav className="overflow-hidden rounded-2xl border border-divider glass">
+            {group.items.map((section, index) => (
+              <Link
+                key={section.to}
+                to={section.to}
+                className={`flex min-h-[56px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-foreground/5 ${
+                  index > 0 ? "border-t border-divider" : ""
+                }`}
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-primary">
+                  <section.icon className="h-4.5 w-4.5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-sm font-semibold leading-tight">
+                    {section.label}
+                    {section.soon && (
+                      <span className="rounded-full border border-primary px-1.5 py-0.5 text-[9px] font-bold leading-none text-primary">
+                        {t("soon")}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              <span className="block truncate text-xs text-muted-foreground mt-0.5">
-                {section.description}
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </Link>
-        ))}
-      </nav>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {section.description}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </Link>
+            ))}
+          </nav>
+        </div>
+      ))}
 
       <PresenceSheet open={statusOpen} onOpenChange={setStatusOpen} />
     </div>
