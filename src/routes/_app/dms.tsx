@@ -38,7 +38,8 @@ import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
-import { useUserStatus, useUserStatuses } from "@/lib/user-status";
+import { useUserStatus, useUserStatuses, type UserStatus } from "@/lib/user-status";
+import { Music } from "lucide-react";
 import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
@@ -401,6 +402,26 @@ function DMsPage() {
     [activeThreads, presence],
   );
   const peerStatuses = useUserStatuses(visibleThreads.map(({ other }) => other.id));
+  /** IG note lines: a bold title over a muted subline (track/artist, second
+   *  line of the status text, or where they are shrug-free). */
+  const noteLines = (status: UserStatus | null | undefined) => {
+    if (status?.track?.title) {
+      return {
+        title: status.track.title,
+        sub: status.track.artist || status.body?.split("\n")[0]?.trim() || undefined,
+        music: true,
+      };
+    }
+    const lines = (status?.body ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return {
+      title: lines[0] || status?.location || "Active now",
+      sub: lines[1] || (lines[0] ? status?.location || undefined : undefined),
+      music: false,
+    };
+  };
   const unreadThreads = useMemo(
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
@@ -680,26 +701,40 @@ function DMsPage() {
         </div>
       )}
 
-      {/* Notes (Instagram-style): your note first, then friends who are
-          active right now with their status in the little bubble above
-          their avatar. Replaces the old full-width status row. */}
-      {!selecting && tab !== "groups" && (onlineThreads.length > 0 || myStatus) && (
+      {/* Notes (Instagram-style): tailed speech bubbles over big avatars —
+          your note first (always there, opens the status composer), then
+          friends who are active right now with their status inside. */}
+      {!selecting && tab !== "groups" && (
         <div
           aria-label="Active now"
-          className="flex gap-4 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex items-end gap-5 overflow-x-auto px-4 pb-2 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <button
             type="button"
             onClick={openStatusComposer}
             aria-label="Set your status"
-            className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 transition-transform active:scale-95"
+            className="flex w-[84px] shrink-0 flex-col items-center transition-transform active:scale-95"
           >
-            <span className="grid min-h-[30px] min-w-[52px] max-w-[84px] place-items-center rounded-2xl bg-foreground/[0.08] px-2 py-1 text-center text-[10.5px] font-semibold leading-tight text-foreground">
-              <span className="line-clamp-2">
-                {myStatus?.body || myStatus?.location || myStatus?.track?.title || "Share a status"}
+            <span className="relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] bg-foreground/[0.09] px-2.5 py-[7px] text-center shadow-sm">
+              <span className="flex w-full items-center justify-center gap-1 text-[12px] font-bold leading-tight text-foreground">
+                {myStatus?.track?.title && (
+                  <Music className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+                )}
+                <span className="truncate">
+                  {myStatus ? noteLines(myStatus).title : "Share a status"}
+                </span>
               </span>
+              {myStatus && noteLines(myStatus).sub && (
+                <span className="w-full truncate text-[10.5px] leading-tight text-muted-foreground">
+                  {noteLines(myStatus).sub}
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit"
+              />
             </span>
-            <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[17px] font-bold text-foreground">
+            <span className="relative grid h-[60px] w-[60px] shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[19px] font-bold text-foreground">
               {myAvatar ? (
                 <img src={myAvatar} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -709,35 +744,46 @@ function DMsPage() {
                 <Plus className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
               </span>
             </span>
-            <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
+            <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
               Your note
             </span>
           </button>
 
           {onlineThreads.map(({ other, unread }) => {
-            const note = peerStatuses.data?.[other.id];
-            const noteText = note?.body || note?.location || note?.track?.title || "Active now";
+            const lines = noteLines(peerStatuses.data?.[other.id]);
             return (
               <button
                 key={other.id}
                 type="button"
                 onClick={() => handleRowTap(other)}
                 aria-label={`Message ${other.display_name || other.username || "friend"}`}
-                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 transition-transform active:scale-95"
+                className="flex w-[84px] shrink-0 flex-col items-center transition-transform active:scale-95"
               >
                 <span
-                  className={`grid min-h-[30px] min-w-[52px] max-w-[84px] place-items-center rounded-2xl px-2 py-1 text-center text-[10.5px] font-semibold leading-tight ${
-                    unread > 0
-                      ? "bg-primary/20 text-foreground"
-                      : "bg-foreground/[0.08] text-foreground"
+                  className={`relative z-10 -mb-1.5 flex w-[104px] flex-col items-center rounded-[18px] px-2.5 py-[7px] text-center shadow-sm ${
+                    unread > 0 ? "bg-primary/20" : "bg-foreground/[0.09]"
                   }`}
                 >
-                  <span className="line-clamp-2">{noteText}</span>
+                  <span className="flex w-full items-center justify-center gap-1 text-[12px] font-bold leading-tight text-foreground">
+                    {lines.music && (
+                      <Music className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+                    )}
+                    <span className="truncate">{lines.title}</span>
+                  </span>
+                  {lines.sub && (
+                    <span className="w-full truncate text-[10.5px] leading-tight text-muted-foreground">
+                      {lines.sub}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -bottom-[3px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-inherit`}
+                  />
                 </span>
                 <span className="relative block">
                   <Avatar className="h-[60px] w-[60px]">
                     <AvatarImage src={other.avatar_url ?? undefined} />
-                    <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
+                    <AvatarFallback className="bg-surface-2 text-[19px] font-semibold text-foreground">
                       {(other.username ?? "?").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -745,7 +791,7 @@ function DMsPage() {
                     <StatusIcon status={presence.statusOf(other.id)} size={12} />
                   </span>
                 </span>
-                <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
+                <span className="mt-1.5 w-full truncate text-center text-[12px] font-medium text-foreground/80">
                   {other.display_name || other.username}
                 </span>
               </button>
