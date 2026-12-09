@@ -4436,6 +4436,35 @@ button:active > .motion-icon {
   display: block;
 }
 /* Locked badges read as earned-so-far: quiet and colourless. */
+/* Rotating conic sweep ring for worn avatars (preview/card surfaces):
+   two accent arcs chase each other around the photo instead of a flat,
+   hard lime circle. Masked to a 3px rim so it never covers the face. */
+.avatar-ring-conic {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--avatar-ring-color, var(--primary)) 55deg,
+    transparent 130deg,
+    var(--avatar-ring-color, var(--primary)) 205deg,
+    transparent 280deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: avatar-ring-spin 7s linear infinite;
+}
+
+@keyframes avatar-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-ring-conic {
+    animation: none;
+  }
+}
+
 .badge--locked {
   /* Colour still shows when locked — dimmed and desaturated a touch, never
      black-and-white, so a locked tier still reads as its own colour. */

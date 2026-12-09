@@ -56,6 +56,12 @@ export type ProfileHeaderProps = {
   /** Accent ring around the avatar; false hides it. */
   avatarRing?: string | false | null;
   /**
+   * "solid" is the flat cutout ring (the full profile rings against its own
+   * surface). "conic" is a slowly rotating gradient sweep — the premium
+   * worn-decoration look used by the preview and hover card.
+   */
+  avatarRingStyle?: "solid" | "conic";
+  /**
    * Soft accent halo behind the avatar — a glow rather than a hard ring. Kept
    * quiet enough to sit over a banner photo.
    */
@@ -101,6 +107,7 @@ export function ProfileHeader({
   profileEffect,
   effectOnce,
   avatarRing,
+  avatarRingStyle = "solid",
   avatarGlow,
   surface,
   gutter,
@@ -258,13 +265,20 @@ export function ProfileHeader({
                 {initial}
               </AvatarFallback>
             </Avatar>
-            {avatarRing && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-30 rounded-full"
-                style={{ boxShadow: `0 0 0 2px ${avatarRing}` }}
-              />
-            )}
+            {avatarRing &&
+              (avatarRingStyle === "conic" ? (
+                <span
+                  aria-hidden
+                  className="avatar-ring-conic pointer-events-none absolute inset-0 z-30 rounded-full"
+                  style={{ "--avatar-ring-color": avatarRing } as CSSProperties}
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-30 rounded-full"
+                  style={{ boxShadow: `0 0 0 2px ${avatarRing}` }}
+                />
+              ))}
             <AvatarStatusBadge emoji={customStatus?.emoji} />
             {statusEnabled && (
               <span

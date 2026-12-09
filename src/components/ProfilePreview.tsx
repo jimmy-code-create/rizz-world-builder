@@ -486,6 +486,7 @@ export function ProfilePreviewDialog({
               </>
             }
             avatarRing={p.accent_color ?? "var(--primary)"}
+            avatarRingStyle="conic"
             avatarGlow={false}
             avatarDecoration={wornEffects.data?.avatar_decoration?.slug ?? null}
             profileEffect={wornEffects.data?.profile_effect?.slug ?? null}

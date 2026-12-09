@@ -815,6 +815,7 @@ export function ProfileCard({
           ) : undefined
         }
         avatarRing={ringColor}
+        avatarRingStyle="conic"
         avatarGlow={false}
         avatarDecoration={worn.data?.avatar_decoration?.slug ?? null}
         profileEffect={worn.data?.profile_effect?.slug ?? null}
