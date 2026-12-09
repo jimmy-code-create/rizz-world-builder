@@ -24,6 +24,7 @@ import {
   Mic,
   Link as LinkIcon,
   MessageSquare,
+  Plus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
 import { useDmFolders } from "@/lib/dm-inbox";
-import { useUserStatus } from "@/lib/user-status";
+import { useUserStatus, useUserStatuses } from "@/lib/user-status";
 import { openStatusComposer } from "@/lib/status-composer";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
@@ -395,6 +396,11 @@ function DMsPage() {
     () => activeThreads.reduce((total, thread) => total + thread.unread, 0),
     [activeThreads],
   );
+  const onlineThreads = useMemo(
+    () => activeThreads.filter((thread) => presence.statusOf(thread.other.id) !== "offline"),
+    [activeThreads, presence],
+  );
+  const peerStatuses = useUserStatuses(visibleThreads.map(({ other }) => other.id));
   const unreadThreads = useMemo(
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
@@ -571,7 +577,7 @@ function DMsPage() {
               aria-label="Chat folders"
               aria-expanded={showFolders}
               onClick={() => setShowFolders((value) => !value)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors active:bg-surface-3"
+              className="grid h-11 w-11 place-items-center rounded-full bg-foreground/[0.06] text-foreground transition-all hover:bg-foreground/[0.1] active:scale-95"
             >
               <Folder className="h-5 w-5" strokeWidth={1.8} />
             </button>
@@ -580,7 +586,7 @@ function DMsPage() {
               title="New group"
               aria-label="New group"
               onClick={() => setGroupSheetOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+              className="grid h-11 w-11 place-items-center rounded-full bg-foreground/[0.06] text-foreground transition-all hover:bg-foreground/[0.1] active:scale-95"
             >
               <UsersRound className="h-5 w-5" strokeWidth={1.8} />
             </button>
@@ -589,9 +595,9 @@ function DMsPage() {
               title="New message"
               aria-label="New message"
               onClick={() => setNewMessageOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+              className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95"
             >
-              <SquarePen className="h-5 w-5" strokeWidth={1.8} />
+              <SquarePen className="h-5 w-5" strokeWidth={2.2} />
             </button>
           </div>
         </header>
@@ -626,7 +632,7 @@ function DMsPage() {
         <div
           role="tablist"
           aria-label="Conversation filters"
-          className="flex items-stretch gap-6 border-b border-divider px-4"
+          className="mx-4 mb-1 mt-2 flex rounded-full bg-foreground/[0.05] p-1"
         >
           {(
             [
@@ -643,22 +649,28 @@ function DMsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`relative min-h-11 pb-2.5 pt-1 text-[15px] transition-colors ${
+                className={`flex min-h-9 flex-1 items-center justify-center rounded-full px-3 text-[13.5px] transition-all active:scale-[0.98] ${
                   active
-                    ? "font-bold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-primary"
-                    : "font-medium text-muted-foreground hover:text-foreground"
+                    ? "bg-foreground font-bold text-background shadow-sm"
+                    : "font-semibold text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {item.label}
                 {item.id === "unread" && unreadTotal > 0 ? (
                   <span
                     aria-label={`${unreadTotal} unread`}
-                    className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-none text-primary-foreground"
+                    className={`ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-extrabold leading-none ${
+                      active
+                        ? "bg-background/25 text-background"
+                        : "bg-primary text-primary-foreground"
+                    }`}
                   >
                     {unreadTotal}
                   </span>
                 ) : item.id === "groups" && (groups.data ?? []).length > 0 ? (
-                  <span className="ml-1.5 text-[11px] font-bold text-muted-foreground">
+                  <span
+                    className={`ml-1.5 text-[11px] font-bold tabular-nums ${active ? "opacity-70" : "text-muted-foreground"}`}
+                  >
                     {(groups.data ?? []).length}
                   </span>
                 ) : null}
@@ -668,44 +680,78 @@ function DMsPage() {
         </div>
       )}
 
-      {/* Your status: one compact row, opening the same composer the profile
-          and account menu use. It shows nothing else when there is no status. */}
-      {!selecting && (
-        <button
-          type="button"
-          onClick={openStatusComposer}
-          className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3"
-          aria-label="Set your status"
+      {/* Notes (Instagram-style): your note first, then friends who are
+          active right now with their status in the little bubble above
+          their avatar. Replaces the old full-width status row. */}
+      {!selecting && tab !== "groups" && (onlineThreads.length > 0 || myStatus) && (
+        <div
+          aria-label="Active now"
+          className="flex gap-4 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[15px] font-bold text-foreground">
-            {myAvatar ? (
-              <img src={myAvatar} alt="" className="h-full w-full object-cover" />
-            ) : (
-              myName.charAt(0).toUpperCase()
-            )}
-            <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 items-baseline gap-1.5">
-              <span className="text-[13px] font-semibold text-foreground">Your status</span>
-              {myStatus ? (
-                <span className="min-w-0 truncate text-[12px] text-muted-foreground">
-                  {myStatus.body || myStatus.location || myStatus.track?.title}
+          <button
+            type="button"
+            onClick={openStatusComposer}
+            aria-label="Set your status"
+            className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 transition-transform active:scale-95"
+          >
+            <span className="grid min-h-[30px] min-w-[52px] max-w-[84px] place-items-center rounded-2xl bg-foreground/[0.08] px-2 py-1 text-center text-[10.5px] font-semibold leading-tight text-foreground">
+              <span className="line-clamp-2">
+                {myStatus?.body || myStatus?.location || myStatus?.track?.title || "Share a status"}
+              </span>
+            </span>
+            <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2 text-[17px] font-bold text-foreground">
+              {myAvatar ? (
+                <img src={myAvatar} alt="" className="h-full w-full object-cover" />
+              ) : (
+                myName.charAt(0).toUpperCase()
+              )}
+              <span className="absolute bottom-0 right-0 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
+                <Plus className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+              </span>
+            </span>
+            <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
+              Your note
+            </span>
+          </button>
+
+          {onlineThreads.map(({ other, unread }) => {
+            const note = peerStatuses.data?.[other.id];
+            const noteText = note?.body || note?.location || note?.track?.title || "Active now";
+            return (
+              <button
+                key={other.id}
+                type="button"
+                onClick={() => handleRowTap(other)}
+                aria-label={`Message ${other.display_name || other.username || "friend"}`}
+                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 transition-transform active:scale-95"
+              >
+                <span
+                  className={`grid min-h-[30px] min-w-[52px] max-w-[84px] place-items-center rounded-2xl px-2 py-1 text-center text-[10.5px] font-semibold leading-tight ${
+                    unread > 0
+                      ? "bg-primary/20 text-foreground"
+                      : "bg-foreground/[0.08] text-foreground"
+                  }`}
+                >
+                  <span className="line-clamp-2">{noteText}</span>
                 </span>
-              ) : null}
-            </span>
-            <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">
-              {myStatus
-                ? [myStatus.location, myStatus.track?.title].filter(Boolean).join(" · ") ||
-                  "Tap to edit"
-                : "Set a status for the next 24 hours"}
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </button>
+                <span className="relative block">
+                  <Avatar className="h-[60px] w-[60px]">
+                    <AvatarImage src={other.avatar_url ?? undefined} />
+                    <AvatarFallback className="bg-surface-2 text-[17px] font-semibold text-foreground">
+                      {(other.username ?? "?").charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-background">
+                    <StatusIcon status={presence.statusOf(other.id)} size={12} />
+                  </span>
+                </span>
+                <span className="w-full truncate text-center text-[11px] font-medium text-muted-foreground">
+                  {other.display_name || other.username}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       )}
 
       {/* Folders: still named, collapsible and drag-reorderable — just words now. */}
@@ -910,7 +956,7 @@ function DMsPage() {
                     }`}
                   >
                     <div className="relative shrink-0">
-                      <Avatar className="h-14 w-14">
+                      <Avatar className="h-[60px] w-[60px]">
                         <AvatarImage
                           src={other.avatar_url ?? undefined}
                           className="h-full w-full object-cover"
