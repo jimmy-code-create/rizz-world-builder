@@ -1,7 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Check, ChevronRight, Eye, Gift, Heart, PawPrint, Sparkles, Tag, X } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Eye,
+  Gift,
+  Heart,
+  Loader2,
+  PawPrint,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { useAuth } from "@/lib/auth";
 import { getBanner } from "@/lib/banner";
 import { defaultAvatarFor } from "@/lib/default-avatars";
@@ -53,6 +66,7 @@ function ShopPage() {
   const worn = useWornEffects(user?.id);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+  const isMobile = useIsMobile();
   const [previewMode, setPreviewMode] = useState<"profile" | "solo">("profile");
   const [promoDismissed, setPromoDismissed] = useState(false);
   const [balanceOpen, setBalanceOpen] = useState(false);
@@ -338,165 +352,71 @@ function ShopPage() {
         );
       })}
 
-      <Dialog open={!!staged} onOpenChange={(open) => !open && setOpenSlug(null)}>
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-[28px] border-divider bg-surface p-0 sm:rounded-[28px] sm:max-w-md">
-          {staged && (
-            <>
+      {staged &&
+        (isMobile ? (
+          <SwipeSheet
+            open={!!staged}
+            onOpenChange={(open) => !open && setOpenSlug(null)}
+            title={`${staged.name} preview`}
+            className="z-[100] max-h-[92dvh]"
+            bodyClassName="p-0 pb-0"
+          >
+            <ShopDetailBody
+              effect={staged}
+              avatarSrc={avatarSrc}
+              banner={banner}
+              profile={profile}
+              wornAvatarSlug={worn.data?.avatar_decoration?.slug ?? null}
+              wornProfileSlug={worn.data?.profile_effect?.slug ?? null}
+              previewMode={previewMode}
+              onTogglePreviewMode={() =>
+                setPreviewMode((mode) => (mode === "profile" ? "solo" : "profile"))
+              }
+              owned={state(staged).owned}
+              equipped={state(staged).equipped}
+              balance={balance}
+              favorite={favorites.has(staged.slug)}
+              onToggleFavorite={() => toggleFavorite(staged.slug)}
+              signedIn={!!user}
+              buying={buy.isPending}
+              wearing={wear.isPending}
+              removing={remove.isPending}
+              onBuy={() => buy.mutate(staged)}
+              onWear={() => wear.mutate(staged)}
+              onRemove={() => remove.mutate(staged)}
+            />
+          </SwipeSheet>
+        ) : (
+          <Dialog open={!!staged} onOpenChange={(open) => !open && setOpenSlug(null)}>
+            <DialogContent className="max-h-[92dvh] gap-0 overflow-y-auto rounded-[28px] border-divider bg-surface p-0 sm:max-w-md">
               <DialogTitle className="sr-only">{staged.name} preview</DialogTitle>
-              <div className="relative">
-                {previewMode === "profile" ? (
-                  <PreviewStage
-                    effect={staged}
-                    avatarSrc={avatarSrc}
-                    banner={banner}
-                    profile={profile}
-                    wornAvatarSlug={worn.data?.avatar_decoration?.slug ?? null}
-                    wornProfileSlug={worn.data?.profile_effect?.slug ?? null}
-                  />
-                ) : (
-                  <SoloStage
-                    effect={staged}
-                    avatarSrc={avatarSrc}
-                    bannerBackground={banner.background}
-                  />
-                )}
-                <div className="absolute right-3 top-3 z-30 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPreviewMode((mode) => (mode === "profile" ? "solo" : "profile"))
-                    }
-                    aria-label={
-                      previewMode === "profile"
-                        ? "Preview the effect on its own"
-                        : "Preview it on your profile"
-                    }
-                    className="grid h-10 w-10 place-items-center rounded-full bg-black/50 text-white backdrop-blur transition-transform active:scale-90"
-                  >
-                    <Eye className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleFavorite(staged.slug)}
-                    aria-pressed={favorites.has(staged.slug)}
-                    aria-label={`Wishlist ${staged.name}`}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur transition-transform active:scale-90"
-                  >
-                    <Heart
-                      className={`h-5 w-5 ${favorites.has(staged.slug) ? "fill-danger text-danger" : "text-white"}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-3 p-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="min-w-0 truncate font-display text-[22px] font-extrabold tracking-tight text-foreground">
-                      {staged.name}
-                    </h2>
-                    <span
-                      className="shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em]"
-                      style={{
-                        color: RARITY_TINT[staged.rarity],
-                        borderColor: `color-mix(in srgb, ${RARITY_TINT[staged.rarity]} 45%, transparent)`,
-                      }}
-                    >
-                      {RARITY_LABEL[staged.rarity]}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[13.5px] leading-5 text-muted-foreground">
-                    {staged.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-[17px] font-extrabold text-foreground">
-                    {staged.price_cents > 0 ? formatCardPrice(staged.price_cents) : "Free"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold text-danger">
-                    <PawPrint className="h-4 w-4" aria-hidden="true" />
-                    {formatNumber(staged.paw_price)}
-                  </span>
-                </div>
-
-                {!state(staged).owned && (
-                  <div className="flex items-center justify-between rounded-full border border-primary/30 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent px-3.5 py-2.5">
-                    <span className="flex items-center gap-1.5 text-[12px] font-bold text-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                      Unlock with Paws today
-                    </span>
-                    <span className="flex items-center gap-0.5 text-[12px] font-extrabold text-foreground">
-                      {formatNumber(staged.paw_price)}
-                      <ChevronRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex gap-2">
-                  <div className="min-w-0 flex-1">
-                    {!user ? (
-                      <Button
-                        asChild
-                        className="h-12 w-full rounded-2xl text-[15px] font-extrabold"
-                      >
-                        <Link to="/login">Sign in to unlock</Link>
-                      </Button>
-                    ) : state(staged).equipped ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => remove.mutate(staged)}
-                        disabled={remove.isPending}
-                        className="h-12 w-full rounded-2xl border-divider text-[15px] font-extrabold"
-                      >
-                        Remove from profile
-                      </Button>
-                    ) : state(staged).owned ? (
-                      <Button
-                        onClick={() => wear.mutate(staged)}
-                        disabled={wear.isPending}
-                        className="h-12 w-full rounded-2xl font-extrabold"
-                      >
-                        Wear on profile
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={() => buy.mutate(staged)}
-                        disabled={buy.isPending || balance < staged.paw_price}
-                        className="h-12 w-full rounded-2xl text-[15px] font-extrabold"
-                      >
-                        {balance < staged.paw_price
-                          ? `Need ${formatNumber(staged.paw_price - balance)} more Paws`
-                          : `Buy · ${formatNumber(staged.paw_price)} Paws`}
-                      </Button>
-                    )}
-                  </div>
-                  {!state(staged).owned && user ? (
-                    <button
-                      type="button"
-                      aria-label={`Gift ${staged.name}`}
-                      title="Gift"
-                      onClick={() =>
-                        toast.info("Gifting isn't live yet — wear it first, gift soon.")
-                      }
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-foreground/[0.08] text-foreground transition-transform active:scale-95"
-                    >
-                      <Gift className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                  ) : null}
-                </div>
-
-                <p className="pt-1 text-center text-[10.5px] leading-relaxed text-muted-foreground">
-                  By unlocking, you agree to the Effects Terms. This item is a limited license to
-                  use it on your profile. This is a live preview — nothing is saved until you
-                  unlock.
-                </p>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+              <ShopDetailBody
+                effect={staged}
+                avatarSrc={avatarSrc}
+                banner={banner}
+                profile={profile}
+                wornAvatarSlug={worn.data?.avatar_decoration?.slug ?? null}
+                wornProfileSlug={worn.data?.profile_effect?.slug ?? null}
+                previewMode={previewMode}
+                onTogglePreviewMode={() =>
+                  setPreviewMode((mode) => (mode === "profile" ? "solo" : "profile"))
+                }
+                owned={state(staged).owned}
+                equipped={state(staged).equipped}
+                balance={balance}
+                favorite={favorites.has(staged.slug)}
+                onToggleFavorite={() => toggleFavorite(staged.slug)}
+                signedIn={!!user}
+                buying={buy.isPending}
+                wearing={wear.isPending}
+                removing={remove.isPending}
+                onBuy={() => buy.mutate(staged)}
+                onWear={() => wear.mutate(staged)}
+                onRemove={() => remove.mutate(staged)}
+              />
+            </DialogContent>
+          </Dialog>
+        ))}
 
       {/* Balance sheet: the Orbs wallet moment, in Paws. */}
       <Sheet open={balanceOpen} onOpenChange={setBalanceOpen}>
@@ -548,6 +468,232 @@ function ShopPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+/** Discord product detail: glowing stage, price row, gradient unlock pill,
+    big Buy button (morphs Buy -> Wear -> Worn), gift button, fine print. */
+function ShopDetailBody({
+  effect,
+  avatarSrc,
+  banner,
+  profile,
+  wornAvatarSlug,
+  wornProfileSlug,
+  previewMode,
+  onTogglePreviewMode,
+  owned,
+  equipped,
+  balance,
+  favorite,
+  onToggleFavorite,
+  signedIn,
+  buying,
+  wearing,
+  removing,
+  onBuy,
+  onWear,
+  onRemove,
+}: {
+  effect: Effect;
+  avatarSrc: string;
+  banner: ReturnType<typeof getBanner>;
+  profile: ReturnType<typeof useAuth>["profile"];
+  wornAvatarSlug: string | null;
+  wornProfileSlug: string | null;
+  previewMode: "profile" | "solo";
+  onTogglePreviewMode: () => void;
+  owned: boolean;
+  equipped: boolean;
+  balance: number;
+  favorite: boolean;
+  onToggleFavorite: () => void;
+  signedIn: boolean;
+  buying: boolean;
+  wearing: boolean;
+  removing: boolean;
+  onBuy: () => void;
+  onWear: () => void;
+  onRemove: () => void;
+}) {
+  const staged = effect;
+  const insufficient = !owned && balance < effect.paw_price;
+  return (
+    <>
+      <div className="relative">
+        {previewMode === "profile" ? (
+          <PreviewStage
+            effect={effect}
+            avatarSrc={avatarSrc}
+            banner={banner}
+            profile={profile}
+            wornAvatarSlug={wornAvatarSlug}
+            wornProfileSlug={wornProfileSlug}
+          />
+        ) : (
+          <SoloStage effect={effect} avatarSrc={avatarSrc} bannerBackground={banner.background} />
+        )}
+        <div className="absolute right-3 top-3 z-30 flex gap-2">
+          <button
+            type="button"
+            onClick={onTogglePreviewMode}
+            aria-label={
+              previewMode === "profile"
+                ? "Preview the effect on its own"
+                : "Preview it on your profile"
+            }
+            className="grid h-10 w-10 place-items-center rounded-full bg-black/50 text-white backdrop-blur transition-transform active:scale-90"
+          >
+            <Eye className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggleFavorite}
+            aria-pressed={favorite}
+            aria-label={`Wishlist ${effect.name}`}
+            className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur transition-transform active:scale-90"
+          >
+            <Heart
+              className={`h-5 w-5 ${favorite ? "fill-danger text-danger" : "text-white"}`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3 p-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="min-w-0 truncate font-display text-[22px] font-extrabold tracking-tight text-foreground">
+              {effect.name}
+            </h2>
+            <span
+              className="shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em]"
+              style={{
+                color: RARITY_TINT[effect.rarity],
+                borderColor: `color-mix(in srgb, ${RARITY_TINT[effect.rarity]} 45%, transparent)`,
+              }}
+            >
+              {RARITY_LABEL[effect.rarity]}
+            </span>
+          </div>
+          <p className="mt-1 text-[13.5px] leading-5 text-muted-foreground">{effect.description}</p>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-[17px] font-extrabold text-foreground">
+            {staged.price_cents > 0 ? formatCardPrice(staged.price_cents) : "Free"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[15px] font-extrabold text-danger">
+            <PawPrint className="h-4 w-4" aria-hidden="true" />
+            {formatNumber(effect.paw_price)}
+          </span>
+        </div>
+
+        {!owned && (
+          <div className="flex items-center justify-between rounded-full border border-primary/30 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent px-3.5 py-2.5">
+            <span className="flex items-center gap-1.5 text-[12px] font-bold text-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Unlock with Paws today
+            </span>
+            <span className="flex items-center gap-0.5 text-[12px] font-extrabold text-foreground">
+              {formatNumber(effect.paw_price)}
+              <ChevronRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            </span>
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            {!signedIn ? (
+              <Button
+                asChild
+                className="h-[52px] w-full rounded-2xl text-[15px] font-extrabold shadow-lg shadow-primary/25"
+              >
+                <Link to="/login">Sign in to unlock</Link>
+              </Button>
+            ) : equipped ? (
+              <Button
+                disabled
+                className="h-[52px] w-full rounded-2xl text-[15px] font-extrabold opacity-100"
+              >
+                <Check className="mr-1.5 h-5 w-5" aria-hidden="true" /> Worn on your profile
+              </Button>
+            ) : owned ? (
+              <Button
+                onClick={onWear}
+                disabled={wearing}
+                className="h-[52px] w-full rounded-2xl text-[15px] font-extrabold shadow-lg shadow-primary/25 transition-transform active:scale-[0.98]"
+              >
+                {wearing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Wearing…
+                  </>
+                ) : (
+                  "Wear on profile"
+                )}
+              </Button>
+            ) : (
+              <Button
+                onClick={onBuy}
+                disabled={buying || insufficient}
+                className="h-[52px] w-full rounded-2xl text-[15px] font-extrabold shadow-lg shadow-primary/25 transition-transform active:scale-[0.98]"
+              >
+                {buying ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Unlocking…
+                  </>
+                ) : insufficient ? (
+                  `Need ${formatNumber(effect.paw_price - balance)} more Paws`
+                ) : (
+                  `Buy · ${formatNumber(effect.paw_price)} Paws`
+                )}
+              </Button>
+            )}
+          </div>
+          {!owned && signedIn ? (
+            <button
+              type="button"
+              aria-label={`Gift ${effect.name}`}
+              title="Gift"
+              onClick={() => toast.info("Gifting isn't live yet — wear it first, gift soon.")}
+              className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 transition-transform active:scale-95"
+            >
+              <Gift className="h-5 w-5" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        {insufficient && signedIn && (
+          <Button
+            asChild
+            variant="outline"
+            className="h-11 w-full rounded-2xl border-divider font-bold"
+          >
+            <Link to="/drops">Earn Paws in Drops</Link>
+          </Button>
+        )}
+        {equipped && (
+          <button
+            type="button"
+            onClick={onRemove}
+            disabled={removing}
+            className="h-10 w-full text-[13px] font-bold text-danger transition-opacity disabled:opacity-50"
+          >
+            {removing ? "Removing…" : "Remove from profile"}
+          </button>
+        )}
+        {effect.price_cents > 0 && !owned && (
+          <p className="text-center text-[11px] text-muted-foreground">
+            Card checkout opens soon — Paws unlock it today.
+          </p>
+        )}
+        <p className="text-center text-[10.5px] leading-relaxed text-muted-foreground">
+          By unlocking, you agree to the Effects Terms. This item is a limited license to use it on
+          your profile. This is a live preview — nothing is saved until you unlock.
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -640,13 +786,18 @@ function SoloStage({
 }) {
   return (
     <div
-      className="relative grid h-[300px] place-items-center overflow-hidden rounded-t-[28px]"
+      className="relative grid h-[340px] place-items-center overflow-hidden"
       style={{
         background: `radial-gradient(75% 95% at 50% 28%, color-mix(in srgb, ${effect.preview_color} 34%, transparent), var(--surface-2) 74%)`,
       }}
     >
+      <span
+        aria-hidden="true"
+        className="absolute h-56 w-56 rounded-full opacity-60 blur-3xl"
+        style={{ background: `color-mix(in srgb, ${effect.preview_color} 45%, transparent)` }}
+      />
       {effect.type === "avatar_decoration" ? (
-        <span className="relative block h-36 w-36">
+        <span className="relative block h-40 w-40">
           <AvatarDecorationArt slug={effect.slug} className="z-0" />
           <img
             src={avatarSrc}
