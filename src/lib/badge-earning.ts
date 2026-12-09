@@ -35,12 +35,25 @@ const MISSING_RPC = /could not find the function|schema cache|does not exist/i;
 
 /** Award everything already earned; returns only the slugs that were new. */
 export async function syncMyBadges(): Promise<string[]> {
+  const fresh = new Set<string>();
+
   const { data, error } = await untypedRpc(supabase)("sync_my_badges");
   if (error) {
-    if (MISSING_RPC.test(error.message)) return [];
-    throw error;
+    if (!MISSING_RPC.test(error.message)) throw error;
+  } else if (Array.isArray(data)) {
+    for (const slug of data) if (typeof slug === "string") fresh.add(slug);
   }
-  return Array.isArray(data) ? data.filter((slug): slug is string => typeof slug === "string") : [];
+
+  // Track tiers are awarded by their own pass. A missing migration here must
+  // not hide unlocks from the older collection, so the two calls stand alone.
+  const tracks = await untypedRpc(supabase)("sync_badge_tracks");
+  if (tracks.error) {
+    if (!MISSING_RPC.test(tracks.error.message)) throw tracks.error;
+  } else if (Array.isArray(tracks.data)) {
+    for (const slug of tracks.data) if (typeof slug === "string") fresh.add(slug);
+  }
+
+  return [...fresh];
 }
 
 /**

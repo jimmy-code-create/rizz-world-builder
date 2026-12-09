@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { untypedRpc } from "@/lib/untyped-db";
 
 /**
  * Local record of arcade wins.
@@ -128,6 +130,12 @@ export function recordArcadePlay(game: string, ms: number) {
   const plays = readPlays();
   plays.push({ game, at: Date.now(), ms: credit });
   writePlays(plays);
+  // Send the same session to the server so badge tracks measure the account,
+  // not one browser. Best effort: the device record is the source on screen.
+  void untypedRpc(supabase)("record_arcade_play", { _game: game, _ms: credit }).then(
+    () => undefined,
+    () => undefined,
+  );
   try {
     window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: { game, ms: credit } }));
   } catch {

@@ -22,6 +22,7 @@ import {
 import { useI18n, tf } from "@/lib/i18n";
 import { Badge as BadgeMark } from "@/components/Badge";
 import { BadgesMark } from "@/components/BadgesMark";
+import { BadgeTracks } from "@/components/badges/BadgeTracks";
 import { buildBadgeSharePng, shareBadgePng } from "@/lib/badge-share";
 import { Lock, CheckCircle2, Search, Share2, Pin, ShieldCheck } from "lucide-react";
 import { setFeaturedBadge, useFeaturedBadge } from "@/lib/featured-badge";
@@ -106,6 +107,25 @@ export function BadgesPage() {
   const featuredQ = useFeaturedBadge(user?.id);
   const featuredSlug = featuredQ.data?.slug ?? null;
   const [featuring, setFeaturing] = useState(false);
+
+  /** Wear or unwear a track tier from its sheet. */
+  const wearTrack = async (slug: string) => {
+    if (!user || featuring) return;
+    setFeaturing(true);
+    try {
+      const next = featuredSlug === slug ? null : slug;
+      await setFeaturedBadge(user.id, next);
+      await qc.invalidateQueries({ queryKey: ["featured-badge"] });
+      await qc.invalidateQueries({ queryKey: ["profile"] });
+      await qc.invalidateQueries({ queryKey: ["profile-card"] });
+      toast.success(next ? "Badge worn" : "Featured badge removed");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't update your featured badge");
+    } finally {
+      setFeaturing(false);
+    }
+  };
+
 
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
   const [filter, setFilter] = useState<FilterTab>("all");
@@ -207,6 +227,15 @@ export function BadgesPage() {
 
   return (
     <div className="badges-page w-full space-y-6">
+      {/* Track ladders: five families with their own tiers, Discord style. */}
+      <BadgeTracks
+        purifySince={(profile as unknown as { purify_since?: string | null })?.purify_since}
+        accountCreatedAt={(profile as unknown as { created_at?: string | null })?.created_at}
+        bounties={progressMap?.["bounty-hunter"]?.current ?? 0}
+        awardedAt={awardedAtFor}
+        featuredSlug={featuredSlug}
+        onWear={(slug) => void wearTrack(slug)}
+      />
       {/* Header: collection metrics, progress and a rarity strip, so the page
           reads like a collector's shelf instead of a plain grid. */}
       <div className="glass relative space-y-5 overflow-hidden rounded-3xl border border-divider p-6">

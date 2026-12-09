@@ -282,14 +282,42 @@ export const LEGACY_BADGE_SET: CanonicalBadge[] = [
   },
 ];
 
+import { trackForSlug } from "@/lib/badge-tracks";
+
 const ALL_BADGES = [...BADGE_SET, ...LEGACY_BADGE_SET];
+
+/**
+ * Track tiers are generated from `badge-tracks.ts`, not listed here. Every
+ * tier wears its family symbol, so a Ruby Purify badge and an Opal Purify
+ * badge read as the same mark at different heights.
+ */
+function trackCanonical(slug: string): CanonicalBadge | null {
+  const found = trackForSlug(slug);
+  if (!found) return null;
+  const { track, tier, index } = found;
+  const rarity: BadgeTier =
+    index <= 1 ? "common" : index <= 3 ? "rare" : index <= 5 ? "epic" : index <= 7 ? "legendary" : "mythic";
+  return {
+    slug: tier.slug,
+    name: tier.name,
+    flavor: track.blurb,
+    icon: ":cat_gg:",
+    symbol: track.symbol,
+    art: `/badges/badges.svg#${track.symbol}`,
+    tier: rarity,
+    glow: tier.color,
+  };
+}
 
 export function badgeArtForSlug(slug: string | null | undefined): string | undefined {
   return ALL_BADGES.find((badge) => badge.slug === slug)?.art;
 }
 
 export function badgeSymbolForSlug(slug: string | null | undefined): string | undefined {
-  return ALL_BADGES.find((badge) => badge.slug === slug)?.symbol;
+  if (!slug) return undefined;
+  return (
+    ALL_BADGES.find((badge) => badge.slug === slug)?.symbol ?? trackForSlug(slug)?.track.symbol
+  );
 }
 
 const SET_ORDER: Record<string, number> = Object.fromEntries(ALL_BADGES.map((b, i) => [b.slug, i]));
@@ -300,7 +328,7 @@ export function isBadgeInSet(slug: string | null | undefined): boolean {
 
 export function canonicalFor(slug: string | null | undefined): CanonicalBadge | null {
   if (!slug) return null;
-  return ALL_BADGES.find((b) => b.slug === slug) ?? null;
+  return ALL_BADGES.find((b) => b.slug === slug) ?? trackCanonical(slug);
 }
 
 /** Keep known badges (dedupe by slug) in the 12-badge order, then legacy order. */
