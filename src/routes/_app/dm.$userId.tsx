@@ -2134,57 +2134,76 @@ function DMPage() {
           <div className="mx-auto w-full max-w-3xl">
             {/* The thread opens on the person, not on a bubble: this block
                 scrolls away while the compact header above stays pinned. */}
-            <div className="flex flex-col items-center px-6 pb-3 pt-1 text-center">
+            <div className="relative flex flex-col items-center px-6 pb-2 pt-8 text-center">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 blur-3xl"
+                style={{
+                  background: `color-mix(in srgb, ${other.data?.accent_color || "var(--primary)"} 32%, transparent)`,
+                }}
+              />
               <Link
                 to="/u/$username"
                 params={{ username: other.data?.username ?? "" }}
                 aria-label={`View ${headerName}'s profile`}
-                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Avatar className="h-14 w-14">
+                <span
+                  aria-hidden="true"
+                  className="avatar-ring-conic absolute inset-0 rounded-full"
+                  style={
+                    { "--avatar-ring-color": other.data?.accent_color || "var(--primary)" } as CSSProperties
+                  }
+                />
+                <Avatar className="relative z-[1] h-[84px] w-[84px]">
                   <AvatarImage
                     src={other.data?.avatar_url ?? undefined}
                     className="h-full w-full object-cover"
                   />
-                  <AvatarFallback className="bg-surface-2 text-[20px] font-semibold text-foreground">
+                  <AvatarFallback className="bg-surface-2 text-[28px] font-semibold text-foreground">
                     {headerName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
+                {doorState !== "offline" && (
+                  <span className="absolute -bottom-0.5 -right-0.5 z-[2] grid h-6 w-6 place-items-center rounded-full bg-background">
+                    <span aria-hidden="true" className={`dm-presence-dot dm-presence-dot--${doorState}`} />
+                  </span>
+                )}
               </Link>
 
-              <h2 className="mt-2 max-w-full break-words font-display text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+              <h2 className="relative mt-3.5 max-w-full break-words font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
                 {headerName}
               </h2>
               {(other.data?.username || joinedLabel) && (
-                <p className="mt-1 max-w-full truncate text-[12.5px] leading-5 text-muted-foreground">
+                <p className="relative mt-1 max-w-full truncate text-[13px] leading-5 text-muted-foreground">
                   {other.data?.username ? `@${other.data.username}` : null}
                   {other.data?.username && joinedLabel ? " · " : null}
                   {joinedLabel ? `joined ${joinedLabel}` : null}
                 </p>
               )}
 
-              <div className="mt-2 grid w-full max-w-[320px] grid-cols-3 gap-1">
+              <div className="relative mt-5 flex items-start justify-center gap-6">
                 <Link
                   to="/u/$username"
                   params={{ username: other.data?.username ?? "" }}
-                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
                 >
-                  <UserRound className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
+                    <UserRound className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                     Profile
                   </span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => setSafetyOpen(true)}
-                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none"
                 >
-                  <ShieldAlert
-                    className="h-4 w-4"
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-foreground/[0.12] group-active:scale-95">
+                    <ShieldAlert className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                     Safety tips
                   </span>
                 </button>
@@ -2192,15 +2211,18 @@ function DMPage() {
                   type="button"
                   onClick={() => setConfirmBlockOpen(true)}
                   disabled={isSelfChat || isOfficial}
-                  className="flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 disabled:opacity-40"
+                  className="group flex w-16 flex-col items-center gap-1.5 focus-visible:outline-none disabled:opacity-40"
                 >
-                  <Ban className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.07] text-foreground transition-all group-hover:bg-destructive/15 group-hover:text-destructive group-active:scale-95">
+                    <Ban className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                     {blockStatus.data ? "Unblock" : "Block"}
                   </span>
                 </button>
               </div>
             </div>
+
 
             {hasOlderMessages && (
               <div className="flex justify-center px-4 pb-2">
@@ -2862,38 +2884,38 @@ function DMPage() {
               })}
             </Fragment>
             {filteredMsgs.length === 0 && !msgs.isLoading && !searchQ && !isOfficial && (
-              <div className="px-4 py-8">
+              <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-3">
                 <div className="text-center">
-                  <p className="text-[15px] font-semibold leading-6 text-foreground">
+                  <p className="text-[16px] font-semibold leading-6 text-foreground">
                     {firstLine ?? "This is the very first line. Make it a good one."}
                   </p>
                   {vibe.length > 0 && (
-                    <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                       {vibe.map((item) => (
                         <span
                           key={item}
-                          className="rounded-full border border-divider bg-foreground/[0.03] px-2 py-1 text-[10.5px] font-medium text-muted-foreground"
+                          className="rounded-full border border-primary/25 bg-primary/[0.08] px-2.5 py-1 text-[11px] font-bold text-primary"
                         >
                           {item}
                         </span>
                       ))}
                     </div>
                   )}
-                  <div className="mt-6 border-t border-divider pt-4 text-left">
-                    <p className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <div className="mt-7 border-t border-divider pt-5 text-left">
+                    <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       Break the ice
                     </p>
-                    <div className="mt-2.5 grid gap-1">
+                    <div className="mt-3 grid gap-2">
                       {icebreakers.map((line) => (
                         <button
                           key={line}
                           type="button"
                           onClick={() => sendIcebreaker(line)}
-                          className="flex min-h-11 items-center justify-between gap-3 rounded-[6px] px-2 text-left text-[13px] text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3"
+                          className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[18px] border border-divider bg-foreground/[0.03] px-4 py-3 text-left transition-all hover:border-primary/40 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99]"
                         >
-                          <span className="min-w-0">{line}</span>
-                          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                          <span className="min-w-0 text-[14px] font-medium text-foreground">{line}</span>
+                          <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                             Send
                           </span>
                         </button>
