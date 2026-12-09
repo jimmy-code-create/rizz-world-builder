@@ -181,7 +181,7 @@ import { emojiTextClass } from "@/lib/text-size";
 import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { useChatTyping } from "@/lib/use-chat-typing";
 import { RealmForum } from "@/components/forum/RealmForum";
-import { RealmChannelHub } from "@/components/realms/RealmChannelHub";
+import { RealmChannelHub, RealmRail } from "@/components/realms/RealmChannelHub";
 import { ChatSlideScreen, useChatSlideClose } from "@/components/chat/ChatSlideScreen";
 import { RealmChannelsManager } from "@/components/realms/RealmChannelsManager";
 import { RealmSearchPage } from "@/components/realms/RealmSearchPage";
@@ -1526,6 +1526,9 @@ function RealmPage() {
   );
 
   return (
+    <div className="flex h-full min-h-0 w-full">
+      <RealmRail activeRealmId={c.id} />
+      <div className="flex min-w-0 flex-1 flex-col">
     <ChatSlideScreen
       open={joined ? chatOpen : true}
       label="Realm channel"
@@ -3123,6 +3126,8 @@ function RealmPage() {
         />
       )}
     </ChatSlideScreen>
+      </div>
+    </div>
   );
 }
 

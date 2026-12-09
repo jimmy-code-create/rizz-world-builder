@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Compass, MessageCircle, Plus } from "lucide-react";
+import { Compass, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -189,45 +189,7 @@ export function RealmChannelHub({
 
   const accent = realmAccent || "var(--accent)";
   const reduceMotion = useReducedMotion();
-  const nav = useNavigate();
-  const { user } = useAuth();
-  // The left rail (Discord's server column): every realm the viewer belongs
-  // to, same cached query the realms page uses.
-  const myRealms = useQuery({
-    queryKey: ["my-realms", user?.id],
-    enabled: !!user,
-    staleTime: 2 * 60_000,
-    gcTime: 30 * 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("realm_members")
-        .select("realm_id, realm:realms!realm_members_realm_id_fkey(*)")
-        .eq("user_id", user!.id);
-      if (error) throw error;
-      return (
-        (data ?? []) as Array<{
-          realm_id: string;
-          realm: {
-            id: string;
-            slug: string;
-            name: string;
-            icon_url: string | null;
-            accent_color: string | null;
-          } | null;
-        }>
-      )
-        .map((row) => row.realm)
-        .filter(Boolean) as Array<{
-        id: string;
-        slug: string;
-        name: string;
-        icon_url: string | null;
-        accent_color: string | null;
-      }>;
-    },
-  });
   const initial = (realmName || "?").charAt(0).toUpperCase();
-
   const rowToneFor = (room: RealmRoom) =>
     room.id === activeRoomId
       ? "bg-foreground/[0.09] font-semibold text-foreground"
@@ -407,7 +369,7 @@ export function RealmChannelHub({
       aria-label={`${realmName} channels`}
       aria-hidden={inline ? undefined : !open}
       className={cn(
-        "realm-channels-page flex w-full flex-row bg-background",
+        "realm-channels-page flex w-full flex-col bg-background",
         inline
           ? "h-full min-h-0"
           : cn(
@@ -416,82 +378,6 @@ export function RealmChannelHub({
             ),
       )}
     >
-      {/* Discord's server rail (phones): DMs, discovery, then your realms
-          with the active one squared off. The desktop shell sidebar already
-          does this job, so the rail only renders below md. */}
-      <aside
-        aria-label="Your realms"
-        className="hidden w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-divider bg-background px-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:flex"
-      >
-        <div className="relative flex w-full justify-center">
-          <Link
-            to="/dms"
-            aria-label="Direct messages"
-            className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.08] text-foreground transition-[border-radius] hover:rounded-[18px]"
-          >
-            <MessageCircle className="h-6 w-6" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="relative flex w-full justify-center">
-          <Link
-            to="/realms"
-            aria-label="Explore realms"
-            className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.08] text-foreground transition-[border-radius] hover:rounded-[18px]"
-          >
-            <Compass className="h-6 w-6" aria-hidden="true" />
-          </Link>
-        </div>
-        <span aria-hidden="true" className="my-1 h-px w-8 rounded-full bg-divider" />
-        {(myRealms.data ?? []).map((realm) => {
-          const active = realm.id === realmId;
-          return (
-            <div key={realm.id} className="relative flex w-full justify-center">
-              {active && (
-                <motion.span
-                  layoutId="realm-rail-active"
-                  aria-hidden="true"
-                  className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-foreground"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                />
-              )}
-              <button
-                type="button"
-                aria-label={realm.name}
-                aria-current={active ? "page" : undefined}
-                onClick={() => void nav({ to: "/r/$slug", params: { slug: realm.slug } })}
-                className={`grid h-12 w-12 place-items-center overflow-hidden text-[16px] font-bold text-foreground transition-[border-radius] ${
-                  active ? "rounded-[18px]" : "rounded-full hover:rounded-[18px]"
-                }`}
-                style={{
-                  background: realm.accent_color || "var(--surface-2)",
-                }}
-              >
-                {realm.icon_url ? (
-                  <img
-                    src={realm.icon_url}
-                    alt=""
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  realm.name.charAt(0).toUpperCase()
-                )}
-              </button>
-            </div>
-          );
-        })}
-        <div className="relative flex w-full justify-center">
-          <button
-            type="button"
-            aria-label="Find more realms"
-            onClick={() => void nav({ to: "/realms" })}
-            className="grid h-12 w-12 place-items-center rounded-full border-2 border-dashed border-divider text-success transition-[border-radius] hover:rounded-[18px]"
-          >
-            <Plus className="h-6 w-6" aria-hidden="true" />
-          </button>
-        </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
         <div
           className="flex shrink-0 items-center gap-2 px-2 pb-1.5"
           style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
@@ -589,8 +475,122 @@ export function RealmChannelHub({
               </div>
             )}
           </div>
-        </div>
       </div>
     </div>
+  );
+}
+
+
+type RailRealm = {
+  id: string;
+  slug: string;
+  name: string;
+  icon_url: string | null;
+  accent_color: string | null;
+};
+
+/**
+ * Discord's server rail, pinned beside the realm page on phones: Explore,
+ * then every realm you belong to with the sliding active indicator. It
+ * lives at page level (not inside the channel hub) so it stays put while
+ * channels slide over the list — switching realms is always one tap.
+ * No DMs entry here by design: this column is realms only.
+ */
+export function RealmRail({ activeRealmId }: { activeRealmId: string | null }) {
+  const nav = useNavigate();
+  const { user } = useAuth();
+  const myRealms = useQuery({
+    queryKey: ["my-realms", user?.id],
+    enabled: !!user,
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("realm_members")
+        .select(
+          "realm_id, realm:realms!realm_members_realm_id_fkey(id,slug,name,icon_url,accent_color)",
+        )
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      // A membership whose realm row is gone/partial must never reach the
+      // rail: the old filter(Boolean) kept {} objects and crashed on read.
+      return ((data ?? []) as Array<{ realm: RailRealm | null }>)
+        .map((row) => row.realm)
+        .filter(
+          (realm): realm is RailRealm =>
+            Boolean(
+              realm &&
+                typeof realm.id === "string" &&
+                typeof realm.slug === "string" &&
+                realm.slug.length > 0,
+            ),
+        );
+    },
+  });
+
+  return (
+    <aside
+      aria-label="Your realms"
+      className="hidden w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-divider bg-background px-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:flex"
+    >
+      <div className="relative flex w-full justify-center">
+        <Link
+          to="/realms"
+          aria-label="Explore realms"
+          className="grid h-12 w-12 place-items-center rounded-full bg-foreground/[0.08] text-foreground transition-[border-radius] hover:rounded-[18px]"
+        >
+          <Compass className="h-6 w-6" aria-hidden="true" />
+        </Link>
+      </div>
+      <span aria-hidden="true" className="my-1 h-px w-8 rounded-full bg-divider" />
+      {(myRealms.data ?? []).map((realm) => {
+        const active = realm.id === activeRealmId;
+        const label =
+          typeof realm.name === "string" && realm.name.trim() ? realm.name : "Realm";
+        return (
+          <div key={realm.id} className="relative flex w-full justify-center">
+            {active && (
+              <motion.span
+                layoutId="realm-rail-active"
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-foreground"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
+            <button
+              type="button"
+              aria-label={label}
+              aria-current={active ? "page" : undefined}
+              onClick={() => void nav({ to: "/r/$slug", params: { slug: realm.slug } })}
+              className={`grid h-12 w-12 place-items-center overflow-hidden text-[16px] font-bold text-foreground transition-[border-radius] ${
+                active ? "rounded-[18px]" : "rounded-full hover:rounded-[18px]"
+              }`}
+              style={{ background: realm.accent_color || "var(--surface-2)" }}
+            >
+              {realm.icon_url ? (
+                <img
+                  src={realm.icon_url}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                label.charAt(0).toUpperCase()
+              )}
+            </button>
+          </div>
+        );
+      })}
+      <div className="relative flex w-full justify-center">
+        <button
+          type="button"
+          aria-label="Find more realms"
+          onClick={() => void nav({ to: "/realms" })}
+          className="grid h-12 w-12 place-items-center rounded-full border-2 border-dashed border-divider text-success transition-[border-radius] hover:rounded-[18px]"
+        >
+          <Plus className="h-6 w-6" aria-hidden="true" />
+        </button>
+      </div>
+    </aside>
   );
 }
