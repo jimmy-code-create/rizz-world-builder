@@ -25,6 +25,29 @@ type NotificationRowProps = {
   onTap?: (card: AggregatedCard) => void;
 };
 
+/** Summary with the @names picked out in the foreground, Discord-style. */
+function SummaryText({ summary, unread }: { summary: string; unread: boolean }) {
+  const parts = summary.split(/(@[\w.]+)/g);
+  return (
+    <p className="text-[13.5px] leading-snug">
+      {parts.map((part, i) =>
+        part.startsWith("@") ? (
+          <span key={i} className="font-bold text-foreground">
+            {part}
+          </span>
+        ) : (
+          <span
+            key={i}
+            className={unread ? "font-medium text-foreground/80" : "text-muted-foreground"}
+          >
+            {part}
+          </span>
+        ),
+      )}
+    </p>
+  );
+}
+
 export function NotificationRow({ card, target_url, onTap }: NotificationRowProps) {
   const router = useRouter();
 
@@ -53,10 +76,8 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
   return (
     <div
       className={cn(
-        "group relative flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all duration-150",
-        card.unread
-          ? "border-primary bg-surface"
-          : "border-transparent bg-transparent hover:bg-surface",
+        "group relative flex w-full items-start gap-3 px-3 py-3 text-left transition-colors duration-150",
+        card.unread ? "bg-primary/[0.05]" : "hover:bg-foreground/[0.04]",
         target_url ? "cursor-pointer" : "",
       )}
       onClick={handleTap}
@@ -69,56 +90,42 @@ export function NotificationRow({ card, target_url, onTap }: NotificationRowProp
         }
       }}
     >
-      {card.unread && (
-        <span
-          aria-hidden="true"
-          className="absolute left-0 inset-y-2 w-0.5 rounded-full bg-primary shadow-[var(--shadow-1)]"
-        />
-      )}
-
-      <div className="flex shrink-0 items-center -space-x-2">
+      <div className="flex shrink-0 items-center -space-x-2.5 pt-0.5">
         {visibleActors.map((actor, index) => {
           const src = card.actorAvatars[index] ?? null;
           const name = card.actorNames[index] || actor || "?";
           return (
-            <Avatar
-              key={actor ?? `unknown-${index}`}
-              className="h-8 w-8 ring-2 ring-background"
-            >
+            <Avatar key={actor ?? `unknown-${index}`} className="h-10 w-10 ring-2 ring-background">
               <AvatarImage src={src ?? undefined} alt="" />
-              <AvatarFallback className="bg-surface-2 text-[10px] font-bold text-muted-foreground">
+              <AvatarFallback className="bg-surface-2 text-[12px] font-bold text-muted-foreground">
                 {name.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
           );
         })}
         {extraActors > 0 && (
-          <span className="relative grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-[10px] font-bold text-muted-foreground ring-2 ring-background">
+          <span className="relative grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-[11px] font-extrabold text-muted-foreground ring-2 ring-background">
             +{extraActors}
           </span>
         )}
       </div>
 
       <div className="min-w-0 flex-1">
-        <p
-          className={cn(
-            "text-[13px] font-medium leading-snug",
-            card.unread ? "text-muted-foreground" : "text-muted-foreground",
-          )}
-        >
-          {card.summary}
-        </p>
+        <SummaryText summary={card.summary} unread={card.unread} />
         {showBody && card.body && (
-          <p className="mt-0.5 truncate text-[11px] leading-snug text-muted-foreground">
-            <EmojiText text={card.body} className="truncate" />
+          <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">
+            <EmojiText text={card.body} />
           </p>
         )}
-        <p className="mt-1 font-mono text-[10px] text-foreground">
+        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+          {card.unread && (
+            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+          )}
           {formatRelativeTime(card.newestAt)}
         </p>
       </div>
 
-      <span className="shrink-0 rounded-full border border-divider px-2.5 py-1 text-[10px] font-semibold text-muted-foreground transition-colors group-hover:border-primary group-hover:text-primary">
+      <span className="mt-0.5 shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-bold text-foreground transition-colors group-hover:border-primary/50 group-hover:text-primary">
         {cta}
       </span>
     </div>

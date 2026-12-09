@@ -157,6 +157,27 @@ function talkTarget(n: Record<string, unknown>, realmSlugs: Map<string, string>)
   return null;
 }
 
+function notificationSections(cards: AggregatedCard[]) {
+  const now = Date.now();
+  const day = 86_400_000;
+  const buckets: Array<{ label: string; cards: AggregatedCard[] }> = [
+    { label: "Today", cards: [] },
+    { label: "Yesterday", cards: [] },
+    { label: "This week", cards: [] },
+    { label: "Earlier", cards: [] },
+  ];
+  for (const card of cards) {
+    const at = new Date(card.newestAt).getTime();
+    const age = now - at;
+    if (age < day && new Date(at).toDateString() === new Date(now).toDateString())
+      buckets[0]!.cards.push(card);
+    else if (age < 2 * day) buckets[1]!.cards.push(card);
+    else if (age < 7 * day) buckets[2]!.cards.push(card);
+    else buckets[3]!.cards.push(card);
+  }
+  return buckets.filter((bucket) => bucket.cards.length > 0);
+}
+
 function NotificationsPage() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -434,28 +455,32 @@ function NotificationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl pb-6">
-      <header className="mb-3 flex items-start justify-between gap-3 px-1 sm:px-0">
-        <div className="min-w-0">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-foreground">
-            Inbox
-          </p>
-          <h1 className="mt-1 flex items-center gap-2 font-display text-[24px] font-bold tracking-[-0.03em] text-muted-foreground sm:text-[28px]">
-            <Bell className="h-6 w-6 text-primary" strokeWidth={1.75} />
-            {t("notifications")}
-            {unreadCount > 0 && (
-              <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-bold text-primary-foreground">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </span>
-            )}
-          </h1>
+      <header className="mb-2 flex items-center justify-between gap-3 px-1 pt-1 sm:px-0">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+            <Bell className="h-5 w-5" strokeWidth={2} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 font-display text-[22px] font-extrabold leading-tight tracking-tight text-foreground">
+              {t("notifications")}
+              {unreadCount > 0 && (
+                <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold leading-none text-primary-foreground tabular-nums">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </h1>
+            <p className="text-[11.5px] font-medium text-muted-foreground">
+              {unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
+            </p>
+          </div>
         </div>
         {unreadCount > 0 && (
           <button
             type="button"
             onClick={() => void markAll()}
-            className="mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-divider px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-primary/35 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 text-[12px] font-extrabold text-primary-foreground shadow-sm transition-transform hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 active:scale-95"
           >
-            <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <CheckCheck className="h-3.5 w-3.5" strokeWidth={2.25} />
             {t("mark_all_read")}
           </button>
         )}
@@ -465,7 +490,7 @@ function NotificationsPage() {
         <div
           role="tablist"
           aria-label="Notification filters"
-          className="no-scrollbar flex gap-1.5 overflow-x-auto"
+          className="flex rounded-full bg-foreground/[0.05] p-1"
         >
           {TABS.map((item) => {
             const active = tab === item.id;
@@ -476,11 +501,11 @@ function NotificationsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={
+                className={`min-h-9 flex-1 whitespace-nowrap rounded-full px-3 text-[12.5px] transition-all active:scale-[0.98] ${
                   active
-                    ? "shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground"
-                    : "shrink-0 rounded-full border border-divider px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-divider hover:text-muted-foreground"
-                }
+                    ? "bg-primary font-extrabold text-primary-foreground shadow-sm"
+                    : "font-semibold text-muted-foreground hover:text-foreground"
+                }`}
               >
                 {item.label}
               </button>
@@ -489,28 +514,38 @@ function NotificationsPage() {
         </div>
       </div>
 
-      <div className="mt-3 space-y-1.5">
-        {loading && cards.length === 0
-          ? Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-3 rounded-xl border border-transparent p-3.5"
-              >
-                <div className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-surface-2" />
-                <div className="min-w-0 flex-1 space-y-2">
+      <div className="mt-1">
+        {loading && cards.length === 0 ? (
+          <div className="divide-y divide-divider/60">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex items-start gap-3 px-3 py-3">
+                <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-surface-2" />
+                <div className="min-w-0 flex-1 space-y-2 pt-1">
                   <div className="h-3 w-3/4 animate-pulse rounded bg-surface-2" />
                   <div className="h-2.5 w-1/3 animate-pulse rounded bg-surface" />
                 </div>
               </div>
-            ))
-          : cards.map((card) => (
-              <NotificationRow
-                key={card.id}
-                card={card}
-                target_url={card.target_url}
-                onTap={markCardRead}
-              />
             ))}
+          </div>
+        ) : (
+          notificationSections(cards).map((section) => (
+            <section key={section.label} aria-label={section.label}>
+              <h2 className="px-3 pb-1 pt-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+                {section.label}
+              </h2>
+              <div className="divide-y divide-divider/60">
+                {section.cards.map((card) => (
+                  <NotificationRow
+                    key={card.id}
+                    card={card}
+                    target_url={card.target_url}
+                    onTap={markCardRead}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
+        )}
       </div>
 
       {!loading && cards.length === 0 && (

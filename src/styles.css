@@ -5635,12 +5635,16 @@ body {
 }
 
 @media (max-width: 767px) {
+  /* The scroll container keeps chrome-top + 12px of top padding, and sticky
+     offsets are measured from that padding edge — so the values below are
+     pre-compensated: the bar lands flush under the visible header, and
+     flush at the very top (plus safe-area) once the header tucks away. */
   .sticky-page-bar {
-    top: var(--chrome-top);
+    top: -12px;
   }
 
   body:has(.shell-header[data-hidden="true"]) .sticky-page-bar {
-    top: var(--safe-top);
+    top: calc(var(--safe-top) - var(--chrome-top) - 12px);
   }
 }
 
