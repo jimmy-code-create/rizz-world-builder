@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { X, Lock, Check } from "lucide-react";
+import { X, Lock } from "lucide-react";
 import { Badge } from "@/components/Badge";
 import {
   BADGE_TRACKS,
@@ -22,6 +22,7 @@ export function BadgeTracks({
   awardedAt,
   featuredSlug,
   onWear,
+  ownerName,
 }: {
   purifySince: string | null | undefined;
   accountCreatedAt: string | null | undefined;
@@ -29,6 +30,8 @@ export function BadgeTracks({
   awardedAt: Map<string, string | null>;
   featuredSlug?: string | null;
   onWear?: (slug: string) => void;
+  /** Display name for the "{name}'s Progress" heading in the sheet. */
+  ownerName?: string | null;
 }) {
   const [open, setOpen] = useState<BadgeTrack | null>(null);
   const local = localTrackValues();
@@ -95,7 +98,7 @@ export function BadgeTracks({
                     <span
                       key={tier.slug}
                       className="h-1.5 flex-1 overflow-hidden rounded-full"
-                      style={{ backgroundColor: `${tier.color}2e` }}
+                      style={{ backgroundColor: `${tier.color}59` }}
                     >
                       <span
                         className="block h-full rounded-full"
@@ -126,6 +129,7 @@ export function BadgeTracks({
           awardedAt={awardedAt}
           featuredSlug={featuredSlug ?? null}
           onWear={onWear}
+          ownerName={ownerName ?? null}
           onClose={() => setOpen(null)}
         />
       )}
@@ -139,6 +143,7 @@ function TrackSheet({
   awardedAt,
   featuredSlug,
   onWear,
+  ownerName,
   onClose,
 }: {
   track: BadgeTrack;
@@ -146,54 +151,50 @@ function TrackSheet({
   awardedAt: Map<string, string | null>;
   featuredSlug: string | null;
   onWear?: (slug: string) => void;
+  ownerName: string | null;
   onClose: () => void;
 }) {
   const top = earnedTier(track, value);
   const next = track.tiers.find((tier) => value < tier.threshold);
   const unit = track.unit;
   const stat = Math.max(0, value);
+  const heroColor = top?.color ?? next?.color ?? "#8A94A6";
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`${track.name} badge track`}
       onClick={onClose}
     >
       <div
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-divider bg-[#0d0f13] p-5 pb-8 shadow-2xl sm:rounded-3xl"
+        className="relative h-[94dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] border-x border-t border-divider bg-[#0d0f13] px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-3 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-[28px] sm:border"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            {track.name}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        <div className="flex justify-center" aria-hidden="true">
+          <span className="h-1 w-9 rounded-full bg-foreground/25" />
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-        <div className="flex flex-col items-center gap-2 py-2 text-center">
-          <span
-            className="grid h-24 w-24 place-items-center rounded-3xl border"
-            style={{
-              borderColor: `${top?.color ?? "#8A94A6"}40`,
-              backgroundColor: `${top?.color ?? "#8A94A6"}10`,
-            }}
-          >
-            <Badge slug={track.symbol} size={72} locked={!top} title={track.name} />
+        {/* Hero: the mark freeform and big, glowing in its tier colour —
+            track name small, tier huge, stats on one muted line. */}
+        <div className="flex flex-col items-center gap-2 pb-2 pt-6 text-center">
+          <span className="block" style={{ filter: `drop-shadow(0 10px 28px ${heroColor}55)` }}>
+            <Badge slug={track.symbol} size={118} locked={!top} title={track.name} />
           </span>
-          <p className="mt-1 text-sm text-muted-foreground">{track.name}</p>
-          <h3 className="font-display text-2xl font-extrabold uppercase tracking-[0.08em]">
+          <p className="mt-2 text-[15px] font-medium text-muted-foreground">{track.name}</p>
+          <h3 className="font-display text-[34px] font-extrabold uppercase leading-none tracking-[0.02em] text-foreground">
             {top ? top.name : "Locked"}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {stat.toLocaleString()} {unit}
             {top
               ? (() => {
@@ -214,32 +215,40 @@ function TrackSheet({
           <button
             type="button"
             onClick={() => onWear(top.slug)}
-            className="mt-3 h-10 w-full rounded-xl border border-primary/40 bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/15"
+            className="mt-2 h-12 w-full rounded-2xl border font-extrabold transition-transform active:scale-[0.99]"
+            style={{
+              borderColor: `${heroColor}66`,
+              backgroundColor: `${heroColor}1f`,
+              color: heroColor,
+            }}
           >
             {featuredSlug === top.slug ? "Worn · remove" : `Wear ${top.name}`}
           </button>
         )}
 
-        <div className="mt-4 rounded-2xl border border-divider bg-foreground/[0.02] p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Your progress
-          </p>
-          <div className="mt-2.5 flex gap-1" aria-hidden="true">
+        {/* One progress card, Discord-sheet style: how to earn, hairline,
+            then the whole ladder with colours showing (locked = dimmed). */}
+        <div className="mt-4 rounded-[20px] bg-foreground/[0.045] p-4">
+          <p className="text-[14px] leading-relaxed text-foreground/90">{track.blurb}</p>
+
+          {/* Segmented ladder: every tier its own colour segment; earned
+              segments full, the next one fills to your exact progress. */}
+          <div className="mt-4 flex gap-1" aria-hidden="true">
             {track.tiers.map((tier, i) => {
               const earnedSeg = stat >= tier.threshold;
               const isNext = next?.slug === tier.slug;
-              const prev = i > 0 ? track.tiers[i - 1]!.threshold : 0;
-              const span = Math.max(1, tier.threshold - prev);
+              const prevThresh = i > 0 ? track.tiers[i - 1]!.threshold : 0;
+              const span = Math.max(1, tier.threshold - prevThresh);
               const segPct = isNext
-                ? Math.round(((stat - prev) / span) * 100)
+                ? Math.round(((stat - prevThresh) / span) * 100)
                 : earnedSeg
                   ? 100
                   : 0;
               return (
                 <span
                   key={tier.slug}
-                  className="h-2.5 flex-1 overflow-hidden rounded-full"
-                  style={{ backgroundColor: `${tier.color}26` }}
+                  className="h-2 flex-1 overflow-hidden rounded-full"
+                  style={{ backgroundColor: `${tier.color}4d` }}
                 >
                   <span
                     className="block h-full rounded-full transition-[width] duration-500"
@@ -269,40 +278,54 @@ function TrackSheet({
               )}
             </span>
           </div>
-        </div>
 
-        <div className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {track.blurb}
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-y-5">
-          {track.tiers.map((tier) => {
-            const unlocked = value >= tier.threshold;
-            return (
-              <div key={tier.slug} className="flex flex-col items-center gap-1.5 text-center">
-                <span
-                  className="grid h-12 w-12 place-items-center rounded-2xl"
-                  style={{
-                    backgroundColor: unlocked ? `${tier.color}18` : "transparent",
-                  }}
-                >
-                  <Badge slug={track.symbol} size={38} locked={!unlocked} title={tier.name} />
-                </span>
-                <span
-                  className={
-                    unlocked
-                      ? "text-[11px] font-semibold text-foreground"
-                      : "text-[11px] text-muted-foreground/60"
-                  }
-                >
-                  {tier.name}
-                </span>
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground/70">
-                  {unlocked ? <Check className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
-                  {tier.threshold.toLocaleString()} {unit}
-                </span>
-              </div>
-            );
-          })}
+          <div className="mt-4 border-t border-divider pt-4">
+            <p className="text-[13px] font-semibold text-foreground">
+              {ownerName ? `${ownerName}'s Progress` : "Progress"}
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-y-5">
+              {track.tiers.map((tier) => {
+                const unlocked = value >= tier.threshold;
+                const isNext = next?.slug === tier.slug;
+                return (
+                  <div key={tier.slug} className="flex flex-col items-center gap-1.5 text-center">
+                    <Badge slug={track.symbol} size={42} locked={!unlocked} title={tier.name} />
+                    <span
+                      className={
+                        unlocked
+                          ? "text-[12px] font-bold text-foreground"
+                          : "text-[12px] font-medium text-muted-foreground"
+                      }
+                    >
+                      {tier.name}
+                    </span>
+                    <span
+                      className={`flex items-center gap-1 text-[11px] ${
+                        unlocked ? "text-muted-foreground" : "font-medium text-muted-foreground/70"
+                      }`}
+                    >
+                      {!unlocked && <Lock className="h-3 w-3" aria-hidden="true" />}
+                      {tier.threshold.toLocaleString()} {unit}
+                    </span>
+                    {isNext && (
+                      <span
+                        className="h-1 w-12 overflow-hidden rounded-full bg-foreground/10"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="block h-full rounded-full"
+                          style={{
+                            width: `${Math.round(((stat - (track.tiers[track.tiers.indexOf(tier) - 1]?.threshold ?? 0)) / Math.max(1, tier.threshold - (track.tiers[track.tiers.indexOf(tier) - 1]?.threshold ?? 0))) * 100)}%`,
+                            backgroundColor: tier.color,
+                          }}
+                        />
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

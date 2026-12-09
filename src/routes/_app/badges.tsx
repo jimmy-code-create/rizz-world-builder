@@ -239,6 +239,7 @@ export function BadgesPage() {
         bounties={progressMap?.["bounty-hunter"]?.current ?? 0}
         awardedAt={awardedAtFor}
         featuredSlug={featuredSlug}
+        ownerName={profile?.display_name || profile?.username || null}
         onWear={(slug) => void wearTrack(slug)}
       />
       {/* Header: collection metrics, progress and a rarity strip, so the page
