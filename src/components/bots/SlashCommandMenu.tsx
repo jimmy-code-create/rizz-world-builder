@@ -49,15 +49,13 @@ export function SlashCommandMenu({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 6 }}
       transition={{ duration: 0.14, ease: "easeOut" }}
-      className={`relative z-50 w-full overflow-hidden rounded-2xl border border-divider bg-surface-2 shadow-[var(--shadow-2)] ${className}`}
+      className={`relative z-50 w-full overflow-hidden rounded-[20px] border border-divider bg-surface-2 shadow-[var(--shadow-2)] ${className}`}
     >
       <div className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
         {commands.length ? "Frequently used" : "Bot commands"}
       </div>
-      {!commands.length && (
-        <p className="px-3 pb-3 text-xs text-muted-foreground">{emptyHint}</p>
-      )}
+      {!commands.length && <p className="px-3 pb-3 text-xs text-muted-foreground">{emptyHint}</p>}
       <ul
         ref={listRef}
         role="listbox"
@@ -83,22 +81,31 @@ export function SlashCommandMenu({
                   onSelect(command);
                 }}
                 onMouseEnter={() => onHover(index)}
-                className={`flex w-full min-h-[3.25rem] items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors ${
-                  active ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.05]"
+                className={`relative flex w-full min-h-[3.5rem] items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                  active ? "bg-primary/[0.12]" : "hover:bg-foreground/[0.05]"
                 }`}
               >
-                <Avatar className="h-9 w-9 shrink-0">
+                <Avatar className={`h-10 w-10 shrink-0 ${active ? "ring-2 ring-primary/50" : ""}`}>
                   <AvatarImage src={command.bot_avatar_url ?? undefined} alt="" />
                   <AvatarFallback className="bg-primary text-primary-foreground text-[11px] font-bold text-primary-foreground">
-                    {command.is_builtin ? <BotIcon className="h-4 w-4" aria-hidden="true" /> : initial}
+                    {command.is_builtin ? (
+                      <BotIcon className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      initial
+                    )}
                   </AvatarFallback>
                 </Avatar>
 
                 {/* Discord layout: command name over its description on the left,
                     the owning app pushed to the right edge. */}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-foreground">/{command.name}</p>
-                  <p className="truncate text-[13px] text-muted-foreground">{command.description}</p>
+                  <p className="truncate text-[15px] font-bold text-foreground">
+                    <span className="text-primary">/</span>
+                    {command.name}
+                  </p>
+                  <p className="truncate text-[13px] text-muted-foreground">
+                    {command.description}
+                  </p>
                 </div>
 
                 <span className="hidden shrink-0 font-mono text-[10px] text-muted-foreground sm:block">
@@ -152,8 +159,12 @@ export function SlashCommandMenu({
         </div>
         {commands.length > 0 && (
           <p className="hidden shrink-0 items-center gap-1.5 pl-2 text-[10px] text-muted-foreground sm:flex">
-            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">↑↓</kbd> browse
-            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">↵</kbd> insert
+            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">↑↓</kbd>{" "}
+            browse
+            <kbd className="rounded border border-divider bg-foreground/5 px-1 font-sans">
+              ↵
+            </kbd>{" "}
+            insert
           </p>
         )}
       </div>

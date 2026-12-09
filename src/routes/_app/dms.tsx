@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronRight,
   FolderPlus,
+  Trash2,
   SquarePen,
   ArrowUpRight,
   Folder,
@@ -101,6 +102,8 @@ function DMsPage() {
   /** A folder chip narrows the list; null is the whole inbox. */
   const [folderFilter, setFolderFilter] = useState<string | null>(null);
   const [folderSheetOpen, setFolderSheetOpen] = useState(false);
+  /** Folder queued for deletion: first tap arms it, second tap deletes. */
+  const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
   const [folderName, setFolderName] = useState("");
   const [dragFolder, setDragFolder] = useState<number | null>(null);
   /** When set, the new folder is created with this chat already inside. */
@@ -713,9 +716,9 @@ function DMsPage() {
               type="button"
               onClick={() => setFolderFilter(null)}
               aria-pressed={!folderFilter}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+              className={`shrink-0 rounded-full border px-3.5 py-2 text-[12.5px] font-bold transition-all active:scale-95 ${
                 !folderFilter
-                  ? "border-foreground text-foreground"
+                  ? "border-transparent bg-primary text-primary-foreground shadow-sm"
                   : "border-divider text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -734,8 +737,10 @@ function DMsPage() {
                     if (dragFolder !== null) folders.reorder(dragFolder, index);
                     setDragFolder(null);
                   }}
-                  className={`flex shrink-0 items-center rounded-full border transition-colors ${
-                    active ? "border-foreground text-foreground" : "border-divider"
+                  className={`flex shrink-0 items-center rounded-full border transition-all active:scale-95 ${
+                    active
+                      ? "border-transparent bg-primary text-primary-foreground shadow-sm"
+                      : "border-divider text-muted-foreground"
                   }`}
                 >
                   <button
@@ -751,8 +756,14 @@ function DMsPage() {
                     {unread > 0 && (
                       <span
                         aria-label={`${unread} unread`}
-                        className="h-[5px] w-[5px] shrink-0 rounded-full bg-primary"
-                      />
+                        className={`grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-extrabold leading-none ${
+                          active
+                            ? "bg-primary-foreground/25 text-primary-foreground"
+                            : "bg-primary text-primary-foreground"
+                        }`}
+                      >
+                        {unread}
+                      </span>
                     )}
                   </button>
                   <button
@@ -1188,7 +1199,10 @@ function DMsPage() {
         open={folderSheetOpen}
         onOpenChange={(open) => {
           setFolderSheetOpen(open);
-          if (!open) setFolderChatTarget(null);
+          if (!open) {
+            setFolderChatTarget(null);
+            setConfirmDeleteFolderId(null);
+          }
         }}
       >
         <SheetContent
@@ -1222,6 +1236,60 @@ function DMsPage() {
             >
               Create folder
             </Button>
+
+            {folders.folders.length > 0 && (
+              <div className="pt-1">
+                <p className="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Your folders
+                </p>
+                <div className="overflow-hidden rounded-2xl border border-divider">
+                  {folders.folders.map((folder, index) => (
+                    <div
+                      key={folder.id}
+                      className={`flex min-h-[52px] items-center gap-3 px-3.5 py-2 ${
+                        index > 0 ? "border-t border-divider" : ""
+                      }`}
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-muted-foreground">
+                        <Folder className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] font-semibold text-foreground">
+                          {folder.name}
+                        </span>
+                        <span className="block text-[12px] text-muted-foreground">
+                          {folder.chatIds.length} chat{folder.chatIds.length === 1 ? "" : "s"} —
+                          deleting keeps the chats
+                        </span>
+                      </span>
+                      {confirmDeleteFolderId === folder.id ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            folders.remove(folder.id);
+                            if (folderFilter === folder.id) setFolderFilter(null);
+                            setConfirmDeleteFolderId(null);
+                            toast.success("Folder deleted — chats stay in Everything");
+                          }}
+                          className="h-10 shrink-0 rounded-full bg-destructive px-3.5 text-[12px] font-bold text-white transition-transform active:scale-95"
+                        >
+                          Tap again to delete
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Delete folder ${folder.name}`}
+                          onClick={() => setConfirmDeleteFolderId(folder.id)}
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-destructive transition-colors hover:bg-destructive/10 active:scale-95"
+                        >
+                          <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </SheetContent>
       </Sheet>

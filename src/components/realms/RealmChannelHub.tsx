@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ChevronDown,
@@ -182,6 +183,7 @@ export function RealmChannelHub({
   };
 
   const accent = realmAccent || "var(--accent)";
+  const reduceMotion = useReducedMotion();
   const initial = (realmName || "?").charAt(0).toUpperCase();
 
   const rowToneFor = (room: RealmRoom) =>
@@ -190,7 +192,7 @@ export function RealmChannelHub({
       : "text-muted-foreground hover:bg-foreground/[0.045] hover:text-foreground";
 
   /** One channel row; text rooms are a button, voice rooms carry a Join split. */
-  const renderRoom = (room: RealmRoom) => {
+  const renderRoom = (room: RealmRoom, roomIndex = 0) => {
     const RoomIcon = roomIcon(room);
     const isActive = room.id === activeRoomId;
     const people = voiceByRoom.get(room.id) ?? [];
@@ -199,18 +201,39 @@ export function RealmChannelHub({
 
     if (room.kind === "voice") {
       return (
-        <div key={room.id}>
+        <motion.div
+          key={room.id}
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: Math.min(roomIndex * 0.03, 0.3), ease: "easeOut" }}
+        >
           <div
-            className={`flex min-h-11 w-full min-w-0 items-center gap-1 rounded-[12px] pl-2 pr-1.5 transition-colors ${rowTone}`}
+            className={`relative flex min-h-12 w-full min-w-0 items-center gap-1 rounded-2xl px-2.5 py-1 transition-colors ${rowTone}`}
           >
+            {isActive && (
+              <motion.span
+                layoutId={`realm-active-channel-${realmId ?? "realm"}`}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-2xl bg-primary/[0.14] ring-1 ring-primary/30"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
             <button
               type="button"
               onClick={() => selectRoom(room.id)}
               aria-pressed={isActive}
-              className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
+              className="relative z-10 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none"
             >
-              <RoomIcon className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-[14px]">{room.name}</span>
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
+                  isActive
+                    ? "bg-primary/20 text-primary"
+                    : "bg-foreground/[0.06] text-muted-foreground"
+                }`}
+              >
+                <RoomIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[15px]">{room.name}</span>
               {room.mods_only && (
                 <LockKeyhole className="h-3.5 w-3.5 shrink-0 opacity-70" aria-label="Mods only" />
               )}
@@ -226,7 +249,7 @@ export function RealmChannelHub({
               disabled={joiningVoice || (room.mods_only && !canModerate)}
               aria-label={inThisCall ? `Open ${room.name}` : `Join ${room.name}`}
               onClick={() => onJoinVoice(room)}
-              className={`h-8 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-40 ${
+              className={`relative z-10 h-9 shrink-0 rounded-full px-3.5 text-[12px] font-bold transition-transform active:scale-95 disabled:opacity-40 ${
                 inThisCall
                   ? "bg-primary/20 text-primary"
                   : "bg-foreground/[0.07] text-foreground/85 hover:bg-foreground/[0.12]"
@@ -264,24 +287,50 @@ export function RealmChannelHub({
               </span>
             </div>
           )}
-        </div>
+        </motion.div>
       );
     }
 
     return (
-      <button
+      <motion.button
         key={room.id}
         type="button"
         aria-pressed={isActive}
         onClick={() => selectRoom(room.id)}
-        className={`flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[12px] px-2 text-left text-[14px] transition-[background-color,color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${rowTone}`}
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, delay: Math.min(roomIndex * 0.03, 0.3), ease: "easeOut" }}
+        className={`relative flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-2xl px-2.5 text-left text-[15px] transition-[color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${rowTone}`}
       >
-        <RoomIcon className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{room.name}</span>
-        {room.mods_only && (
-          <LockKeyhole className="h-3.5 w-3.5 shrink-0 opacity-70" aria-label="Mods only" />
+        {isActive && (
+          <motion.span
+            layoutId={`realm-active-channel-${realmId ?? "realm"}`}
+            aria-hidden="true"
+            className="absolute inset-0 rounded-2xl bg-primary/[0.14] ring-1 ring-primary/30"
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+          />
         )}
-      </button>
+        <span
+          className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
+            isActive ? "bg-primary/20 text-primary" : "bg-foreground/[0.06] text-muted-foreground"
+          }`}
+        >
+          <RoomIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+        </span>
+        <span className="relative z-10 min-w-0 flex-1 truncate">{room.name}</span>
+        {room.mods_only && (
+          <LockKeyhole
+            className="relative z-10 h-3.5 w-3.5 shrink-0 opacity-70"
+            aria-label="Mods only"
+          />
+        )}
+        {isActive && (
+          <span
+            className="relative z-10 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+            aria-hidden="true"
+          />
+        )}
+      </motion.button>
     );
   };
 
@@ -300,12 +349,14 @@ export function RealmChannelHub({
             aria-hidden="true"
           />
           <span className="truncate">{title}</span>
-          <span className="ml-auto pr-1 text-[10px] font-semibold tabular-nums opacity-60">
+          <span className="ml-auto rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground">
             {groupRooms.length}
           </span>
         </button>
 
-        {!isCollapsed && <div className="space-y-px">{groupRooms.map(renderRoom)}</div>}
+        {!isCollapsed && (
+          <div className="space-y-1">{groupRooms.map((room, i) => renderRoom(room, i))}</div>
+        )}
       </section>
     );
   };
@@ -339,7 +390,7 @@ export function RealmChannelHub({
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <span
-          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-[16px] font-bold text-foreground ring-1 ring-border"
+          className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-[17px] font-extrabold text-foreground shadow-sm ring-2 ring-white/10"
           style={{ background: accent }}
         >
           {realmIconUrl ? (
@@ -349,16 +400,17 @@ export function RealmChannelHub({
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[17px] font-bold leading-tight">{realmName}</h1>
-          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
-            <span className="inline-flex shrink-0 items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          <h1 className="truncate font-display text-[19px] font-extrabold leading-tight tracking-tight">
+            {realmName}
+          </h1>
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/[0.14] px-2 py-0.5 font-bold text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
               <span className="tabular-nums">{onlineCount ?? 0} Online</span>
             </span>
-            <span aria-hidden className="text-muted-foreground/50">
-              ·
+            <span className="inline-flex shrink-0 items-center rounded-full bg-foreground/[0.06] px-2 py-0.5 font-semibold tabular-nums">
+              {memberCount ?? 0} Members
             </span>
-            <span className="truncate tabular-nums">{memberCount ?? 0} Members</span>
           </p>
         </div>
         <button

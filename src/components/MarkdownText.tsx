@@ -59,7 +59,13 @@ function renderInline(text: string, renderPlainText?: (text: string) => ReactNod
       );
     }
 
-    if (token.startsWith("**") || token.startsWith("__")) {
+    if (token.startsWith("||")) {
+      nodes.push(
+        <Spoiler key={`spoiler-${index}`}>
+          {renderInline(token.slice(2, -2), renderPlainText)}
+        </Spoiler>,
+      );
+    } else if (token.startsWith("**") || token.startsWith("__")) {
       const inner = token.slice(2, -2);
       nodes.push(<strong key={`bold-${index}`}>{renderInline(inner, renderPlainText)}</strong>);
     } else if (token.startsWith("||")) {
@@ -131,6 +137,28 @@ function renderInline(text: string, renderPlainText?: (text: string) => ReactNod
     nodes.push(<Fragment key={`plain-${lastIndex}`}>{renderPlainText?.(plain) ?? plain}</Fragment>);
   }
   return nodes;
+}
+
+/** Discord-style spoiler: blurred until tapped, in every chat surface. */
+function Spoiler({ children }: { children: ReactNode }) {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        setRevealed(true);
+      }}
+      aria-label={revealed ? undefined : "Reveal spoiler"}
+      className={
+        revealed
+          ? "cursor-text"
+          : "cursor-pointer select-none rounded bg-foreground/30 px-1 text-transparent blur-[5px] transition hover:bg-foreground/40"
+      }
+    >
+      {children}
+    </button>
+  );
 }
 
 /** Small, safe Markdown renderer shared by posts, forum embeds, and bot replies. */

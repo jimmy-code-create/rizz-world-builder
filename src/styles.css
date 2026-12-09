@@ -187,13 +187,13 @@
   --shadow-line: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
 
   /* Chat rhythm. */
-  --chat-gap-same: 3px;
+  --chat-gap-same: 4px;
   --chat-gap-group: 18px;
   --chat-gap-separator: 20px;
-  --chat-side-padding: 14px;
-  --chat-line-height: 1.45;
+  --chat-side-padding: 16px;
+  --chat-line-height: 1.5;
   --chat-media-gap: 8px;
-  --chat-avatar: 2.25rem;
+  --chat-avatar: 2.5rem;
 
   /* Forum geometry. */
   --forum-radius: 16px;
@@ -1964,12 +1964,12 @@
   gap: 0.75rem;
   align-items: flex-start;
   margin-top: var(--chat-gap-same);
-  padding: 0.125rem var(--chat-side-padding);
+  padding: 0.25rem var(--chat-side-padding);
   border-radius: 0.5rem;
   /* Off-screen rows skip layout and paint. The intrinsic size keeps the
      scrollbar honest until each row is measured on first scroll. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 72px;
+  contain-intrinsic-size: auto 80px;
 }
 /* The first row in the list, and the first row after a date separator, gets the
    group gap so a divider never looks glued to the message under it. */
@@ -2181,7 +2181,7 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: var(--chat-line-height);
 }
 /* Media and embeds are cards with their own rhythm, never glued to the text. */

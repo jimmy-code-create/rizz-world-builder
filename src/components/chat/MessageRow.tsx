@@ -406,7 +406,7 @@ function MessageRowBase({
             className="shrink-0 rounded-full transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
             aria-label={`View ${author.name}'s profile`}
           >
-            <Avatar className="h-9 w-9 shrink-0 cursor-pointer hover:opacity-90">
+            <Avatar className="h-10 w-10 shrink-0 cursor-pointer hover:opacity-90">
               <AvatarImage src={author.avatarUrl ?? undefined} />
               <AvatarFallback className="bg-primary text-xs font-bold text-primary-foreground">
                 {initial}
@@ -427,18 +427,18 @@ function MessageRowBase({
                   type="button"
                   data-interactive="true"
                   onClick={onAuthorClick}
-                  className="cursor-pointer text-left text-sm font-bold hover:underline"
+                  className="cursor-pointer text-left text-[15px] font-bold hover:underline"
                   style={{ color }}
                 >
                   {author.name}
                 </button>
               ) : (
-                <span className="text-sm font-bold" style={{ color }}>
+                <span className="text-[15px] font-bold" style={{ color }}>
                   {author.name}
                 </span>
               )}
               {badges}
-              <span className="text-[10px] text-muted-foreground">{time}</span>
+              <span className="text-[11px] text-muted-foreground">{time}</span>
             </div>
           )}
           {children}
