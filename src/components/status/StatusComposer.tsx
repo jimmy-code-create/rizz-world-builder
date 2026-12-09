@@ -26,6 +26,7 @@ import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { NowPlayingCard, UserStatusPill } from "@/components/status/UserStatusPill";
+import { MusicStatusBar } from "@/components/status/MusicStatusBar";
 import {
   NOTE_BUBBLE_COLORS,
   STATUS_MAX,
@@ -410,7 +411,11 @@ export function StatusComposer({
               </p>
               <div className="mt-3">
                 {previewStatus ? (
-                  <UserStatusPill status={previewStatus} />
+                  previewStatus.track ? (
+                    <MusicStatusBar status={previewStatus} />
+                  ) : (
+                    <UserStatusPill status={previewStatus} />
+                  )
                 ) : (
                   <p className="text-[13px] text-muted-foreground">Your status will appear here.</p>
                 )}

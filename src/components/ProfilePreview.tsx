@@ -25,6 +25,9 @@ import {
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { getBanner } from "@/lib/banner";
 import { usePresence, publicStatusOf, statusLabel } from "@/lib/presence";
+import { useUserStatus } from "@/lib/user-status";
+import { UserStatusPill } from "@/components/status/UserStatusPill";
+import { MusicStatusBar } from "@/components/status/MusicStatusBar";
 import { knockMoodColor, useKnockMood } from "@/lib/knock";
 import {
   DropdownMenu,
@@ -217,6 +220,7 @@ export function ProfilePreviewDialog({
   }, [open, sheet]);
 
   const presence = usePresence(p?.id ?? "");
+  const customStatus = useUserStatus(p?.id);
   const status = publicStatusOf(presence);
   const statusText = statusLabel(status);
   // The honest answer to "are they around", which is what the knock needs.
@@ -424,17 +428,24 @@ export function ProfilePreviewDialog({
             statusIsSelf={isOwnProfile}
             customStatus={null}
             statusLine={
-              isOwnProfile ? (
-                <p className="mt-0.5 text-xs text-muted-foreground">{statusText}</p>
-              ) : (
-                <p
-                  className="mt-0.5 truncate text-xs"
-                  style={{ color: knockMoodColor(knockMood.verdict) }}
-                >
-                  {knockMood.label}
-                  <span className="text-muted-foreground"> · {knockMood.detail}</span>
-                </p>
-              )
+              <div className="mt-1 flex flex-col items-start gap-1">
+                {customStatus?.track ? (
+                  <MusicStatusBar status={customStatus} compact />
+                ) : customStatus ? (
+                  <UserStatusPill status={customStatus} />
+                ) : null}
+                {isOwnProfile ? (
+                  <p className="mt-0.5 text-xs text-muted-foreground">{statusText}</p>
+                ) : (
+                  <p
+                    className="mt-0.5 truncate text-xs"
+                    style={{ color: knockMoodColor(knockMood.verdict) }}
+                  >
+                    {knockMood.label}
+                    <span className="text-muted-foreground"> · {knockMood.detail}</span>
+                  </p>
+                )}
+              </div>
             }
             featuredBadge={
               // The packed tray sits on the name row, right of the name — the

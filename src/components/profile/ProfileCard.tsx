@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PresenceWord } from "@/components/presence/StatusDot";
 import { UserStatusPill } from "@/components/status/UserStatusPill";
+import { MusicStatusBar } from "@/components/status/MusicStatusBar";
 import { useUserStatus } from "@/lib/user-status";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { Badge } from "@/components/Badge";
@@ -743,7 +744,13 @@ export function ProfileCard({
     updated_at: d.updatedAt,
   });
 
-  const statusPill = userStatus ? (
+  const statusPill = userStatus?.track ? (
+    <MusicStatusBar
+      status={userStatus}
+      compact
+      onEdit={isSelf ? onEditStatus : undefined}
+    />
+  ) : userStatus ? (
     <UserStatusPill status={userStatus} onActivate={isSelf ? onEditStatus : undefined} />
   ) : isSelf && onEditStatus ? (
     <UserStatusPill status={null} emptyLabel="Set a status" onActivate={onEditStatus} />

@@ -53,6 +53,7 @@ import { cn } from "@/lib/utils";
 import { openStatusComposer } from "@/lib/status-composer";
 import { useUserStatus } from "@/lib/user-status";
 import { UserStatusPill } from "@/components/status/UserStatusPill";
+import { MusicStatusBar } from "@/components/status/MusicStatusBar";
 
 export const Route = createFileRoute("/_app/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} · RIZZ` }] }),
@@ -520,12 +521,20 @@ function ProfilePage() {
             }
             statusLine={
               <div className="mt-2">
-                <UserStatusPill
-                  status={userStatus}
-                  onActivate={isMe ? openStatusComposer : undefined}
-                  emptyLabel={isMe ? "Set a status" : undefined}
-                  className="max-w-full"
-                />
+                {userStatus?.track ? (
+                  <MusicStatusBar
+                    status={userStatus}
+                    onEdit={isMe ? openStatusComposer : undefined}
+                    className="max-w-full"
+                  />
+                ) : (
+                  <UserStatusPill
+                    status={userStatus}
+                    onActivate={isMe ? openStatusComposer : undefined}
+                    emptyLabel={isMe ? "Set a status" : undefined}
+                    className="max-w-full"
+                  />
+                )}
               </div>
             }
             handleExtra={
