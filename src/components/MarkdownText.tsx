@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 
 type MarkdownTextProps = {
   text: string;
@@ -8,9 +8,39 @@ type MarkdownTextProps = {
 };
 
 const INLINE_MARKDOWN =
-  /(\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s]+|\*[^*\n]+\*|_[^_\n]+_)/g;
+  /(\|\|[^|\n]+\|\||\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s]+|\*[^*\n]+\*|_[^_\n]+_)/g;
 const CODE_FENCE = /^```([A-Za-z0-9+#._-]*)\s*$/;
 const HEADING = /^(#{1,3})\s+(.+)$/;
+const SMALL_LINE = /^-#\s+(.+)$/;
+
+/**
+ * A spoiler is hidden until it is tapped, then fades in over 150ms. It is a
+ * real button with `data-interactive`, so tapping it never starts a swipe
+ * reply, a long-press menu or a row tap.
+ */
+function ChatSpoiler({ children }: { children: ReactNode }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <button
+      type="button"
+      data-interactive="true"
+      aria-label={shown ? "Hide spoiler" : "Show spoiler"}
+      aria-pressed={shown}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        setShown((value) => !value);
+      }}
+      className={`inline max-w-full rounded px-1 align-baseline transition-[background-color,color,filter] duration-150 ${
+        shown
+          ? "bg-foreground/10 text-inherit"
+          : "cursor-pointer select-none bg-foreground/20 text-transparent blur-[3px]"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 const UNORDERED_ITEM = /^\s*[-*]\s+(.+)$/;
 const ORDERED_ITEM = /^\s*\d+\.\s+(.+)$/;
 const safeWebUrl = (value: string) => /^https?:\/\//i.test(value);
@@ -32,6 +62,10 @@ function renderInline(text: string, renderPlainText?: (text: string) => ReactNod
     if (token.startsWith("**") || token.startsWith("__")) {
       const inner = token.slice(2, -2);
       nodes.push(<strong key={`bold-${index}`}>{renderInline(inner, renderPlainText)}</strong>);
+    } else if (token.startsWith("||")) {
+      nodes.push(
+        <ChatSpoiler key={`spoiler-${index}`}>{renderInline(token.slice(2, -2), renderPlainText)}</ChatSpoiler>,
+      );
     } else if (token.startsWith("~~")) {
       nodes.push(<del key={`strike-${index}`}>{token.slice(2, -2)}</del>);
     } else if (token.startsWith("`")) {
@@ -159,6 +193,17 @@ export function MarkdownText({ text, className, renderPlainText }: MarkdownTextP
 
     if (!line.trim()) {
       flushParagraph();
+      continue;
+    }
+
+    const small = SMALL_LINE.exec(line);
+    if (small) {
+      flushParagraph();
+      blocks.push(
+        <p key={`small-${blocks.length}`} className="my-0.5 text-xs leading-snug text-muted-foreground">
+          {renderInline(small[1], renderPlainText)}
+        </p>,
+      );
       continue;
     }
 

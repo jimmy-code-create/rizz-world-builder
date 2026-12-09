@@ -35,6 +35,17 @@ import {
 import { formatUploadLimit } from "@/lib/purify";
 import { prepareChatVideoPoster } from "@/lib/chat-media";
 import { AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { MarkdownText } from "@/components/MarkdownText";
+import {
+  STYLE_COMMANDS,
+  addChatStyle,
+  chatToMarkdown,
+  filterStyleCommands,
+  parseChat,
+  removeChatStyle,
+  type ChatStyle,
+} from "@/lib/chat-format";
 
 export type RealmComposerHandle = {
   insert: (text: string, options?: { space?: boolean }) => void;
@@ -311,6 +322,14 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
           ? "No bot commands in this channel yet."
           : `No command matches "/${slashQuery?.name ?? ""}". Try /music or /game.`;
 
+    // Text styles share the slash menu. A typed style name takes the panel, so
+    // the bot menu's "no match" hint never hides it.
+    const parsedDraft = parseChat(body);
+    const styleTyped = /^\/([A-Za-z]*)$/.exec(body.trim())?.[1]?.toLowerCase() ?? null;
+    const styleMatches = styleTyped !== null ? filterStyleCommands(styleTyped) : [];
+    const styleMenuOpen = !slashHidden && !sending && styleMatches.length > 0;
+    const botMenuOpen = slashMenuOpen && !styleMenuOpen;
+
     const pickSlashCommand = (command: { name: string }) => {
       const next = insertSlashCommand(body, command.name);
       setBody(next);
@@ -323,9 +342,31 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
       });
     };
 
+    const pickStyle = (style: ChatStyle) => {
+      const next = addChatStyle(body, style);
+      setBody(next);
+      setCaret(next.length);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.setSelection(next.length);
+      });
+    };
+
+    const dropStyle = (style: ChatStyle) => {
+      const next = removeChatStyle(body, style);
+      setBody(next);
+      setCaret(next.length);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    };
+
     const submit = async () => {
       if (composerBlock || sending) return;
       if (!body.trim() && !attachments.length) return;
+      const draft = parseChat(body);
+      if (draft.missing) {
+        toast.info("Add a message after the command");
+        return;
+      }
       if (attachments.some((file) => file.status === "uploading")) {
         toast.info("One moment — the upload is still finishing");
         return;
@@ -335,9 +376,11 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
         toast.error("Remove the failed file and try again.");
         return;
       }
-      // Clear the row before the network round trip; the payload is already
-      // uploaded, so this is a fast insert.
-      const outgoingBody = body;
+      // Commands become stored Markdown here, so the sent row never carries
+      // the command word. Clear the row before the network round trip; the
+      // payload is already uploaded, so this is a fast insert.
+      const outgoingBody = chatToMarkdown(draft);
+      const rawDraft = body;
       setBody("");
       setCaret(0);
       setSlashIndex(0);
@@ -347,7 +390,7 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
       if (success) {
         outgoingFiles.forEach(releaseChatFileDraft);
       } else {
-        setBody((current) => (current ? current : outgoingBody));
+        setBody((current) => (current ? current : rawDraft));
         if (outgoingFiles.length) {
           setAttachments((current) => (current.length ? current : outgoingFiles));
         }
@@ -367,6 +410,25 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
 
     return (
       <div className="mx-auto w-full max-w-3xl">
+        {parsedDraft.commands.length > 0 && !disabled && (
+          <div className="mb-1.5 flex items-center gap-1.5 overflow-x-auto px-1">
+            {parsedDraft.commands.map((style) => (
+              <button
+                key={style}
+                type="button"
+                onClick={() => dropStyle(style)}
+                aria-label={`Remove ${style} style`}
+                className="flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary"
+              >
+                {STYLE_COMMANDS.find((command) => command.name === style)?.label ?? style}
+                <X className="h-3 w-3" />
+              </button>
+            ))}
+            <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground [&_h2]:inline [&_h2]:text-[11px] [&_p]:inline [&_pre]:inline">
+              <MarkdownText text={chatToMarkdown(parsedDraft)} />
+            </span>
+          </div>
+        )}
         <ChatComposer
           value={body}
           onChange={(next, nextCaret) => {
@@ -428,7 +490,7 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
           }
           overlay={
             <AnimatePresence>
-              {slashMenuOpen && (
+              {botMenuOpen && (
                 <div className="absolute inset-x-0 bottom-full z-40 mb-2">
                   <SlashCommandMenu
                     commands={slashMatches}
@@ -439,9 +501,48 @@ export const RealmComposer = forwardRef<RealmComposerHandle, RealmComposerProps>
                   />
                 </div>
               )}
+              {styleMenuOpen && (
+                <div className="absolute inset-x-0 bottom-full z-40 mb-2">
+                  <div className="glass-strong max-h-64 overflow-y-auto rounded-2xl border border-divider p-1.5 shadow-xl">
+                    <p className="px-2 pb-1 pt-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Text styles
+                    </p>
+                    {styleMatches.map((command) => (
+                      <button
+                        key={command.name}
+                        type="button"
+                        onPointerDown={(event) => event.preventDefault()}
+                        onClick={() => pickStyle(command.name)}
+                        className="flex w-full items-start gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-foreground/10"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-semibold text-foreground">
+                            {command.label}
+                            <span className="ml-1 font-normal text-muted-foreground">/{command.name}</span>
+                          </span>
+                          <span className="block truncate text-[10px] text-muted-foreground">
+                            {command.hint} · {command.example}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </AnimatePresence>
           }
           onKeyDown={(e) => {
+            if (styleMenuOpen && (e.key === "Enter" || e.key === "Tab")) {
+              e.preventDefault();
+              const chosen = styleMatches[0];
+              if (chosen) pickStyle(chosen.name);
+              return;
+            }
+            if (styleMenuOpen && e.key === "Escape") {
+              e.preventDefault();
+              setSlashHidden(true);
+              return;
+            }
             if (slashMatchCount > 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
               e.preventDefault();
               setSlashIndex((current) =>

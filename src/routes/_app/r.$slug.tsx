@@ -399,6 +399,30 @@ function RealmPage() {
     setReplyTo(null);
   }, [activeRoomId, activeRoom?.kind, realm.data?.id]);
 
+  // Leaving the chat must also put the keyboard away. The composer unmounts
+  // with the screen, but a focused field can keep the keyboard up over the
+  // channel list, which then has no input to type into.
+  useEffect(() => {
+    if (chatOpen) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (!active) return;
+    if (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable) {
+      active.blur();
+    }
+  }, [chatOpen]);
+
+  // Navigating out of the realm unmounts this page while the composer may
+  // still hold focus; close the keyboard with it.
+  useEffect(
+    () => () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) {
+        active.blur();
+      }
+    },
+    [],
+  );
+
   /**
    * The realm overlays (channel list, server menu) are one history entry.
    *
@@ -1284,7 +1308,8 @@ function RealmPage() {
         }
       }
       removeMessageFromCache(messageId);
-      toast.success("Message deleted");
+      // Bottom of the screen: a top-center card sat over the channel name.
+      toast.success("Message deleted", { position: "bottom-center" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't delete that message");
     }
@@ -2090,6 +2115,21 @@ function RealmPage() {
               {activeRoom.name}
             </div>
           )}
+          {/* A channel that is not cached yet paints this skeleton at once,
+              instead of a blank transcript while its messages load. */}
+          {roomMessages.isLoading && !roomMessages.data && (
+            <div className="py-1" aria-hidden="true">
+              {[0, 1, 2, 3].map((row) => (
+                <div key={row} className="mb-4 flex gap-3">
+                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-foreground/10" />
+                  <div className="min-w-0 flex-1 space-y-2 pt-1">
+                    <div className="h-2.5 w-24 animate-pulse rounded bg-foreground/10" />
+                    <div className="h-2.5 w-3/4 animate-pulse rounded bg-foreground/10" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <Fragment>
             {hiddenCount > 0 && (
               <div className="flex justify-center pb-2">
@@ -2837,7 +2877,7 @@ function RealmPage() {
               );
             })}
           </Fragment>
-          {messages.data?.length === 0 && (
+          {!roomMessages.isLoading && messages.data?.length === 0 && (
             <div className="text-center text-muted-foreground text-sm py-20">
               No messages yet. Start the convo 🔥
             </div>

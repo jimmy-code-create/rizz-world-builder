@@ -128,9 +128,9 @@ await check("the action sheet rises quickly but still respects reduced motion", 
 await check("the realm header keeps its back and channel controls", async () => {
   // The topic strip and RealmTopicBar were removed in b702746; this guard now
   // covers the header controls that replaced it.
-  assert.match(realm, /aria-label=\{activeRoomId \? "Back to channels" : "Back to realms"\}/);
+  assert.match(realm, /aria-label=\{chatOpen \? "Back to channels" : "Back to realms"\}/);
   assert.match(realm, /aria-label=\{`Open channels\. Current channel:/);
-  assert.match(realm, /aria-expanded=\{channelHubOpen\}/);
+  assert.match(realm, /aria-expanded=\{!chatOpen\}/);
 });
 
 console.log(`\n${passed} checks passed${process.exitCode ? " (with failures)" : ""}.`);

@@ -528,12 +528,14 @@ export function MessageActionMenu({
             open={open}
             onOpenChange={onOpenChange}
             title="Message actions"
-            className="action-sheet rizz-action-menu z-[100] max-h-[78dvh] rounded-t-[26px]"
-            cardClassName={layout === "dm" ? "dm-action-sheet-card" : undefined}
+            className="action-sheet rizz-action-menu z-[100] max-h-[90dvh] rounded-t-[26px]"
+            cardClassName={layout === "dm" ? "dm-action-sheet-card" : "max-h-[88dvh]"}
             bodyClassName={
               layout === "dm"
                 ? "px-3 pb-[max(env(safe-area-inset-bottom),1rem)]"
-                : "px-2 pb-[max(env(safe-area-inset-bottom),1rem)]"
+                : /* The delete row used to end under the home indicator. Extra
+                     bottom room keeps the last action clear of it. */
+                  "px-2 pb-[calc(env(safe-area-inset-bottom)+2rem)]"
             }
           >
             {layout === "dm" ? dmQuickRow : menuTopBar(true)}

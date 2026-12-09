@@ -33,6 +33,12 @@ export type ToastOptions = {
   duration?: number;
   /** Replace the type icon with a custom glyph (e.g. a focus-mode moon). */
   icon?: ReactNode;
+  /**
+   * Where the card sits. The default is the app's top-center host; a receipt
+   * for something in a header ("Message deleted") can move to the bottom so
+   * it never covers the channel name it just changed.
+   */
+  position?: "top-center" | "bottom-center";
 };
 
 /**
@@ -100,7 +106,7 @@ function push(type: GlassToastType, title: string, options: ToastOptions = {}) {
       />
     ),
     // The countdown runs inside <GlassToast /> so it can pause on press.
-    { id, duration: Number.POSITIVE_INFINITY },
+    { id, duration: Number.POSITIVE_INFINITY, position: options.position },
   );
 }
 

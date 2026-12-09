@@ -7,11 +7,12 @@ import { cn } from "@/lib/utils";
  * DMs all wrap their rows in this component, so the threshold, the drag feel,
  * the arrow and the spring back can never drift between them.
  *
- * Discord's reply gesture is rightward, but the same physical drag leftward is
- * just as natural for a thumb on the other side of the phone. Both arms the
- * reply; the icon and rail mirror, and the browser's edge-back gesture is still
- * left alone. Everything is painted directly to the DOM during the drag — no
- * React state per pointermove — and the spring is CSS.
+ * Reply is leftward only. A rightward drag belongs to the chat screen: it
+ * slides the channel back to the channel list (ChatSlideScreen). Arming a reply
+ * on that same drag made the gesture do two things at once. The rail is on the
+ * reply side, and the browser's edge-back gesture is still left alone.
+ * Everything is painted directly to the DOM during the drag — no React state
+ * per pointermove — and the spring is CSS.
  *
  * Touch is tracked with native `touchstart`/`touchmove` listeners rather than
  * React's delegated pointer events. A chat transcript is a vertical scroller,
@@ -233,6 +234,12 @@ export function SwipeableMessage({
       if (absX < SWIPE_REPLY.axisLock && absY < SWIPE_REPLY.axisLock) return false;
       // Horizontal wins when it clearly leads, even with a little thumb lean.
       if (absX >= SWIPE_REPLY.axisLock && absX * SWIPE_REPLY.axisLean >= absY) {
+        // Rightward is the channel-list gesture, not a reply. Stand down
+        // without capturing the touch, so the screen slide still sees it.
+        if (dx > 0) {
+          state.axis = "y";
+          return false;
+        }
         const host = hostRef.current;
         state.axis = "x";
         const content = contentRef.current;
