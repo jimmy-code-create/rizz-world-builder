@@ -1,5 +1,9 @@
-import { useMemo, useState } from "react";
-import { X, Lock } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { Sparkles, X, Lock } from "lucide-react";
+import {
+  BadgeStickerStudio,
+  type StickerBadgeOption,
+} from "@/components/badges/BadgeStickerStudio";
 import { Badge } from "@/components/Badge";
 import {
   BADGE_TRACKS,
@@ -23,6 +27,8 @@ export function BadgeTracks({
   featuredSlug,
   onWear,
   ownerName,
+  stickerBadges,
+  stickerUsername,
 }: {
   purifySince: string | null | undefined;
   accountCreatedAt: string | null | undefined;
@@ -32,8 +38,13 @@ export function BadgeTracks({
   onWear?: (slug: string) => void;
   /** Display name for the "{name}'s Progress" heading in the sheet. */
   ownerName?: string | null;
+  /** Collection badges offered in the sticker studio. */
+  stickerBadges?: StickerBadgeOption[];
+  stickerUsername?: string | null;
 }) {
   const [open, setOpen] = useState<BadgeTrack | null>(null);
+  const [stickerOpen, setStickerOpen] = useState(false);
+  const [stickerSlug, setStickerSlug] = useState<string | null>(null);
   const local = localTrackValues();
 
   const values: TrackValues = useMemo(
@@ -48,15 +59,62 @@ export function BadgeTracks({
     [purifySince, accountCreatedAt, bounties, local.gameHours, local.gameVariety],
   );
 
+  /** Sticker picker: collection badges plus every earned track top. */
+  const stickerOptions = useMemo<StickerBadgeOption[]>(() => {
+    const seen = new Set<string>();
+    const options: StickerBadgeOption[] = [];
+    for (const badge of stickerBadges ?? []) {
+      if (seen.has(badge.slug)) continue;
+      seen.add(badge.slug);
+      options.push(badge);
+    }
+    for (const track of BADGE_TRACKS) {
+      const top = earnedTier(track, values[track.measure]);
+      if (!top || seen.has(top.slug)) continue;
+      seen.add(top.slug);
+      options.push({
+        slug: top.slug,
+        name: top.name,
+        symbol: track.symbol,
+        glow: top.color,
+        tier: top.name,
+        owned: true,
+      });
+    }
+    return options;
+  }, [stickerBadges, values]);
+
+  const openStickerStudio = (slug: string | null) => {
+    setStickerSlug(slug);
+    setStickerOpen(true);
+  };
+
   return (
     <section className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
           Tracks
         </h2>
-        <span className="text-[11px] text-muted-foreground">Tap a track to see every tier</span>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-[11px] text-muted-foreground sm:inline">
+            Swipe through tracks · tap for every tier
+          </span>
+          {stickerOptions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => openStickerStudio(null)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11.5px] font-extrabold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:brightness-110 active:scale-95"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Make sticker
+            </button>
+          )}
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <div
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Badge tracks"
+      >
         {BADGE_TRACKS.map((track) => {
           const value = values[track.measure];
           const top = earnedTier(track, value);
@@ -66,13 +124,24 @@ export function BadgeTracks({
               key={track.id}
               type="button"
               onClick={() => setOpen(track)}
-              className="glass group flex flex-col items-center gap-2 rounded-2xl border border-divider p-3 text-center transition-colors hover:border-primary/35 hover:bg-foreground/[0.04]"
+              className="glass group flex w-[172px] shrink-0 snap-start flex-col items-center gap-2 rounded-3xl border p-3 pt-2.5 text-center transition-all hover:-translate-y-0.5 active:scale-[0.99] sm:w-[196px]"
+              style={{
+                borderColor: `${track.accent}45`,
+                backgroundImage: `linear-gradient(165deg, ${track.accent}24 0%, transparent 58%)`,
+              }}
             >
+              <span
+                className="h-1 w-full rounded-full"
+                style={{
+                  background: `linear-gradient(90deg, transparent, ${track.accent}, transparent)`,
+                }}
+                aria-hidden="true"
+              />
               <span
                 className="grid h-14 w-14 place-items-center rounded-2xl border"
                 style={{
-                  borderColor: `${top?.color ?? "#8A94A6"}45`,
-                  backgroundColor: `${top?.color ?? "#8A94A6"}12`,
+                  borderColor: `${track.accent}59`,
+                  backgroundColor: `${track.accent}14`,
                 }}
               >
                 <Badge slug={track.symbol} size={38} locked={!top} title={track.name} />
@@ -101,8 +170,16 @@ export function BadgeTracks({
                       style={{ backgroundColor: `${tier.color}59` }}
                     >
                       <span
-                        className="block h-full rounded-full"
-                        style={{ width: `${segPct}%`, backgroundColor: tier.color }}
+                        className={isNext ? "track-seg-shimmer block h-full rounded-full" : "block h-full rounded-full"}
+                        style={{
+                          width: `${segPct}%`,
+                          backgroundColor: tier.color,
+                          ...(isNext
+                            ? {
+                                backgroundImage: `linear-gradient(110deg, ${tier.color} 0%, ${tier.color} 35%, #ffffffb3 50%, ${tier.color} 65%, ${tier.color} 100%)`,
+                              }
+                            : {}),
+                        }}
                       />
                     </span>
                   );
@@ -130,9 +207,22 @@ export function BadgeTracks({
           featuredSlug={featuredSlug ?? null}
           onWear={onWear}
           ownerName={ownerName ?? null}
+          onMakeSticker={(slug) => {
+            setOpen(null);
+            openStickerStudio(slug);
+          }}
           onClose={() => setOpen(null)}
         />
       )}
+
+      <BadgeStickerStudio
+        open={stickerOpen}
+        onOpenChange={setStickerOpen}
+        badges={stickerOptions}
+        initialSlug={stickerSlug}
+        displayName={ownerName ?? null}
+        username={stickerUsername ?? null}
+      />
     </section>
   );
 }
@@ -144,6 +234,7 @@ function TrackSheet({
   featuredSlug,
   onWear,
   ownerName,
+  onMakeSticker,
   onClose,
 }: {
   track: BadgeTrack;
@@ -152,6 +243,7 @@ function TrackSheet({
   featuredSlug: string | null;
   onWear?: (slug: string) => void;
   ownerName: string | null;
+  onMakeSticker?: (slug: string) => void;
   onClose: () => void;
 }) {
   const top = earnedTier(track, value);
@@ -187,7 +279,10 @@ function TrackSheet({
         {/* Hero: the mark freeform and big, glowing in its tier colour —
             track name small, tier huge, stats on one muted line. */}
         <div className="flex flex-col items-center gap-2 pb-2 pt-6 text-center">
-          <span className="block" style={{ filter: `drop-shadow(0 10px 28px ${heroColor}55)` }}>
+          <span
+            className="badge-track-hero block"
+            style={{ "--hero-glow": `${heroColor}55` } as CSSProperties}
+          >
             <Badge slug={track.symbol} size={118} locked={!top} title={track.name} />
           </span>
           <p className="mt-2 text-[15px] font-medium text-muted-foreground">{track.name}</p>
@@ -226,6 +321,17 @@ function TrackSheet({
           </button>
         )}
 
+        {top && onMakeSticker && (
+          <button
+            type="button"
+            onClick={() => onMakeSticker(top.slug)}
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-divider bg-foreground/[0.04] font-extrabold text-foreground transition-all hover:bg-foreground/[0.08] active:scale-[0.99]"
+          >
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+            Make {top.name} sticker
+          </button>
+        )}
+
         {/* One progress card, Discord-sheet style: how to earn, hairline,
             then the whole ladder with colours showing (locked = dimmed). */}
         <div className="mt-4 rounded-[20px] bg-foreground/[0.045] p-4">
@@ -251,8 +357,20 @@ function TrackSheet({
                   style={{ backgroundColor: `${tier.color}4d` }}
                 >
                   <span
-                    className="block h-full rounded-full transition-[width] duration-500"
-                    style={{ width: `${segPct}%`, backgroundColor: tier.color }}
+                    className={
+                      isNext
+                        ? "track-seg-shimmer block h-full rounded-full transition-[width] duration-500"
+                        : "block h-full rounded-full transition-[width] duration-500"
+                    }
+                    style={{
+                      width: `${segPct}%`,
+                      backgroundColor: tier.color,
+                      ...(isNext
+                        ? {
+                            backgroundImage: `linear-gradient(110deg, ${tier.color} 0%, ${tier.color} 35%, #ffffffb3 50%, ${tier.color} 65%, ${tier.color} 100%)`,
+                          }
+                        : {}),
+                    }}
                   />
                 </span>
               );

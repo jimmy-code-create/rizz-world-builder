@@ -27,6 +27,8 @@ export type BadgeTrack = {
   unit: string;
   /** Sprite symbol in /badges/badges.svg for this family. */
   symbol: string;
+  /** The track family's own colour, distinct from every tier colour. */
+  accent: string;
   /** Short line for the ladder header. */
   blurb: string;
   /** Which value from `TrackValues` this track reads. */
@@ -78,6 +80,7 @@ export const BADGE_TRACKS: BadgeTrack[] = [
     name: "Purify",
     unit: "days subscribed",
     symbol: "purify",
+    accent: "#A78BFA",
     blurb: "Every month you stay Pure climbs the ladder.",
     measure: "purifyDays",
     tiers: ladder("purify", String, [
@@ -97,6 +100,7 @@ export const BADGE_TRACKS: BadgeTrack[] = [
     name: "Game Time",
     unit: "hours played",
     symbol: "game-champ",
+    accent: "#22D3EE",
     blurb: "Hours in the RIZZ arcade, counted while the game is on screen.",
     measure: "gameHours",
     tiers: ladder("gametime", String, [
@@ -116,6 +120,7 @@ export const BADGE_TRACKS: BadgeTrack[] = [
     name: "Game Variety",
     unit: "games played",
     symbol: "streamer",
+    accent: "#F472B6",
     blurb: "Different arcade games you have played.",
     measure: "gameVariety",
     tiers: ladder("variety", String, [
@@ -135,6 +140,7 @@ export const BADGE_TRACKS: BadgeTrack[] = [
     name: "Bounties",
     unit: "bounties completed",
     symbol: "bounty-hunter",
+    accent: "#FBBF24",
     blurb: "Finished jobs, from your first claim to a legend's ledger.",
     measure: "bounties",
     tiers: ladder("bounty", String, [
@@ -151,6 +157,7 @@ export const BADGE_TRACKS: BadgeTrack[] = [
     name: "Account Age",
     unit: "years on RIZZ",
     symbol: "og",
+    accent: "#34D399",
     blurb: "Time since you joined. It only grows.",
     measure: "accountDays",
     tiers: ladder("age", String, [

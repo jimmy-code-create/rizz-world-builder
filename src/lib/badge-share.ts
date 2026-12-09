@@ -82,6 +82,9 @@ async function loadBadgeSymbol(symbol: string): Promise<HTMLImageElement> {
   return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
 }
 
+/** Reused by the badge sticker studio: same sprite, same drawing. */
+export const loadBadgeSymbolImage = loadBadgeSymbol;
+
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,

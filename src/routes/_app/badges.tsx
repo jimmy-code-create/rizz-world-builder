@@ -241,6 +241,15 @@ export function BadgesPage() {
         featuredSlug={featuredSlug}
         ownerName={profile?.display_name || profile?.username || null}
         onWear={(slug) => void wearTrack(slug)}
+        stickerBadges={catalog.map((badge) => ({
+          slug: badge.slug,
+          name: badge.name,
+          symbol: badgeSymbolForSlug(badge.slug) ?? badge.slug,
+          glow: badge.color,
+          tier: badge.rarity,
+          owned: owned.has(badge.slug),
+        }))}
+        stickerUsername={profile?.username ?? null}
       />
       {/* Header: collection metrics, progress and a rarity strip, so the page
           reads like a collector's shelf instead of a plain grid. */}

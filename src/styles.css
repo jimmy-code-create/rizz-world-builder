@@ -4480,6 +4480,49 @@ button:active > .motion-icon {
   );
 }
 
+/* Badge track "next tier" segment: a sheen constantly sweeps the fill,
+   so the colour in progress visibly moves with time instead of sitting
+   flat. Background is set inline (tier colour); this only moves it. */
+@keyframes track-seg-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.track-seg-shimmer {
+  background-size: 200% 100%;
+  animation: track-seg-sweep 2.8s linear infinite;
+}
+
+/* Track sheet hero: the tier glow slowly drifts through neighbouring
+   hues and back — colour as a function of time, still unmistakably the
+   tier's own colour. */
+@keyframes badge-hue-drift {
+  from {
+    filter: drop-shadow(0 10px 28px var(--hero-glow, transparent)) hue-rotate(-16deg);
+  }
+  to {
+    filter: drop-shadow(0 10px 28px var(--hero-glow, transparent)) hue-rotate(16deg);
+  }
+}
+
+.badge-track-hero {
+  animation: badge-hue-drift 9s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-seg-shimmer,
+  .badge-track-hero {
+    animation: none;
+  }
+  .badge-track-hero {
+    filter: drop-shadow(0 10px 28px var(--hero-glow, transparent));
+  }
+}
+
 .story-ring-seen {
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
