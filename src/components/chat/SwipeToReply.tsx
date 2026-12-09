@@ -7,10 +7,12 @@ import { cn } from "@/lib/utils";
  * DMs all wrap their rows in this component, so the threshold, the drag feel,
  * the arrow and the spring back can never drift between them.
  *
- * Reply is leftward only. A rightward drag belongs to the chat screen: it
- * slides the channel back to the channel list (ChatSlideScreen). Arming a reply
- * on that same drag made the gesture do two things at once. The rail is on the
- * reply side, and the browser's edge-back gesture is still left alone.
+ * Reply works in BOTH directions on a message (Discord rightward, Instagram
+ * leftward): whichever way you fling the row, it arms the reply rail on that
+ * side. The one piece of screen a message never owns is the first 22px of
+ * the left edge — that stays the chat screen's swipe-back gesture
+ * (ChatSlideScreen), and the screen stands down the moment a row claims a
+ * drag (`data-swipe-active`), so the two gestures never fight.
  * Everything is painted directly to the DOM during the drag — no React state
  * per pointermove — and the spring is CSS.
  *
@@ -234,12 +236,6 @@ export function SwipeableMessage({
       if (absX < SWIPE_REPLY.axisLock && absY < SWIPE_REPLY.axisLock) return false;
       // Horizontal wins when it clearly leads, even with a little thumb lean.
       if (absX >= SWIPE_REPLY.axisLock && absX * SWIPE_REPLY.axisLean >= absY) {
-        // Rightward is the channel-list gesture, not a reply. Stand down
-        // without capturing the touch, so the screen slide still sees it.
-        if (dx > 0) {
-          state.axis = "y";
-          return false;
-        }
         const host = hostRef.current;
         state.axis = "x";
         const content = contentRef.current;

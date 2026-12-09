@@ -60,8 +60,12 @@ export function ChatSlideBackButton({
 
 function noop() {}
 
-const OPEN_MS = 280;
-const CLOSE_MS = 240;
+const OPEN_MS = 380;
+const CLOSE_MS = 340;
+/** iOS-style push easing: fast start, long gentle settle. Shared by the
+ *  panel keyframe, the underlay travel and the blur/fade so every layer
+ *  moves as one piece of glass. */
+const SLIDE_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** A fast flick closes even if it did not travel far (px per ms). */
 const CLOSE_VELOCITY = 0.4;
 /** Past this share of the width, letting go closes instead of springing back. */
@@ -71,8 +75,7 @@ const UNDERLAY_SHIFT = 22;
 
 function prefersReducedMotion() {
   return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 
@@ -113,14 +116,24 @@ export function ChatSlideScreen({
   const openRef = useRef(open);
   openRef.current = open;
 
-  /** Put the list at `t` (0 = rest, 1 = fully pushed back) with an optional ease. */
+  /** Put the list at `t` (0 = rest, 1 = fully pushed back) with an optional ease.
+   *  While the chat slides, the list behind softens instead of cutting to
+   *  black: it shifts, blurs a touch, dims and fades — driven by the same
+   *  progress during the finger drag and the animated open/close. */
   const placeUnderlay = useCallback((t: number, animate: boolean) => {
     const list = underlayRef.current;
     if (!list) return;
     // Desktop has no sideways push, and reduced motion keeps the list still.
-    const travel = prefersReducedMotion() || !isPhoneLayout() ? 0 : -UNDERLAY_SHIFT * t;
-    list.style.transition = animate ? `transform ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` : "none";
+    const active = !prefersReducedMotion() && isPhoneLayout();
+    const travel = active ? -UNDERLAY_SHIFT * t : 0;
+    const fx = active ? Math.min(1, Math.max(0, t)) : 0;
+    list.style.transition = animate
+      ? `transform ${OPEN_MS}ms ${SLIDE_EASE}, filter ${OPEN_MS}ms ${SLIDE_EASE}, opacity ${OPEN_MS}ms ${SLIDE_EASE}`
+      : "none";
     list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
+    list.style.filter =
+      fx > 0 ? `blur(${(3.5 * fx).toFixed(2)}px) brightness(${(1 - 0.32 * fx).toFixed(3)})` : "";
+    list.style.opacity = String(1 - 0.22 * fx);
   }, []);
 
   const close = useCallback(() => {
@@ -140,17 +153,17 @@ export function ChatSlideScreen({
     if (!panel || prefersReducedMotion() || !isPhoneLayout()) {
       if (panel) {
         panel.style.animation = "none";
-        panel.style.transition = "opacity 160ms ease-out";
+        panel.style.transition = "opacity 220ms ease-out";
         panel.style.opacity = "0";
       }
       placeUnderlay(0, true);
-      window.setTimeout(done, panel ? 170 : 0);
+      window.setTimeout(done, panel ? 230 : 0);
       return;
     }
 
     // Cancel the open keyframe so the exit starts from where the screen is.
     panel.style.animation = "none";
-    panel.style.transition = `transform ${CLOSE_MS}ms cubic-bezier(0.4, 0, 1, 1)`;
+    panel.style.transition = `transform ${CLOSE_MS}ms ${SLIDE_EASE}`;
     panel.style.transform = "translate3d(100%, 0, 0)";
     placeUnderlay(0, true);
     window.setTimeout(done, CLOSE_MS + 10);
@@ -195,9 +208,9 @@ export function ChatSlideScreen({
       panel.style.animation = !underlayRef.current
         ? "none"
         : prefersReducedMotion()
-          ? "chat-slide-fade-in 160ms ease-out both"
+          ? "chat-slide-fade-in 220ms ease-out both"
           : isPhoneLayout()
-            ? `chat-slide-in ${OPEN_MS}ms cubic-bezier(0.22, 1, 0.36, 1) both`
+            ? `chat-slide-in ${OPEN_MS}ms ${SLIDE_EASE} both`
             : "none";
     }
     placeUnderlay(1, true);
@@ -276,6 +289,12 @@ export function ChatSlideScreen({
           tracking = false;
           return;
         }
+        // A message row claimed this drag for reply (both directions now):
+        // the screen stands down so the two gestures never fight.
+        if ((event.target as HTMLElement | null)?.closest?.('[data-swipe-active="true"]')) {
+          tracking = false;
+          return;
+        }
         active = true;
         panel.style.animation = "none";
         panel.style.transition = "none";
@@ -341,7 +360,7 @@ export function ChatSlideScreen({
         ) : null}
         <div
           ref={panelRef}
-          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background will-change-transform md:relative md:h-full md:w-full"
+          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background shadow-2xl will-change-transform md:relative md:h-full md:w-full"
         >
           {children}
         </div>

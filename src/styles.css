@@ -3389,7 +3389,7 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   background: var(--background);
 }
 .chat-slide-panel {
-  animation: chat-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: chat-slide-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
   touch-action: pan-y;
 }
 /* The list a chat is pushed over. It is a picture while the chat covers it:

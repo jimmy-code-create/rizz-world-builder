@@ -53,9 +53,10 @@ await check("the gesture commits on a deliberate horizontal drag", () => {
   assert.match(swipe, /threshold:\s*62/);
   // A vertical drag is a scroll; it can never become a reply later.
   assert.match(swipe, /state\.axis = "y";/);
-  // Reply is leftward only: rightward is the channel-list gesture, so the
-  // reply rail stands down before it captures the touch.
-  assert.match(swipe, /if \(dx > 0\) \{\s*state\.axis = "y";\s*return false;/);
+  // Reply works in BOTH directions on a message; only the screen-edge zone
+  // belongs to the back gesture, so no rightward stand-down may return.
+  assert.doesNotMatch(swipe, /if \(dx > 0\) \{\s*state\.axis = "y";/);
+  assert.match(swipe, /edgeGuard: 22/);
 });
 
 await check("swipe ignores controls that own their own gestures", () => {
