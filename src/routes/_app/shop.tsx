@@ -853,7 +853,7 @@ function EffectThumb({
           <span className="relative block h-20 w-20 rounded-full">
             {/* Behind the photo, exactly like the header, so a frame's inner
                 edge is masked by the avatar instead of covering the face. */}
-            <AvatarDecorationArt slug={effect.slug} className="z-0" />
+            <AvatarDecorationArt slug={effect.slug} animated={false} className="z-0" />
             <img
               src={avatarSrc}
               alt=""

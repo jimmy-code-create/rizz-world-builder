@@ -4437,8 +4437,10 @@ button:active > .motion-icon {
 }
 /* Locked badges read as earned-so-far: quiet and colourless. */
 .badge--locked {
-  opacity: 0.35;
-  filter: grayscale(1);
+  /* Colour still shows when locked — dimmed and desaturated a touch, never
+     black-and-white, so a locked tier still reads as its own colour. */
+  opacity: 0.6;
+  filter: saturate(0.72) brightness(0.82);
 }
 
 /* Game cards: covers drift slowly so the shelf feels alive (real gameplay

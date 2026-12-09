@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Check, Pin } from "lucide-react";
+import { Check, Pin, X } from "lucide-react";
 import type { Badge } from "@/lib/badges";
 import { BadgeChip, BadgeRow } from "@/components/BadgeChip";
 import { useNavigate } from "@tanstack/react-router";
@@ -150,11 +150,48 @@ export function ProfileBadgesSection({
         <div className="glass mt-2.5 space-y-2.5 rounded-2xl border border-divider p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Showcased on your profile
+              Pinned tray
             </p>
             <span className="font-mono text-[11px] font-bold text-primary">
               {equipped.length}/{MAX_SHOWCASE_BADGES}
             </span>
+          </div>
+
+          {/* The tray: pinned badges in order, empty slots dashed. Removing
+              here is the same toggle as the grid below. */}
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Pinned badges">
+            {Array.from({ length: MAX_SHOWCASE_BADGES }).map((_, slot) => {
+              const slug = equipped[slot];
+              const badge = slug ? orderedEarned.find((entry) => entry.slug === slug) : undefined;
+              return badge ? (
+                <span
+                  key={slug}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary/45 bg-primary/12 py-1 pl-1.5 pr-1"
+                >
+                  <BadgeMark slug={badge.slug} size={22} />
+                  <span className="max-w-24 truncate text-[11.5px] font-bold text-foreground">
+                    {badge.name}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Unpin ${badge.name}`}
+                    disabled={saving}
+                    onClick={() => void toggleEquipped(badge)}
+                    className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </span>
+              ) : (
+                <span
+                  key={`slot-${slot}`}
+                  aria-hidden="true"
+                  className="grid h-[38px] w-[38px] place-items-center rounded-full border border-dashed border-divider text-muted-foreground/50"
+                >
+                  <Pin className="h-4 w-4" />
+                </span>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -187,8 +224,8 @@ export function ProfileBadgesSection({
                     </span>
                   </span>
                   {on && (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary">
-                      <Check className="h-2.5 w-2.5" /> On
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-primary-foreground">
+                      <Check className="h-2.5 w-2.5" /> Pinned #{equipped.indexOf(badge.slug) + 1}
                     </span>
                   )}
                 </button>

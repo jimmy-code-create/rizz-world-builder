@@ -6,7 +6,6 @@ import {
   daysSince,
   earnedTier,
   localTrackValues,
-  trackPct,
   type BadgeTrack,
   type TrackValues,
 } from "@/lib/badge-tracks";
@@ -58,7 +57,7 @@ export function BadgeTracks({
         {BADGE_TRACKS.map((track) => {
           const value = values[track.measure];
           const top = earnedTier(track, value);
-          const pct = trackPct(track, Math.max(0, value));
+          const nextTier = track.tiers.find((tier) => value < tier.threshold) ?? null;
           return (
             <button
               key={track.id}
@@ -81,12 +80,40 @@ export function BadgeTracks({
               <span className="text-[10.5px] leading-tight text-muted-foreground">
                 {top ? top.name : "Locked"}
               </span>
-              <span className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-foreground/10">
-                <span
-                  className="block h-full rounded-full"
-                  style={{ width: `${pct}%`, backgroundColor: top?.color ?? "#8A94A6" }}
-                />
+              <span className="mt-1 flex w-full gap-[3px]" aria-hidden="true">
+                {track.tiers.map((tier, i) => {
+                  const earned = Math.max(0, value) >= tier.threshold;
+                  const isNext = nextTier?.slug === tier.slug;
+                  const prev = i > 0 ? track.tiers[i - 1]!.threshold : 0;
+                  const span = Math.max(1, tier.threshold - prev);
+                  const segPct = isNext
+                    ? Math.round(((Math.max(0, value) - prev) / span) * 100)
+                    : earned
+                      ? 100
+                      : 0;
+                  return (
+                    <span
+                      key={tier.slug}
+                      className="h-1.5 flex-1 overflow-hidden rounded-full"
+                      style={{ backgroundColor: `${tier.color}2e` }}
+                    >
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ width: `${segPct}%`, backgroundColor: tier.color }}
+                      />
+                    </span>
+                  );
+                })}
               </span>
+              {nextTier && (
+                <span
+                  className="text-[10px] font-semibold leading-tight"
+                  style={{ color: nextTier.color }}
+                >
+                  {Math.max(0, nextTier.threshold - Math.max(0, value)).toLocaleString()}{" "}
+                  {track.unit} to {nextTier.name}
+                </span>
+              )}
             </button>
           );
         })}
@@ -197,20 +224,51 @@ function TrackSheet({
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Your progress
           </p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-foreground/10">
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: `${trackPct(track, Math.max(0, value))}%`,
-                backgroundColor: next?.color ?? top?.color ?? "#C6FF1A",
-              }}
-            />
+          <div className="mt-2.5 flex gap-1" aria-hidden="true">
+            {track.tiers.map((tier, i) => {
+              const earnedSeg = stat >= tier.threshold;
+              const isNext = next?.slug === tier.slug;
+              const prev = i > 0 ? track.tiers[i - 1]!.threshold : 0;
+              const span = Math.max(1, tier.threshold - prev);
+              const segPct = isNext
+                ? Math.round(((stat - prev) / span) * 100)
+                : earnedSeg
+                  ? 100
+                  : 0;
+              return (
+                <span
+                  key={tier.slug}
+                  className="h-2.5 flex-1 overflow-hidden rounded-full"
+                  style={{ backgroundColor: `${tier.color}26` }}
+                >
+                  <span
+                    className="block h-full rounded-full transition-[width] duration-500"
+                    style={{ width: `${segPct}%`, backgroundColor: tier.color }}
+                  />
+                </span>
+              );
+            })}
           </div>
-          {next && (
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              {Math.max(0, next.threshold - stat).toLocaleString()} {unit} to {next.name}
-            </p>
-          )}
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="text-[11px] font-bold" style={{ color: top?.color ?? "#8A94A6" }}>
+              {top ? top.name : "None yet"}
+            </span>
+            <span className="text-[11px] text-muted-foreground">
+              {next ? (
+                <>
+                  <span
+                    className="font-display text-[15px] font-extrabold"
+                    style={{ color: next.color }}
+                  >
+                    {Math.max(0, next.threshold - stat).toLocaleString()}
+                  </span>{" "}
+                  {unit} to {next.name}
+                </>
+              ) : (
+                "Every tier earned"
+              )}
+            </span>
+          </div>
         </div>
 
         <div className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
@@ -231,17 +289,15 @@ function TrackSheet({
                 </span>
                 <span
                   className={
-                    unlocked ? "text-[11px] font-semibold text-foreground" : "text-[11px] text-muted-foreground/60"
+                    unlocked
+                      ? "text-[11px] font-semibold text-foreground"
+                      : "text-[11px] text-muted-foreground/60"
                   }
                 >
                   {tier.name}
                 </span>
                 <span className="flex items-center gap-1 text-[10px] text-muted-foreground/70">
-                  {unlocked ? (
-                    <Check className="h-2.5 w-2.5" />
-                  ) : (
-                    <Lock className="h-2.5 w-2.5" />
-                  )}
+                  {unlocked ? <Check className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
                   {tier.threshold.toLocaleString()} {unit}
                 </span>
               </div>

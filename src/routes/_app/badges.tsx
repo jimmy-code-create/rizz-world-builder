@@ -29,7 +29,6 @@ import { setFeaturedBadge, useFeaturedBadge } from "@/lib/featured-badge";
 import { formatNumber } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/_app/badges")({
@@ -72,24 +71,30 @@ export function BadgesPage() {
   const purify = usePurify();
   const catalog = useMemo<Badge[]>(() => {
     // The shelf is the four name-row marks — no thirteen-card wall.
-    const marks = BADGE_SET.filter((entry) => PROFILE_BADGE_LINEUP.includes(entry.slug)).map((entry) => {
-      const stored = (all.data ?? []).find((row) => row.slug === entry.slug);
-      return {
-        id: stored?.id ?? `catalog:${entry.slug}`,
-        slug: entry.slug,
-        name: entry.name,
-        description: entry.flavor,
-        icon: stored?.icon ?? entry.icon,
-        color: entry.glow,
-        rarity: entry.tier,
-      };
-    });
+    const marks = BADGE_SET.filter((entry) => PROFILE_BADGE_LINEUP.includes(entry.slug)).map(
+      (entry) => {
+        const stored = (all.data ?? []).find((row) => row.slug === entry.slug);
+        return {
+          id: stored?.id ?? `catalog:${entry.slug}`,
+          slug: entry.slug,
+          name: entry.name,
+          description: entry.flavor,
+          icon: stored?.icon ?? entry.icon,
+          color: entry.glow,
+          rarity: entry.tier,
+        };
+      },
+    );
     // The subscriber mark is not a `badges` row: it exists while the
     // entitlement does, so the shelf shows it only to a Pure member.
     return purify.active ? [PURIFY_BADGE, ...marks] : marks;
   }, [all.data, purify.active]);
   const owned = useMemo(
-    () => new Set([...(mine.data ?? []).map((r) => r.badge.slug), ...(purify.active ? [PURIFY_BADGE.slug] : [])]),
+    () =>
+      new Set([
+        ...(mine.data ?? []).map((r) => r.badge.slug),
+        ...(purify.active ? [PURIFY_BADGE.slug] : []),
+      ]),
     [mine.data, purify.active],
   );
   const awardedAtFor = useMemo(
@@ -126,14 +131,14 @@ export function BadgesPage() {
     }
   };
 
-
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
   const [filter, setFilter] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
 
   const totalCount = catalog.length;
   const ownedCount = catalog.filter((badge) => owned.has(badge.slug)).length;
-  const progressPct = totalCount > 0 ? Math.min(100, Math.round((ownedCount / totalCount) * 100)) : 0;
+  const progressPct =
+    totalCount > 0 ? Math.min(100, Math.round((ownedCount / totalCount) * 100)) : 0;
 
   // Rarity breakdown for the header strip: how many of each tier you hold.
   const rarityRows = useMemo(() => {
@@ -270,9 +275,19 @@ export function BadgesPage() {
           </div>
         </div>
 
-        {/* Progress bar */}
+        {/* Progress bar: a rarity-gradient sweep across the whole collection. */}
         <div className="relative space-y-1.5">
-          <Progress value={progressPct} className="h-2 bg-foreground/5" />
+          <div className="h-2 overflow-hidden rounded-full bg-foreground/[0.07]">
+            <div
+              className="h-full rounded-full transition-[width] duration-700"
+              style={{
+                width: `${progressPct}%`,
+                background: rarityRows.length
+                  ? `linear-gradient(90deg, ${rarityRows.map((r) => r.color).join(", ")})`
+                  : "var(--primary)",
+              }}
+            />
+          </div>
           <div className="flex justify-between text-[10px] font-medium text-muted-foreground">
             <span>{t("novice_collector")}</span>
             <span>
@@ -437,7 +452,10 @@ export function BadgesPage() {
                       <div className="h-1 overflow-hidden rounded-full bg-foreground/[0.08]">
                         <div
                           className="h-full rounded-full transition-[width] duration-500"
-                          style={{ width: `${Math.min(100, progress.pct)}%`, backgroundColor: b.color }}
+                          style={{
+                            width: `${Math.min(100, progress.pct)}%`,
+                            backgroundColor: b.color,
+                          }}
                         />
                       </div>
                       <p className="mt-1 flex items-baseline justify-between text-[9.5px] font-semibold">
@@ -499,7 +517,9 @@ export function BadgesPage() {
                       <span className="font-medium text-muted-foreground">
                         {isActiveOwned
                           ? awardedAtFor.get(active.slug)
-                            ? `${t("earned")} ${new Date(awardedAtFor.get(active.slug)!).toLocaleDateString([], {
+                            ? `${t("earned")} ${new Date(
+                                awardedAtFor.get(active.slug)!,
+                              ).toLocaleDateString([], {
                                 month: "short",
                                 day: "numeric",
                                 year: "numeric",
@@ -531,9 +551,7 @@ export function BadgesPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                   How to earn
                 </p>
-                <p className="text-sm leading-relaxed text-foreground/90">
-                  {active.description}
-                </p>
+                <p className="text-sm leading-relaxed text-foreground/90">{active.description}</p>
                 {isActiveOwned ? (
                   <p className="flex items-center gap-2 pt-0.5 text-[11px] font-medium text-success">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -565,6 +583,47 @@ export function BadgesPage() {
                     {t("locked_desc")}
                   </p>
                 )}
+              </div>
+
+              {/* Live preview: exactly how the pinned badge sits on the profile. */}
+              <div
+                className="rounded-2xl border border-divider p-3.5"
+                style={{
+                  background: `linear-gradient(120deg, ${active.color}16, transparent 62%)`,
+                }}
+              >
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                  On your profile
+                </p>
+                <div className="mt-2.5 flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground/[0.08] text-[13px] font-extrabold text-foreground ring-1 ring-border">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (profile?.display_name || profile?.username || "?").charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-bold leading-tight text-foreground">
+                      {profile?.display_name || profile?.username || "Your name"}
+                    </span>
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                      @{profile?.username || "you"}
+                    </span>
+                  </span>
+                  {isActiveFeatured ? (
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <BadgeMark slug={active.slug} size={28} title={active.name} />
+                      <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-primary">
+                        Pinned
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-[10.5px] font-medium text-muted-foreground">
+                      {isActiveOwned ? "Wear it to pin it here" : "Locked"}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Rarity & stats */}
@@ -654,7 +713,6 @@ export function BadgesPage() {
           )}
         </aside>
       </div>
-
     </div>
   );
 }
