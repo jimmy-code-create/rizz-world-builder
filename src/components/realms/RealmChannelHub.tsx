@@ -208,7 +208,9 @@ export function RealmChannelHub({
           transition={{ duration: 0.22, delay: Math.min(roomIndex * 0.03, 0.3), ease: "easeOut" }}
         >
           <div
-            className={`relative flex min-h-12 w-full min-w-0 items-center gap-1 rounded-2xl px-2.5 py-1 transition-colors ${rowTone}`}
+            className={`relative flex min-h-[68px] w-full min-w-0 items-center gap-1 rounded-[22px] border p-3 transition-colors ${
+              isActive ? "border-primary/50" : "border-divider bg-foreground/[0.03]"
+            } ${rowTone}`}
           >
             {isActive && (
               <motion.span
@@ -225,13 +227,13 @@ export function RealmChannelHub({
               className="relative z-10 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left focus-visible:outline-none"
             >
               <span
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
                   isActive
-                    ? "bg-primary/20 text-primary"
-                    : "bg-foreground/[0.06] text-muted-foreground"
+                    ? "bg-primary/25 text-primary"
+                    : "bg-foreground/[0.07] text-muted-foreground"
                 }`}
               >
-                <RoomIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                <RoomIcon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1 truncate text-[15px]">{room.name}</span>
               {room.mods_only && (
@@ -297,39 +299,63 @@ export function RealmChannelHub({
         type="button"
         aria-pressed={isActive}
         onClick={() => selectRoom(room.id)}
-        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, delay: Math.min(roomIndex * 0.03, 0.3), ease: "easeOut" }}
-        className={`relative flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-2xl px-2.5 text-left text-[15px] transition-[color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${rowTone}`}
+        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{
+          type: "spring",
+          stiffness: 380,
+          damping: 32,
+          delay: Math.min(roomIndex * 0.04, 0.35),
+        }}
+        className={`relative flex min-h-[118px] flex-col items-start gap-2 overflow-hidden rounded-[22px] border p-3.5 text-left transition-[border-color,background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] ${
+          isActive
+            ? "border-primary/50 bg-primary/[0.1]"
+            : "border-divider bg-foreground/[0.03] hover:bg-foreground/[0.06]"
+        }`}
       >
         {isActive && (
           <motion.span
             layoutId={`realm-active-channel-${realmId ?? "realm"}`}
             aria-hidden="true"
-            className="absolute inset-0 rounded-2xl bg-primary/[0.14] ring-1 ring-primary/30"
+            className="absolute inset-0 rounded-[22px] bg-primary/[0.14] ring-1 ring-primary/40"
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
           />
         )}
         <span
-          className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
-            isActive ? "bg-primary/20 text-primary" : "bg-foreground/[0.06] text-muted-foreground"
+          className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
+            isActive ? "bg-primary/25 text-primary" : "bg-foreground/[0.07] text-muted-foreground"
           }`}
         >
-          <RoomIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+          <RoomIcon className="h-5 w-5" aria-hidden="true" />
         </span>
-        <span className="relative z-10 min-w-0 flex-1 truncate">{room.name}</span>
-        {room.mods_only && (
-          <LockKeyhole
-            className="relative z-10 h-3.5 w-3.5 shrink-0 opacity-70"
-            aria-label="Mods only"
-          />
-        )}
-        {isActive && (
-          <span
-            className="relative z-10 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-            aria-hidden="true"
-          />
-        )}
+        <span className="relative z-10 line-clamp-2 text-[15px] font-bold leading-snug text-foreground">
+          {room.name}
+        </span>
+        <span className="relative z-10 line-clamp-2 text-[12px] leading-snug text-muted-foreground">
+          {room.topic?.trim() ||
+            (room.kind === "announcement"
+              ? "Announcements"
+              : room.kind === "forum"
+                ? "Community board"
+                : "Text channel")}
+        </span>
+        <span className="relative z-10 mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+          {room.mods_only && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.08] px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+              <LockKeyhole className="h-3 w-3" aria-hidden="true" /> Mods
+            </span>
+          )}
+          {room.is_default && (
+            <span className="rounded-full bg-foreground/[0.08] px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+              Default
+            </span>
+          )}
+          {isActive && (
+            <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" /> Open
+            </span>
+          )}
+        </span>
       </motion.button>
     );
   };
@@ -355,7 +381,20 @@ export function RealmChannelHub({
         </button>
 
         {!isCollapsed && (
-          <div className="space-y-1">{groupRooms.map((room, i) => renderRoom(room, i))}</div>
+          <div className="space-y-2.5">
+            {groupRooms.some((room) => room.kind !== "voice") && (
+              <div className="grid grid-cols-2 gap-2.5 px-1">
+                {groupRooms
+                  .filter((room) => room.kind !== "voice")
+                  .map((room, i) => renderRoom(room, i))}
+              </div>
+            )}
+            <div className="space-y-2.5 px-1">
+              {groupRooms
+                .filter((room) => room.kind === "voice")
+                .map((room, i) => renderRoom(room, i))}
+            </div>
+          </div>
         )}
       </section>
     );
@@ -428,14 +467,15 @@ export function RealmChannelHub({
         <div key={realmId ?? realmName} className="realm-hub-swap">
           {loading && rooms.length === 0 ? (
             // Skeletons, not "No channels yet": the list is on its way.
-            <div className="space-y-1.5 px-2 py-2" aria-hidden="true">
-              {Array.from({ length: 7 }, (_, index) => (
-                <div key={index} className="flex items-center gap-2.5 py-1.5">
-                  <span className="h-[18px] w-[18px] shrink-0 rounded-md bg-foreground/[0.07]" />
-                  <span
-                    className="h-3 rounded-full bg-foreground/[0.07]"
-                    style={{ width: `${52 + ((index * 13) % 34)}%` }}
-                  />
+            <div className="grid grid-cols-2 gap-2.5 px-2 py-2" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, index) => (
+                <div
+                  key={index}
+                  className="min-h-[118px] animate-pulse rounded-[22px] bg-foreground/[0.05] p-3.5"
+                >
+                  <span className="block h-10 w-10 rounded-2xl bg-foreground/[0.07]" />
+                  <span className="mt-3 block h-3.5 w-3/4 rounded-full bg-foreground/[0.07]" />
+                  <span className="mt-2 block h-2.5 w-1/2 rounded-full bg-foreground/[0.05]" />
                 </div>
               ))}
             </div>
