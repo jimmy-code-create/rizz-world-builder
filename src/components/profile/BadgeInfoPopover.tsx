@@ -30,7 +30,7 @@ export function BadgeInfoPopover({
 }: {
   badge: Badge;
   size?: number;
-  /** Draws the thin ring that marks the badge worn in the profile header. */
+  /** The worn badge: it glows in its own colour instead of wearing a ring. */
   worn?: boolean;
   className?: string;
   layout?: "popover" | "sheet";
@@ -45,9 +45,13 @@ export function BadgeInfoPopover({
       type="button"
       aria-label={`${name} badge — details`}
       onClick={layout === "sheet" ? () => setOpen(true) : undefined}
+      style={
+        worn
+          ? { filter: `drop-shadow(0 0 6px ${badge.color}90)`, transform: "scale(1.12)" }
+          : undefined
+      }
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        worn && "ring-1 ring-primary/70",
+        "inline-flex shrink-0 items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         className,
       )}
     >
@@ -59,7 +63,9 @@ export function BadgeInfoPopover({
     <div className="flex items-start gap-3">
       <BadgeMark slug={badge.slug} size={44} />
       <div className="min-w-0">
-        <p className="truncate font-display text-base font-bold leading-tight text-foreground">{name}</p>
+        <p className="truncate font-display text-base font-bold leading-tight text-foreground">
+          {name}
+        </p>
         <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {tier}
         </p>
