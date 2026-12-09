@@ -42,6 +42,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { fetchReels, createPost, toggleLike, fetchMyLikes } from "@/lib/posts";
+import { supabase } from "@/integrations/supabase/client";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { REEL_COMMENT_MAX_LENGTH } from "@/lib/comment-thread";
 import { toggleBookmark, fetchMyBookmarkIds } from "@/lib/bookmarks";
@@ -254,6 +255,17 @@ function ReelsPage() {
     queryKey: ["my-bookmarks-set", user?.id],
     queryFn: () => fetchMyBookmarkIds(user!.id),
     enabled: !!user,
+  });
+  const followingIds = useQuery({
+    queryKey: ["reel-following", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("follows")
+        .select("following_id")
+        .eq("follower_id", user!.id);
+      return new Set(((data ?? []) as Array<{ following_id: string }>).map((r) => r.following_id));
+    },
+    enabled: !!user && !!reels.data?.length,
   });
 
   const readPartySnapshot = useCallback((): ReelPartySnapshot | null => {
@@ -509,7 +521,7 @@ function ReelsPage() {
         <div className="mx-auto flex h-11 w-full max-w-[1280px] items-center gap-2 px-3">
           <button
             onClick={() => setPartyOpen(true)}
-            className="pointer-events-auto relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
+            className="pointer-events-auto relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
             aria-label={party.code ? "Reel party controls" : "Start a reel party"}
             title="Reel party"
           >
@@ -534,7 +546,7 @@ function ReelsPage() {
             {!isExternal && !partyControlled && <button
               type="button"
               onClick={toggleReelPlayback}
-              className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
               aria-label={reelPaused ? "Play reel" : "Pause reel"}
               aria-pressed={!reelPaused}
             >
@@ -544,7 +556,7 @@ function ReelsPage() {
               type="button"
               onClick={() => setMuted((m) => !m)}
               disabled={isExternal}
-              className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95 disabled:opacity-40"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 disabled:opacity-40"
               aria-label={muted ? "Unmute reel" : "Mute reel"}
             >
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
@@ -552,7 +564,7 @@ function ReelsPage() {
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="grid h-10 w-10 place-items-center rounded-full border border-divider bg-overlay/55 text-foreground transition-transform active:scale-95"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
                   aria-label="Reel settings"
                 >
                   <MoreVertical className="h-5 w-5" />
@@ -751,6 +763,7 @@ function ReelsPage() {
               onEnded={() => advanceReel(index)}
               initialLiked={!!likes.data?.has(r.id)}
               initialSaved={!!saved.data?.has(r.id)}
+              initialFollowing={followingIds.data?.has(r.author_id) ?? false}
               partyComments={partyComments}
               onCommentsOpenChange={activeIndex === index ? reportHostComments : undefined}
             />
@@ -840,6 +853,7 @@ function ReelItem({
   filter,
   initialLiked,
   initialSaved,
+  initialFollowing,
   isActive,
   partyComments,
   onCommentsOpenChange,
@@ -857,6 +871,7 @@ function ReelItem({
   filter: string;
   initialLiked: boolean;
   initialSaved: boolean;
+  initialFollowing: boolean;
   isActive: boolean;
   partyComments: boolean;
   onCommentsOpenChange?: (open: boolean) => void;
@@ -884,6 +899,52 @@ function ReelItem({
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState<number>(post.like_count ?? 0);
   const [saved, setSaved] = useState(initialSaved);
+  const [following, setFollowing] = useState(initialFollowing);
+  useEffect(() => {
+    setFollowing(initialFollowing);
+  }, [initialFollowing]);
+  const isSelf = !!user && post.author_id === user.id;
+  const renderFollowPill = (onDark: boolean) =>
+    user && !isSelf ? (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          void toggleFollow();
+        }}
+        aria-pressed={following}
+        className={
+          following
+            ? onDark
+              ? "ml-1 h-8 shrink-0 rounded-full border border-white/30 bg-white/15 px-3.5 text-[12px] font-bold text-white backdrop-blur-sm transition-all active:scale-95"
+              : "ml-1 h-8 shrink-0 rounded-full border border-divider bg-foreground/[0.06] px-3.5 text-[12px] font-bold text-foreground transition-all active:scale-95"
+            : "ml-1 h-8 shrink-0 rounded-full bg-primary px-3.5 text-[12px] font-extrabold text-primary-foreground shadow-lg shadow-primary/30 transition-all hover:brightness-110 active:scale-95"
+        }
+      >
+        {following ? "Following" : "Follow"}
+      </button>
+    ) : null;
+  const toggleFollow = async () => {
+    if (!user || isSelf) return;
+    const next = !following;
+    setFollowing(next);
+    const { error } = next
+      ? await supabase.from("follows").insert({ follower_id: user.id, following_id: post.author_id })
+      : await supabase
+          .from("follows")
+          .delete()
+          .eq("follower_id", user.id)
+          .eq("following_id", post.author_id);
+    if (error) {
+      setFollowing(!next);
+      toast.error("Couldn't update follow");
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: ["reel-following", user.id] });
+  };
+  const musicText = isExternal
+    ? "Linked video"
+    : `Original audio · @${post.author?.username ?? "unknown"}`;
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [stickerBurst, setStickerBurst] = useState<{
@@ -1131,22 +1192,30 @@ function ReelItem({
             minimalControls
           />
           <div className="shrink-0 px-4 py-3 text-foreground">
-            <ProfilePreviewTrigger
-              username={post.author?.username}
-              className="mb-2 flex items-center gap-2 text-left"
-            >
-              <Avatar className="h-9 w-9 ring-2 ring-border">
-                <AvatarImage src={post.author?.avatar_url ?? undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                  {(post.author?.username ?? "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="font-bold text-sm">@{post.author?.username}</span>
-              {post.author?.verified_creator && <VerifiedCreatorTag />}
-            </ProfilePreviewTrigger>
+            <div className="mb-2 flex items-center gap-2">
+              <ProfilePreviewTrigger
+                username={post.author?.username}
+                className="flex min-w-0 items-center gap-2 text-left"
+              >
+                <Avatar className="h-10 w-10 ring-2 ring-border">
+                  <AvatarImage src={post.author?.avatar_url ?? undefined} />
+                  <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                    {(post.author?.username ?? "?").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="truncate text-[15px] font-bold">@{post.author?.username}</span>
+                {post.author?.verified_creator && <VerifiedCreatorTag />}
+              </ProfilePreviewTrigger>
+              {renderFollowPill(false)}
+            </div>
             <div className="flex items-center justify-around gap-1">
               <ReelAction
-                icon={<Heart className={`h-6 w-6 ${liked ? "fill-primary text-primary" : ""}`} />}
+                icon={
+                  <Heart
+                    key={liked ? "liked" : "unliked"}
+                    className={`h-[26px] w-[26px] ${liked ? "reel-pop fill-primary text-primary" : ""}`}
+                  />
+                }
                 label={formatCount(likeCount)}
                 onClick={() => doLike()}
                 active={liked}
@@ -1171,7 +1240,7 @@ function ReelItem({
                 onClick={remix}
                 size="sm"
                 variant="outline"
-                className="rounded-full bg-foreground/10 border-divider text-foreground h-8 px-3 text-xs"
+                className="h-9 shrink-0 rounded-full border-white/20 bg-black/35 px-3.5 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md"
               >
                 Remix
               </Button>
@@ -1201,7 +1270,7 @@ function ReelItem({
               const v = e.currentTarget;
               if (v.duration) setProgress((v.currentTime / v.duration) * 100);
             }}
-            className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-300"
+            className="absolute inset-0 h-full w-full object-cover transition-[filter] duration-300 md:object-contain"
             style={{ filter: FILTER_CSS[filter] || "none" }}
           />
           {stickerBurst && (
@@ -1262,40 +1331,59 @@ function ReelItem({
             </div>
           )}
           {!isExternal && (
-            <div className="absolute top-0 inset-x-0 h-0.5 bg-foreground/10">
+            <div className="absolute inset-x-0 bottom-0 z-[12] h-[3px] bg-white/15">
               <div
-                className="h-full bg-primary text-primary-foreground shadow-md"
+                className="h-full bg-primary shadow-[0_0_12px_var(--primary)] transition-[width] duration-200 ease-linear"
                 style={{ width: `${progress}%` }}
               />
             </div>
           )}
           <div className="absolute left-3 right-[5.5rem] bottom-3 z-10 text-foreground drop-shadow md:left-6 md:bottom-5">
-            <ProfilePreviewTrigger
-              username={post.author?.username}
-              className="mb-2 flex items-center gap-2 text-left"
-            >
-              <Avatar className="h-9 w-9 ring-2 ring-border">
-                <AvatarImage src={post.author?.avatar_url ?? undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                  {(post.author?.username ?? "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="font-bold text-sm">@{post.author?.username}</span>
-              {post.author?.verified_creator && <VerifiedCreatorTag />}
-            </ProfilePreviewTrigger>
+            <div className="mb-2 flex items-center gap-2">
+              <ProfilePreviewTrigger
+                username={post.author?.username}
+                className="flex min-w-0 items-center gap-2 text-left [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]"
+              >
+                <Avatar className="h-10 w-10 ring-2 ring-white/70">
+                  <AvatarImage src={post.author?.avatar_url ?? undefined} />
+                  <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                    {(post.author?.username ?? "?").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="truncate text-[15px] font-bold">@{post.author?.username}</span>
+                {post.author?.verified_creator && <VerifiedCreatorTag />}
+              </ProfilePreviewTrigger>
+              {renderFollowPill(true)}
+            </div>
             {captions && post.caption && (
-              <p className="max-w-full text-[13px] leading-snug line-clamp-3 bg-overlay/55 backdrop-blur-sm rounded-lg px-2 py-1 inline-block break-words">
+              <p className="max-w-full text-[13.5px] font-medium leading-snug line-clamp-3 break-words [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                 <CaptionText caption={post.caption} />
               </p>
             )}
-            <div className="flex items-center gap-1.5 text-xs mt-2 opacity-80">
-              <Music2 className="h-3.5 w-3.5" />{" "}
-              {isExternal ? "Linked video" : `Original audio · @${post.author?.username}`}
+            <div className="mt-2 flex max-w-[240px] items-center gap-1.5 text-[11.5px] font-medium [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+              <Music2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="relative min-w-0 flex-1 overflow-hidden">
+                {musicText.length > 30 ? (
+                  <span className="reel-marquee inline-flex whitespace-nowrap">
+                    <span>{musicText}</span>
+                    <span aria-hidden="true" className="pl-10">
+                      {musicText}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="block truncate">{musicText}</span>
+                )}
+              </span>
             </div>
           </div>
-          <div className="absolute right-2 bottom-3 md:right-4 md:bottom-5 flex flex-col items-center gap-2 text-foreground z-10">
+          <div className="absolute right-2 bottom-4 md:right-4 md:bottom-6 flex flex-col items-center gap-2.5 text-foreground z-10">
             <ReelAction
-              icon={<Heart className={`h-6 w-6 ${liked ? "fill-primary text-primary" : ""}`} />}
+              icon={
+                  <Heart
+                    key={liked ? "liked" : "unliked"}
+                    className={`h-[26px] w-[26px] ${liked ? "reel-pop fill-primary text-primary" : ""}`}
+                  />
+                }
               label={formatCount(likeCount)}
               onClick={() => doLike()}
               active={liked}
@@ -1320,7 +1408,7 @@ function ReelItem({
               onClick={remix}
               size="sm"
               variant="outline"
-              className="rounded-full bg-foreground/10 border-divider text-foreground h-8 px-3 text-xs"
+              className="h-9 shrink-0 rounded-full border-white/20 bg-black/35 px-3.5 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md"
             >
               Remix
             </Button>
@@ -1341,6 +1429,24 @@ function ReelItem({
           25% { transform: scale(1.2); opacity: 1; }
           70% { transform: scale(1); opacity: 1; }
           100% { transform: scale(1.4); opacity: 0; }
+        }
+        @keyframes reel-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        .reel-marquee {
+          animation: reel-marquee 9s linear infinite;
+        }
+        @keyframes reel-pop {
+          0% { transform: scale(0.6); }
+          55% { transform: scale(1.28); }
+          100% { transform: scale(1); }
+        }
+        .reel-pop {
+          animation: reel-pop 0.35s cubic-bezier(0.2, 0.7, 0.3, 1.4);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .reel-marquee, .reel-pop { animation: none; }
         }
         @keyframes reel-sticker-pop {
           0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-14deg); }
@@ -1370,11 +1476,11 @@ function ReelAction({
       className="flex flex-col items-center gap-1 active:scale-90 transition-transform"
     >
       <span
-        className={`h-12 w-12 rounded-full glass-strong grid place-items-center ${active ? "ring-2 ring-border" : ""}`}
+        className={`grid h-[52px] w-[52px] place-items-center rounded-full glass-strong shadow-lg transition-all ${active ? "ring-2 ring-primary/70" : ""}`}
       >
         {icon}
       </span>
-      <span className="text-[11px] font-semibold drop-shadow">{label}</span>
+      <span className="text-[11px] font-bold [text-shadow:0_1px_6px_rgba(0,0,0,0.55)]">{label}</span>
     </button>
   );
 }
