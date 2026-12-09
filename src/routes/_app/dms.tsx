@@ -24,6 +24,8 @@ import {
   Mic,
   Link as LinkIcon,
   MessageSquare,
+  Pin,
+  PinOff,
   Plus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -37,7 +39,7 @@ import { MAX_GROUP_PICKS, createGroupChat } from "@/lib/groups.functions";
 import { squareImageFile } from "@/lib/image-square";
 import { StatusIcon } from "@/components/presence/StatusDot";
 import { usePresenceMap } from "@/lib/presence";
-import { useDmFolders } from "@/lib/dm-inbox";
+import { useDmFolders, useDmInboxPrefs } from "@/lib/dm-inbox";
 import {
   loadMyBubbleColor,
   noteBubbleForeground,
@@ -258,6 +260,7 @@ function DMsPage() {
   // Discord's request folder, RIZZ-labelled: a request waits in its own shelf
   // and never opens a chat on its own.
   const folders = useDmFolders(user?.id);
+  const inboxPrefs = useDmInboxPrefs(user?.id);
 
   // Realtime replaces the old 15s poll: the thread list now refreshes when a
   // message actually lands. Two channels because each only filters one column.
@@ -392,13 +395,21 @@ function DMsPage() {
   );
 
   const selectedFolder = folders.folders.find((folder) => folder.id === folderFilter) ?? null;
-  const visibleThreads = useMemo(
-    () =>
-      selectedFolder
-        ? activeThreads.filter(({ other }) => selectedFolder.chatIds.includes(other.id))
-        : activeThreads,
-    [activeThreads, selectedFolder],
-  );
+  const visibleThreads = useMemo(() => {
+    const list = selectedFolder
+      ? activeThreads.filter(({ other }) => selectedFolder.chatIds.includes(other.id))
+      : activeThreads;
+    if (!inboxPrefs.pinned.length) return list;
+    const rank = new Map(inboxPrefs.pinned.map((id, index) => [id, index]));
+    return [...list].sort((a, b) => {
+      const ra = rank.get(a.other.id);
+      const rb = rank.get(b.other.id);
+      if (ra === undefined && rb === undefined) return 0;
+      if (ra === undefined) return 1;
+      if (rb === undefined) return -1;
+      return ra - rb;
+    });
+  }, [activeThreads, selectedFolder, inboxPrefs.pinned]);
 
   const unreadTotal = useMemo(
     () => activeThreads.reduce((total, thread) => total + thread.unread, 0),
@@ -1351,6 +1362,12 @@ function DMsPage() {
                               : other.display_name || other.username}
                           </span>
                           {other.id === RIZZ_OFFICIAL_ID && <OfficialRizzBadge />}
+                          {inboxPrefs.isPinned(other.id) && (
+                            <Pin
+                              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          )}
                         </p>
                         <span className="flex shrink-0 flex-col items-end gap-1.5">
                           <span
@@ -1392,6 +1409,31 @@ function DMsPage() {
                         </SheetTitle>
                       </SheetHeader>
                       <div className="mt-4 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const wasPinned = inboxPrefs.isPinned(other.id);
+                            const name = other.display_name || other.username || "Chat";
+                            inboxPrefs.togglePinned(other.id);
+                            setRowMenu(null);
+                            toast.success(wasPinned ? `Unpinned ${name}` : `${name} pinned to top`);
+                          }}
+                          aria-pressed={inboxPrefs.isPinned(other.id)}
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-divider bg-surface-2 px-4 py-3 text-left text-sm font-semibold text-foreground transition hover:bg-surface-3"
+                        >
+                          {inboxPrefs.isPinned(other.id) ? (
+                            <PinOff
+                              className="h-4 w-4 shrink-0 text-muted-foreground"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Pin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          )}
+                          {inboxPrefs.isPinned(other.id) ? "Unpin chat" : "Pin chat"}
+                          <span className="ml-auto text-[11px] font-medium text-muted-foreground">
+                            {inboxPrefs.isPinned(other.id) ? "Pinned at top" : "Stay on top"}
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {

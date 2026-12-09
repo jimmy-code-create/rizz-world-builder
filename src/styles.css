@@ -4465,6 +4465,25 @@ button:active > .motion-icon {
   }
 }
 
+/* Instagram-style unseen-story ring: the signature conic gradient
+   (gold -> orange -> pink -> purple -> blue) worn as a solid rim.
+   Seen stories wear a flat gray rim instead (see .story-ring-seen). */
+.story-ring-unseen {
+  background: conic-gradient(
+    from 45deg,
+    #feda75,
+    #fa7e1e,
+    #d62976,
+    #962fbf,
+    #4f5bd5,
+    #feda75
+  );
+}
+
+.story-ring-seen {
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+
 .badge--locked {
   /* Colour still shows when locked — dimmed and desaturated a touch, never
      black-and-white, so a locked tier still reads as its own colour. */
