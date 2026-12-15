@@ -51,10 +51,16 @@ await check("date opens as a full-screen bottom sheet like Live", () => {
   assert.match(css, /border-radius: 0 !important/);
 });
 
-await check("date surface is pure AMOLED black with no gradients", () => {
+await check("date surface is pure AMOLED black, gradient only on the title", () => {
   assert.match(css, /--date-bg: #000000/);
   assert.match(css, /background: var\(--date-bg\)/);
-  assert.doesNotMatch(css, /gradient/i);
+  // User asked for an animated gradient RIZZ DATE title. That is the only
+  // gradient allowed in Date; everything else stays flat.
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const gradients = noComments.match(/linear-gradient/g) || [];
+  assert.equal(gradients.length, 1);
+  assert.match(css, /\.date-gradient-title/);
+  assert.match(css, /date-gradient-pan/);
   assert.doesNotMatch(catCss, /gradient/i);
   assert.doesNotMatch(css, /pixel-cat/);
 });
@@ -66,11 +72,15 @@ await check("matching is a fast focused search, not a landing page", () => {
   assert.match(lobby, /Start matching/);
   assert.match(lobby, /Start chat/);
   assert.match(lobby, /from "lucide-react"/);
-  assert.match(lobby, /date-setup-choices/);
+  assert.match(lobby, /date-setup-choices|date-simple__seg/);
+  assert.match(lobby, /MoreVertical/);
+  assert.match(lobby, /date-menu/);
+  assert.match(lobby, /date-space|SpaceScene/);
+  assert.match(lobby, /date-gradient-title/);
+  assert.match(lobby, /CREW|CrewShape/);
   assert.match(lobby, /Random date/);
   assert.match(lobby, /date-search__profile-mini/);
   assert.match(lobby, /online now/);
-  assert.doesNotMatch(css, /gradient/i);
 });
 
 await check("splash waves the title and skips on tap", () => {

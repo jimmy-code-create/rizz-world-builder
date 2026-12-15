@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { formatRelativeTime, useI18n } from "@/lib/i18n";
 import { useUnreadCounts } from "@/lib/use-unread-counts";
 import { UserAvatar } from "@/components/ui/avatar";
+import { TrendingTagsRail } from "@/components/TrendingTagsRail";
 
 export const Route = createFileRoute("/_app/pulse")({
   head: () => ({ meta: [{ title: "What's happening · RIZZ" }] }),
@@ -123,6 +124,14 @@ function PulsePage() {
         {t("whats_happening")}
       </motion.h1>
       <p className="text-xs text-muted-foreground mb-4">{t("pulse_subtitle")}</p>
+
+      {/* Trending tags — moved here from Feed so the feed stays clean */}
+      <section className="mb-5">
+        <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Trending
+        </h2>
+        <TrendingTagsRail />
+      </section>
 
       {/* Catch up */}
       <section className="mb-5">

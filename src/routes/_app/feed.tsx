@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Compass, Film, Flame, Loader2, Plus, RefreshCw } from "lucide-react";
-import { TrendingTagsRail } from "@/components/TrendingTagsRail";
 import { FeedSideDiscussion } from "@/components/FeedSideDiscussion";
 import { RizzCat } from "@/components/RizzCat";
 import { SafeSection } from "@/components/SafeSection";
@@ -185,10 +184,6 @@ function FeedPage() {
           <div data-tour="composer" className="scroll-mt-24">
             <ComposerTrigger />
           </div>
-        </SafeSection>
-
-        <SafeSection name="Trending tags">
-          <TrendingTagsRail />
         </SafeSection>
 
         {feed.isLoading && (

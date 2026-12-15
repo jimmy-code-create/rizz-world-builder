@@ -1,29 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Cake,
   Check,
   Clock,
   Coffee,
-  FileText,
-  HandMetal,
   Heart,
   Lightbulb,
   LoaderCircle,
   MessageCircle,
   MessageSquare,
+  MoreVertical,
+  Pencil,
   PhoneOff,
   ShieldAlert,
   ShieldCheck,
   SkipForward,
+  Trophy,
   UserCheck,
   Users,
   Video,
   X,
-  Zap,
 } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
-import { RizzPixelCat, type PixelCatMood } from "@/components/date/RizzPixelCat";
+import { RizzPixelCat } from "@/components/date/RizzPixelCat";
 import { DateBackButton } from "@/components/date/DateBackButton";
 import { DateOnboarding } from "@/components/date/DateOnboarding";
 import { DateProfileStats } from "@/components/date/DateProfileStats";
@@ -63,29 +62,74 @@ const SEARCH_PHASES = [
   "Checking who's ready right now…",
 ] as const;
 
-const QUEUE_SILHOUETTES = [
-  { left: "6%", top: "18%", delay: "0s", size: 0.8 },
-  { left: "86%", top: "14%", delay: "-3s", size: 0.7 },
-  { left: "10%", top: "62%", delay: "-6s", size: 0.9 },
-  { left: "88%", top: "58%", delay: "-8s", size: 0.75 },
-  { left: "24%", top: "8%", delay: "-5s", size: 0.65 },
-  { left: "70%", top: "82%", delay: "-2s", size: 0.85 },
+/* ---- Space scene for searching (original art, no copied characters) ---- */
+
+const STARS = Array.from({ length: 42 }, (_, i) => ({
+  left: `${(i * 37 + 11) % 100}%`,
+  top: `${(i * 53 + 7) % 100}%`,
+  size: (i % 3) + 1,
+  delay: `${(i % 7) * 0.45}s`,
+}));
+
+const CREW = [
+  { color: "#ff8fa3", left: "-14%", top: "12%", duration: "17s", delay: "-3s", size: 54 },
+  { color: "#4da3ff", left: "-16%", top: "46%", duration: "23s", delay: "-11s", size: 44 },
+  { color: "#c8ff3d", left: "-12%", top: "74%", duration: "20s", delay: "-8s", size: 38 },
+  { color: "#e8b45a", left: "-15%", top: "28%", duration: "27s", delay: "-17s", size: 34 },
+  { color: "#ff6b6b", left: "-13%", top: "62%", duration: "15s", delay: "-6s", size: 30 },
 ] as const;
 
-function SilhouetteField() {
+/** Small rounded space traveller drawn for this screen only. */
+function CrewShape({ color }: { color: string }) {
   return (
-    <span className="date-search__queue-silhouettes" aria-hidden="true">
-      {QUEUE_SILHOUETTES.map((item, index) => (
+    <svg viewBox="0 0 64 84" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <rect x="4" y="36" width="14" height="30" rx="7" fill={color} opacity="0.55" />
+      <path
+        d="M14 80 V38 C14 18 24 6 32 6 C40 6 50 18 50 38 V80 H40 V69 H24 V80 Z"
+        fill={color}
+      />
+      <ellipse cx="37" cy="32" rx="12" ry="8.5" fill="#bfe9ff" stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" />
+      <ellipse cx="41" cy="29" rx="4" ry="2.6" fill="#ffffff" opacity="0.75" />
+    </svg>
+  );
+}
+
+function SpaceScene() {
+  return (
+    <span className="date-space" aria-hidden="true">
+      <span className="date-nebula date-nebula--pink" />
+      <span className="date-nebula date-nebula--blue" />
+      <span className="date-nebula date-nebula--lime" />
+      {STARS.map((star, index) => (
         <span
           key={index}
-          className="date-silhouette"
+          className="date-star"
           style={{
-            left: item.left,
-            top: item.top,
-            animationDelay: item.delay,
-            transform: `scale(${item.size})`,
+            left: star.left,
+            top: star.top,
+            width: star.size,
+            height: star.size,
+            animationDelay: star.delay,
           }}
         />
+      ))}
+      <span className="date-planet date-planet--far" />
+      <span className="date-planet date-planet--near" />
+      <span className="date-shooting-star" />
+      {CREW.map((crew, index) => (
+        <span
+          key={index}
+          className="date-crew"
+          style={{
+            top: crew.top,
+            width: crew.size,
+            height: crew.size * 1.31,
+            animationDuration: crew.duration,
+            animationDelay: crew.delay,
+          }}
+        >
+          <CrewShape color={crew.color} />
+        </span>
       ))}
     </span>
   );
@@ -176,6 +220,9 @@ export function DateLobby(props: DateLobbyProps) {
 
   const [tipIndex, setTipIndex] = useState(0);
   const [phaseIndex, setPhaseIndex] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     if (status !== "searching") return;
@@ -199,7 +246,6 @@ export function DateLobby(props: DateLobbyProps) {
   const myTags = self?.vibes?.length ? self.vibes : (self?.interests ?? []);
   const activeIntent = DATE_INTENT_OPTIONS.find((o) => o.id === intent);
   const ModeIcon = mode === "video" ? Video : MessageCircle;
-  const IntentIcon = INTENT_ICONS[intent];
   const compat = partner && self
     ? Math.min(
         98,
@@ -213,8 +259,6 @@ export function DateLobby(props: DateLobbyProps) {
       )
     : 0;
   const compatShown = useCountUp(showReady ? compat : 0);
-
-  const heroMood: PixelCatMood = showReady ? "hype" : "curious";
 
   const statusLine = !partner
     ? ""
@@ -238,6 +282,21 @@ export function DateLobby(props: DateLobbyProps) {
     );
   }
 
+  if (editOpen && !blockedByCall) {
+    return (
+      <div className="date-lobby">
+        <DateOnboarding
+          initial={introProfile}
+          onDone={(profile) => {
+            onCompleteOnboarding(profile);
+            setEditOpen(false);
+          }}
+          onExit={() => setEditOpen(false)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="date-lobby">
       <header className="date-topbar date-topbar--lobby">
@@ -248,10 +307,82 @@ export function DateLobby(props: DateLobbyProps) {
           </span>
           <span>Rizz Date</span>
         </div>
-        <span className="date-topbar__badge">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          18+
-        </span>
+        <div className="date-menu-wrap">
+          <button
+            type="button"
+            className="date-menu-btn"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="More options"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <MoreVertical className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+          {menuOpen && (
+            <>
+              <button
+                type="button"
+                className="date-menu-backdrop"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+              />
+              <div className="date-menu" role="menu" aria-label="Rizz Date options">
+                <p className="date-menu__label">Here for</p>
+                {DATE_INTENT_OPTIONS.map((option) => {
+                  const active = intent === option.id;
+                  const Icon = INTENT_ICONS[option.id];
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      className={cn("date-menu__item", active && "is-active")}
+                      onClick={() => {
+                        onIntentChange(option.id);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{option.label}</span>
+                      {active && <Check className="h-4 w-4 date-menu__tick" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+                <div className="date-menu__divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="date-menu__item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowProfile(true);
+                  }}
+                >
+                  <Trophy className="h-4 w-4" aria-hidden="true" />
+                  <span>Your profile &amp; Rizz stats</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="date-menu__item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setEditOpen(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  <span>Edit profile</span>
+                </button>
+                <p className="date-menu__note">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  18+ only · Be kind · Leave anytime. Rizz AI sends a private report after the
+                  date.
+                </p>
+              </div>
+            </>
+          )}
+        </div>
       </header>
 
       {blockedByCall && (
@@ -275,75 +406,38 @@ export function DateLobby(props: DateLobbyProps) {
       )}
 
       {showSetup && self && (
-        <div className="date-view date-view--idle">
-          <div className="date-setup-choices">
-            <div className="date-field" style={{ marginBottom: 0 }}>
-              <p className="date-kicker">
-                <Video className="h-3.5 w-3.5" aria-hidden="true" />
-                Date type
-              </p>
-              <div className="date-seg" role="group" aria-label="Date mode">
-                {DATE_MODE_OPTIONS.map((option) => {
-                  const active = mode === option.id;
-                  const Icon = option.id === "video" ? Video : MessageCircle;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={cn("date-seg__btn", active && "is-active")}
-                      aria-pressed={active}
-                      onClick={() => onModeChange(option.id)}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{option.id === "video" ? "Video" : "Text"}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="date-field" style={{ marginBottom: 0 }}>
-              <p className="date-kicker">
-                <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-                Here for
-              </p>
-              <div className="date-intent-grid" role="group" aria-label="Date intent">
-                {DATE_INTENT_OPTIONS.map((option) => {
-                  const active = intent === option.id;
-                  const Icon = INTENT_ICONS[option.id];
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={cn("date-intent", active && "is-active")}
-                      aria-pressed={active}
-                      onClick={() => onIntentChange(option.id)}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <section className="date-monkey" aria-label="Rizz Date">
-            <p className="date-monkey__line">
+        <div className="date-view date-view--idle date-view--simple">
+          <section className="date-simple" aria-label="Rizz Date">
+            <p className="date-simple__line">
               <span className="date-live-dot" aria-hidden="true" />
               {connected && online > 0
                 ? `${online} online now — someone is ready.`
                 : "Tap start and I'll find your date."}
             </p>
-            <DateProfileStats self={self} stats={stats} />
-            <div className="date-monkey__cat" aria-hidden="true">
-              <RizzPixelCat mood={heroMood} size={150} />
+            <div className="date-simple__cat" aria-hidden="true">
+              <RizzPixelCat mood="curious" size={104} />
             </div>
-            <h1 className="date-monkey__title">Random date</h1>
-            <p className="date-monkey__say">
-              Pick your lane. I'll find someone who is ready right now.
-            </p>
-            <p className="date-monkey__meta">
-              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            <h1 className="date-simple__title">Random date</h1>
+            <p className="date-simple__say">Pick your lane. I'll find someone ready now.</p>
+            <div className="date-seg date-simple__seg" role="group" aria-label="Date mode">
+              {DATE_MODE_OPTIONS.map((option) => {
+                const active = mode === option.id;
+                const Icon = option.id === "video" ? Video : MessageCircle;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={cn("date-seg__btn", active && "is-active")}
+                    aria-pressed={active}
+                    onClick={() => onModeChange(option.id)}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{option.id === "video" ? "Video" : "Text"}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="date-simple__meta">
               {mode === "video" ? "Video" : "Text"} · {activeIntent?.label}
               {introProfile.age ? ` · ${introProfile.age}` : ""}
               {self.city ? ` · ${self.flag ?? ""} ${self.city}` : ""}
@@ -358,8 +452,8 @@ export function DateLobby(props: DateLobbyProps) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
             {myTags.length > 0 && (
-              <div className="date-chip-row date-monkey__tags" aria-label="Your vibe">
-                {myTags.slice(0, 6).map((tag) => (
+              <div className="date-chip-row date-simple__tags" aria-label="Your vibe">
+                {myTags.slice(0, 5).map((tag) => (
                   <span key={tag} className="date-chip-tag">
                     {tag}
                   </span>
@@ -370,22 +464,53 @@ export function DateLobby(props: DateLobbyProps) {
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               18+ only · Be kind · Leave anytime
             </p>
-            <p className="date-panel__fine date-panel__fine--muted">
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              Rizz AI sends a private date report after the date.
-            </p>
-            <p className="date-panel__fine">
-              <Cake className="h-3.5 w-3.5" aria-hidden="true" />
-              Gender, age, city and vibe answers are editable from your profile anytime.
-            </p>
           </section>
+
+          {showProfile && (
+            <div className="date-profile-sheet" role="dialog" aria-modal="true" aria-label="Your profile and Rizz stats">
+              <button
+                type="button"
+                className="date-profile-sheet__backdrop"
+                aria-label="Close profile"
+                onClick={() => setShowProfile(false)}
+              />
+              <section className="date-profile-sheet__panel">
+                <div className="date-profile-sheet__head">
+                  <h2>Your profile</h2>
+                  <button
+                    type="button"
+                    className="date-icon-btn"
+                    aria-label="Close profile"
+                    onClick={() => setShowProfile(false)}
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+                <DateProfileStats self={self} stats={stats} />
+                <button
+                  type="button"
+                  className="date-btn date-btn--ghost date-profile-sheet__edit"
+                  onClick={() => {
+                    setShowProfile(false);
+                    setEditOpen(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Edit profile
+                </button>
+              </section>
+            </div>
+          )}
         </div>
       )}
 
       {showSearching && self && (
         <div className="date-view date-view--center date-view--searching">
-          <SilhouetteField />
+          <SpaceScene />
           <section className="date-search date-search--v3" role="status" aria-live="polite">
+            <p className="date-gradient-title" aria-hidden="true">
+              RIZZ DATE
+            </p>
             <p className="date-kicker">
               <LoaderCircle className="date-spin h-3.5 w-3.5" aria-hidden="true" />
               Searching · {dateModeLabel(mode)}
@@ -425,20 +550,6 @@ export function DateLobby(props: DateLobbyProps) {
               </span>
               <span>
                 {stats.datesDone} dates · {stats.rank} · {stats.streakDays}d streak
-              </span>
-            </div>
-            <div className="date-search__meta">
-              <span className="date-meta-chip">
-                <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                {!connected
-                  ? "Connecting…"
-                  : online > 0
-                    ? `${online} waiting now`
-                    : "You're first in line"}
-              </span>
-              <span className="date-meta-chip">
-                <IntentIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                {dateIntentLabel(intent)}
               </span>
             </div>
             <p className="date-search__tip">
@@ -574,10 +685,6 @@ export function DateLobby(props: DateLobbyProps) {
               <SkipForward className="h-4 w-4" aria-hidden="true" />
               Skip — find someone else
             </button>
-            <p className="date-panel__fine">
-              <HandMetal className="h-3.5 w-3.5" aria-hidden="true" />
-              Keep it kind out there.
-            </p>
             <p className="date-panel__fine">
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               18+ only · Leave anytime · Report or block inside the date.
