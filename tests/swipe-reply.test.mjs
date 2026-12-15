@@ -31,6 +31,7 @@ const row = read("../src/components/chat/MessageRow.tsx");
 const dm = read("../src/routes/_app/dm.$userId.tsx");
 const group = read("../src/routes/_app/g.$id.tsx");
 const realm = read("../src/routes/_app/r.$slug.tsx");
+const css = read("../src/styles.css");
 
 await check("touch owns the drag through a non-passive native listener", () => {
   assert.match(
@@ -84,6 +85,32 @@ await check("every surface feeds the reply into its composer", () => {
   assert.match(dm, /reply=\{\s*editing[\s\S]*?replyTo[\s\S]*?Replying to/);
   assert.match(group, /reply=\{replyTo \? \{[\s\S]*?Replying to/);
   assert.match(realm, /reply=\{\s*replyTo\s*\?\s*\{[\s\S]*?Replying to/);
+});
+
+await check("a drag the app never saw end always springs home", () => {
+  // Verified live: Escape mid-drag stranded a row at +98px with no way back.
+  assert.match(swipe, /event\.key === "Escape"\) abort\(\)/);
+  assert.match(swipe, /visibilitychange/);
+  assert.match(swipe, /onBlur = \(\) => abort\(\)/);
+});
+
+await check("settle runs before the reply call, and a fast flick counts", () => {
+  const settleIdx = swipe.indexOf("settle();\n    const flicked");
+  const replyIdx = swipe.indexOf("onReplyRef.current()");
+  assert.ok(settleIdx > 0 && replyIdx > settleIdx, "row must spring home before onReply runs");
+  assert.match(swipe, /flickOffset > 28 && flickSpeed > 0.45/);
+});
+
+await check("the committed drag starts at zero, with no 7px jump", () => {
+  assert.match(swipe, /dx - Math\.sign\(dx\) \* SWIPE_REPLY\.axisLock/);
+});
+
+await check("Escape in a DM never fights an active swipe drag", () => {
+  assert.match(dm, /querySelector\('\[data-swipe-active="true"\]'\)/);
+});
+
+await check("armed rows lift clear of their neighbours", () => {
+  assert.match(css, /\[data-swipe-armed="true"\][\s\S]*?z-index:\s*2/);
 });
 
 console.log(`\n${passed} checks passed.`);

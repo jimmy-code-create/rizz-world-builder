@@ -5326,6 +5326,10 @@ button:active > .motion-icon {
   white-space: nowrap;
   opacity: 0;
 }
+.swipe-reply-host[data-swipe-armed="true"] {
+  z-index: 2;
+}
+
 .swipe-reply-host[data-swipe-armed="true"] .swipe-reply-rail {
   border-color: var(--primary);
   background: linear-gradient(

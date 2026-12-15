@@ -52,6 +52,11 @@ type Gesture = {
   armed: boolean;
   pointerId: number;
   source: "pointer" | "touch" | null;
+  /** Smoothed rightward speed in px/ms, so a quick flick short of the
+   *  threshold still counts as a reply (every chat app accepts one). */
+  velX: number;
+  lastX: number;
+  lastT: number;
 };
 
 const IDLE_GESTURE: Gesture = {
@@ -62,6 +67,9 @@ const IDLE_GESTURE: Gesture = {
   armed: false,
   pointerId: -1,
   source: null,
+  velX: 0,
+  lastX: 0,
+  lastT: 0,
 };
 
 type SwipeableMessageProps = {
@@ -218,6 +226,9 @@ export function SwipeableMessage({
       armed: false,
       pointerId,
       source,
+      velX: 0,
+      lastX: x,
+      lastT: typeof performance !== "undefined" ? performance.now() : Date.now(),
     };
     suppressClick.current = false;
     return true;
@@ -266,12 +277,22 @@ export function SwipeableMessage({
       }
     }
 
-    const distance = Math.abs(dx);
+    // Smoothed flick speed from the last two moves.
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const dt = now - state.lastT;
+    if (dt > 0) state.velX = state.velX * 0.65 + ((x - state.lastX) / dt) * 0.35;
+    state.lastX = x;
+    state.lastT = now;
+    // Subtract the axis-lock dead zone: the committed drag starts at 0, so
+    // the row glues to the finger instead of jumping by the lock distance.
+    const committed = dx - Math.sign(dx) * SWIPE_REPLY.axisLock;
+    const travel = Math.sign(committed) === Math.sign(dx) ? committed : 0;
+    const distance = Math.abs(travel);
     const eased =
       distance > SWIPE_REPLY.maxDrag
         ? SWIPE_REPLY.maxDrag + (distance - SWIPE_REPLY.maxDrag) * SWIPE_REPLY.rubber
         : distance;
-    const offset = dx < 0 ? -eased : eased;
+    const offset = travel < 0 ? -eased : eased;
     const armed = eased >= SWIPE_REPLY.threshold;
     if (armed && !state.armed) {
       state.armed = true;
@@ -296,15 +317,22 @@ export function SwipeableMessage({
     const dragged = Math.abs(state.offset) > SWIPE_REPLY.axisLock;
     const pointerId = state.pointerId;
     const wasPointer = state.source === "pointer";
+    const flickSpeed = state.velX;
+    const flickOffset = state.offset;
     gesture.current = { ...IDLE_GESTURE };
+    state.velX = flickSpeed;
+    state.offset = flickOffset;
     if (!wasHorizontal) {
       if (wasPointer) endGesture(pointerId, false);
       return;
     }
     endGesture(pointerId, wasPointer);
     suppressClick.current = dragged;
-    if (armed && !disabled) onReplyRef.current();
+    // Settle first: the row always springs home, even if the reply
+    // handler throws or re-renders the list mid-flight.
     settle();
+    const flicked = flickOffset > 28 && flickSpeed > 0.45;
+    if ((armed || flicked) && !disabled) onReplyRef.current();
   };
 
   const abort = () => {
@@ -411,6 +439,28 @@ export function SwipeableMessage({
     if (gesture.current.source !== "pointer") return;
     abort();
   };
+
+  // A drag can end without pointerup/touchend ever reaching us: Escape,
+  // the window losing focus, the tab hiding, the row unmounting. Any of
+  // those must spring the row home instead of stranding it mid-air.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") abort();
+    };
+    const onBlur = () => abort();
+    const onVisibility = () => {
+      if (document.hidden) abort();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      abort();
+    };
+  }, []);
 
   useEffect(
     () => () => {

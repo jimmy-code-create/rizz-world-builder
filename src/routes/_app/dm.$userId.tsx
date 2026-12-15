@@ -205,6 +205,9 @@ function DmEscapeClose({
         return;
       }
       if (blocked) return;
+      // A swipe-to-reply drag in flight owns the key: Escape cancels the
+      // drag (SwipeableMessage aborts itself), it must not also exit.
+      if (document.querySelector('[data-swipe-active="true"]')) return;
       // Never steal the key from a field the user is typing in.
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName)))
