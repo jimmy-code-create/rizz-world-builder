@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RizzCoachRouteImport } from './routes/rizz-coach'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TutorialRouteImport } from './routes/tutorial'
+import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
 import { Route as AppBadgesRouteImport } from './routes/_app/badges'
 import { Route as AppBookmarksRouteImport } from './routes/_app/bookmarks'
 import { Route as AppBotsRouteImport } from './routes/_app/bots'
@@ -128,6 +129,11 @@ const TutorialRoute = TutorialRouteImport.update({
   id: '/tutorial',
   path: '/tutorial',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppBadgesRoute = AppBadgesRouteImport.update({
   id: '/badges',
@@ -471,6 +477,7 @@ export interface FileRoutesByFullPath {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
+  '/analytics': typeof AppAnalyticsRoute
   '/badges': typeof AppBadgesRoute
   '/bookmarks': typeof AppBookmarksRoute
   '/bots': typeof AppBotsRouteWithChildren
@@ -547,6 +554,7 @@ export interface FileRoutesByTo {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
+  '/analytics': typeof AppAnalyticsRoute
   '/badges': typeof AppBadgesRoute
   '/bookmarks': typeof AppBookmarksRoute
   '/cat-studio': typeof AppCatStudioRoute
@@ -624,6 +632,7 @@ export interface FileRoutesById {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
+  '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/badges': typeof AppBadgesRoute
   '/_app/bookmarks': typeof AppBookmarksRoute
   '/_app/bots': typeof AppBotsRouteWithChildren
@@ -702,6 +711,7 @@ export interface FileRouteTypes {
     | '/rizz-coach'
     | '/signup'
     | '/tutorial'
+    | '/analytics'
     | '/badges'
     | '/bookmarks'
     | '/bots'
@@ -778,6 +788,7 @@ export interface FileRouteTypes {
     | '/rizz-coach'
     | '/signup'
     | '/tutorial'
+    | '/analytics'
     | '/badges'
     | '/bookmarks'
     | '/cat-studio'
@@ -854,6 +865,7 @@ export interface FileRouteTypes {
     | '/rizz-coach'
     | '/signup'
     | '/tutorial'
+    | '/_app/analytics'
     | '/_app/badges'
     | '/_app/bookmarks'
     | '/_app/bots'
@@ -1014,6 +1026,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/tutorial'
       preLoaderRoute: typeof TutorialRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/analytics': {
+      id: '/_app/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/badges': {
       id: '/_app/badges'
@@ -1506,6 +1525,7 @@ const AppRSlugRouteWithChildren = AppRSlugRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppBadgesRoute: typeof AppBadgesRoute
   AppBookmarksRoute: typeof AppBookmarksRoute
   AppBotsRoute: typeof AppBotsRouteWithChildren
@@ -1554,6 +1574,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAnalyticsRoute: AppAnalyticsRoute,
   AppBadgesRoute: AppBadgesRoute,
   AppBookmarksRoute: AppBookmarksRoute,
   AppBotsRoute: AppBotsRouteWithChildren,

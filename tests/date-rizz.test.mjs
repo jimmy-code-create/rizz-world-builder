@@ -106,11 +106,14 @@ await check("profile and stats come from real finished dates", () => {
   assert.match(profileStats, /challenge/);
 });
 
-await check("back button is the premium circular chevron", () => {
+await check("back button is a bare chevron with no visible container", () => {
   assert.match(backButton, /ChevronLeft/);
   assert.match(backButton, /strokeWidth=\{1.75\}/);
-  assert.match(css, /\.date-back-btn/);
-  assert.match(css, /scale\(\.94\)/);
+  assert.match(css, /\.date-back-btn \{/);
+  assert.match(css, /\.date-back-btn:active \{ transform: scale\(\.94\)/);
+  // No box: no border/background on the resting back button.
+  assert.doesNotMatch(css, /\.date-back-btn \{[^}]*border:\s*1px[^}]*\}/);
+  assert.doesNotMatch(css, /\.date-back-btn \{[^}]*background:\s*rgba[^}]*\}/);
 });
 
 await check("room extras are synced and chemistry-reactive", () => {

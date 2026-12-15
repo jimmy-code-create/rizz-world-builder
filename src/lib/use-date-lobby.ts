@@ -195,7 +195,7 @@ export function useDateLobby({
   };
 
   const startReadyTimer = (offerId: string) => {
-    clearReadyTimer();
+    stopAllTimers();
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       if (statusRef.current !== "ready" || offerIdRef.current !== offerId) return;
@@ -216,7 +216,7 @@ export function useDateLobby({
       }
       const partnerId = currentPartner?.id ?? null;
       addRecent(partnerId);
-      clearReadyTimer();
+      stopAllTimers();
       resetReadyState();
       if (statusRef.current === "ready") {
         statusRef.current = "searching";
@@ -250,7 +250,7 @@ export function useDateLobby({
 
   const goSearching = (addRecentId?: string | null) => {
     if (!enabledRef.current || matchedRef.current) return;
-    clearReadyTimer();
+    stopAllTimers();
     addRecent(addRecentId);
     resetReadyState();
     statusRef.current = "searching";
@@ -269,7 +269,7 @@ export function useDateLobby({
     if (!me || !currentPartner || !offerId) return;
 
     matchedRef.current = true;
-    clearReadyTimer();
+    stopAllTimers();
     clearPairTimer();
     const wasHost = roleRef.current === "host";
     addRecent(currentPartner.id);
@@ -330,6 +330,11 @@ export function useDateLobby({
     }
   };
 
+  const stopAllTimers = () => {
+    clearReadyTimer();
+    clearPairTimer();
+  };
+
   const schedulePairCheck = (delay = 180) => {
     clearPairTimer();
     pairTimerRef.current = window.setTimeout(() => {
@@ -344,6 +349,7 @@ export function useDateLobby({
     goSearching,
     refreshOnline,
     schedulePairCheck,
+    stopAllTimers,
     trackSelf,
   });
   helpersRef.current = {
@@ -352,6 +358,7 @@ export function useDateLobby({
     goSearching,
     refreshOnline,
     schedulePairCheck,
+    stopAllTimers,
     trackSelf,
   };
 
@@ -475,7 +482,7 @@ export function useDateLobby({
         }
         const reason = typeof data.reason === "string" ? data.reason : "declined";
         const partnerId = partnerRef.current?.id ?? null;
-        clearReadyTimer();
+        stopAllTimers();
         resetReadyState();
         if (reason === "busy") {
           helpersRef.current.goSearching();
@@ -496,7 +503,7 @@ export function useDateLobby({
           return;
         }
         const partnerId = partnerRef.current?.id ?? null;
-        clearReadyTimer();
+        stopAllTimers();
         resetReadyState();
         helpersRef.current.goSearching(partnerId);
         toast.info("They cancelled. Finding someone new…");
@@ -515,7 +522,7 @@ export function useDateLobby({
     });
 
     return () => {
-      clearReadyTimer();
+      stopAllTimers();
       clearPairTimer();
       const cleanupChannel = channelRef.current;
       const stillReady = statusRef.current === "ready";
@@ -610,7 +617,7 @@ export function useDateLobby({
     }
     // Skip is deliberate: drop the handshake before re-entering the queue so
     // the other person gets one clear signal, not a cancel plus a decline.
-    clearReadyTimer();
+    stopAllTimers();
     statusRef.current = "idle";
     setStatus("idle");
     helpersRef.current.goSearching(currentPartner?.id ?? null);

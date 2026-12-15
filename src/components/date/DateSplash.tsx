@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mars, Venus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,14 @@ const TITLE = "RIZZ DATE";
 export function DateSplash({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
+  const doneRef = useRef(false);
+  const skipTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (skipTimerRef.current !== null) window.clearTimeout(skipTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,8 +44,11 @@ export function DateSplash({ onDone }: { onDone: () => void }) {
   if (gone) return null;
 
   const skip = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setGone(true);
     setLeaving(true);
-    window.setTimeout(onDone, 180);
+    skipTimerRef.current = window.setTimeout(onDone, 180);
   };
 
   return (

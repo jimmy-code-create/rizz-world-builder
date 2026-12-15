@@ -973,6 +973,17 @@ export function DateRoom({
   const showRemoteVideo = Boolean(media.remoteStream) && media.remoteCameraOn;
   const typingLabel = partnerTyping ? "typing…" : null;
 
+  // When the tab hides mid-date, partner typing must not stick on forever.
+  useEffect(() => {
+    const onHidden = () => {
+      if (!document.hidden) return;
+      setPartnerTyping(false);
+      clearTypingTimer();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    return () => document.removeEventListener("visibilitychange", onHidden);
+  }, []);
+
   const chatPanel = (
     <DateChatPanel
       variant={mode === "video" ? "drawer" : "text"}

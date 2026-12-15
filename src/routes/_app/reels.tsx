@@ -42,6 +42,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { fetchReels, createPost, toggleLike, fetchMyLikes } from "@/lib/posts";
+import { markReelViewed } from "@/lib/reel-view-marks";
 import { supabase } from "@/integrations/supabase/client";
 import { CommentSection } from "@/components/comments/CommentSection";
 import { REEL_COMMENT_MAX_LENGTH } from "@/lib/comment-thread";
@@ -193,6 +194,17 @@ function ReelsPage() {
   }, [reels.data?.length]);
 
   const activePost = activeIndex >= 0 ? reels.data?.[activeIndex] : undefined;
+
+  // A reel counts as viewed after it stays on screen for a moment, so a fast
+  // swipe past it never inflates the author's analytics. Marking is deduped
+  // per person per day and never blocks playback.
+  useEffect(() => {
+    if (activeIndex < 0 || !reels.data) return;
+    const post = reels.data[activeIndex];
+    if (!post) return;
+    const timer = window.setTimeout(() => markReelViewed(post.id), 800);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, reels.data]);
   const activeExternalLink =
     activePost?.media_type === "video" && activePost.media_url
       ? parseExternalReelLink(activePost.media_url)

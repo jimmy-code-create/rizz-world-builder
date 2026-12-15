@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Bookmark, Check, ChevronDown, ChevronRight, HelpCircle, Link2, LogOut,
+  BarChart3, Bookmark, Check, ChevronDown, ChevronRight, HelpCircle, Link2, LogOut,
   Pencil, Settings, Smile, Trophy, User as UserIcon, UserPlus, X,
 } from "lucide-react";
 import { BadgesMark } from "@/components/BadgesMark";
@@ -495,6 +495,7 @@ export function AccountMenu({
         {destRow("/u/$username", { username }, UserIcon, "View profile")}
         {/* Badges are worn by this account, so they belong to the account menu. */}
         {destRow("/badges", undefined, BadgesMark, "Badges", stats?.badges ?? 0, "badges")}
+        {destRow("/analytics", undefined, BarChart3, "Analytics")}
         {destRow("/settings/profile", undefined, Pencil, "Edit profile")}
       </div>
 
