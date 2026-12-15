@@ -91,5 +91,11 @@ export function TurnstileWidget({
   }, []);
 
   if (!turnstileEnabled) return null;
-  return <div ref={hostRef} className="min-h-[65px]" aria-label="Bot check" />;
+  return (
+    <div
+      ref={hostRef}
+      className="min-h-[65px] rounded-[8px] border border-divider bg-secondary/60 px-3 py-2"
+      aria-label="Bot check"
+    />
+  );
 }

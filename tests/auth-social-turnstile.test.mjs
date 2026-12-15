@@ -1,5 +1,5 @@
 /**
- * Sign-in guards: Google and Discord through Supabase OAuth, and an
+ * Sign-in guards: Google through Supabase OAuth, and an
  * optional Cloudflare Turnstile bot check that can never lock people out
  * when it has no key.
  *
@@ -35,13 +35,13 @@ const signup = read("routes/signup.tsx");
 const signupData = signup;
 const envExample = readRoot(".env.example");
 
-await check("Google and Discord sign in through Supabase OAuth", () => {
+await check("Google sign in through Supabase OAuth, no Discord button", () => {
   assert.match(social, /signInWithOAuth/);
   assert.match(social, /provider/);
   assert.match(social, /"google"/);
-  assert.match(social, /"discord"/);
+  assert.doesNotMatch(social, /"discord"/);
   assert.match(social, /Continue with Google/);
-  assert.match(social, /Continue with Discord/);
+  assert.doesNotMatch(social, /Continue with Discord/);
   assert.match(social, /redirectTo/);
 });
 
@@ -110,7 +110,7 @@ await check("password strength is shown and long enough is required", () => {
   assert.match(signupData, /minLength=\{8\}/);
 });
 
-await check("Discord logo uses the full uncropped mark", () => {
-  assert.match(social, /127\.14 96\.36/);
-  assert.doesNotMatch(social, /viewBox="0 0 24 24"[^>]*fill="currentColor"/);
+await check("Google logo is present and no Discord logo remains", () => {
+  assert.match(social, /#4285F4/);
+  assert.doesNotMatch(social, /127\.14 96\.36/);
 });

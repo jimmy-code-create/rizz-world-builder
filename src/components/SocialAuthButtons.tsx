@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 
-export type SocialProvider = "google" | "discord";
+export type SocialProvider = "google";
 
 function GoogleIcon() {
   return (
@@ -28,16 +28,6 @@ function GoogleIcon() {
   );
 }
 
-function DiscordIcon() {
-  // Full official Discord mark. The old 24x24 path was a cropped copy, so
-  // the sides of the logo were cut off. This viewBox fits the whole mark.
-  return (
-    <svg viewBox="0 0 127.14 96.36" className="h-5 w-6 shrink-0" fill="currentColor" aria-hidden="true">
-      <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,67.07,96.31a70.93,70.93,0,0,0,6.56-10.1,68.24,68.24,0,0,1-10.39-5c.87-.71,1.7-1.46,2.51-2.26a75.39,75.39,0,0,0,55.17,0c.81.8,1.64,1.55,2.51,2.26a68.63,68.63,0,0,1-10.4,5,70.92,70.92,0,0,0,6.56,10.1,105.65,105.65,0,0,0,66.53-16.1h0C129.75,56.6,125.24,32.64,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z" />
-    </svg>
-  );
-}
-
 const PROVIDERS: {
   id: SocialProvider;
   label: string;
@@ -45,17 +35,16 @@ const PROVIDERS: {
   Icon: typeof GoogleIcon;
 }[] = [
   { id: "google", label: "Continue with Google", pendingLabel: "Opening Google…", Icon: GoogleIcon },
-  { id: "discord", label: "Continue with Discord", pendingLabel: "Opening Discord…", Icon: DiscordIcon },
 ];
 
 /**
- * "Continue with Google / Discord" through Supabase OAuth.
+ * "Continue with Google" through Supabase OAuth.
  *
  * One-time setup lives in the Supabase dashboard (Authentication →
- * Providers): turn on Google and Discord and paste each provider's client
- * ID + secret there, and add your site URL to the redirect URLs. Until a
- * provider is turned on, its button shows a plain error instead of breaking
- * the email form below it.
+ * Providers): turn on Google and paste its client ID + secret there,
+ * and add your site URL to the redirect URLs. Until Google is turned
+ * on, the button shows a plain error instead of breaking the email
+ * form below it.
  */
 export function SocialAuthButtons({
   onError,
@@ -78,10 +67,7 @@ export function SocialAuthButtons({
     });
     setBusy(null);
     if (error) {
-      const message =
-        provider === "google"
-          ? "Google sign-in is not set up yet. Use email below."
-          : "Discord sign-in is not set up yet. Use email below.";
+      const message = "Google sign-in is not set up yet. Use email below.";
       onError?.(message);
       toast.error(message);
     }

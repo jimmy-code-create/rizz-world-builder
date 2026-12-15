@@ -120,7 +120,7 @@ function LoginPage() {
         />
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <LinkIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          Signed up with Google or Discord? Use the button above — those logins have no password here.
+          Signed up with Google? Use the button above — that login has no password here.
         </p>
         <TurnstileWidget
           key={captchaAttempt}

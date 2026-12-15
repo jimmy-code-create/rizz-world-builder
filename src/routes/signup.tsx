@@ -4,7 +4,6 @@ import { Check, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { randomDefaultAvatar } from "@/lib/default-avatars";
 import { AuthCard } from "@/components/AuthCard";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { AuthErrorBanner, classifyAuthError, type AuthErrorKind } from "@/components/AuthErrorBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +18,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { SecuredByCloudflare } from "@/components/auth/SecuredByCloudflare";
 import {
   checkUsernameAvailable,
+  hasProfanity,
   passwordStrength,
   USERNAME_PATTERN,
   type UsernameState,
@@ -35,9 +35,6 @@ function SignupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"password" | "otp">("password");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errKind, setErrKind] = useState<AuthErrorKind | null>(null);
   const [errMsg, setErrMsg] = useState<string>("");
@@ -93,8 +90,8 @@ function SignupPage() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "password" && botCheckPending) return toast.error("One quick bot check first, then create your account.");
-    if (mode === "otp" && !otpSent && botCheckPending) return toast.error("One quick bot check first, then send your code.");
+    if (botCheckPending) return toast.error("One quick bot check first, then create your account.");
+    if (hasProfanity(username)) return toast.error("That username has a rude word in it — pick a clean one");
     if (!USERNAME_PATTERN.test(username)) return toast.error("Username: 3–20 chars, letters/numbers/underscore");
     // Re-check right before sending, so a taken name fails here with a
     // clear message instead of a silent bad account.
@@ -103,28 +100,19 @@ function SignupPage() {
       setUsernameState("taken");
       return toast.error("That username is taken — try another one");
     }
-    if (mode === "password" && !passwordStrength(password).ok) {
+    if (!passwordStrength(password).ok) {
       return toast.error("Make your password stronger — 12+ characters is best.");
     }
     setLoading(true);
     setErrKind(null);
-    const { error } = mode === "otp"
-      ? await supabase.auth.signInWithOtp({
-          email,
-          options: {
-            shouldCreateUser: true,
-            captchaToken: captchaOptions?.captchaToken,
-            data: { username, display_name: username, avatar_url: randomDefaultAvatar(username) },
-          },
-        })
-      : await supabase.auth.signUp({
-        email, password,
-        options: {
-          emailRedirectTo: window.location.origin + "/tutorial",
-          captchaToken: captchaOptions?.captchaToken,
-          data: { username, display_name: username, avatar_url: randomDefaultAvatar(username) },
-        },
-      });
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: window.location.origin + "/tutorial",
+        captchaToken: captchaOptions?.captchaToken,
+        data: { username, display_name: username, avatar_url: randomDefaultAvatar(username) },
+      },
+    });
     setLoading(false);
     if (error) {
       // Each bot-check token works once. A failed try needs a fresh one.
@@ -136,21 +124,6 @@ function SignupPage() {
       if (kind !== "network" && kind !== "rate_limit") toast.error(error.message);
       return;
     }
-    if (mode === "otp") {
-      setOtpSent(true);
-      toast.success("Code sent — check your email");
-      return;
-    }
-    toast.success("You're in. Welcome to RIZZ.");
-    nav({ to: "/" });
-  };
-
-  const verifyOtp = async () => {
-    if (!email || !otp.trim()) return toast.error("Enter the code from your email");
-    setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({ email, token: otp.trim(), type: "email" });
-    setLoading(false);
-    if (error) return toast.error(error.message);
     toast.success("You're in. Welcome to RIZZ.");
     nav({ to: "/" });
   };
@@ -203,52 +176,36 @@ function SignupPage() {
               <X className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-destructive" aria-hidden />
             )}
           </div>
-          <p id="username-status" role="status" aria-live="polite" className="text-xs">
+          <p id="username-status" className="text-xs" role="status" aria-live="polite">
             {checkingUsername && <span className="text-muted-foreground">Checking availability…</span>}
-            {!checkingUsername && usernameState === "free" && username.trim() && (
+            {!checkingUsername && username.trim() && hasProfanity(username) ? (
+              <span className="font-medium text-destructive">That username has a rude word in it — pick a clean one</span>
+            ) : !checkingUsername && usernameState === "free" && username.trim() ? (
               <span className="font-medium text-primary">@{username.trim().toLowerCase()} is available</span>
-            )}
-            {!checkingUsername && usernameState === "taken" && (
+            ) : !checkingUsername && usernameState === "taken" ? (
               <span className="font-medium text-destructive">That username is taken — try another one</span>
-            )}
-            {!checkingUsername && usernameState === "invalid" && username.trim() && (
+            ) : !checkingUsername && usernameState === "invalid" && username.trim() ? (
               <span className="text-muted-foreground">3–20 chars, letters/numbers/underscore</span>
-            )}
+            ) : null}
           </p>
         </div>
         <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-divider bg-secondary" /></div>
-        <SegmentedControl
-          label="Sign-up method"
-          value={mode}
-          options={[
-            { value: "password" as const, label: "Password" },
-            { value: "otp" as const, label: "Email code" },
-          ]}
-          onChange={(next) => {
-            setMode(next);
-            if (next === "password") setOtpSent(false);
-          }}
+        <PasswordField
+          id="password"
+          value={password}
+          onChange={setPassword}
+          minLength={8}
+          autoComplete="new-password"
+          strength={strength}
         />
-        {mode === "password" ? (
-          <PasswordField
-            id="password"
-            value={password}
-            onChange={setPassword}
-            minLength={8}
-            autoComplete="new-password"
-            strength={strength}
-          />
-        ) : otpSent ? (
-          <div className="space-y-2"><Label htmlFor="otp">Email code</Label><Input id="otp" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.slice(0, 8))} className="h-11 border-divider bg-secondary tracking-[0.3em]" placeholder="123456" /></div>
-        ) : null}
         <TurnstileWidget
           key={captchaAttempt}
           onToken={setCaptchaToken}
           onExpire={() => setCaptchaToken("")}
           onError={() => setCaptchaToken("")}
         />
-        <Button type={mode === "otp" && otpSent ? "button" : "submit"} onClick={mode === "otp" && otpSent ? verifyOtp : undefined} disabled={loading || usernameBlocked || (mode === "otp" && otpSent ? false : botCheckPending)} className="h-11 w-full rounded-[6px] font-semibold">
-          {loading ? "Please wait…" : botCheckPending && !(mode === "otp" && otpSent) ? "Bot check first…" : mode === "otp" ? (otpSent ? "Verify code" : "Send email code") : "Create account"}
+        <Button type="submit" disabled={loading || usernameBlocked || botCheckPending} className="h-11 w-full rounded-[6px] font-semibold">
+          {loading ? "Please wait…" : botCheckPending ? "Bot check first…" : "Create account"}
         </Button>
         <SecuredByCloudflare />
       </form>

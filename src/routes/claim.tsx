@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getPostAuthPath } from "@/lib/onboarding";
-import { RESERVED_USERNAMES, USERNAME_PATTERN } from "@/lib/auth-fields";
+import { hasProfanity, RESERVED_USERNAMES, USERNAME_PATTERN } from "@/lib/auth-fields";
 import { DEFAULT_AVATARS, isDefaultAvatar } from "@/lib/default-avatars";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -52,7 +52,7 @@ function ClaimUsernamePage() {
       setAvailability("idle");
       return;
     }
-    if (!USERNAME_PATTERN.test(value) || RESERVED_USERNAMES.has(value)) {
+    if (!USERNAME_PATTERN.test(value) || RESERVED_USERNAMES.has(value) || hasProfanity(value)) {
       setAvailability("invalid");
       return;
     }
@@ -90,6 +90,10 @@ function ClaimUsernamePage() {
     }
     if (RESERVED_USERNAMES.has(normalized)) {
       toast.error("That name is reserved — try another one");
+      return;
+    }
+    if (hasProfanity(normalized)) {
+      toast.error("That username has a rude word in it — pick a clean one");
       return;
     }
     if (availability === "taken") {
