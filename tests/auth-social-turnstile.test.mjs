@@ -43,6 +43,7 @@ await check("Google sign in through Supabase OAuth, no Discord button", () => {
   assert.match(social, /Continue with Google/);
   assert.doesNotMatch(social, /Continue with Discord/);
   assert.match(social, /redirectTo/);
+  assert.match(social, /redirectTo: `\$\{window\.location\.origin\}\/login`/);
 });
 
 await check("both auth screens show the social buttons", () => {
