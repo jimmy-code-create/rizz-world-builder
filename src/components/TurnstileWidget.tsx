@@ -94,7 +94,7 @@ export function TurnstileWidget({
   return (
     <div
       ref={hostRef}
-      className="min-h-[65px] rounded-[8px] border border-divider bg-secondary/60 px-3 py-2"
+      className="flex min-h-[65px] justify-center [&>div]:mx-auto"
       aria-label="Bot check"
     />
   );

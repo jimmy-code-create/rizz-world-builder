@@ -3372,33 +3372,42 @@
 .date-profile-sheet__head h2 { margin: 0; font-family: var(--font-date-display); font-size: 1.15rem; }
 .date-profile-sheet__edit { width: 100%; margin-top: 14px; }
 
-/* Space scene */
-.date-view--searching { position: relative; overflow: hidden; }
-.date-space { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.date-nebula { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .5; animation: date-nebula-drift 14s ease-in-out infinite alternate; }
-.date-nebula--pink { width: 300px; height: 300px; left: -70px; top: 6%; background: rgba(255,77,141,.34); }
-.date-nebula--blue { width: 320px; height: 320px; right: -90px; top: 34%; background: rgba(77,163,255,.3); animation-delay: -5s; animation-duration: 17s; }
-.date-nebula--lime { width: 220px; height: 220px; left: 12%; bottom: -60px; background: rgba(200,255,61,.16); animation-delay: -9s; }
-@keyframes date-nebula-drift { from { transform: translate3d(-14px,-8px,0) scale(1); } to { transform: translate3d(18px,14px,0) scale(1.12); } }
-.date-star { position: absolute; border-radius: 50%; background: #fff; opacity: .8; animation: date-twinkle 2.8s ease-in-out infinite; }
-@keyframes date-twinkle { 0%,100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
-.date-planet { position: absolute; border-radius: 50%; }
-.date-planet--far { width: 34px; height: 34px; right: 12%; top: 10%; background: #2a3550; box-shadow: inset -6px -5px 0 rgba(0,0,0,.45), 0 0 18px rgba(77,163,255,.35); animation: date-float-slow 7s ease-in-out infinite; }
-.date-planet--near { width: 58px; height: 58px; left: 7%; bottom: 13%; background: #3d2c46; box-shadow: inset -12px -8px 0 rgba(0,0,0,.5), 0 0 24px rgba(255,77,141,.3); animation: date-float-slow 9s ease-in-out infinite reverse; }
-.date-planet--near::after { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 22%; border: 2px solid rgba(255,255,255,.35); border-radius: 50%; transform: translate(-50%,-50%) rotate(-14deg); }
-@keyframes date-float-slow { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(6px); } }
-.date-shooting-star { position: absolute; top: 16%; left: -30%; width: 130px; height: 2px; border-radius: 999px; background: rgba(255,255,255,.85); transform: rotate(-18deg); animation: date-shoot 6.5s ease-in-out infinite; }
-@keyframes date-shoot { 0%,72%,100% { transform: translateX(0) rotate(-18deg); opacity: 0; } 78% { opacity: 1; } 92%,100% { transform: translateX(46vw) rotate(-18deg); opacity: 0; } }
-.date-crew { position: absolute; left: 0; animation-name: date-crew-drift; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
-.date-crew svg { display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
-@keyframes date-crew-drift {
-  0% { transform: translateX(-80px) translateY(0) rotate(-3deg); }
-  25% { transform: translateX(24vw) translateY(-14px) rotate(2deg); }
-  50% { transform: translateX(52vw) translateY(8px) rotate(-2deg); }
-  75% { transform: translateX(80vw) translateY(-10px) rotate(3deg); }
-  100% { transform: translateX(112vw) translateY(0) rotate(-3deg); }
+/* Particle field — white dots drifting on pure black */
+.date-view--searching { position: relative; overflow: hidden; background: #000; }
+.date-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.date-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation-name: date-particle-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform, opacity;
+}
+@keyframes date-particle-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: var(--p-o, .7);
+  }
+  50% {
+    transform: translate3d(var(--p-sway, 0px), calc(var(--p-drift, -40px) * .5), 0) scale(1.35);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--p-sway, 0px) * -1), var(--p-drift, -40px), 0) scale(1);
+    opacity: var(--p-o, .5);
+  }
 }
 .date-search--v3 { position: relative; z-index: 2; }
+
+/* Home polish — same pure black, tighter spacing and depth */
+.date-view--simple { background: #000; position: relative; }
+.date-simple__title { letter-spacing: -.04em; }
+.date-simple .date-seg { background: #050506; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+.date-simple .date-seg__btn.is-active { background: #fff; color: #000; border-color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+.date-simple .date-seg__btn.is-active svg { color: #000; }
+.date-simple .date-btn--start { box-shadow: 0 10px 28px rgba(200,255,61,.16); }
 
 /* Animated gradient RIZZ DATE title — also used on the splash */
 .date-gradient-title, .date-splash__title {
@@ -3412,8 +3421,7 @@
 .date-splash__title { animation: date-gradient-pan 3.2s ease-in-out infinite, date-splash-wave 1.8s ease-in-out infinite; }
 @keyframes date-gradient-pan { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) {
-  .date-star, .date-nebula, .date-planet, .date-shooting-star, .date-crew, .date-gradient-title, .date-splash__title { animation: none !important; }
-  .date-crew { display: none; }
+  .date-particle, .date-gradient-title, .date-splash__title { animation: none !important; }
 }
 @media (max-width: 420px) {
   .date-simple__cat .rizz-cat { width: 86px; height: 86px; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   Check,
@@ -62,74 +62,41 @@ const SEARCH_PHASES = [
   "Checking who's ready right now…",
 ] as const;
 
-/* ---- Space scene for searching (original art, no copied characters) ---- */
+/* ---- Particle field for searching: plain white dots on black ---- */
 
-const STARS = Array.from({ length: 42 }, (_, i) => ({
-  left: `${(i * 37 + 11) % 100}%`,
-  top: `${(i * 53 + 7) % 100}%`,
+const PARTICLES = Array.from({ length: 56 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  top: (i * 53 + 7) % 100,
   size: (i % 3) + 1,
-  delay: `${(i % 7) * 0.45}s`,
+  drift: -((i * 29) % 60) - 24,
+  sway: (i % 5) - 2,
+  duration: 2.4 + (i % 7) * 0.5,
+  delay: -((i * 0.73) % 6),
+  opacity: 0.25 + (i % 4) * 0.2,
 }));
 
-const CREW = [
-  { color: "#ff8fa3", left: "-14%", top: "12%", duration: "17s", delay: "-3s", size: 54 },
-  { color: "#4da3ff", left: "-16%", top: "46%", duration: "23s", delay: "-11s", size: 44 },
-  { color: "#c8ff3d", left: "-12%", top: "74%", duration: "20s", delay: "-8s", size: 38 },
-  { color: "#e8b45a", left: "-15%", top: "28%", duration: "27s", delay: "-17s", size: 34 },
-  { color: "#ff6b6b", left: "-13%", top: "62%", duration: "15s", delay: "-6s", size: 30 },
-] as const;
-
-/** Small rounded space traveller drawn for this screen only. */
-function CrewShape({ color }: { color: string }) {
+function ParticleField() {
   return (
-    <svg viewBox="0 0 64 84" width="100%" height="100%" aria-hidden="true" focusable="false">
-      <rect x="4" y="36" width="14" height="30" rx="7" fill={color} opacity="0.55" />
-      <path
-        d="M14 80 V38 C14 18 24 6 32 6 C40 6 50 18 50 38 V80 H40 V69 H24 V80 Z"
-        fill={color}
-      />
-      <ellipse cx="37" cy="32" rx="12" ry="8.5" fill="#bfe9ff" stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" />
-      <ellipse cx="41" cy="29" rx="4" ry="2.6" fill="#ffffff" opacity="0.75" />
-    </svg>
-  );
-}
-
-function SpaceScene() {
-  return (
-    <span className="date-space" aria-hidden="true">
-      <span className="date-nebula date-nebula--pink" />
-      <span className="date-nebula date-nebula--blue" />
-      <span className="date-nebula date-nebula--lime" />
-      {STARS.map((star, index) => (
+    <span className="date-particles" aria-hidden="true">
+      {PARTICLES.map((particle, index) => (
         <span
           key={index}
-          className="date-star"
-          style={{
-            left: star.left,
-            top: star.top,
-            width: star.size,
-            height: star.size,
-            animationDelay: star.delay,
-          }}
+          className="date-particle"
+          style={
+            {
+              left: `${particle.left}%`,
+              top: `${particle.top}%`,
+              width: particle.size,
+              height: particle.size,
+              opacity: particle.opacity,
+              animationDuration: `${particle.duration}s`,
+              animationDelay: `${particle.delay}s`,
+              "--p-drift": `${particle.drift}px`,
+              "--p-sway": `${particle.sway}px`,
+              "--p-o": particle.opacity,
+            } as CSSProperties
+          }
         />
-      ))}
-      <span className="date-planet date-planet--far" />
-      <span className="date-planet date-planet--near" />
-      <span className="date-shooting-star" />
-      {CREW.map((crew, index) => (
-        <span
-          key={index}
-          className="date-crew"
-          style={{
-            top: crew.top,
-            width: crew.size,
-            height: crew.size * 1.31,
-            animationDuration: crew.duration,
-            animationDelay: crew.delay,
-          }}
-        >
-          <CrewShape color={crew.color} />
-        </span>
       ))}
     </span>
   );
@@ -506,7 +473,7 @@ export function DateLobby(props: DateLobbyProps) {
 
       {showSearching && self && (
         <div className="date-view date-view--center date-view--searching">
-          <SpaceScene />
+          <ParticleField />
           <section className="date-search date-search--v3" role="status" aria-live="polite">
             <p className="date-gradient-title" aria-hidden="true">
               RIZZ DATE

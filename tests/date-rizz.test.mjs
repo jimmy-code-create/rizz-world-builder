@@ -75,9 +75,11 @@ await check("matching is a fast focused search, not a landing page", () => {
   assert.match(lobby, /date-setup-choices|date-simple__seg/);
   assert.match(lobby, /MoreVertical/);
   assert.match(lobby, /date-menu/);
-  assert.match(lobby, /date-space|SpaceScene/);
+  assert.match(lobby, /date-particles|ParticleField/);
   assert.match(lobby, /date-gradient-title/);
-  assert.match(lobby, /CREW|CrewShape/);
+  assert.doesNotMatch(lobby, /CREW|CrewShape/);
+  assert.doesNotMatch(lobby, /date-crew|SpaceScene/);
+  assert.doesNotMatch(css, /date-crew/);
   assert.match(lobby, /Random date/);
   assert.match(lobby, /date-search__profile-mini/);
   assert.match(lobby, /online now/);
