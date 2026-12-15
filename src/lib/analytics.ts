@@ -111,8 +111,8 @@ export function applyEvents(
     const slot = index.get(dayKey(date));
     if (slot === undefined) continue;
     const bucket = buckets[slot];
-    const current = bucket[field];
-    if (typeof current === "number") bucket[field] = current + 1;
+    const current = (bucket as Record<string, unknown>)[field];
+    if (typeof current === "number") (bucket as any)[field] = current + 1;
   }
   return buckets;
 }
@@ -219,6 +219,83 @@ export function buildHeatmap(
     cells[index].count += 1;
   }
   return cells;
+}
+
+export type TopPost = TopReel & { mediaUrls?: string[] };
+
+export type TopStory = {
+  id: string;
+  caption: string;
+  mediaUrl: string | null;
+  mediaType: string;
+  createdAt: string;
+  views: number;
+  likes: number;
+  reactions: number;
+  score: number;
+};
+
+export type EmojiCount = { emoji: string; count: number };
+
+export function countEmojis(rows: Array<{ emoji?: string | null }>, limit = 12): EmojiCount[] {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    const e = (r.emoji ?? "").trim();
+    if (e) m.set(e, (m.get(e) ?? 0) + 1);
+  }
+  return [...m.entries()].map(([emoji, count]) => ({ emoji, count })).sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
+export function rankTopPosts(posts: PostLike[], limit = 5): TopPost[] {
+  return posts
+    .filter((p) => p.media_type !== "video")
+    .map((post) => {
+      const likes = post.like_count ?? 0;
+      const comments = post.comment_count ?? 0;
+      const reactions = post.reaction_count ?? 0;
+      return {
+        id: post.id,
+        caption: (post.caption ?? "").trim(),
+        mediaUrl: post.media_url ?? null,
+        mediaUrls: (post as any).media_urls ?? undefined,
+        createdAt: post.created_at,
+        views: null,
+        likes,
+        comments,
+        reactions,
+        score: likes * 3 + comments * 5 + reactions * 2,
+      };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+export function rankTopStories(stories: any[], viewRows: any[], likeRows: any[], reactionRows: any[], limit = 5): TopStory[] {
+  const views = new Map<string, number>();
+  for (const r of viewRows) views.set(r.story_id, (views.get(r.story_id) ?? 0) + 1);
+  const likes = new Map<string, number>();
+  for (const r of likeRows) likes.set(r.story_id, (likes.get(r.story_id) ?? 0) + 1);
+  const reacts = new Map<string, number>();
+  for (const r of reactionRows) reacts.set(r.story_id, (reacts.get(r.story_id) ?? 0) + 1);
+  return stories
+    .map((s: any) => {
+      const v = views.size ? (views.get(s.id) ?? 0) : (typeof s.view_count === "number" ? s.view_count : 0);
+      const l = likes.size ? (likes.get(s.id) ?? 0) : (typeof s.like_count === "number" ? s.like_count : 0);
+      const r = reacts.get(s.id) ?? 0;
+      return {
+        id: s.id,
+        caption: (s.caption ?? "").trim(),
+        mediaUrl: s.media_url ?? null,
+        mediaType: s.media_type ?? "image",
+        createdAt: s.created_at,
+        views: v,
+        likes: l,
+        reactions: r,
+        score: v + l * 5 + r * 3,
+      };
+    })
+    .sort((a: TopStory, b: TopStory) => b.score - a.score)
+    .slice(0, limit);
 }
 
 /** Compact axis number: 950, 1.2K, 3.4M. */

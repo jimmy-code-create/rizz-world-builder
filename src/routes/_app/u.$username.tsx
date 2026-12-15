@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { formatNumber, relativeTime } from "@/lib/formatters";
@@ -18,6 +18,7 @@ import { BadgeLine } from "@/components/profile/BadgeInfoPopover";
 import { ProfileHighlights } from "@/components/profile/ProfileHighlights";
 import { profileBadgeLineup } from "@/lib/badges";
 import { usePurify, withPurifyBadge } from "@/lib/purify";
+import { markProfileViewed } from "@/lib/profile-view-marks";
 import { openPurifyPaywall } from "@/lib/purify-paywall";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import {
@@ -93,6 +94,7 @@ function ProfilePage() {
 
   const profile = profileQ.data;
   const isMe = Boolean(profile && user?.id === profile.id);
+  useEffect(() => { if (profile?.id && user && !isMe) markProfileViewed(profile.id); }, [profile?.id, user?.id, isMe]);
   const userStatus = useUserStatus(profile?.id);
   const presenceRow = usePresence(profile?.id);
   const presenceStatus = publicStatusOf(presenceRow, isMe);

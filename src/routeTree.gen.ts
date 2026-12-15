@@ -51,6 +51,12 @@ import { Route as DevThemeLabRouteImport } from './routes/dev.theme-lab'
 import { Route as EmbedDrawPartyRouteImport } from './routes/embed.draw-party'
 import { Route as JoinRealmCodeRouteImport } from './routes/join-realm.$code'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
+import { Route as AppAnalyticsIndexRouteImport } from './routes/_app/analytics.index'
+import { Route as AppAnalyticsAudienceRouteImport } from './routes/_app/analytics.audience'
+import { Route as AppAnalyticsPostsRouteImport } from './routes/_app/analytics.posts'
+import { Route as AppAnalyticsReactionsRouteImport } from './routes/_app/analytics.reactions'
+import { Route as AppAnalyticsReelsRouteImport } from './routes/_app/analytics.reels'
+import { Route as AppAnalyticsStoriesRouteImport } from './routes/_app/analytics.stories'
 import { Route as AppBotsIndexRouteImport } from './routes/_app/bots.index'
 import { Route as AppBotsDeveloperRouteImport } from './routes/_app/bots.developer'
 import { Route as AppCallUserIdRouteImport } from './routes/_app/call.$userId'
@@ -295,6 +301,36 @@ const JoinCodeRoute = JoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAnalyticsIndexRoute = AppAnalyticsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
+const AppAnalyticsAudienceRoute = AppAnalyticsAudienceRouteImport.update({
+  id: '/audience',
+  path: '/audience',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
+const AppAnalyticsPostsRoute = AppAnalyticsPostsRouteImport.update({
+  id: '/posts',
+  path: '/posts',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
+const AppAnalyticsReactionsRoute = AppAnalyticsReactionsRouteImport.update({
+  id: '/reactions',
+  path: '/reactions',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
+const AppAnalyticsReelsRoute = AppAnalyticsReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
+const AppAnalyticsStoriesRoute = AppAnalyticsStoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => AppAnalyticsRoute,
+} as any)
 const AppBotsIndexRoute = AppBotsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -477,7 +513,7 @@ export interface FileRoutesByFullPath {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
-  '/analytics': typeof AppAnalyticsRoute
+  '/analytics': typeof AppAnalyticsRouteWithChildren
   '/badges': typeof AppBadgesRoute
   '/bookmarks': typeof AppBookmarksRoute
   '/bots': typeof AppBotsRouteWithChildren
@@ -510,6 +546,11 @@ export interface FileRoutesByFullPath {
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
+  '/analytics/audience': typeof AppAnalyticsAudienceRoute
+  '/analytics/posts': typeof AppAnalyticsPostsRoute
+  '/analytics/reactions': typeof AppAnalyticsReactionsRoute
+  '/analytics/reels': typeof AppAnalyticsReelsRoute
+  '/analytics/stories': typeof AppAnalyticsStoriesRoute
   '/bots/developer': typeof AppBotsDeveloperRoute
   '/call/$userId': typeof AppCallUserIdRoute
   '/dm/$userId': typeof AppDmUserIdRoute
@@ -532,6 +573,7 @@ export interface FileRoutesByFullPath {
   '/api/link-preview/image': typeof ApiLinkPreviewImageRoute
   '/api/purify/checkout': typeof ApiPurifyCheckoutRoute
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
+  '/analytics/': typeof AppAnalyticsIndexRoute
   '/bots/': typeof AppBotsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
@@ -554,7 +596,6 @@ export interface FileRoutesByTo {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
-  '/analytics': typeof AppAnalyticsRoute
   '/badges': typeof AppBadgesRoute
   '/bookmarks': typeof AppBookmarksRoute
   '/cat-studio': typeof AppCatStudioRoute
@@ -586,6 +627,11 @@ export interface FileRoutesByTo {
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
+  '/analytics/audience': typeof AppAnalyticsAudienceRoute
+  '/analytics/posts': typeof AppAnalyticsPostsRoute
+  '/analytics/reactions': typeof AppAnalyticsReactionsRoute
+  '/analytics/reels': typeof AppAnalyticsReelsRoute
+  '/analytics/stories': typeof AppAnalyticsStoriesRoute
   '/bots/developer': typeof AppBotsDeveloperRoute
   '/call/$userId': typeof AppCallUserIdRoute
   '/dm/$userId': typeof AppDmUserIdRoute
@@ -608,6 +654,7 @@ export interface FileRoutesByTo {
   '/api/link-preview/image': typeof ApiLinkPreviewImageRoute
   '/api/purify/checkout': typeof ApiPurifyCheckoutRoute
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
+  '/analytics': typeof AppAnalyticsIndexRoute
   '/bots': typeof AppBotsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
@@ -632,7 +679,7 @@ export interface FileRoutesById {
   '/rizz-coach': typeof RizzCoachRoute
   '/signup': typeof SignupRoute
   '/tutorial': typeof TutorialRoute
-  '/_app/analytics': typeof AppAnalyticsRoute
+  '/_app/analytics': typeof AppAnalyticsRouteWithChildren
   '/_app/badges': typeof AppBadgesRoute
   '/_app/bookmarks': typeof AppBookmarksRoute
   '/_app/bots': typeof AppBotsRouteWithChildren
@@ -665,6 +712,11 @@ export interface FileRoutesById {
   '/embed/draw-party': typeof EmbedDrawPartyRoute
   '/join-realm/$code': typeof JoinRealmCodeRoute
   '/join/$code': typeof JoinCodeRoute
+  '/_app/analytics/audience': typeof AppAnalyticsAudienceRoute
+  '/_app/analytics/posts': typeof AppAnalyticsPostsRoute
+  '/_app/analytics/reactions': typeof AppAnalyticsReactionsRoute
+  '/_app/analytics/reels': typeof AppAnalyticsReelsRoute
+  '/_app/analytics/stories': typeof AppAnalyticsStoriesRoute
   '/_app/bots/developer': typeof AppBotsDeveloperRoute
   '/_app/call/$userId': typeof AppCallUserIdRoute
   '/_app/dm/$userId': typeof AppDmUserIdRoute
@@ -687,6 +739,7 @@ export interface FileRoutesById {
   '/api/link-preview/image': typeof ApiLinkPreviewImageRoute
   '/api/purify/checkout': typeof ApiPurifyCheckoutRoute
   '/api/purify/webhook': typeof ApiPurifyWebhookRoute
+  '/_app/analytics/': typeof AppAnalyticsIndexRoute
   '/_app/bots/': typeof AppBotsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/r/$slug/$channel': typeof AppRSlugChannelRoute
@@ -744,6 +797,11 @@ export interface FileRouteTypes {
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
+    | '/analytics/audience'
+    | '/analytics/posts'
+    | '/analytics/reactions'
+    | '/analytics/reels'
+    | '/analytics/stories'
     | '/bots/developer'
     | '/call/$userId'
     | '/dm/$userId'
@@ -766,6 +824,7 @@ export interface FileRouteTypes {
     | '/api/link-preview/image'
     | '/api/purify/checkout'
     | '/api/purify/webhook'
+    | '/analytics/'
     | '/bots/'
     | '/settings/'
     | '/r/$slug/$channel'
@@ -788,7 +847,6 @@ export interface FileRouteTypes {
     | '/rizz-coach'
     | '/signup'
     | '/tutorial'
-    | '/analytics'
     | '/badges'
     | '/bookmarks'
     | '/cat-studio'
@@ -820,6 +878,11 @@ export interface FileRouteTypes {
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
+    | '/analytics/audience'
+    | '/analytics/posts'
+    | '/analytics/reactions'
+    | '/analytics/reels'
+    | '/analytics/stories'
     | '/bots/developer'
     | '/call/$userId'
     | '/dm/$userId'
@@ -842,6 +905,7 @@ export interface FileRouteTypes {
     | '/api/link-preview/image'
     | '/api/purify/checkout'
     | '/api/purify/webhook'
+    | '/analytics'
     | '/bots'
     | '/settings'
     | '/r/$slug/$channel'
@@ -898,6 +962,11 @@ export interface FileRouteTypes {
     | '/embed/draw-party'
     | '/join-realm/$code'
     | '/join/$code'
+    | '/_app/analytics/audience'
+    | '/_app/analytics/posts'
+    | '/_app/analytics/reactions'
+    | '/_app/analytics/reels'
+    | '/_app/analytics/stories'
     | '/_app/bots/developer'
     | '/_app/call/$userId'
     | '/_app/dm/$userId'
@@ -920,6 +989,7 @@ export interface FileRouteTypes {
     | '/api/link-preview/image'
     | '/api/purify/checkout'
     | '/api/purify/webhook'
+    | '/_app/analytics/'
     | '/_app/bots/'
     | '/_app/settings/'
     | '/_app/r/$slug/$channel'
@@ -1258,6 +1328,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/analytics/': {
+      id: '/_app/analytics/'
+      path: '/'
+      fullPath: '/analytics/'
+      preLoaderRoute: typeof AppAnalyticsIndexRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
+    '/_app/analytics/audience': {
+      id: '/_app/analytics/audience'
+      path: '/audience'
+      fullPath: '/analytics/audience'
+      preLoaderRoute: typeof AppAnalyticsAudienceRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
+    '/_app/analytics/posts': {
+      id: '/_app/analytics/posts'
+      path: '/posts'
+      fullPath: '/analytics/posts'
+      preLoaderRoute: typeof AppAnalyticsPostsRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
+    '/_app/analytics/reactions': {
+      id: '/_app/analytics/reactions'
+      path: '/reactions'
+      fullPath: '/analytics/reactions'
+      preLoaderRoute: typeof AppAnalyticsReactionsRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
+    '/_app/analytics/reels': {
+      id: '/_app/analytics/reels'
+      path: '/reels'
+      fullPath: '/analytics/reels'
+      preLoaderRoute: typeof AppAnalyticsReelsRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
+    '/_app/analytics/stories': {
+      id: '/_app/analytics/stories'
+      path: '/stories'
+      fullPath: '/analytics/stories'
+      preLoaderRoute: typeof AppAnalyticsStoriesRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
     '/_app/bots/': {
       id: '/_app/bots/'
       path: '/'
@@ -1499,6 +1611,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppAnalyticsRouteChildren {
+  AppAnalyticsAudienceRoute: typeof AppAnalyticsAudienceRoute
+  AppAnalyticsPostsRoute: typeof AppAnalyticsPostsRoute
+  AppAnalyticsReactionsRoute: typeof AppAnalyticsReactionsRoute
+  AppAnalyticsReelsRoute: typeof AppAnalyticsReelsRoute
+  AppAnalyticsStoriesRoute: typeof AppAnalyticsStoriesRoute
+  AppAnalyticsIndexRoute: typeof AppAnalyticsIndexRoute
+}
+
+const AppAnalyticsRouteChildren: AppAnalyticsRouteChildren = {
+  AppAnalyticsAudienceRoute: AppAnalyticsAudienceRoute,
+  AppAnalyticsPostsRoute: AppAnalyticsPostsRoute,
+  AppAnalyticsReactionsRoute: AppAnalyticsReactionsRoute,
+  AppAnalyticsReelsRoute: AppAnalyticsReelsRoute,
+  AppAnalyticsStoriesRoute: AppAnalyticsStoriesRoute,
+  AppAnalyticsIndexRoute: AppAnalyticsIndexRoute,
+}
+
+const AppAnalyticsRouteWithChildren = AppAnalyticsRoute._addFileChildren(
+  AppAnalyticsRouteChildren,
+)
+
 interface AppBotsRouteChildren {
   AppBotsDeveloperRoute: typeof AppBotsDeveloperRoute
   AppBotsIndexRoute: typeof AppBotsIndexRoute
@@ -1525,7 +1659,7 @@ const AppRSlugRouteWithChildren = AppRSlugRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
-  AppAnalyticsRoute: typeof AppAnalyticsRoute
+  AppAnalyticsRoute: typeof AppAnalyticsRouteWithChildren
   AppBadgesRoute: typeof AppBadgesRoute
   AppBookmarksRoute: typeof AppBookmarksRoute
   AppBotsRoute: typeof AppBotsRouteWithChildren
@@ -1574,7 +1708,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAnalyticsRoute: AppAnalyticsRoute,
+  AppAnalyticsRoute: AppAnalyticsRouteWithChildren,
   AppBadgesRoute: AppBadgesRoute,
   AppBookmarksRoute: AppBookmarksRoute,
   AppBotsRoute: AppBotsRouteWithChildren,
