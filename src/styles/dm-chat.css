@@ -21,7 +21,7 @@
   --dm-danger: #ff453a;
   --dm-radius: 20px;
   --dm-radius-group: 6px;
-  --dm-gap-group: 12px;
+  --dm-gap-group: 10px;
   --dm-gap-same: 2px;
 
   /* Feed the app's semantic tokens so every child (including Tailwind utility
@@ -56,10 +56,12 @@
 
 /* ---------------------------------------------------------------- header -- */
 .dm-chat .chat-header {
-  background: color-mix(in srgb, var(--dm-bg) 88%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--dm-text) 8%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* Solid black bar, no glass blur: the header is a hard edge, not a sheet
+     floating over the chat. */
+  background: var(--dm-bg);
+  border-bottom: 1px solid var(--dm-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   color: var(--dm-text);
 }
 

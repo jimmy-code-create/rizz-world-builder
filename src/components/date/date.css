@@ -3209,7 +3209,7 @@
 .date-orbit-dot--mars { right: 18px; top: 12px; border: 1px solid var(--date-blue-splash); color: var(--date-blue-splash); animation-delay: -1.8s; }
 .date-orbit-dot--star { left: 50%; top: 44px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; animation-delay: -0.9s; }
 @keyframes date-splash-wave { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-4px); } }
-@keyframes date-splash-leave { to { opacity: 0; filter: blur(6px); transform: translateY(-10px); } }
+@keyframes date-splash-leave { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes date-orbit-float { 0%,100% { transform: translateY(6px) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .date-splash__letter, .date-orbit-dot { animation: none !important; } }
 

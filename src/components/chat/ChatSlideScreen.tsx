@@ -14,6 +14,8 @@ import {
  * A conversation is a screen, not a page reload: it slides in from the right
  * (280ms, transform only, so it stays on the compositor), follows the finger
  * while you swipe it back, and springs back if the gesture was a false alarm.
+ * Closing always plays the same smooth slide, with or without a list under
+ * the chat, so it never feels like the screen just vanished.
  *
  * When the screen has a `underlay` — the list it was opened from — that list is
  * not hidden behind a flat page: it shifts left as the chat arrives, so the
@@ -25,9 +27,9 @@ import {
  * anything marked `data-chat-slide-ignore` (inputs, carousels, message
  * actions) keep their own gestures. With reduced motion the screen fades.
  *
- * A chat with nothing underneath leaves straight away instead of sliding out
- * over the black shell: the next screen paints as soon as the back arrow is
- * tapped, so no black frame flashes between the two.
+ * A chat with nothing underneath still slides out the same way, over the
+ * app's own background. The slide starts from where the screen already is,
+ * so no black frame flashes between the two screens.
  */
 
 const ChatSlideContext = createContext<(() => void) | null>(null);
@@ -97,7 +99,8 @@ export function ChatSlideScreen({
   label?: string;
   /**
    * The list this chat is pushed over. It stays mounted underneath, shifts left
-   * and dims while the chat is open, and comes back as the chat leaves.
+   * and dims a touch while the chat is open (never blurred), and
+   * comes back as the chat leaves.
    */
   underlay?: ReactNode;
   underlayLabel?: string;
@@ -128,11 +131,12 @@ export function ChatSlideScreen({
     const travel = active ? -UNDERLAY_SHIFT * t : 0;
     const fx = active ? Math.min(1, Math.max(0, t)) : 0;
     list.style.transition = animate
-      ? `transform ${OPEN_MS}ms ${SLIDE_EASE}, filter ${OPEN_MS}ms ${SLIDE_EASE}, opacity ${OPEN_MS}ms ${SLIDE_EASE}`
+      ? `transform ${OPEN_MS}ms ${SLIDE_EASE}, opacity ${OPEN_MS}ms ${SLIDE_EASE}`
       : "none";
     list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
-    list.style.filter =
-      fx > 0 ? `blur(${(3.5 * fx).toFixed(2)}px) brightness(${(1 - 0.32 * fx).toFixed(3)})` : "";
+    // No blur, ever: the list stays sharp and readable while the chat slides
+    // over it. A light dim alone marks the pushed layer.
+    list.style.filter = "";
     list.style.opacity = String(1 - 0.22 * fx);
   }, []);
 
@@ -142,12 +146,9 @@ export function ChatSlideScreen({
     const panel = panelRef.current;
     const done = () => exitRef.current();
 
-    // Nothing is mounted behind this screen, so a slide-out would only show the
-    // black shell for 240ms. Close at once and let the next page paint.
-    if (!underlayRef.current) {
-      done();
-      return;
-    }
+    // There is always something to slide over now: the list under the chat,
+    // or the app background itself. Closing never cuts straight to the next
+    // screen — the slide-out is the close, exactly like the swipe.
 
     // Reduced motion and desktop: a plain fade, no travel.
     if (!panel || prefersReducedMotion() || !isPhoneLayout()) {
@@ -155,6 +156,7 @@ export function ChatSlideScreen({
         panel.style.animation = "none";
         panel.style.transition = "opacity 220ms ease-out";
         panel.style.opacity = "0";
+        panel.style.transform = "";
       }
       placeUnderlay(0, true);
       window.setTimeout(done, panel ? 230 : 0);
@@ -201,17 +203,12 @@ export function ChatSlideScreen({
       panel.style.opacity = "";
       panel.style.transition = "none";
       panel.style.transform = "translate3d(0, 0, 0)";
-      // The keyframe is what makes the arrival read as a push; without it the
-      // first frame paints at 0 and jumps to the right.
-      // With nothing underneath, sliding in would sweep a black band across
-      // the screen before the chat settles. Those chats simply appear at rest.
-      panel.style.animation = !underlayRef.current
-        ? "none"
-        : prefersReducedMotion()
-          ? "chat-slide-fade-in 220ms ease-out both"
-          : isPhoneLayout()
-            ? `chat-slide-in ${OPEN_MS}ms ${SLIDE_EASE} both`
-            : "none";
+      // The keyframe is what makes the arrival read as a push. It plays the
+      // same way with or without a list under the chat, so opening and
+      // closing feel like one motion. Reduced motion fades instead.
+      panel.style.animation = prefersReducedMotion()
+        ? "chat-slide-fade-in 220ms ease-out both"
+        : `chat-slide-in ${OPEN_MS}ms ${SLIDE_EASE} both`;
     }
     placeUnderlay(1, true);
   }, [open, placeUnderlay]);
@@ -360,7 +357,7 @@ export function ChatSlideScreen({
         ) : null}
         <div
           ref={panelRef}
-          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background shadow-2xl will-change-transform md:relative md:h-full md:w-full"
+          className="chat-slide-panel absolute inset-0 z-10 flex flex-col overflow-hidden bg-background border-l border-divider md:border-l-0 will-change-transform md:relative md:h-full md:w-full"
         >
           {children}
         </div>

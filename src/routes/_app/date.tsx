@@ -56,9 +56,9 @@ function DatePage() {
   const [adultOk, setAdultOk] = useState<boolean>(initialIntro.adultOk && initialIntro.completed);
   const [savedGender] = useState(() => initialIntro.gender);
   const [savedAge] = useState(() => initialIntro.age);
-  const [showSplash, setShowSplash] = useState<boolean>(
-    () => !(initialIntro.completed && initialIntro.adultOk),
-  );
+  // The text animation always opens Date first — new and returning users
+  // alike. Onboarding (when still needed) runs right after it ends.
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [mode, setMode] = useState<DateMode>(initialPrefs.mode);
   const [intent, setIntent] = useState<DateIntent>(initialPrefs.intent);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(() => new Set());

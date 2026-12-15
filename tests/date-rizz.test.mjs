@@ -85,13 +85,15 @@ await check("matching is a fast focused search, not a landing page", () => {
   assert.match(lobby, /online now/);
 });
 
-await check("splash waves the title and skips on tap", () => {
+await check("splash waves the title, skips on tap, and always opens Date first", () => {
   assert.match(splash, /date-splash__letter/);
   assert.match(splash, /Venus/);
   assert.match(splash, /Mars/);
   assert.match(splash, /prefers-reduced-motion/);
   assert.match(splash, /Tap to skip/);
   assert.match(page, /DateSplash/);
+  assert.match(page, /useState<boolean>\(true\)/, "the splash is the first screen for every user");
+  assert.doesNotMatch(page, /initialIntro\.completed && initialIntro\.adultOk\),\s*\n\s*\);/, "returning users no longer skip it");
 });
 
 await check("profile and stats come from real finished dates", () => {

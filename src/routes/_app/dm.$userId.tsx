@@ -50,7 +50,7 @@ import {
   Timer,
   Sparkles,
 } from "lucide-react";
-import { ChatSlideBackButton, ChatSlideScreen } from "@/components/chat/ChatSlideScreen";
+import { ChatSlideBackButton, ChatSlideScreen, useChatSlideClose } from "@/components/chat/ChatSlideScreen";
 import { ChatComposer, type PendingComposerFile } from "@/components/chat/MessageComposer";
 import { TypingMascot } from "@/components/chat/TypingMascot";
 import type { ComposerInputHandle } from "@/components/chat/ComposerInput";
@@ -181,6 +181,41 @@ export const Route = createFileRoute("/_app/dm/$userId")({
   head: () => ({ meta: [{ title: "Direct messages · RIZZ" }, { name: "description", content: "Your RIZZ conversations and official alerts." }, { property: "og:title", content: "Direct messages · RIZZ" }, { property: "og:description", content: "Your RIZZ conversations and official alerts." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DMPage,
 });
+
+/**
+ * Escape closes search first, closes the conversation second — through the
+ * same slide-out as the back arrow and the swipe. It must live inside
+ * ChatSlideScreen: the close it plays comes from that provider's context.
+ */
+function DmEscapeClose({
+  searchOpen,
+  blocked,
+  onCloseSearch,
+}: {
+  searchOpen: boolean;
+  blocked: boolean;
+  onCloseSearch: () => void;
+}) {
+  const close = useChatSlideClose();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (searchOpen) {
+        onCloseSearch();
+        return;
+      }
+      if (blocked) return;
+      // Never steal the key from a field the user is typing in.
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName)))
+        return;
+      close();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [close, searchOpen, blocked, onCloseSearch]);
+  return null;
+}
 
 function DMPage() {
   const { userId } = Route.useParams();
@@ -378,26 +413,8 @@ function DMPage() {
     [],
   );
 
-  // Escape closes search first, closes the conversation second. Without it the
-  // only way out of a DM was the browser's own back button.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (searchOpen) {
-        setSearchOpen(false);
-        setSearchQ("");
-        return;
-      }
-      if (openMsg || replyTo || wallpaperOpen) return;
-      // Never steal the key from a field the user is typing in.
-      const target = event.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName)))
-        return;
-      nav({ to: "/dms" });
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [nav, openMsg, searchOpen, replyTo, wallpaperOpen]);
+  // Escape is handled by <DmEscapeClose> inside the slide screen below:
+  // only a component under the provider can play the shared slide-out.
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -1767,6 +1784,14 @@ function DMPage() {
     // Two-pane on desktop: the conversation list sits beside the open chat, the
     // phone layout keeps the single column and uses /dms for the list.
     <ChatSlideScreen onExit={() => nav({ to: "/dms" })} label="Direct message">
+      <DmEscapeClose
+        searchOpen={searchOpen}
+        blocked={Boolean(openMsg || replyTo || wallpaperOpen)}
+        onCloseSearch={() => {
+          setSearchOpen(false);
+          setSearchQ("");
+        }}
+      />
     <div className="flex h-full min-h-0 w-full overflow-hidden">
       <DmThreadRail activeId={userId} />
       {/* The column is exactly as tall as the app shell's space above the
@@ -1785,7 +1810,7 @@ function DMPage() {
           <div
             aria-hidden="true"
             onClick={() => setOpenMsg(null)}
-            className="fixed inset-0 z-40 bg-overlay/60 backdrop-blur-[5px]"
+            className="fixed inset-0 z-40 bg-overlay/60"
           />
         )}
         <header className="chat-header chat-header--dm">
@@ -2249,13 +2274,7 @@ function DMPage() {
             {/* The thread opens on the person, not on a bubble: this block
                 scrolls away while the compact header above stays pinned. */}
             <div className="relative flex flex-col items-center px-6 pb-2 pt-8 text-center">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-2 h-44 w-44 -translate-x-1/2 rounded-full opacity-50 blur-3xl"
-                style={{
-                  background: `color-mix(in srgb, ${other.data?.accent_color || "var(--primary)"} 32%, transparent)`,
-                }}
-              />
+
               <Link
                 to="/u/$username"
                 params={{ username: other.data?.username ?? "" }}
@@ -2264,10 +2283,7 @@ function DMPage() {
               >
                 <span
                   aria-hidden="true"
-                  className="avatar-ring-conic absolute inset-0 rounded-full"
-                  style={
-                    { "--avatar-ring-color": other.data?.accent_color || "var(--primary)" } as CSSProperties
-                  }
+                  className="absolute inset-0 rounded-full ring-2 ring-foreground/15"
                 />
                 <Avatar className="relative z-[1] h-[84px] w-[84px]">
                   <AvatarImage
