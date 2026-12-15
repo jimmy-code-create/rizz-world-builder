@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DateLobby } from "@/components/date/DateLobby";
 import { DateRoom, type DateRoomExit } from "@/components/date/DateRoom";
+import { DateSplash } from "@/components/date/DateSplash";
 import { RizzPixelCat } from "@/components/date/RizzPixelCat";
 import {
   Sheet,
@@ -16,17 +17,18 @@ import { useDateLobby } from "@/lib/use-date-lobby";
 import {
   confirmAdult,
   fetchBlockedUserIds,
-  isAdultConfirmed,
   loadDateIntroProfile,
   loadDatePrefs,
+  publicDateProfile,
   saveDateIntroProfile,
   saveDatePrefs,
-  type DateGender,
+  type DateIntroProfile,
   type DateIntent,
   type DateMatch,
   type DateMode,
   type DatePartner,
 } from "@/lib/date-roulette";
+import { loadDateStats } from "@/lib/date-stats";
 import "@/components/date/date.css";
 
 export const Route = createFileRoute("/_app/date")({
@@ -50,11 +52,13 @@ function DatePage() {
 
   const initialPrefs = useMemo(() => loadDatePrefs(), []);
   const initialIntro = useMemo(() => loadDateIntroProfile(), []);
-  const [adultOk, setAdultOk] = useState<boolean>(
-    () => initialIntro.adultOk || isAdultConfirmed(),
+  const [introProfile, setIntroProfile] = useState<DateIntroProfile>(initialIntro);
+  const [adultOk, setAdultOk] = useState<boolean>(initialIntro.adultOk && initialIntro.completed);
+  const [savedGender] = useState(() => initialIntro.gender);
+  const [savedAge] = useState(() => initialIntro.age);
+  const [showSplash, setShowSplash] = useState<boolean>(
+    () => !(initialIntro.completed && initialIntro.adultOk),
   );
-  const [savedGender, setSavedGender] = useState<DateGender | null>(initialIntro.gender);
-  const [savedAge, setSavedAge] = useState<number | null>(initialIntro.age);
   const [mode, setMode] = useState<DateMode>(initialPrefs.mode);
   const [intent, setIntent] = useState<DateIntent>(initialPrefs.intent);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(() => new Set());
@@ -64,17 +68,23 @@ function DatePage() {
 
   const self: DatePartner | null = useMemo(() => {
     if (!user || !profile) return null;
+    const pub = publicDateProfile(introProfile);
+    const interests = Array.isArray(profile.interests) ? profile.interests.slice(0, 8) : [];
     return {
       id: user.id,
       name: profile.display_name?.trim() || profile.username?.trim() || "Someone",
       username: profile.username ?? null,
       avatarUrl: profile.avatar_url ?? null,
-      interests: Array.isArray(profile.interests) ? profile.interests.slice(0, 8) : [],
-      bio: profile.bio ?? null,
-      gender: savedGender,
-      age: savedAge,
+      interests: interests.length ? interests : introProfile.vibes,
+      bio: introProfile.bio ?? profile.bio ?? null,
+      gender: pub.gender,
+      age: pub.age,
+      city: pub.city,
+      flag: pub.flag,
+      into: pub.into,
+      vibes: pub.vibes,
     };
-  }, [user, profile, savedGender, savedAge]);
+  }, [user, profile, introProfile]);
 
   const reloadBlocked = useCallback(async () => {
     if (!user?.id) return;
@@ -100,7 +110,7 @@ function DatePage() {
   const inCallName = call
     ? call.channelName || (call.kind === "live" ? "Live" : "Voice call")
     : null;
-  const lobbyEnabled = adultOk && Boolean(self) && !activeMatch && !call;
+  const lobbyEnabled = adultOk && Boolean(self) && !activeMatch && !call && !showSplash;
 
   const lobby = useDateLobby({
     self,
@@ -122,12 +132,11 @@ function DatePage() {
     lobby.start();
   }, [autoSearch, adultOk, activeMatch, call, lobby]);
 
-  const acceptAdult = (info: { gender: DateGender; age: number }) => {
-    confirmAdult();
-    saveDateIntroProfile({ gender: info.gender, age: info.age, adultOk: true });
-    setSavedGender(info.gender);
-    setSavedAge(info.age);
-    setAdultOk(true);
+  const completeOnboarding = (nextProfile: DateIntroProfile) => {
+    saveDateIntroProfile(nextProfile);
+    if (nextProfile.adultOk) confirmAdult();
+    setIntroProfile(loadDateIntroProfile());
+    setAdultOk(nextProfile.adultOk && nextProfile.completed);
   };
 
   const changeMode = (next: DateMode) => {
@@ -186,7 +195,9 @@ function DatePage() {
           <SheetDescription>Random video and text dates with Lil Rizz.</SheetDescription>
         </SheetHeader>
         <div data-immersive="true" className="date-root">
-          {!self ? (
+          {showSplash && !activeMatch ? (
+            <DateSplash onDone={() => setShowSplash(false)} />
+          ) : !self ? (
             <div className="date-loading">
               <RizzPixelCat mood="sleepy" size={124} label="Lil Rizz is waiting" />
               <p>Getting your date profile ready…</p>
@@ -203,7 +214,9 @@ function DatePage() {
             <DateLobby
               self={self}
               adultOk={adultOk}
-              onAcceptAdult={acceptAdult}
+              introProfile={introProfile}
+              onCompleteOnboarding={completeOnboarding}
+              stats={loadDateStats()}
               savedGender={savedGender}
               savedAge={savedAge}
               inCallName={inCallName}

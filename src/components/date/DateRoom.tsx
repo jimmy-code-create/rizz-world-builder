@@ -38,6 +38,9 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
 import { RizzPixelCat, type PixelCatMood } from "@/components/date/RizzPixelCat";
 import { DateReportCard } from "@/components/date/DateReportCard";
+import { DateBackButton } from "@/components/date/DateBackButton";
+import { EyeOff, Gamepad2, Hourglass, Timer } from "lucide-react";
+import { myAvgReplySec, recordDateStat } from "@/lib/date-stats";
 import "./date.css";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeSafely } from "@/lib/realtime";
@@ -80,6 +83,22 @@ type ChatMessage = {
 export type DateRoomExit = "requeue" | "lobby";
 
 type Broadcast = Record<string, unknown>;
+
+/* 60-second vibe game: host picks a would-you-rather; both answers sync. */
+const WYR_PROMPTS = [
+  { a: "A loud, crowded party", b: "A quiet night in" },
+  { a: "Plan everything", b: "Wing it completely" },
+  { a: "Beach in summer", b: "Cabin in winter" },
+  { a: "Early bird", b: "Night owl" },
+  { a: "Big group plans", b: "One good friend" },
+  { a: "Sing at karaoke", b: "Watch karaoke" },
+] as const;
+
+function wyrIndexFor(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return h % WYR_PROMPTS.length;
+}
 
 function makeId(): string {
   try {
@@ -144,6 +163,13 @@ export function DateRoom({
   const [aiLoading, setAiLoading] = useState(false);
   const [report, setReport] = useState<DateReport | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
+  const [blindOn, setBlindOn] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
+  const [gamePick, setGamePick] = useState<"a" | "b" | null>(null);
+  const [theirPick, setTheirPick] = useState<"a" | "b" | null>(null);
+  const [extendMine, setExtendMine] = useState(false);
+  const [extendTheirs, setExtendTheirs] = useState(false);
+  const [extended, setExtended] = useState(false);
 
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const phaseRef = useRef<RoomPhase>("chatting");
@@ -168,6 +194,10 @@ export function DateRoom({
   const aiReqRef = useRef(0);
   const reportReqRef = useRef(0);
   const reportStartedRef = useRef(false);
+  const statRecordedRef = useRef(false);
+  const extendMineRef = useRef(false);
+  const extendTheirsRef = useRef(false);
+  const blindRef = useRef(false);
 
   phaseRef.current = phase;
   chatOpenRef.current = chatOpen;
@@ -197,6 +227,23 @@ export function DateRoom({
     [partner, me, intent, lineVariant],
   );
   const userMessageCount = messages.filter((message) => message.from !== "system").length;
+  const myMessageTotal = messages.filter((m) => m.from === "me").length;
+  const theirMessageTotal = messages.filter((m) => m.from === "them").length;
+  const bothTalking = myMessageTotal > 0 && theirMessageTotal > 0;
+  const chemistry = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(
+        (bothTalking ? 30 : 8) +
+          Math.min(26, userMessageCount * 4) +
+          Math.min(18, shared.length * 6) +
+          Math.min(14, Math.floor(elapsed / 30)) +
+          (partnerTyping ? 6 : 0),
+      ),
+    ),
+  );
+  const blindReveal = chemistry >= 70 ? 1 : chemistry >= 45 ? 0.5 : 0;
 
   const clearSparkTimer = () => {
     if (sparkTimerRef.current !== null) {
@@ -428,6 +475,25 @@ export function DateRoom({
         if (data.from !== partner.id) return;
         helpersRef.current.partnerBlockedMe();
       })
+      .on("broadcast", { event: "date-game-pick" }, ({ payload }) => {
+        const data = (payload ?? {}) as Broadcast;
+        if (data.from !== partner.id) return;
+        if (data.pick === "a" || data.pick === "b") setTheirPick(data.pick);
+      })
+      .on("broadcast", { event: "date-extend" }, ({ payload }) => {
+        const data = (payload ?? {}) as Broadcast;
+        if (data.from !== partner.id) return;
+        if (data.extend === true) {
+          extendTheirsRef.current = true;
+          setExtendTheirs(true);
+          if (extendMineRef.current) {
+            setExtended(true);
+            helpersRef.current.flashCat("hype", "You both tapped Extend. Sixty more seconds — enjoy.");
+          } else {
+            helpersRef.current.flashCat("wink", "They tapped Extend. Your call, love.");
+          }
+        }
+      })
       .on("broadcast", { event: "date-spark" }, ({ payload }) => {
         const data = (payload ?? {}) as Broadcast;
         if (data.from !== partner.id) return;
@@ -578,12 +644,39 @@ export function DateRoom({
         if (request !== reportReqRef.current) return;
         setReport(next);
         setReportLoading(false);
+        if (!statRecordedRef.current) {
+          statRecordedRef.current = true;
+          recordDateStat({
+            at: Date.now(),
+            offerId,
+            durationSec: elapsed,
+            myMessages: myMessageTotal,
+            theirMessages: theirMessageTotal,
+            myAvgReplySec: myAvgReplySec(chat),
+            matched: result === "match",
+            reportScore: next.score ?? null,
+          });
+        }
       })
       .catch((error) => {
         console.debug("Date report failed", error);
         if (request !== reportReqRef.current) return;
-        setReport(buildLocalDateReport(input));
+        const local = buildLocalDateReport(input);
+        setReport(local);
         setReportLoading(false);
+        if (!statRecordedRef.current) {
+          statRecordedRef.current = true;
+          recordDateStat({
+            at: Date.now(),
+            offerId,
+            durationSec: elapsed,
+            myMessages: myMessageTotal,
+            theirMessages: theirMessageTotal,
+            myAvgReplySec: myAvgReplySec(chat),
+            matched: result === "match",
+            reportScore: local.score ?? null,
+          });
+        }
       });
   }, [phase, result, mode, intent, partner, shared, elapsed, callConnected, voiceNotes.notes]);
 
@@ -697,6 +790,32 @@ export function DateRoom({
         setAiLoading(false);
         toast.error("Rizz AI couldn't connect right now.");
       });
+  };
+
+  const wyr = WYR_PROMPTS[wyrIndexFor(offerId)];
+  const pickGame = (pick: "a" | "b") => {
+    if (phaseRef.current !== "chatting" || gamePick) return;
+    setGamePick(pick);
+    broadcast("date-game-pick", { pick });
+    if (theirPick) flashCat("wink", pick === theirPick ? "Same pick. Chemistry, honestly." : "Different picks — perfect thing to argue about.");
+  };
+  const toggleBlind = () => {
+    const next = !blindRef.current;
+    blindRef.current = next;
+    setBlindOn(next);
+    flashCat(next ? "thinking" : "wink", next ? "Blind mode on. Blur lifts as the chat warms up." : "Blind mode off. No more squinting.");
+  };
+  const requestExtend = () => {
+    if (phaseRef.current !== "chatting" || extendMine) return;
+    extendMineRef.current = true;
+    setExtendMine(true);
+    broadcast("date-extend", { extend: true });
+    if (extendTheirsRef.current) {
+      setExtended(true);
+      flashCat("hype", "Extend confirmed on both sides. Sixty more seconds.");
+    } else {
+      flashCat("wink", "You tapped Extend. Waiting to see if they do too.");
+    }
   };
 
   const toggleVoiceNotes = () => {
@@ -822,7 +941,9 @@ export function DateRoom({
     phase === "chatting"
       ? quiet
         ? "awkward"
-        : flash?.mood ?? (partnerTyping ? "listening" : userMessageCount === 0 ? "curious" : "idle")
+        : chemistry >= 75 && userMessageCount > 2
+          ? "hype"
+          : flash?.mood ?? (partnerTyping ? "listening" : userMessageCount === 0 ? "curious" : "idle")
       : phase === "spark"
         ? "thinking"
         : result === "match"
@@ -1067,11 +1188,11 @@ export function DateRoom({
               )}
               <button
                 type="button"
-                className="date-btn date-btn--ghost"
+                className="date-back-btn"
                 onClick={() => onExit("lobby")}
+                aria-label="Back to lobby"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to lobby
+                <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
             <DateReportCard
@@ -1105,6 +1226,24 @@ export function DateRoom({
         />
         <main className="date-text-shell">
           <section className="date-chat-card" aria-label={`Text date with ${partner.name}`}>
+            <ChemistryBar value={chemistry} theirs={theirPick} mine={gamePick} />
+            <RoomExtras
+              blindOn={blindOn}
+              onToggleBlind={toggleBlind}
+              gameOpen={gameOpen}
+              onToggleGame={() => setGameOpen((o) => !o)}
+              extended={extended}
+              extendRequested={extendMine}
+              onExtend={requestExtend}
+            />
+            {gameOpen && (
+              <VibeGame
+                prompt={wyr}
+                mine={gamePick}
+                theirs={theirPick}
+                onPick={pickGame}
+              />
+            )}
             {chatPanel}
             <div className="date-text-actions">
               <button
@@ -1147,11 +1286,25 @@ export function DateRoom({
         onSafety={() => setSafetyOpen(true)}
       />
 
+      <ChemistryBar value={chemistry} theirs={theirPick} mine={gamePick} />
+      <RoomExtras
+        blindOn={blindOn}
+        onToggleBlind={toggleBlind}
+        gameOpen={gameOpen}
+        onToggleGame={() => setGameOpen((o) => !o)}
+        extended={extended}
+        extendRequested={extendMine}
+        onExtend={requestExtend}
+      />
+      {gameOpen && (
+        <VibeGame prompt={wyr} mine={gamePick} theirs={theirPick} onPick={pickGame} />
+      )}
       <main className="date-stage">
         <div className="date-stage__media">
           <video
             ref={remoteVideoRef}
-            className="date-remote-video"
+            className={blindOn ? "date-remote-video date-blur-media" : "date-remote-video"}
+            style={blindOn ? { filter: `blur(${Math.round(14 * (1 - blindReveal))}px)` } : undefined}
             data-hidden={!showRemoteVideo}
             autoPlay
             playsInline
@@ -1160,11 +1313,13 @@ export function DateRoom({
           {!showRemoteVideo && (
             <div className="date-stage__placeholder">
               <div className="date-stage__halo" aria-hidden="true" />
-              <UserAvatar
-                src={partner.avatarUrl ?? undefined}
-                fallback={partner.name}
-                size={104}
-              />
+              <span className={blindOn ? "date-avatar-blur" : undefined} style={blindOn ? { filter: `blur(${Math.round(6 * (1 - blindReveal))}px)` } : undefined}>
+                <UserAvatar
+                  src={partner.avatarUrl ?? undefined}
+                  fallback={partner.name}
+                  size={104}
+                />
+              </span>
               <h1 className="date-stage__name">{partner.name}</h1>
               {partner.username && <p className="date-stage__handle">@{partner.username}</p>}
               <p className="date-stage__hint">
@@ -1205,6 +1360,11 @@ export function DateRoom({
               <span className="date-voice-pill" role="status">
                 <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
                 {voiceNotes.listening ? "Voice notes on" : "Starting voice notes…"}
+                <span className="date-waveform" aria-hidden="true">
+                  {[10, 18, 8, 22, 12, 20, 9].map((h, i) => (
+                    <span key={i} style={{ height: h }} />
+                  ))}
+                </span>
               </span>
             )}
           </div>
@@ -1738,5 +1898,139 @@ function SafetySheet({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function ChemistryBar({
+  value,
+  mine,
+  theirs,
+}: {
+  value: number;
+  mine: "a" | "b" | null;
+  theirs: "a" | "b" | null;
+}) {
+  const moodLabel = value >= 75 ? "Sizzling" : value >= 50 ? "Warming up" : value >= 25 ? "Getting there" : "Just started";
+  return (
+    <div className="date-chemistry" aria-label={`Live chemistry ${value} percent, ${moodLabel}`}>
+      <span className="date-chemistry__label">Chemistry</span>
+      <span className="date-chemistry__track" aria-hidden="true">
+        <span className="date-chemistry__fill" style={{ width: `${value}%` }} />
+      </span>
+      <strong>{value}%</strong>
+      <span className="date-chemistry__label">{moodLabel}</span>
+      {mine && theirs && mine === theirs && <span className="date-chemistry__label">Same vibe pick</span>}
+    </div>
+  );
+}
+
+function RoomExtras({
+  blindOn,
+  onToggleBlind,
+  gameOpen,
+  onToggleGame,
+  extended,
+  extendRequested,
+  onExtend,
+}: {
+  blindOn: boolean;
+  onToggleBlind: () => void;
+  gameOpen: boolean;
+  onToggleGame: () => void;
+  extended: boolean;
+  extendRequested: boolean;
+  onExtend: () => void;
+}) {
+  return (
+    <div className="date-room-extras">
+      <button
+        type="button"
+        className={blindOn ? "date-btn date-btn--ghost date-btn--small is-on" : "date-btn date-btn--ghost date-btn--small"}
+        onClick={onToggleBlind}
+        aria-pressed={blindOn}
+      >
+        <EyeOff className="h-4 w-4" aria-hidden="true" />
+        {blindOn ? "Blind mode on" : "Blind mode"}
+      </button>
+      <button
+        type="button"
+        className={gameOpen ? "date-btn date-btn--ghost date-btn--small is-on" : "date-btn date-btn--ghost date-btn--small"}
+        onClick={onToggleGame}
+        aria-pressed={gameOpen}
+      >
+        <Gamepad2 className="h-4 w-4" aria-hidden="true" />
+        60s vibe game
+      </button>
+      <button
+        type="button"
+        className={extended ? "date-btn date-btn--ghost date-btn--small is-on" : "date-btn date-btn--ghost date-btn--small"}
+        onClick={onExtend}
+        disabled={extended || extendRequested}
+      >
+        <Hourglass className="h-4 w-4" aria-hidden="true" />
+        {extended ? "Extended +60s" : extendRequested ? "Extend sent" : "Extend date"}
+      </button>
+      <span className="date-panel__fine" style={{ margin: 0 }}>
+        <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+        Wingman lines stay private to you.
+      </span>
+    </div>
+  );
+}
+
+function VibeGame({
+  prompt,
+  mine,
+  theirs,
+  onPick,
+}: {
+  prompt: { a: string; b: string };
+  mine: "a" | "b" | null;
+  theirs: "a" | "b" | null;
+  onPick: (pick: "a" | "b") => void;
+}) {
+  return (
+    <div className="date-game" role="group" aria-label="60 second vibe game, would you rather">
+      <div className="date-game__head">
+        <span className="date-kicker">
+          <Gamepad2 className="h-4 w-4" aria-hidden="true" />
+          Would you rather…
+        </span>
+        <span className="date-panel__fine" style={{ margin: 0 }}>
+          Picks sync privately until both choose.
+        </span>
+      </div>
+      <div className="date-game__choices">
+        {(["a", "b"] as const).map((key) => {
+          const active = mine === key;
+          const revealed = mine !== null && theirs !== null;
+          const theirsPicked = theirs === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={active ? "date-btn date-btn--primary date-btn--small" : "date-btn date-btn--ghost date-btn--small"}
+              onClick={() => onPick(key)}
+              aria-pressed={active}
+              disabled={mine !== null}
+            >
+              {prompt[key]}
+              {revealed && theirsPicked ? " · they picked this too" : revealed && active ? " · you picked this" : ""}
+            </button>
+          );
+        })}
+      </div>
+      <p className="date-panel__fine">
+        {mine && theirs
+          ? mine === theirs
+            ? "Same pick. Tell them why."
+            : "Different picks. Defend yours kindly."
+          : mine
+            ? "Your pick is in. Waiting for theirs."
+            : theirs
+              ? "They picked. Your turn."
+              : "Pick one. No wrong answers, only good arguments."}
+      </p>
+    </div>
   );
 }

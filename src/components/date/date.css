@@ -3165,3 +3165,172 @@
 .date-root h1, .date-root h2, .date-root h3, .date-root strong {
   font-weight: 900;
 }
+
+/* ===== v3: fonts, splash, onboarding, search, profile, room extras ===== */
+.date-root {
+  --font-date-display: "Bricolage Grotesque", var(--font-display, system-ui);
+  --font-date-ui: "Manrope", var(--font-sans, system-ui, sans-serif);
+  --font-date-num: "JetBrains Mono", ui-monospace, monospace;
+  --font-date-speech: "Nunito", "Manrope", system-ui, sans-serif;
+  --date-pink-splash: #ff4d8d;
+  --date-blue-splash: #4da3ff;
+  font-family: var(--font-date-ui);
+}
+.date-monkey__title, .date-view__title, .date-panel h2, .date-stage__name, .date-chat__name-row h2, .date-chat__drawer-head h2, .date-topbar__brand, .date-intro__title, .date-question__title { font-family: var(--font-date-display); }
+.date-age-display__num, .date-profile-card strong, .date-stats-grid strong, .date-vibe-bar strong { font-family: var(--font-date-num); font-variant-numeric: tabular-nums; }
+
+/* Premium circular back button */
+.date-back-btn {
+  display: grid; width: 44px; height: 44px; flex: none; place-items: center;
+  border: 1px solid rgba(255,255,255,.10); border-radius: 50%;
+  background: rgba(255,255,255,.04); color: var(--date-text);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms cubic-bezier(.34,1.56,.64,1), background-color 120ms ease;
+}
+.date-back-btn:hover { background: rgba(255,255,255,.09); }
+.date-back-btn:active { transform: scale(.94); background: rgba(255,255,255,.13); }
+.date-back-btn:focus-visible { outline: 2px solid var(--date-lime); outline-offset: 2px; }
+/* Keep legacy icon buttons circular and touch-sized everywhere */
+.date-icon-btn, .date-icon-button, .date-topbar__safety { width: 44px; height: 44px; border-radius: 50%; border-color: rgba(255,255,255,.10); background: rgba(255,255,255,.04); }
+.date-icon-btn:active, .date-icon-button:active, .date-topbar__safety:active { transform: scale(.94); }
+
+/* Entry splash */
+.date-splash { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; border: 0; background: #000; color: #fff; cursor: pointer; overflow: hidden; font-family: var(--font-date-display); }
+.date-splash__title { display: inline-flex; font-size: clamp(2.6rem, 13vw, 4.2rem); font-weight: 800; letter-spacing: .02em; line-height: 1; }
+.date-splash__letter { display: inline-block; animation: date-splash-wave 1.8s ease-in-out infinite; will-change: transform; }
+.date-splash__letter.is-space { width: .35em; }
+.date-splash.is-leaving .date-splash__letter { animation: date-splash-leave .45s ease forwards; }
+.date-splash.is-leaving .date-splash__sub, .date-splash.is-leaving .date-splash__skip { opacity: 0; transition: opacity .2s ease; }
+.date-splash__sub { color: var(--date-muted); font-family: var(--font-date-ui); font-size: .9rem; font-weight: 600; }
+.date-splash__skip { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); color: var(--date-faint); font-family: var(--font-date-ui); font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.date-splash__orbit { position: relative; width: 240px; height: 120px; margin-bottom: 6px; }
+.date-orbit-dot { position: absolute; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; animation: date-orbit-float 3.6s ease-in-out infinite; }
+.date-orbit-dot--venus { left: 18px; top: 12px; border: 1px solid var(--date-pink-splash); color: var(--date-pink-splash); }
+.date-orbit-dot--mars { right: 18px; top: 12px; border: 1px solid var(--date-blue-splash); color: var(--date-blue-splash); animation-delay: -1.8s; }
+.date-orbit-dot--star { left: 50%; top: 44px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; animation-delay: -0.9s; }
+@keyframes date-splash-wave { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-4px); } }
+@keyframes date-splash-leave { to { opacity: 0; filter: blur(6px); transform: translateY(-10px); } }
+@keyframes date-orbit-float { 0%,100% { transform: translateY(6px) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .date-splash__letter, .date-orbit-dot { animation: none !important; } }
+
+/* Onboarding */
+.date-view--onboarding { flex-direction: column; align-items: center; overflow-y: auto; padding: 12px 16px max(24px, env(safe-area-inset-bottom)); }
+.date-onboarding { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; margin: 0 auto; }
+.date-onboarding__head { display: flex; align-items: center; gap: 12px; }
+.date-progress { display: flex; flex: 1; gap: 6px; }
+.date-progress__seg { flex: 1; height: 6px; border-radius: 999px; background: var(--date-surface-3); transition: background-color 200ms ease; }
+.date-progress__seg.is-on { background: var(--date-lime); }
+.date-onboarding__step { color: var(--date-faint); font-family: var(--font-date-num); font-size: .8rem; font-weight: 600; }
+.date-onboarding__cat { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.date-speech { min-height: 52px; max-width: 340px; padding: 10px 14px; border: 1px solid var(--date-line); border-radius: 16px; background: var(--date-surface-2); color: var(--date-text); font-family: var(--font-date-speech); font-size: 1rem; font-weight: 800; line-height: 1.35; text-align: center; }
+.date-speech p { margin: 0; }
+.date-speech__dots { display: inline-flex; gap: 5px; padding: 6px 0; }
+.date-speech__dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--date-lime); animation: date-dot 1s ease-in-out infinite; }
+.date-speech__dots span:nth-child(2) { animation-delay: .15s; }
+.date-speech__dots span:nth-child(3) { animation-delay: .3s; }
+.date-onboarding__answers { display: flex; flex-direction: column; gap: 12px; animation: date-question-in 240ms cubic-bezier(.32,.72,0,1); }
+.date-answer-list { display: flex; flex-direction: column; gap: 8px; }
+.date-answer-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--date-line); border-radius: 16px; background: var(--date-surface-2); color: var(--date-text); font: inherit; text-align: left; cursor: pointer; }
+.date-answer-card strong { display: block; font-size: .95rem; }
+.date-answer-card span span { display: block; color: var(--date-faint); font-size: .76rem; margin-top: 2px; }
+.date-answer-card.is-active { border-color: var(--date-lime); background: #10130a; }
+.date-answer-card.is-active > svg { color: var(--date-lime); }
+.date-text-field { display: flex; flex-direction: column; gap: 6px; color: var(--date-muted); font-size: .76rem; }
+.date-text-field input { min-height: 48px; padding: 0 14px; border: 1px solid var(--date-line-strong); border-radius: 14px; background: var(--date-surface-2); color: var(--date-text); font: inherit; font-size: 16px; outline: none; }
+.date-text-field input:focus { border-color: var(--date-lime); }
+.date-visibility__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--date-line-strong); border-radius: 999px; background: var(--date-surface-2); color: var(--date-text); font: inherit; font-size: .78rem; cursor: pointer; }
+.date-visibility__state { color: var(--date-lime); font-weight: 800; }
+.date-city-list { display: flex; flex-direction: column; gap: 6px; max-height: 238px; overflow-y: auto; }
+.date-city-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 14px; border: 1px solid var(--date-line); border-radius: 14px; background: var(--date-surface-2); color: var(--date-text); font: inherit; text-align: left; cursor: pointer; }
+.date-city-row strong { display: block; font-size: .9rem; }
+.date-city-row span span { display: block; color: var(--date-faint); font-size: .72rem; }
+.date-city-row.is-active { border-color: var(--date-lime); }
+.date-city-row__flag { font-size: 1.25rem; line-height: 1; }
+.date-vibe-count { margin: 0; color: var(--date-muted); font-family: var(--font-date-num); font-size: .78rem; }
+.date-vibe-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.date-vibe-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--date-line-strong); border-radius: 999px; background: var(--date-surface-2); color: var(--date-muted); font: inherit; font-size: .8rem; cursor: pointer; }
+.date-vibe-tag.is-active { border-color: var(--date-lime); background: #10130a; color: var(--date-text); }
+.date-vibe-tag.is-active svg { color: var(--date-lime); }
+.date-profile-summary { padding: 14px; border: 1px solid var(--date-line); border-radius: 16px; background: var(--date-surface-2); display: flex; flex-direction: column; gap: 6px; }
+.date-profile-summary p { margin: 0; color: var(--date-muted); font-size: .82rem; }
+.date-profile-summary strong { color: var(--date-text); }
+.date-onboarding__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.date-onboarding__foot .date-btn { min-width: 160px; }
+.date-onboarding__foot-note { color: var(--date-faint); font-size: .72rem; line-height: 1.4; }
+.date-onboarding__back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 8px 4px; border: 0; background: none; color: var(--date-muted); font: inherit; font-size: .78rem; cursor: pointer; }
+
+/* Searching: your avatar in the rings */
+.date-search--v3 { max-width: 520px; gap: 10px; }
+.date-search__avatar-stage { position: relative; width: 240px; height: 240px; display: grid; place-items: center; }
+.date-search__pulse { position: absolute; border: 1px solid rgba(200,255,61,.35); border-radius: 50%; animation: date-pulse-ring 2.8s ease-out infinite; }
+.date-search__pulse--b { animation-delay: .9s; border-color: rgba(255,255,255,.18); }
+.date-search__pulse--c { animation-delay: 1.8s; }
+@keyframes date-pulse-ring { 0% { inset: 34%; opacity: .9; } 100% { inset: -6%; opacity: 0; } }
+.date-search__avatar { position: relative; z-index: 2; }
+.date-search__cat-side { position: absolute; right: -34px; bottom: -18px; z-index: 3; }
+.date-search__queue-silhouettes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.date-silhouette { position: absolute; width: 26px; height: 38px; border-radius: 999px 999px 10px 10px; background: rgba(255,255,255,.07); animation: date-drift 11s linear infinite; }
+@keyframes date-drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+.date-search__statsline { color: var(--date-faint); font-family: var(--font-date-num); font-size: .74rem; margin: 0; }
+.date-search__profile-mini { width: 100%; max-width: 380px; padding: 12px 14px; border: 1px solid var(--date-line); border-radius: 16px; background: var(--date-surface-2); text-align: left; }
+.date-search__profile-mini strong { display: block; font-size: .92rem; }
+.date-search__profile-mini span { color: var(--date-faint); font-size: .74rem; }
+
+/* Match found */
+.date-match-card { animation: date-match-in 320ms cubic-bezier(.32,.72,0,1); }
+@keyframes date-match-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.date-compat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border: 1px solid var(--date-line); border-radius: 16px; background: var(--date-surface-2); margin-bottom: 12px; }
+.date-compat strong { font-family: var(--font-date-num); font-size: 2rem; color: var(--date-lime); line-height: 1; }
+.date-compat span { color: var(--date-faint); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Profile + stats */
+.date-profile-card { width: 100%; padding: 16px; border: 1px solid var(--date-line); border-radius: 20px; background: var(--date-surface); display: flex; flex-direction: column; gap: 12px; }
+.date-profile-card__top { display: flex; align-items: center; gap: 12px; }
+.date-profile-card__who { flex: 1; min-width: 0; }
+.date-profile-card__name { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1.05rem; }
+.date-profile-card__name svg { color: var(--date-lime); flex: none; }
+.date-profile-card__place, .date-profile-card__handle { margin: 0; color: var(--date-faint); font-size: .76rem; }
+.date-profile-card__rank { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid #4a5c24; border-radius: 999px; background: #10130a; color: var(--date-lime); font-size: .72rem; flex: none; }
+.date-profile-card__bio { margin: 0; color: var(--date-muted); font-size: .84rem; line-height: 1.5; }
+.date-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.date-stats-grid > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--date-line); border-radius: 14px; background: var(--date-surface-2); text-align: center; }
+.date-stats-grid svg { color: var(--date-lime); }
+.date-stats-grid strong { font-size: 1rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.date-stats-grid span { color: var(--date-faint); font-size: .62rem; line-height: 1.3; }
+.date-vibe-bars { display: flex; flex-direction: column; gap: 8px; }
+.date-vibe-bar { display: grid; grid-template-columns: 72px 1fr 36px; align-items: center; gap: 10px; font-size: .76rem; color: var(--date-muted); }
+.date-vibe-bar__track { height: 8px; border-radius: 999px; background: var(--date-surface-3); overflow: hidden; }
+.date-vibe-bar__track > span { display: block; height: 100%; border-radius: 999px; background: var(--date-lime); transition: width 700ms cubic-bezier(.32,.72,0,1); }
+.date-challenge { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--date-line-strong); border-radius: 16px; background: var(--date-surface-2); }
+.date-challenge p { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.date-challenge p strong { font-size: .8rem; }
+.date-challenge p span { color: var(--date-muted); font-size: .74rem; line-height: 1.4; }
+.date-challenge__state { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--date-line-strong); color: var(--date-faint); font-size: .66rem; }
+.date-challenge__state.is-done { border-color: #4a5c24; background: #10130a; color: var(--date-lime); }
+
+/* Room extras */
+.date-chemistry { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--date-line); background: var(--date-surface-2); }
+.date-chemistry__label { color: var(--date-faint); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; flex: none; }
+.date-chemistry__track { flex: 1; height: 8px; border-radius: 999px; background: var(--date-surface-3); overflow: hidden; }
+.date-chemistry__fill { display: block; height: 100%; border-radius: 999px; background: var(--date-lime); transition: width 400ms ease; }
+.date-chemistry strong { font-family: var(--font-date-num); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.date-game { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--date-line); border-top-width: 0; background: var(--date-surface-2); }
+.date-game__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.date-game__choices { display: grid; gap: 8px; }
+.date-blur-media { filter: blur(14px); transition: filter 600ms ease; }
+.date-avatar-blur { filter: blur(6px); transition: filter 600ms ease; }
+.date-waveform { display: flex; align-items: center; gap: 3px; height: 28px; }
+.date-waveform span { width: 3px; border-radius: 999px; background: var(--date-lime); }
+.date-room-extras { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--date-line); background: var(--date-surface); }
+.date-room-extras .date-btn.is-on { border-color: var(--date-lime); color: var(--date-lime); }
+
+/* 360px and small phones */
+@media (max-width: 420px) {
+  .date-stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .date-gender-grid { grid-template-columns: 1fr 1fr; }
+  .date-search__avatar-stage { width: 200px; height: 200px; }
+  .date-search__cat-side { right: -18px; }
+  .date-splash__title { font-size: clamp(2rem, 12vw, 3rem); }
+  .date-onboarding__foot .date-btn { min-width: 132px; }
+}
+

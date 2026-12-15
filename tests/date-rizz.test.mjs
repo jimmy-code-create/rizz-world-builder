@@ -36,6 +36,12 @@ const catCss = read("components/date/rizz-pixel-cat.css");
 const analysis = read("lib/date-analysis.ts");
 const api = read("routes/api.date-rizz.ts");
 const voice = read("lib/use-date-voice-notes.ts");
+const splash = read("components/date/DateSplash.tsx");
+const onboarding = read("components/date/DateOnboarding.tsx");
+const profileStats = read("components/date/DateProfileStats.tsx");
+const backButton = read("components/date/DateBackButton.tsx");
+const statsLib = read("lib/date-stats.ts");
+const roulette = read("lib/date-roulette.ts");
 
 await check("date opens as a full-screen bottom sheet like Live", () => {
   assert.match(page, /<SheetContent[\s\S]*?side="bottom"[\s\S]*?className="date-sheet"/);
@@ -54,27 +60,66 @@ await check("date surface is pure AMOLED black with no gradients", () => {
 });
 
 await check("matching is a fast focused search, not a landing page", () => {
-  assert.match(lobby, /date-search__universe/);
-  assert.match(lobby, /Searching the universe/);
+  assert.match(lobby, /date-search__pulse/);
+  assert.match(lobby, /Scanning the queue/);
   assert.match(lobby, /Looking for a date/);
   assert.match(lobby, /Start matching/);
-  assert.match(lobby, /I'm ready/);
+  assert.match(lobby, /Start chat/);
   assert.match(lobby, /from "lucide-react"/);
   assert.match(lobby, /date-setup-choices/);
-  assert.match(lobby, /date-monkey/);
   assert.match(lobby, /Random date/);
-  assert.match(lobby, /RIZZ/);
-  assert.doesNotMatch(lobby, /date-intro__title[^"]*landing/);
+  assert.match(lobby, /date-search__profile-mini/);
+  assert.match(lobby, /online now/);
+  assert.doesNotMatch(css, /gradient/i);
+});
+
+await check("splash waves the title and skips on tap", () => {
+  assert.match(splash, /date-splash__letter/);
+  assert.match(splash, /Venus/);
+  assert.match(splash, /Mars/);
+  assert.match(splash, /prefers-reduced-motion/);
+  assert.match(splash, /Tap to skip/);
+  assert.match(page, /DateSplash/);
+});
+
+await check("profile and stats come from real finished dates", () => {
+  assert.match(profileStats, /Rizz stats|Dates done/);
+  assert.match(profileStats, /tabular/);
+  assert.match(statsLib, /recordDateStat/);
+  assert.match(statsLib, /myAvgReplySec/);
+  assert.match(room, /recordDateStat/);
+  assert.match(lobby, /DateProfileStats/);
+  assert.match(profileStats, /challenge/);
+});
+
+await check("back button is the premium circular chevron", () => {
+  assert.match(backButton, /ChevronLeft/);
+  assert.match(backButton, /strokeWidth=\{1.75\}/);
+  assert.match(css, /\.date-back-btn/);
+  assert.match(css, /scale\(\.94\)/);
+});
+
+await check("room extras are synced and chemistry-reactive", () => {
+  assert.match(room, /date-game-pick/);
+  assert.match(room, /date-extend/);
+  assert.match(room, /ChemistryBar/);
+  assert.match(room, /blind/);
+  assert.match(room, /date-waveform/);
 });
 
 await check("intro asks gender then age and blocks under 18", () => {
-  assert.match(lobby, /What's your gender/);
-  assert.match(lobby, /How old are you/);
-  assert.match(lobby, /Venus/);
-  assert.match(lobby, /Mars/);
-  assert.match(lobby, /18\+ only/);
-  assert.match(lobby, /date-gender-card/);
-  assert.match(lobby, /date-age151|date-age-range/);
+  assert.match(onboarding, /What's your gender/);
+  assert.match(onboarding, /How old are you/);
+  assert.match(onboarding, /Venus/);
+  assert.match(onboarding, /Mars/);
+  assert.match(onboarding, /18\+ only/);
+  assert.match(onboarding, /date-gender-card/);
+  assert.match(onboarding, /date-age-range/);
+  assert.match(onboarding, /Who can see this/);
+  assert.match(onboarding, /Self-describe/);
+  assert.match(onboarding, /use my location/i);
+  assert.match(onboarding, /Pick 3 to 5/);
+  assert.match(roulette, /publicDateProfile/);
 });
 
 await check("the mascot is a Ghibli night cat, not pixel art", () => {

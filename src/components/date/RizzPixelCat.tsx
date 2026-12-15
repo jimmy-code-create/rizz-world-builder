@@ -10,7 +10,10 @@ export type PixelCatMood =
   | "hype"
   | "awkward"
   | "celebrate"
-  | "sleepy";
+  | "sleepy"
+  | "wink"
+  | "shocked"
+  | "proud";
 
 /**
  * Lil Rizz, the RIZZ DATE mascot.
@@ -37,18 +40,23 @@ export function RizzPixelCat({
 }) {
   const hidden = !label;
   const openMouth = mood === "hype" || mood === "celebrate";
-  const happyEyes = mood === "blush" || mood === "celebrate";
+  const happyEyes = mood === "blush" || mood === "celebrate" || mood === "proud";
   const sleepy = mood === "sleepy";
+  const proud = mood === "proud";
+  const wink = mood === "wink";
+  const shocked = mood === "shocked";
   const curious = mood === "curious";
   const thinking = mood === "thinking";
   const awkward = mood === "awkward";
   const gaze = thinking
     ? "translate(1.6 -2.2)"
-    : curious
+    : curious || shocked
       ? "translate(0.8 -0.6)"
-      : awkward
-        ? "translate(-2 0.8)"
-        : undefined;
+      : proud
+        ? "translate(0 -1)"
+        : awkward
+          ? "translate(-2 0.8)"
+          : undefined;
 
   return (
     <svg
@@ -314,6 +322,7 @@ export function RizzPixelCat({
           {(mood === "blush" ||
             mood === "hype" ||
             mood === "celebrate" ||
+            mood === "wink" ||
             mood === "listening") && (
             <g className="gc-blush" fill="#b56f78">
               <ellipse cx="42" cy="59.5" rx="5.2" ry="2.8" opacity="0.55" />
@@ -331,6 +340,28 @@ export function RizzPixelCat({
             >
               <path d="M40.5 50 C 43.5 45.8 50 45.8 53 50" />
               <path d="M67 50 C 70 45.8 76.5 45.8 79.5 50" />
+            </g>
+          ) : wink ? (
+            <g className="gc-eyes gc-eyes--wink">
+              <g className="gc-look">
+                <ellipse cx="47" cy="49" rx="8.8" ry="9.2" fill="#0a0b0e" stroke="#343a46" strokeWidth="1.1" />
+                <ellipse cx="47" cy="49.4" rx="7" ry="7.4" fill="#d79730" />
+                <ellipse cx="47" cy="50" rx="4.9" ry="5.4" fill="#f0bb52" />
+                <ellipse cx="47" cy="49.6" rx="2.4" ry="5.2" fill="#101116" />
+                <circle cx="44.6" cy="45.8" r="1.9" fill="#fff8e6" />
+                <path d="M67 50 C 70 45.8 76.5 45.8 79.5 50" fill="none" stroke="#e0a541" strokeWidth="2.4" strokeLinecap="round" />
+              </g>
+            </g>
+          ) : shocked ? (
+            <g className="gc-eyes gc-eyes--shocked">
+              {[47, 73].map((cx) => (
+                <g key={cx}>
+                  <circle cx={cx} cy="49" r="10.2" fill="#fff8e6" />
+                  <ellipse cx={cx} cy="49.4" rx="5.4" ry="5.8" fill="#d79730" />
+                  <ellipse cx={cx} cy="49.6" rx="2.2" ry="4.4" fill="#101116" />
+                  <circle cx={cx - 1.8} cy="46.6" r="1.5" fill="#fff8e6" />
+                </g>
+              ))}
             </g>
           ) : sleepy ? (
             <g
@@ -437,6 +468,10 @@ export function RizzPixelCat({
               strokeWidth="1.5"
               strokeLinecap="round"
             />
+          ) : shocked ? (
+            <ellipse cx="60" cy="62" rx="3" ry="4" fill="#2a181c" stroke="#4a2a30" strokeWidth="0.7" />
+          ) : proud || wink ? (
+            <path d="M54.5 59.5 Q60 63.5 65.5 59.5" fill="none" stroke="#3a404d" strokeWidth="1.5" strokeLinecap="round" />
           ) : curious || thinking ? (
             <ellipse
               cx="60"
@@ -506,7 +541,7 @@ export function RizzPixelCat({
             <path className="gc-z gc-z--b" d="M103 17 L109 17 L103 24 L109 24" />
           </g>
         )}
-        {(mood === "hype" || mood === "celebrate" || mood === "blush") && (
+        {(mood === "hype" || mood === "celebrate" || mood === "blush" || mood === "proud") && (
           <g className="gc-sparks" fill="#e8c36a">
             <path
               className="gc-spark gc-spark--a"

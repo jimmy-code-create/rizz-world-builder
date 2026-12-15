@@ -14,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 export type DateMode = "video" | "text";
 export type DateIntent = "serious" | "casual" | "friends" | "practice";
 export type DateGender = "female" | "male" | "other";
+/** Who a person wants to meet. "notsay" and "figuring" stay neutral in scoring. */
+export type DateLookingFor = "men" | "women" | "everyone" | "figuring" | "notsay";
 
 export type DatePartner = {
   id: string;
@@ -24,6 +26,11 @@ export type DatePartner = {
   bio: string | null;
   gender?: DateGender | null;
   age?: number | null;
+  /** Onboarding answers. Sensitive ones (gender, into) only travel when shown. */
+  city?: string | null;
+  flag?: string | null;
+  into?: DateLookingFor | null;
+  vibes?: string[];
 };
 
 export type DatePresence = DatePartner & {
@@ -90,6 +97,94 @@ export const DATE_WAITING_TIPS: ReadonlyArray<string> = [
   "If the chat goes quiet, tap Lil Rizz for a rescue line.",
 ];
 
+export type DateCity = { name: string; country: string; flag: string };
+
+/** Curated city list for the onboarding picker. Flags are data, not icons. */
+export const DATE_CITIES: ReadonlyArray<DateCity> = [
+  { name: "New York", country: "USA", flag: "🇺🇸" },
+  { name: "Los Angeles", country: "USA", flag: "🇺🇸" },
+  { name: "Chicago", country: "USA", flag: "🇺🇸" },
+  { name: "Houston", country: "USA", flag: "🇺🇸" },
+  { name: "Miami", country: "USA", flag: "🇺🇸" },
+  { name: "Seattle", country: "USA", flag: "🇺🇸" },
+  { name: "Austin", country: "USA", flag: "🇺🇸" },
+  { name: "Denver", country: "USA", flag: "🇺🇸" },
+  { name: "London", country: "UK", flag: "🇬🇧" },
+  { name: "Manchester", country: "UK", flag: "🇬🇧" },
+  { name: "Edinburgh", country: "UK", flag: "🇬🇧" },
+  { name: "Toronto", country: "Canada", flag: "🇨🇦" },
+  { name: "Vancouver", country: "Canada", flag: "🇨🇦" },
+  { name: "Montreal", country: "Canada", flag: "🇨🇦" },
+  { name: "Sydney", country: "Australia", flag: "🇦🇺" },
+  { name: "Melbourne", country: "Australia", flag: "🇦🇺" },
+  { name: "Auckland", country: "New Zealand", flag: "🇳🇿" },
+  { name: "Berlin", country: "Germany", flag: "🇩🇪" },
+  { name: "Munich", country: "Germany", flag: "🇩🇪" },
+  { name: "Paris", country: "France", flag: "🇫🇷" },
+  { name: "Madrid", country: "Spain", flag: "🇪🇸" },
+  { name: "Barcelona", country: "Spain", flag: "🇪🇸" },
+  { name: "Lisbon", country: "Portugal", flag: "🇵🇹" },
+  { name: "Amsterdam", country: "Netherlands", flag: "🇳🇱" },
+  { name: "Rome", country: "Italy", flag: "🇮🇹" },
+  { name: "Stockholm", country: "Sweden", flag: "🇸🇪" },
+  { name: "Oslo", country: "Norway", flag: "🇳🇴" },
+  { name: "Copenhagen", country: "Denmark", flag: "🇩🇰" },
+  { name: "Dublin", country: "Ireland", flag: "🇮🇪" },
+  { name: "Warsaw", country: "Poland", flag: "🇵🇱" },
+  { name: "Dubai", country: "UAE", flag: "🇦🇪" },
+  { name: "Mumbai", country: "India", flag: "🇮🇳" },
+  { name: "Delhi", country: "India", flag: "🇮🇳" },
+  { name: "Bangalore", country: "India", flag: "🇮🇳" },
+  { name: "Tokyo", country: "Japan", flag: "🇯🇵" },
+  { name: "Seoul", country: "South Korea", flag: "🇰🇷" },
+  { name: "Singapore", country: "Singapore", flag: "🇸🇬" },
+  { name: "Jakarta", country: "Indonesia", flag: "🇮🇩" },
+  { name: "Manila", country: "Philippines", flag: "🇵🇭" },
+  { name: "Karachi", country: "Pakistan", flag: "🇵🇰" },
+  { name: "Lahore", country: "Pakistan", flag: "🇵🇰" },
+  { name: "Dhaka", country: "Bangladesh", flag: "🇧🇩" },
+  { name: "Cairo", country: "Egypt", flag: "🇪🇬" },
+  { name: "Lagos", country: "Nigeria", flag: "🇳🇬" },
+  { name: "Nairobi", country: "Kenya", flag: "🇰🇪" },
+  { name: "Johannesburg", country: "South Africa", flag: "🇿🇦" },
+  { name: "São Paulo", country: "Brazil", flag: "🇧🇷" },
+  { name: "Mexico City", country: "Mexico", flag: "🇲🇽" },
+  { name: "Buenos Aires", country: "Argentina", flag: "🇦🇷" },
+  { name: "Santiago", country: "Chile", flag: "🇨🇱" },
+  { name: "Bogotá", country: "Colombia", flag: "🇨🇴" },
+];
+
+export const DATE_VIBE_OPTIONS: ReadonlyArray<string> = [
+  "Music", "Movies", "Gaming", "Anime", "Books", "Art", "Foodie", "Coffee",
+  "Gym", "Sports", "Travel", "Photography", "Memes", "Study", "Coding",
+  "Fashion", "Cars", "Nature", "Night owl", "Chill", "Just chatting",
+];
+
+export const DATE_LOOKING_FOR_OPTIONS: ReadonlyArray<{
+  id: DateLookingFor;
+  label: string;
+  blurb: string;
+}> = [
+  { id: "men", label: "Men", blurb: "I'm into meeting men" },
+  { id: "women", label: "Women", blurb: "I'm into meeting women" },
+  { id: "everyone", label: "Everyone", blurb: "Good people, whoever they are" },
+  { id: "figuring", label: "Still figuring it out", blurb: "No label needed" },
+  { id: "notsay", label: "Prefer not to say", blurb: "That's fine too" },
+];
+
+/** True when person's stated preference includes the other's gender. */
+export function lookingForIncludes(
+  lookingFor: DateLookingFor | null | undefined,
+  gender: DateGender | null | undefined,
+): boolean | null {
+  if (!lookingFor || lookingFor === "notsay" || lookingFor === "figuring") return null;
+  if (lookingFor === "everyone") return true;
+  if (!gender) return null;
+  if (lookingFor === "men") return gender === "male";
+  if (lookingFor === "women") return gender === "female";
+  return null;
+}
+
 export function isDateMode(value: unknown): value is DateMode {
   return value === "video" || value === "text";
 }
@@ -108,6 +203,20 @@ export function dateIntentLabel(intent: DateIntent): string {
 
 export function isDateGender(value: unknown): value is DateGender {
   return value === "female" || value === "male" || value === "other";
+}
+
+export function isDateLookingFor(value: unknown): value is DateLookingFor {
+  return value === "men" || value === "women" || value === "everyone" || value === "figuring" || value === "notsay";
+}
+
+export function cleanDateCity(value: unknown): DateCity | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const name = typeof row.name === "string" ? row.name.trim().slice(0, 40) : "";
+  const country = typeof row.country === "string" ? row.country.trim().slice(0, 40) : "";
+  const flag = typeof row.flag === "string" ? row.flag.trim().slice(0, 8) : "";
+  if (!name || !country) return null;
+  return { name, country, flag };
 }
 
 export function isDateAge(value: unknown): value is number {
@@ -147,6 +256,15 @@ export function normalizeDatePresence(raw: unknown): DatePresence | null {
     : [];
   const gender = isDateGender(row.gender) ? row.gender : null;
   const age = isDateAge(row.age) ? row.age : null;
+  const city = typeof row.city === "string" ? row.city.trim().slice(0, 40) || null : null;
+  const flag = typeof row.flag === "string" && row.flag.trim() ? row.flag.trim().slice(0, 8) : null;
+  const into = isDateLookingFor(row.into) ? row.into : null;
+  const vibes = Array.isArray(row.vibes)
+    ? row.vibes
+        .filter((item): item is string => typeof item === "string" && !!item.trim())
+        .map((item) => item.trim().slice(0, 32))
+        .slice(0, 8)
+    : [];
   return {
     id: row.id,
     name,
@@ -156,6 +274,10 @@ export function normalizeDatePresence(raw: unknown): DatePresence | null {
     bio,
     gender,
     age,
+    city,
+    flag,
+    into,
+    vibes,
     mode: row.mode,
     intent: row.intent,
     since: row.since,
@@ -174,6 +296,10 @@ export function toDatePartner(presence: DatePartner): DatePartner {
     bio: presence.bio ?? null,
     gender: presence.gender ?? null,
     age: presence.age ?? null,
+    city: presence.city ?? null,
+    flag: presence.flag ?? null,
+    into: presence.into ?? null,
+    vibes: presence.vibes ?? [],
   };
 }
 
@@ -245,6 +371,17 @@ export function pickDatePair(
       // variety: two different genders get a small boost, others stay neutral.
       if (a.gender && b.gender && a.gender !== b.gender) score += 25;
       score += sharedInterests(a, b).length * 12;
+      // Vibe tags picked in onboarding count like interests.
+      const vibeOverlap = (a.vibes ?? []).filter((tag) =>
+        (b.vibes ?? []).some((other) => other.toLowerCase() === tag.toLowerCase()),
+      ).length;
+      score += vibeOverlap * 10;
+      if (a.city && b.city && a.city.toLowerCase() === b.city.toLowerCase()) score += 20;
+      // Respect stated preferences: mutual fits get a real boost, clashes lose.
+      const aFitsB = lookingForIncludes(a.into, b.gender);
+      const bFitsA = lookingForIncludes(b.into, a.gender);
+      if (aFitsB === true && bFitsA === true) score += 45;
+      else if (aFitsB === false || bFitsA === false) score -= 40;
       pairs.push({ pair: [a, b], score, relaxed: recentConflict });
     }
   }
@@ -327,17 +464,44 @@ export function confirmAdult(): void {
 
 export type DateIntroProfile = {
   gender: DateGender | null;
+  genderSelf: string | null;
   age: number | null;
   adultOk: boolean;
+  city: string | null;
+  country: string | null;
+  flag: string | null;
+  into: DateLookingFor | null;
+  vibes: string[];
+  bio: string | null;
+  /** Who can see the sensitive answers. Hidden from other people by default. */
+  showGender: boolean;
+  showInto: boolean;
+  completed: boolean;
+};
+
+const EMPTY_INTRO_PROFILE: DateIntroProfile = {
+  gender: null,
+  genderSelf: null,
+  age: null,
+  adultOk: false,
+  city: null,
+  country: null,
+  flag: null,
+  into: null,
+  vibes: [],
+  bio: null,
+  showGender: false,
+  showInto: false,
+  completed: false,
 };
 
 /**
- * The answers from the Date intro (gender + age). Saved on this device only,
- * so a returning adult skips the questions. An under-18 age never counts as
- * adult, even if an old adult flag is still lying around.
+ * The answers from the Date onboarding. Saved on this device only.
+ * A returning adult with a finished profile skips the questions.
+ * An under-18 age never counts as adult.
  */
 export function loadDateIntroProfile(): DateIntroProfile {
-  if (typeof window === "undefined") return { gender: null, age: null, adultOk: false };
+  if (typeof window === "undefined") return { ...EMPTY_INTRO_PROFILE };
   try {
     const parsed = JSON.parse(window.localStorage.getItem(DATE_PROFILE_KEY) || "{}") as Record<
       string,
@@ -345,10 +509,35 @@ export function loadDateIntroProfile(): DateIntroProfile {
     >;
     const gender = isDateGender(parsed.gender) ? parsed.gender : null;
     const age = isDateAge(parsed.age) ? parsed.age : null;
-    const adultOk = parsed.adultOk === true && age !== null;
-    return { gender, age, adultOk };
+    const cityData = cleanDateCity(
+      parsed.city ? { name: parsed.city, country: parsed.country, flag: parsed.flag } : null,
+    );
+    const vibes = Array.isArray(parsed.vibes)
+      ? parsed.vibes
+          .filter((item): item is string => typeof item === "string" && !!item.trim())
+          .map((item) => item.trim().slice(0, 32))
+          .slice(0, 8)
+      : [];
+    return {
+      gender,
+      genderSelf:
+        typeof parsed.genderSelf === "string" && parsed.genderSelf.trim()
+          ? parsed.genderSelf.trim().slice(0, 40)
+          : null,
+      age,
+      adultOk: parsed.adultOk === true && age !== null,
+      city: cityData?.name ?? null,
+      country: cityData?.country ?? null,
+      flag: cityData?.flag || null,
+      into: isDateLookingFor(parsed.into) ? parsed.into : null,
+      vibes,
+      bio: typeof parsed.bio === "string" && parsed.bio.trim() ? parsed.bio.trim().slice(0, 160) : null,
+      showGender: parsed.showGender === true,
+      showInto: parsed.showInto === true,
+      completed: parsed.completed === true,
+    };
   } catch {
-    return { gender: null, age: null, adultOk: false };
+    return { ...EMPTY_INTRO_PROFILE };
   }
 }
 
@@ -361,6 +550,25 @@ export function saveDateIntroProfile(patch: Partial<DateIntroProfile>): void {
   } catch {
     /* storage can be blocked — the questions simply show again next visit */
   }
+}
+
+/** The part of the onboarding profile that is safe to share in the lobby. */
+export function publicDateProfile(profile: DateIntroProfile): {
+  gender: DateGender | null;
+  age: number | null;
+  city: string | null;
+  flag: string | null;
+  into: DateLookingFor | null;
+  vibes: string[];
+} {
+  return {
+    gender: profile.showGender ? profile.gender : null,
+    age: profile.age,
+    city: profile.city,
+    flag: profile.flag,
+    into: profile.showInto ? profile.into : null,
+    vibes: profile.vibes,
+  };
 }
 
 export function formatDateElapsed(totalSeconds: number): string {
