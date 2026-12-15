@@ -45,6 +45,8 @@ const ALLOWED_FILES = [
   ["src/components/presence/StatusDot.tsx", "status glyph artwork"],
   ["src/components/live/DemoLiveStage.tsx", "demo live artwork"],
   ["src/components/live/demo-lives.ts", "demo live artwork"],
+  ["src/components/date/date.css", "Rizz Date immersive dark surface palette"],
+  ["src/components/date/rizz-pixel-cat.css", "pixel cat mascot artwork"],
   ["src/components/bounties/PostBountyDialog.tsx", "bounty heading colour picker"],
   ["src/components/forum/ForumSettingsSheet.tsx", "forum colour pickers"],
   ["src/components/chat/Embed.tsx", "Discord embed user content"],

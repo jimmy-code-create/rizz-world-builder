@@ -14,7 +14,7 @@ import {
   Hash,
   Coins,
   MessageCircle,
-  Radio,
+  Heart,
   Bookmark,
   Search,
   Palette,
@@ -49,8 +49,6 @@ import type { ComposerIntent, ComposerOpenDetail, ComposerOrigin } from "@/lib/c
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { VoiceCallBar } from "@/components/voice/VoiceCallBar";
 import { CreateSheet, type CreateAction } from "@/components/create/CreateSheet";
-import { OPEN_LIVE_STUDIO_EVENT } from "@/components/live/LiveNowChip";
-import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
 import { StatusComposer } from "@/components/status/StatusComposer";
 import { onOpenStatusComposer } from "@/lib/status-composer";
 import { PurifyPaywallSheet } from "@/components/purify/PurifyPaywallSheet";
@@ -88,9 +86,6 @@ const IncomingCallRinger = lazy(() =>
 const PostComposer = lazy(() =>
   import("@/components/PostComposer").then((m) => ({ default: m.PostComposer })),
 );
-const LiveStudioSheet = lazy(() =>
-  import("@/components/live/LiveStudioSheet").then((m) => ({ default: m.LiveStudioSheet })),
-);
 const StoryComposer = lazy(() =>
   import("@/components/StoryComposer").then((m) => ({ default: m.StoryComposer })),
 );
@@ -98,6 +93,7 @@ const StoryComposer = lazy(() =>
 const sideTabs = [
   { to: "/feed", label: "feed", icon: Home },
   { to: "/reels", label: "reels", icon: Film },
+  { to: "/date", label: "date", icon: Heart },
   { to: "/explore", label: "explore", icon: Compass },
   { to: "/realms", label: "realms", icon: Hash },
   { to: "/drops", label: "bounties", icon: Coins },
@@ -120,6 +116,7 @@ const destinations = {
   "/pulse": { labelKey: "whats_happening", icon: Activity },
   "/feed": { labelKey: "feed", icon: Home },
   "/reels": { labelKey: "reels", icon: Film },
+  "/date": { labelKey: "date", icon: Heart },
   "/explore": { labelKey: "explore", icon: Compass },
   "/realms": { labelKey: "realms", icon: Hash },
   "/chat-stories": { labelKey: "chat_stories", icon: MessageSquareText },
@@ -147,7 +144,10 @@ const moreGroups: Array<{
 }> = [
   {
     titleKey: "create",
-    items: [{ kind: "action", action: "new-post" }],
+    items: [
+      { kind: "dest", key: "/date" },
+      { kind: "action", action: "new-post" },
+    ],
   },
   {
     titleKey: "communities",
@@ -240,8 +240,6 @@ export function AppShell() {
   const [composerOrigin, setComposerOrigin] = useState<ComposerOrigin | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
-  const [liveOpen, setLiveOpen] = useState(false);
-  const [liveBrowseOpen, setLiveBrowseOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [mobileSignOutConfirm, setMobileSignOutConfirm] = useState(false);
@@ -262,7 +260,9 @@ export function AppShell() {
     /^\/(?:_app\/)?r\/[^/]+(?:\/(?:settings|edit|permissions|menu|bots|games|music))?\/?$/.test(
       path,
     ) ||
-    /^\/(?:_app\/)?realms\/new\/?$/.test(path);
+    /^\/(?:_app\/)?realms\/new\/?$/.test(path) ||
+    // Rizz Date is its own immersive surface: no sidebar, header or dock.
+    /^\/(?:_app\/)?date\/?$/.test(path);
   const isReels = path === "/reels" || path === "/_app/reels";
 
   /**
@@ -310,15 +310,6 @@ export function AppShell() {
     path === "/dms" ||
     path === "/notifications" ||
     path.startsWith("/settings");
-
-  // Live discovery lives in the chip and Create > Go live, so the studio can
-  // open from any tab. The chip dispatches this event instead of the shell
-  // passing a callback through every route.
-  useEffect(() => {
-    const open = () => setLiveOpen(true);
-    window.addEventListener(OPEN_LIVE_STUDIO_EVENT, open);
-    return () => window.removeEventListener(OPEN_LIVE_STUDIO_EVENT, open);
-  }, []);
 
   const mainRef = useRef<HTMLElement>(null);
 
@@ -717,17 +708,16 @@ export function AppShell() {
                 </span>
               )}
             </Link>
-            {/* Live sits in the top bar now, and the dock's last slot returns
-                to the profile, so the two swapped places. */}
-            <button
-              type="button"
-              onClick={() => setLiveBrowseOpen(true)}
-              aria-label="Live"
-              title="Live"
+            <Link
+              to="/date"
+              aria-label={t("date")}
+              title={t("date")}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2 active:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Radio className={`h-5 w-5 ${path.startsWith("/live/") ? "text-primary" : ""}`} />
-            </button>
+              <Heart
+                className={`h-5 w-5 ${path.startsWith("/date") ? "text-primary" : ""}`}
+              />
+            </Link>
           </div>
         </header>
       )}
@@ -850,19 +840,13 @@ export function AppShell() {
             setComposerQuoteId(null);
             setComposerOrigin(null);
             setComposerOpen(true);
-          } else if (action === "story") setStoryOpen(true);
-          else if (action === "live") setLiveOpen(true);
+          }           else if (action === "story") setStoryOpen(true);
+          else if (action === "date") nav({ to: "/date" });
           else if (action === "reel") nav({ to: "/reels", search: { compose: "1" } });
           else if (action === "bulk-reels") nav({ to: "/reels", search: { bulk: "1" } });
           else nav({ to: "/realms" });
         }}
       />
-
-      <Suspense fallback={null}>
-        <LiveStudioSheet open={liveOpen} onOpenChange={setLiveOpen} />
-      </Suspense>
-
-      <LiveBrowserSheet open={liveBrowseOpen} onOpenChange={setLiveBrowseOpen} />
 
       {storyOpen && (
         <Suspense fallback={null}>

@@ -1,4 +1,4 @@
-import { Clapperboard, Mic, PenLine, Radio, Sparkles, Upload } from "lucide-react";
+import { Clapperboard, Heart, Mic, PenLine, Sparkles, Upload } from "lucide-react";
 import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { CloseButton } from "@/components/ui/close-button";
 
@@ -37,10 +37,10 @@ const ROWS = [
     icon: Sparkles,
   },
   {
-    id: "live",
-    title: "Go live",
-    subtitle: "Camera, screen or both",
-    icon: Radio,
+    id: "date",
+    title: "Go on a date",
+    subtitle: "Random video or text date",
+    icon: Heart,
   },
   {
     id: "voice",

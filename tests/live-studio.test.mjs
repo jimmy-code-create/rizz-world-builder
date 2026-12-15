@@ -30,6 +30,7 @@ const studio = read("components/live/LiveStudioSheet.tsx");
 const shell = read("components/AppShell.tsx");
 const create = read("components/create/CreateSheet.tsx");
 const chip = read("components/live/LiveNowChip.tsx");
+const reels = read("routes/_app/reels.tsx");
 const settings = read("lib/live-studio.ts");
 const provider = read("components/voice/VoiceCallProvider.tsx");
 const room = read("components/live/useLiveRoom.ts");
@@ -38,18 +39,25 @@ const callView = read("components/voice/VoiceCallView.tsx");
 const ambience = read("components/live/LiveAmbience.tsx");
 const hostStage = read("components/live/LiveHostStage.tsx");
 const styles = read("styles.css");
+const dateStyles = read("components/date/date.css");
 
-await check("Live moved out of the nav into Create and discovery", () => {
+await check("Rizz Date replaced Live in the nav, Create and discovery", () => {
   assert.ok(!shell.includes("LiveLaunchButton"), "the old route FAB and sidebar button are gone");
+  assert.ok(!shell.includes("LiveStudioSheet"), "the shell no longer mounts the Live studio");
   assert.ok(shell.includes("<CreateSheet"), "the centre button opens one create sheet");
-  for (const row of ["Post", "Reel", "Story", "Go live", "Start a voice room"]) {
+  for (const row of ["Post", "Reel", "Story", "Go on a date", "Start a voice room"]) {
     assert.ok(create.includes(`\"${row}\"`), `the create sheet is missing ${row}`);
   }
-  assert.ok(shell.includes("<LiveStudioSheet"), "Go live still opens the real studio");
-  assert.ok(shell.includes("OPEN_LIVE_STUDIO_EVENT"), "the discovery chip can open the studio");
-  assert.ok(chip.includes("OPEN_LIVE_STUDIO_EVENT"), "the chip dispatches the shared event");
-  assert.match(styles, /\.live-chip\b/);
-  assert.match(styles, /prefers-reduced-motion: reduce[\s\S]*?\.live-chip__dot/);
+  assert.ok(!create.includes("Go live"), "Live is no longer a Create row");
+  assert.ok(shell.includes('to="/date"'), "the shell links to the Date tab");
+  assert.ok(shell.includes('label: "date"'), "Date is in the sidebar tabs");
+  assert.ok(shell.includes("action === \"date\""), "Create > Go on a date routes to the Date tab");
+  assert.ok(chip.includes("OPEN_LIVE_STUDIO_EVENT"), "the old Live chip stays in the repo for old routes");
+  assert.ok(reels.includes("<DateNowChip"), "Reels now shows the Date chip");
+  assert.ok(!reels.includes("<LiveNowChip"), "Reels no longer shows the Live chip");
+  assert.ok(dateStyles.includes(".date-chip"), "the date discovery chip is styled");
+  assert.ok(dateStyles.includes(".date-chip__spark"), "the chip sparkle is styled");
+  assert.ok(dateStyles.includes("prefers-reduced-motion: reduce"), "date motion respects reduced motion");
 });
 
 await check("pre-live offers camera, screen and both", () => {

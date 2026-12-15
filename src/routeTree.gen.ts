@@ -23,6 +23,7 @@ import { Route as AppBookmarksRouteImport } from './routes/_app/bookmarks'
 import { Route as AppBotsRouteImport } from './routes/_app/bots'
 import { Route as AppCatStudioRouteImport } from './routes/_app/cat-studio'
 import { Route as AppChatStoriesRouteImport } from './routes/_app/chat-stories'
+import { Route as AppDateRouteImport } from './routes/_app/date'
 import { Route as AppDmsRouteImport } from './routes/_app/dms'
 import { Route as AppDrawPartyRouteImport } from './routes/_app/draw-party'
 import { Route as AppDropsRouteImport } from './routes/_app/drops'
@@ -150,6 +151,11 @@ const AppCatStudioRoute = AppCatStudioRouteImport.update({
 const AppChatStoriesRoute = AppChatStoriesRouteImport.update({
   id: '/chat-stories',
   path: '/chat-stories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDateRoute = AppDateRouteImport.update({
+  id: '/date',
+  path: '/date',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDmsRoute = AppDmsRouteImport.update({
@@ -464,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/bots': typeof AppBotsRouteWithChildren
   '/cat-studio': typeof AppCatStudioRoute
   '/chat-stories': typeof AppChatStoriesRoute
+  '/date': typeof AppDateRoute
   '/dms': typeof AppDmsRoute
   '/draw-party': typeof AppDrawPartyRoute
   '/drops': typeof AppDropsRoute
@@ -537,6 +544,7 @@ export interface FileRoutesByTo {
   '/bookmarks': typeof AppBookmarksRoute
   '/cat-studio': typeof AppCatStudioRoute
   '/chat-stories': typeof AppChatStoriesRoute
+  '/date': typeof AppDateRoute
   '/dms': typeof AppDmsRoute
   '/draw-party': typeof AppDrawPartyRoute
   '/drops': typeof AppDropsRoute
@@ -613,6 +621,7 @@ export interface FileRoutesById {
   '/_app/bots': typeof AppBotsRouteWithChildren
   '/_app/cat-studio': typeof AppCatStudioRoute
   '/_app/chat-stories': typeof AppChatStoriesRoute
+  '/_app/date': typeof AppDateRoute
   '/_app/dms': typeof AppDmsRoute
   '/_app/draw-party': typeof AppDrawPartyRoute
   '/_app/drops': typeof AppDropsRoute
@@ -689,6 +698,7 @@ export interface FileRouteTypes {
     | '/bots'
     | '/cat-studio'
     | '/chat-stories'
+    | '/date'
     | '/dms'
     | '/draw-party'
     | '/drops'
@@ -762,6 +772,7 @@ export interface FileRouteTypes {
     | '/bookmarks'
     | '/cat-studio'
     | '/chat-stories'
+    | '/date'
     | '/dms'
     | '/draw-party'
     | '/drops'
@@ -837,6 +848,7 @@ export interface FileRouteTypes {
     | '/_app/bots'
     | '/_app/cat-studio'
     | '/_app/chat-stories'
+    | '/_app/date'
     | '/_app/dms'
     | '/_app/draw-party'
     | '/_app/drops'
@@ -1023,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/chat-stories'
       fullPath: '/chat-stories'
       preLoaderRoute: typeof AppChatStoriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/date': {
+      id: '/_app/date'
+      path: '/date'
+      fullPath: '/date'
+      preLoaderRoute: typeof AppDateRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/dms': {
@@ -1472,6 +1491,7 @@ interface AppRouteChildren {
   AppBotsRoute: typeof AppBotsRouteWithChildren
   AppCatStudioRoute: typeof AppCatStudioRoute
   AppChatStoriesRoute: typeof AppChatStoriesRoute
+  AppDateRoute: typeof AppDateRoute
   AppDmsRoute: typeof AppDmsRoute
   AppDrawPartyRoute: typeof AppDrawPartyRoute
   AppDropsRoute: typeof AppDropsRoute
@@ -1519,6 +1539,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBotsRoute: AppBotsRouteWithChildren,
   AppCatStudioRoute: AppCatStudioRoute,
   AppChatStoriesRoute: AppChatStoriesRoute,
+  AppDateRoute: AppDateRoute,
   AppDmsRoute: AppDmsRoute,
   AppDrawPartyRoute: AppDrawPartyRoute,
   AppDropsRoute: AppDropsRoute,

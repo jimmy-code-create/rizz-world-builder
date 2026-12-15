@@ -56,8 +56,7 @@ import { renderCaptionWithTags } from "@/lib/hashtags";
 import { EmojiText } from "@/components/emoji/EmojiText";
 import { formatCount } from "@/lib/utils";
 import { ReelPartySheet } from "@/components/reels/ReelPartySheet";
-import { LiveNowChip } from "@/components/live/LiveNowChip";
-import { LiveBrowserSheet } from "@/components/live/LiveBrowserSheet";
+import { DateNowChip } from "@/components/date/DateNowChip";
 import { BulkReelUploader } from "@/components/create/BulkReelUploader";
 import {
   normalizeReelPartyCode,
@@ -133,12 +132,8 @@ function ReelsPage() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
   const [partyOpen, setPartyOpen] = useState(false);
-  const [liveOpen, setLiveOpen] = useState(false);
-  // The bar owns pause now, but the video is still the source of truth. These
-  // mirror the active reel's play state and remember whether it was playing
-  // before the Live & vibing sheet paused it.
+  // The bar owns pause now, but the video is still the source of truth.
   const [reelPaused, setReelPaused] = useState(true);
-  const sheetWasPlaying = useRef(false);
 
   // Create > Reel lands here with ?compose=1, then the URL is cleaned so a
   // refresh does not reopen an editor the person already closed.
@@ -196,22 +191,6 @@ function ReelsPage() {
       scroller.removeEventListener("pause", onPlayback, true);
     };
   }, [reels.data?.length]);
-
-  // The sheet owns the screen while it is open: pause the reel underneath and
-  // put it back only if it was actually playing when the sheet opened.
-  useEffect(() => {
-    const video = activeVideo();
-    if (liveOpen) {
-      if (video) {
-        sheetWasPlaying.current = !video.paused;
-        video.pause();
-      }
-      return;
-    }
-    const wasPlaying = sheetWasPlaying.current;
-    sheetWasPlaying.current = false;
-    if (wasPlaying && video?.paused) void video.play().catch(() => {});
-  }, [liveOpen, activeVideo]);
 
   const activePost = activeIndex >= 0 ? reels.data?.[activeIndex] : undefined;
   const activeExternalLink =
@@ -534,10 +513,9 @@ function ReelsPage() {
           </button>
 
           <div className="flex min-w-0 flex-1 justify-center">
-            <LiveNowChip
+            <DateNowChip
               variant="video"
               className="pointer-events-auto max-w-full"
-              onOpen={() => setLiveOpen(true)}
             />
           </div>
 
@@ -674,8 +652,6 @@ function ReelsPage() {
           </div>
         </div>
       </div>
-
-      <LiveBrowserSheet open={liveOpen} onOpenChange={setLiveOpen} />
 
       <BulkReelUploader open={bulkUploadOpen} onOpenChange={setBulkUploadOpen} />
 

@@ -8,6 +8,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     // Navigation & App Shell
     feed: "Feed",
     reels: "Reels",
+    date: "Date",
     messages: "Messages",
     realms: "Realms",
     more: "More",
@@ -330,6 +331,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   es: {
     feed: "Inicio",
     reels: "Reels",
+    date: "Cita",
     messages: "Mensajes",
     realms: "Reinos",
     more: "Más",
@@ -399,6 +401,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   fr: {
     feed: "Fil",
     reels: "Reels",
+    date: "Rencontre",
     messages: "Messages",
     realms: "Royaumes",
     more: "Plus",
@@ -718,6 +721,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   de: {
     feed: "Feed",
     reels: "Reels",
+    date: "Date",
     messages: "Nachrichten",
     realms: "Reiche",
     more: "Mehr",
@@ -787,6 +791,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   ja: {
     feed: "フィード",
     reels: "リール",
+    date: "デート",
     messages: "メッセージ",
     realms: "レルム",
     more: "その他",
@@ -856,6 +861,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   hi: {
     feed: "फ़ीड",
     reels: "रील्स",
+    date: "डेट",
     messages: "संदेश",
     realms: "रेल्म्स",
     more: "अधिक",
@@ -925,6 +931,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   pt: {
     feed: "Feed",
     reels: "Reels",
+    date: "Encontro",
     messages: "Mensagens",
     realms: "Reinos",
     more: "Mais",
