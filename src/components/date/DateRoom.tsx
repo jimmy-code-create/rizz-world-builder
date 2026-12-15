@@ -7,6 +7,8 @@ import {
   type RefObject,
 } from "react";
 import {
+  ArrowLeft,
+  AudioLines,
   Ban,
   Flag,
   Heart,
@@ -17,6 +19,7 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  Shuffle,
   SkipForward,
   Sparkles,
   SwitchCamera,
@@ -34,13 +37,22 @@ import {
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
 import { RizzPixelCat, type PixelCatMood } from "@/components/date/RizzPixelCat";
+import { DateReportCard } from "@/components/date/DateReportCard";
 import "./date.css";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeSafely } from "@/lib/realtime";
 import { blockUser } from "@/lib/social";
 import { toast } from "@/lib/toast";
 import { useDateMedia } from "@/lib/use-date-media";
+import { useDateVoiceNotes } from "@/lib/use-date-voice-notes";
 import { useCallWakeLock } from "@/lib/wake-lock";
+import {
+  buildLocalDateReport,
+  fetchDateReport,
+  fetchSmartDateLines,
+  type DateAnalysisInput,
+  type DateReport,
+} from "@/lib/date-analysis";
 import { cn } from "@/lib/utils";
 import {
   buildRizzLines,
@@ -125,6 +137,13 @@ export function DateRoom({
   const [elapsed, setElapsed] = useState(0);
   const [channelReady, setChannelReady] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [voiceNotesOn, setVoiceNotesOn] = useState(false);
+  const [callConnected, setCallConnected] = useState(false);
+  const [aiLines, setAiLines] = useState<string[]>([]);
+  const [aiTip, setAiTip] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [report, setReport] = useState<DateReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
 
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const phaseRef = useRef<RoomPhase>("chatting");
@@ -145,6 +164,10 @@ export function DateRoom({
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const rizzUsedRef = useRef(0);
+  const aiReqRef = useRef(0);
+  const reportReqRef = useRef(0);
+  const reportStartedRef = useRef(false);
 
   phaseRef.current = phase;
   chatOpenRef.current = chatOpen;
@@ -157,6 +180,16 @@ export function DateRoom({
     enabled: phase === "chatting" && mode === "video",
   });
   useCallWakeLock(phase === "chatting" && mode === "video");
+  const voiceNotes = useDateVoiceNotes({
+    enabled: voiceNotesOn && mode === "video" && phase === "chatting",
+    active: phase === "chatting" && mode === "video",
+  });
+
+  useEffect(() => {
+    if (!voiceNotes.error) return;
+    toast.info(voiceNotes.error);
+    setVoiceNotesOn(false);
+  }, [voiceNotes.error]);
 
   const shared = useMemo(() => sharedInterests(me, partner), [me, partner]);
   const rizzLines = useMemo(
@@ -504,6 +537,56 @@ export function DateRoom({
     return () => window.clearInterval(timer);
   }, [phase]);
 
+  useEffect(
+    () => () => {
+      reportReqRef.current += 1;
+      aiReqRef.current += 1;
+    },
+    [],
+  );
+
+  // Read the finished date once: chat transcript, call signals and any voice
+  // notes captured on this device. The transcript is sent once for this report.
+  useEffect(() => {
+    if (phase !== "result" || reportStartedRef.current) return;
+    reportStartedRef.current = true;
+    const request = ++reportReqRef.current;
+    setReportLoading(true);
+    setReport(null);
+    const chat = messagesRef.current
+      .filter((message) => message.from !== "system")
+      .map((message) => ({
+        from: message.from as "me" | "them",
+        body: message.body,
+        at: message.at,
+      }));
+    const input: DateAnalysisInput = {
+      mode,
+      intent,
+      partnerName: partner.name,
+      partnerInterests: partner.interests ?? [],
+      sharedInterests: shared,
+      durationSec: elapsed,
+      matched: result === "match",
+      callConnected: mode === "video" && callConnected,
+      rizzLinesUsed: rizzUsedRef.current,
+      messages: chat,
+      voiceNotes: voiceNotes.notes,
+    };
+    void fetchDateReport(input)
+      .then((next) => {
+        if (request !== reportReqRef.current) return;
+        setReport(next);
+        setReportLoading(false);
+      })
+      .catch((error) => {
+        console.debug("Date report failed", error);
+        if (request !== reportReqRef.current) return;
+        setReport(buildLocalDateReport(input));
+        setReportLoading(false);
+      });
+  }, [phase, result, mode, intent, partner, shared, elapsed, callConnected, voiceNotes.notes]);
+
   // Attach media streams to the two video elements. The remote <video> stays
   // mounted in video mode so its audio keeps playing even when the camera is off.
   useEffect(() => {
@@ -511,6 +594,7 @@ export function DateRoom({
     const element = remoteVideoRef.current;
     if (!element || !media.remoteStream) return;
     element.srcObject = media.remoteStream;
+    setCallConnected(true);
     setSoundBlocked(false);
     void element.play().catch(() => setSoundBlocked(true));
   }, [mode, phase, media.remoteStream]);
@@ -552,11 +636,85 @@ export function DateRoom({
     sendMessage();
   };
 
-  const useLine = (line: RizzLine) => {
-    setDraft(line.text.slice(0, 500));
+  const applyDraft = (text: string) => {
+    setDraft(text.slice(0, 500));
     setRizzOpen(false);
     if (mode === "video") openChat(true);
     window.requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const useLine = (line: RizzLine) => {
+    rizzUsedRef.current += 1;
+    applyDraft(line.text);
+  };
+
+  const useAiLine = (text: string) => {
+    rizzUsedRef.current += 1;
+    applyDraft(text);
+  };
+
+  const askAiLines = () => {
+    if (aiLoading || phaseRef.current !== "chatting") return;
+    const request = ++aiReqRef.current;
+    const recent = messagesRef.current
+      .filter((message) => message.from !== "system")
+      .slice(-8)
+      .map((message) => ({
+        from: message.from as "me" | "them",
+        body: message.body.slice(0, 300),
+      }));
+    const fallbackLines = buildRizzLines(partner, me, intent, lineVariant + 1).map(
+      (line) => line.text,
+    );
+    setAiLoading(true);
+    setRizzOpen(true);
+    flashCat("thinking", "Gimme a second. I'm reading this chat.");
+    void fetchSmartDateLines(
+      {
+        mode,
+        intent,
+        partnerName: partner.name,
+        partnerInterests: partner.interests ?? [],
+        sharedInterests: shared,
+        recentMessages: recent,
+      },
+      fallbackLines,
+    )
+      .then((nextLines) => {
+        if (request !== aiReqRef.current) return;
+        setAiLines(nextLines.lines);
+        setAiTip(nextLines.tip);
+        setAiLoading(false);
+        flashCat(
+          nextLines.source === "ai" ? "hype" : "idle",
+          nextLines.source === "ai"
+            ? "Fresh lines, made for this chat."
+            : "Rizz AI is resting. Here are backup lines.",
+        );
+      })
+      .catch(() => {
+        if (request !== aiReqRef.current) return;
+        setAiLoading(false);
+        toast.error("Rizz AI couldn't connect right now.");
+      });
+  };
+
+  const toggleVoiceNotes = () => {
+    if (phaseRef.current !== "chatting") return;
+    if (!voiceNotes.supported) {
+      toast.info(
+        "Voice notes are not supported in this browser. Rizz AI still reads your chat and call signals.",
+      );
+      return;
+    }
+    const next = !voiceNotesOn;
+    setVoiceNotesOn(next);
+    flashCat(
+      next ? "listening" : "idle",
+      next
+        ? "Voice notes on. I'll add what you say to the date report."
+        : "Voice notes off.",
+    );
   };
 
   const refreshLines = () => setLineVariant((variant) => variant + 1);
@@ -710,6 +868,11 @@ export function DateRoom({
       inputRef={inputRef}
       partnerTyping={partnerTyping}
       rizzOpen={rizzOpen}
+      aiLines={aiLines}
+      aiTip={aiTip}
+      aiLoading={aiLoading}
+      onAskAiLines={askAiLines}
+      onUseAiText={useAiLine}
       onToggleRizz={() => setRizzOpen((open) => !open)}
       rizzLines={rizzLines}
       onRefreshLines={refreshLines}
@@ -838,7 +1001,7 @@ export function DateRoom({
               ))}
             </div>
           )}
-          <div className="date-result__card">
+          <div className="date-result__card date-result__card--report">
             {isMatch && (
               <div className="date-result__pair" aria-hidden="true">
                 <span className="date-result__avatar-ring">
@@ -898,7 +1061,7 @@ export function DateRoom({
                   className="date-btn date-btn--primary"
                   onClick={() => onExit("requeue")}
                 >
-                  <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  <Shuffle className="h-5 w-5" aria-hidden="true" />
                   Find another date
                 </button>
               )}
@@ -907,9 +1070,16 @@ export function DateRoom({
                 className="date-btn date-btn--ghost"
                 onClick={() => onExit("lobby")}
               >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to lobby
               </button>
             </div>
+            <DateReportCard
+              report={report}
+              loading={reportLoading}
+              mode={mode}
+              matched={isMatch}
+            />
           </div>
         </main>
         <SafetySheet
@@ -1031,6 +1201,12 @@ export function DateRoom({
                 {interest}
               </span>
             ))}
+            {voiceNotesOn && (
+              <span className="date-voice-pill" role="status">
+                <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
+                {voiceNotes.listening ? "Voice notes on" : "Starting voice notes…"}
+              </span>
+            )}
           </div>
 
           <div className="date-local" data-hidden={!media.localStream}>
@@ -1092,6 +1268,17 @@ export function DateRoom({
               >
                 <SwitchCamera className="h-5 w-5" />
                 <span>Flip</span>
+              </button>
+              <button
+                type="button"
+                className={cn("date-control", voiceNotesOn && "is-on")}
+                onClick={toggleVoiceNotes}
+                aria-label={voiceNotesOn ? "Turn voice notes off" : "Turn voice notes on"}
+                aria-pressed={voiceNotesOn}
+                title="Adds what you say to the date report"
+              >
+                <AudioLines className="h-5 w-5" aria-hidden="true" />
+                <span>{voiceNotesOn ? "On" : "Voice"}</span>
               </button>
               <button
                 type="button"
@@ -1214,6 +1401,11 @@ function DateChatPanel({
   inputRef,
   partnerTyping,
   rizzOpen,
+  aiLines,
+  aiTip,
+  aiLoading,
+  onAskAiLines,
+  onUseAiText,
   onToggleRizz,
   rizzLines,
   onRefreshLines,
@@ -1238,6 +1430,11 @@ function DateChatPanel({
   inputRef: RefObject<HTMLInputElement | null>;
   partnerTyping: boolean;
   rizzOpen: boolean;
+  aiLines: string[];
+  aiTip: string | null;
+  aiLoading: boolean;
+  onAskAiLines: () => void;
+  onUseAiText: (text: string) => void;
   onToggleRizz: () => void;
   rizzLines: RizzLine[];
   onRefreshLines: () => void;
@@ -1352,8 +1549,60 @@ function DateChatPanel({
 
         {rizzOpen && (
           <div className="date-rizz__lines">
+            <div className="date-rizz__ai">
+              <div className="date-rizz__ai-head">
+                <span className="date-rizz__ai-badge">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Rizz AI
+                </span>
+                {aiTip && <span className="date-rizz__ai-tip">{aiTip}</span>}
+              </div>
+              {aiLines.length > 0 ? (
+                <>
+                  <div className="date-rizz__list">
+                    {aiLines.map((line) => (
+                      <button
+                        key={line}
+                        type="button"
+                        className="date-rizz-line date-rizz-line--ai"
+                        onClick={() => onUseAiText(line)}
+                      >
+                        <span className="date-rizz-line__tone date-rizz-line__tone--ai">AI</span>
+                        <span className="date-rizz-line__text">{line}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="date-rizz__refresh"
+                    onClick={onAskAiLines}
+                    disabled={aiLoading}
+                  >
+                    <RefreshCw
+                      className={cn("h-3.5 w-3.5", aiLoading && "animate-spin")}
+                      aria-hidden="true"
+                    />
+                    {aiLoading ? "Writing…" : "Another read"}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="date-rizz__ai-btn"
+                  onClick={onAskAiLines}
+                  disabled={aiLoading}
+                >
+                  {aiLoading ? (
+                    <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {aiLoading ? "Reading the vibe…" : "Ask Rizz AI for a line"}
+                </button>
+              )}
+            </div>
             <p className="date-rizz__hint">
-              Tap a line to put it in the chat, then make it yours.
+              Or pick a classic line. Tap it, then make it yours.
             </p>
             <div className="date-rizz__list">
               {rizzLines.map((line) => (
@@ -1426,7 +1675,12 @@ function SafetySheet({
   const first = firstNameOf(partner.name);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" hideClose className="date-safety-sheet">
+      <SheetContent
+        side="bottom"
+        hideClose
+        data-immersive="true"
+        className="date-safety-sheet"
+      >
         <SheetHeader className="text-left">
           <SheetTitle className="font-display text-xl">Safety</SheetTitle>
           <SheetDescription>

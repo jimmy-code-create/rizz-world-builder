@@ -41,6 +41,7 @@ import { Route as AppReelsRouteImport } from './routes/_app/reels'
 import { Route as AppShopRouteImport } from './routes/_app/shop'
 import { Route as ApiBotRouteImport } from './routes/api.bot'
 import { Route as ApiChatstorySpeechRouteImport } from './routes/api.chatstory-speech'
+import { Route as ApiDateRizzRouteImport } from './routes/api.date-rizz'
 import { Route as ApiLinkPreviewRouteImport } from './routes/api.link-preview'
 import { Route as ApiMeRouteImport } from './routes/api.me'
 import { Route as ApiRizzCoachRouteImport } from './routes/api.rizz-coach'
@@ -241,6 +242,11 @@ const ApiBotRoute = ApiBotRouteImport.update({
 const ApiChatstorySpeechRoute = ApiChatstorySpeechRouteImport.update({
   id: '/api/chatstory-speech',
   path: '/api/chatstory-speech',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDateRizzRoute = ApiDateRizzRouteImport.update({
+  id: '/api/date-rizz',
+  path: '/api/date-rizz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLinkPreviewRoute = ApiLinkPreviewRouteImport.update({
@@ -488,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof AppShopRoute
   '/api/bot': typeof ApiBotRouteWithChildren
   '/api/chatstory-speech': typeof ApiChatstorySpeechRoute
+  '/api/date-rizz': typeof ApiDateRizzRoute
   '/api/link-preview': typeof ApiLinkPreviewRouteWithChildren
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
@@ -562,6 +569,7 @@ export interface FileRoutesByTo {
   '/shop': typeof AppShopRoute
   '/api/bot': typeof ApiBotRouteWithChildren
   '/api/chatstory-speech': typeof ApiChatstorySpeechRoute
+  '/api/date-rizz': typeof ApiDateRizzRoute
   '/api/link-preview': typeof ApiLinkPreviewRouteWithChildren
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
@@ -639,6 +647,7 @@ export interface FileRoutesById {
   '/_app/shop': typeof AppShopRoute
   '/api/bot': typeof ApiBotRouteWithChildren
   '/api/chatstory-speech': typeof ApiChatstorySpeechRoute
+  '/api/date-rizz': typeof ApiDateRizzRoute
   '/api/link-preview': typeof ApiLinkPreviewRouteWithChildren
   '/api/me': typeof ApiMeRoute
   '/api/rizz-coach': typeof ApiRizzCoachRoute
@@ -716,6 +725,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/api/bot'
     | '/api/chatstory-speech'
+    | '/api/date-rizz'
     | '/api/link-preview'
     | '/api/me'
     | '/api/rizz-coach'
@@ -790,6 +800,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/api/bot'
     | '/api/chatstory-speech'
+    | '/api/date-rizz'
     | '/api/link-preview'
     | '/api/me'
     | '/api/rizz-coach'
@@ -866,6 +877,7 @@ export interface FileRouteTypes {
     | '/_app/shop'
     | '/api/bot'
     | '/api/chatstory-speech'
+    | '/api/date-rizz'
     | '/api/link-preview'
     | '/api/me'
     | '/api/rizz-coach'
@@ -922,6 +934,7 @@ export interface RootRouteChildren {
   TutorialRoute: typeof TutorialRoute
   ApiBotRoute: typeof ApiBotRouteWithChildren
   ApiChatstorySpeechRoute: typeof ApiChatstorySpeechRoute
+  ApiDateRizzRoute: typeof ApiDateRizzRoute
   ApiLinkPreviewRoute: typeof ApiLinkPreviewRouteWithChildren
   ApiMeRoute: typeof ApiMeRoute
   ApiRizzCoachRoute: typeof ApiRizzCoachRoute
@@ -1161,6 +1174,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chatstory-speech'
       fullPath: '/api/chatstory-speech'
       preLoaderRoute: typeof ApiChatstorySpeechRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/date-rizz': {
+      id: '/api/date-rizz'
+      path: '/api/date-rizz'
+      fullPath: '/api/date-rizz'
+      preLoaderRoute: typeof ApiDateRizzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/link-preview': {
@@ -1618,6 +1638,7 @@ const rootRouteChildren: RootRouteChildren = {
   TutorialRoute: TutorialRoute,
   ApiBotRoute: ApiBotRouteWithChildren,
   ApiChatstorySpeechRoute: ApiChatstorySpeechRoute,
+  ApiDateRizzRoute: ApiDateRizzRoute,
   ApiLinkPreviewRoute: ApiLinkPreviewRouteWithChildren,
   ApiMeRoute: ApiMeRoute,
   ApiRizzCoachRoute: ApiRizzCoachRoute,

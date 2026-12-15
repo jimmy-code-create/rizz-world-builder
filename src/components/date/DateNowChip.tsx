@@ -4,7 +4,7 @@ import "./date.css";
 
 /**
  * The Date discovery pill that replaced the Live chip on Reels.
- * One tap opens Rizz Date; the pixel cat keeps it in the mascot's voice.
+ * One tap opens Rizz Date; the night cat keeps it in the mascot's voice.
  */
 export function DateNowChip({
   className = "",

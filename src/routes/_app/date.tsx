@@ -1,8 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DateLobby } from "@/components/date/DateLobby";
 import { DateRoom, type DateRoomExit } from "@/components/date/DateRoom";
 import { RizzPixelCat } from "@/components/date/RizzPixelCat";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useVoiceCallContext } from "@/components/voice/VoiceCallProvider";
 import { useAuth } from "@/lib/auth";
 import { useDateLobby } from "@/lib/use-date-lobby";
@@ -17,6 +24,7 @@ import {
   type DateMode,
   type DatePartner,
 } from "@/lib/date-roulette";
+import "@/components/date/date.css";
 
 export const Route = createFileRoute("/_app/date")({
   head: () => ({
@@ -44,13 +52,13 @@ function DatePage() {
   const [blockedIds, setBlockedIds] = useState<Set<string>>(() => new Set());
   const [activeMatch, setActiveMatch] = useState<DateMatch | null>(null);
   const [autoSearch, setAutoSearch] = useState(false);
+  const closingRef = useRef(false);
 
   const self: DatePartner | null = useMemo(() => {
     if (!user || !profile) return null;
     return {
       id: user.id,
-      name:
-        profile.display_name?.trim() || profile.username?.trim() || "Someone",
+      name: profile.display_name?.trim() || profile.username?.trim() || "Someone",
       username: profile.username ?? null,
       avatarUrl: profile.avatar_url ?? null,
       interests: Array.isArray(profile.interests) ? profile.interests.slice(0, 8) : [],
@@ -127,6 +135,12 @@ function DatePage() {
     }
   };
 
+  const handleSheetOpenChange = (open: boolean) => {
+    if (open || closingRef.current) return;
+    closingRef.current = true;
+    handleBack();
+  };
+
   const handleRoomExit = (exitMode: DateRoomExit) => {
     setActiveMatch(null);
     if (exitMode === "requeue") setAutoSearch(true);
@@ -145,51 +159,61 @@ function DatePage() {
     void navigate({ to: "/dm/$userId", params: { userId: partnerId } });
   };
 
-  if (!self) {
-    return (
-      <div data-immersive="true" className="date-root date-loading">
-        <RizzPixelCat mood="sleepy" size={124} label="Lil Rizz is waiting" />
-        <p>Getting your date profile ready…</p>
-      </div>
-    );
-  }
-
   return (
-    <div data-immersive="true" className="date-root">
-      {activeMatch ? (
-        <DateRoom
-          key={activeMatch.offerId}
-          match={activeMatch}
-          onExit={handleRoomExit}
-          onOpenDm={openDm}
-          onBlocked={handleBlocked}
-        />
-      ) : (
-        <DateLobby
-          self={self}
-          adultOk={adultOk}
-          onAcceptAdult={acceptAdult}
-          inCallName={inCallName}
-          onLeaveCall={leaveCall}
-          mode={mode}
-          intent={intent}
-          onModeChange={changeMode}
-          onIntentChange={changeIntent}
-          status={lobby.status}
-          partner={lobby.partner}
-          role={lobby.role}
-          readyMine={lobby.readyMine}
-          readyTheirs={lobby.readyTheirs}
-          theirsSeen={lobby.theirsSeen}
-          online={lobby.online}
-          connected={lobby.connected}
-          onStart={lobby.start}
-          onCancel={lobby.cancel}
-          onReady={lobby.markReady}
-          onSkip={lobby.skip}
-          onBack={handleBack}
-        />
-      )}
-    </div>
+    <Sheet open onOpenChange={handleSheetOpenChange}>
+      <SheetContent
+        side="bottom"
+        hideClose
+        data-immersive="true"
+        className="date-sheet"
+        aria-describedby={undefined}
+      >
+        <SheetHeader className="sr-only">
+          <SheetTitle>Rizz Date</SheetTitle>
+          <SheetDescription>Random video and text dates with Lil Rizz.</SheetDescription>
+        </SheetHeader>
+        <div data-immersive="true" className="date-root">
+          {!self ? (
+            <div className="date-loading">
+              <RizzPixelCat mood="sleepy" size={124} label="Lil Rizz is waiting" />
+              <p>Getting your date profile ready…</p>
+            </div>
+          ) : activeMatch ? (
+            <DateRoom
+              key={activeMatch.offerId}
+              match={activeMatch}
+              onExit={handleRoomExit}
+              onOpenDm={openDm}
+              onBlocked={handleBlocked}
+            />
+          ) : (
+            <DateLobby
+              self={self}
+              adultOk={adultOk}
+              onAcceptAdult={acceptAdult}
+              inCallName={inCallName}
+              onLeaveCall={leaveCall}
+              mode={mode}
+              intent={intent}
+              onModeChange={changeMode}
+              onIntentChange={changeIntent}
+              status={lobby.status}
+              partner={lobby.partner}
+              role={lobby.role}
+              readyMine={lobby.readyMine}
+              readyTheirs={lobby.readyTheirs}
+              theirsSeen={lobby.theirsSeen}
+              online={lobby.online}
+              connected={lobby.connected}
+              onStart={lobby.start}
+              onCancel={lobby.cancel}
+              onReady={lobby.markReady}
+              onSkip={lobby.skip}
+              onBack={handleBack}
+            />
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
