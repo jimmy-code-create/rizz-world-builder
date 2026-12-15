@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getPostAuthPath } from "@/lib/onboarding";
+import { RESERVED_USERNAMES, USERNAME_PATTERN } from "@/lib/auth-fields";
 import { DEFAULT_AVATARS, isDefaultAvatar } from "@/lib/default-avatars";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -17,12 +18,6 @@ export const Route = createFileRoute("/claim")({
   head: () => ({ meta: [{ title: "Claim your @ · RIZZ" }] }),
 });
 
-/** Handles nobody can impersonate or squat on. */
-const RESERVED_USERNAMES = new Set([
-  "admin", "administrator", "root", "support", "help", "rizz", "official",
-  "system", "moderator", "mod", "staff", "api", "feed", "explore", "settings",
-  "notifications", "login", "signup", "claim", "tutorial", "null", "undefined",
-]);
 
 function ClaimUsernamePage() {
   const { user, profile, loading, profileError, refreshProfile } = useAuth();
@@ -57,7 +52,7 @@ function ClaimUsernamePage() {
       setAvailability("idle");
       return;
     }
-    if (!/^[a-z0-9_]{3,20}$/.test(value) || RESERVED_USERNAMES.has(value)) {
+    if (!USERNAME_PATTERN.test(value) || RESERVED_USERNAMES.has(value)) {
       setAvailability("invalid");
       return;
     }
@@ -89,7 +84,7 @@ function ClaimUsernamePage() {
   const claim = async (event: React.FormEvent) => {
     event.preventDefault();
     const normalized = username.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,20}$/.test(normalized)) {
+    if (!USERNAME_PATTERN.test(normalized)) {
       toast.error("Username: 3–20 chars, letters/numbers/underscore");
       return;
     }

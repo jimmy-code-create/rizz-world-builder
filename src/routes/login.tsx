@@ -12,6 +12,9 @@ import { getPendingInvitePath, getPostAuthPath } from "@/lib/onboarding";
 import { turnstileEnabled } from "@/lib/turnstile";
 import { SocialAuthButtons } from "@/components/SocialAuthButtons";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { PasswordField } from "@/components/auth/PasswordField";
+import { SecuredByCloudflare } from "@/components/auth/SecuredByCloudflare";
+import { Link as LinkIcon } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -106,13 +109,19 @@ function LoginPage() {
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 border-divider bg-secondary" />
         </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+        <PasswordField
+          id="password"
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          rightSlot={
             <Link to="/reset-password" className="text-xs text-muted-foreground hover:text-foreground">Forgot?</Link>
-          </div>
-          <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-divider bg-secondary" />
-        </div>
+          }
+        />
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <LinkIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          Signed up with Google or Discord? Use the button above — those logins have no password here.
+        </p>
         <TurnstileWidget
           key={captchaAttempt}
           onToken={setCaptchaToken}
@@ -122,6 +131,7 @@ function LoginPage() {
         <Button type="submit" disabled={loading || botCheckPending} className="h-11 w-full rounded-[6px] font-semibold">
           {loading ? "Logging in…" : botCheckPending ? "Bot check first…" : "Log in"}
         </Button>
+        <SecuredByCloudflare />
       </form>
     </AuthCard>
   );

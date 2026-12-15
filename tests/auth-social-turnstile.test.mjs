@@ -27,8 +27,12 @@ const readRoot = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 
 const social = read("components/SocialAuthButtons.tsx");
 const widget = read("components/TurnstileWidget.tsx");
 const config = read("lib/turnstile.ts");
+const fields = read("lib/auth-fields.ts");
+const passwordField = read("components/auth/PasswordField.tsx");
+const secured = read("components/auth/SecuredByCloudflare.tsx");
 const login = read("routes/login.tsx");
 const signup = read("routes/signup.tsx");
+const signupData = signup;
 const envExample = readRoot(".env.example");
 
 await check("Google and Discord sign in through Supabase OAuth", () => {
@@ -70,4 +74,43 @@ await check("setup notes tell the owner exactly where keys go", () => {
   assert.match(envExample, /Authentication → Providers/);
 });
 
-console.log(`\n${passed} checks passed${process.exitCode ? " (with failures)" : ""}.`);
+await check("Secured by Cloudflare note only shows when the bot check is on", () => {
+  assert.match(secured, /turnstileEnabled/);
+  assert.match(secured, /Secured by/);
+  assert.match(secured, /Cloudflare/);
+  assert.match(login, /<SecuredByCloudflare/);
+  assert.match(signupData, /<SecuredByCloudflare/);
+});
+
+await check("password boxes have a show and hide eye button", () => {
+  assert.match(passwordField, /EyeOff/);
+  assert.match(passwordField, /Hide password/);
+  assert.match(passwordField, /Show password/);
+  assert.match(passwordField, /h-11 w-11/);
+  assert.match(login, /<PasswordField/);
+  assert.match(signupData, /<PasswordField/);
+});
+
+await check("sign-up checks the username live and never trusts it", () => {
+  assert.match(fields, /checkUsernameAvailable/);
+  assert.match(fields, /profiles/);
+  assert.match(fields, /ilike\("username"/);
+  assert.match(signupData, /setTimeout/);
+  assert.match(signupData, /400/);
+  assert.match(signupData, /is available/);
+  assert.match(signupData, /is taken/);
+  // The database unique rule is the real safety net; the check is advice.
+  assert.match(fields, /unique/);
+});
+
+await check("password strength is shown and long enough is required", () => {
+  assert.match(fields, /passwordStrength/);
+  assert.match(fields, /Strong/);
+  assert.match(signupData, /strength/);
+  assert.match(signupData, /minLength=\{8\}/);
+});
+
+await check("Discord logo uses the full uncropped mark", () => {
+  assert.match(social, /127\.14 96\.36/);
+  assert.doesNotMatch(social, /viewBox="0 0 24 24"[^>]*fill="currentColor"/);
+});
