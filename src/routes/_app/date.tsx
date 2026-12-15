@@ -17,8 +17,11 @@ import {
   confirmAdult,
   fetchBlockedUserIds,
   isAdultConfirmed,
+  loadDateIntroProfile,
   loadDatePrefs,
+  saveDateIntroProfile,
   saveDatePrefs,
+  type DateGender,
   type DateIntent,
   type DateMatch,
   type DateMode,
@@ -46,7 +49,12 @@ function DatePage() {
   const navigate = useNavigate();
 
   const initialPrefs = useMemo(() => loadDatePrefs(), []);
-  const [adultOk, setAdultOk] = useState<boolean>(() => isAdultConfirmed());
+  const initialIntro = useMemo(() => loadDateIntroProfile(), []);
+  const [adultOk, setAdultOk] = useState<boolean>(
+    () => initialIntro.adultOk || isAdultConfirmed(),
+  );
+  const [savedGender, setSavedGender] = useState<DateGender | null>(initialIntro.gender);
+  const [savedAge, setSavedAge] = useState<number | null>(initialIntro.age);
   const [mode, setMode] = useState<DateMode>(initialPrefs.mode);
   const [intent, setIntent] = useState<DateIntent>(initialPrefs.intent);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(() => new Set());
@@ -63,8 +71,10 @@ function DatePage() {
       avatarUrl: profile.avatar_url ?? null,
       interests: Array.isArray(profile.interests) ? profile.interests.slice(0, 8) : [],
       bio: profile.bio ?? null,
+      gender: savedGender,
+      age: savedAge,
     };
-  }, [user, profile]);
+  }, [user, profile, savedGender, savedAge]);
 
   const reloadBlocked = useCallback(async () => {
     if (!user?.id) return;
@@ -112,8 +122,11 @@ function DatePage() {
     lobby.start();
   }, [autoSearch, adultOk, activeMatch, call, lobby]);
 
-  const acceptAdult = () => {
+  const acceptAdult = (info: { gender: DateGender; age: number }) => {
     confirmAdult();
+    saveDateIntroProfile({ gender: info.gender, age: info.age, adultOk: true });
+    setSavedGender(info.gender);
+    setSavedAge(info.age);
     setAdultOk(true);
   };
 
@@ -191,6 +204,8 @@ function DatePage() {
               self={self}
               adultOk={adultOk}
               onAcceptAdult={acceptAdult}
+              savedGender={savedGender}
+              savedAge={savedAge}
               inCallName={inCallName}
               onLeaveCall={leaveCall}
               mode={mode}

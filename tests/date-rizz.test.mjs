@@ -54,7 +54,8 @@ await check("date surface is pure AMOLED black with no gradients", () => {
 });
 
 await check("matching is a fast focused search, not a landing page", () => {
-  assert.match(lobby, /date-search__radar/);
+  assert.match(lobby, /date-search__universe/);
+  assert.match(lobby, /Searching the universe/);
   assert.match(lobby, /Looking for a date/);
   assert.match(lobby, /Start matching/);
   assert.match(lobby, /I'm ready/);
@@ -62,7 +63,18 @@ await check("matching is a fast focused search, not a landing page", () => {
   assert.match(lobby, /date-setup-choices/);
   assert.match(lobby, /date-monkey/);
   assert.match(lobby, /Random date/);
-  assert.doesNotMatch(lobby, /date-intro__title/);
+  assert.match(lobby, /RIZZ/);
+  assert.doesNotMatch(lobby, /date-intro__title[^"]*landing/);
+});
+
+await check("intro asks gender then age and blocks under 18", () => {
+  assert.match(lobby, /What's your gender/);
+  assert.match(lobby, /How old are you/);
+  assert.match(lobby, /Venus/);
+  assert.match(lobby, /Mars/);
+  assert.match(lobby, /18\+ only/);
+  assert.match(lobby, /date-gender-card/);
+  assert.match(lobby, /date-age151|date-age-range/);
 });
 
 await check("the mascot is a Ghibli night cat, not pixel art", () => {

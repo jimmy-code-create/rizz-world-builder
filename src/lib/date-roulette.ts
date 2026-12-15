@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type DateMode = "video" | "text";
 export type DateIntent = "serious" | "casual" | "friends" | "practice";
+export type DateGender = "female" | "male" | "other";
 
 export type DatePartner = {
   id: string;
@@ -21,6 +22,8 @@ export type DatePartner = {
   avatarUrl: string | null;
   interests: string[];
   bio: string | null;
+  gender?: DateGender | null;
+  age?: number | null;
 };
 
 export type DatePresence = DatePartner & {
@@ -44,6 +47,7 @@ export type DateMatch = {
 
 export const DATE_LOBBY_TOPIC = "rizz:date:lobby:v1";
 export const DATE_ADULT_KEY = "rizz:date:adult-ok:v1";
+export const DATE_PROFILE_KEY = "rizz:date:intro-profile:v1";
 export const DATE_PREFS_KEY = "rizz:date:prefs:v1";
 export const DATE_REPORTS_KEY = "rizz:date:reports:v1";
 
@@ -102,6 +106,19 @@ export function dateIntentLabel(intent: DateIntent): string {
   return DATE_INTENT_OPTIONS.find((option) => option.id === intent)?.label ?? "Open";
 }
 
+export function isDateGender(value: unknown): value is DateGender {
+  return value === "female" || value === "male" || value === "other";
+}
+
+export function isDateAge(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 18 &&
+    value <= 120
+  );
+}
+
 /** Keeps only the public parts of a presence row, so a bad payload can't leak in. */
 export function normalizeDatePresence(raw: unknown): DatePresence | null {
   if (!raw || typeof raw !== "object") return null;
@@ -128,6 +145,8 @@ export function normalizeDatePresence(raw: unknown): DatePresence | null {
   const recent = Array.isArray(row.recent)
     ? row.recent.filter((item): item is string => typeof item === "string").slice(0, 12)
     : [];
+  const gender = isDateGender(row.gender) ? row.gender : null;
+  const age = isDateAge(row.age) ? row.age : null;
   return {
     id: row.id,
     name,
@@ -135,6 +154,8 @@ export function normalizeDatePresence(raw: unknown): DatePresence | null {
     avatarUrl,
     interests,
     bio,
+    gender,
+    age,
     mode: row.mode,
     intent: row.intent,
     since: row.since,
@@ -151,6 +172,8 @@ export function toDatePartner(presence: DatePartner): DatePartner {
     avatarUrl: presence.avatarUrl,
     interests: presence.interests ?? [],
     bio: presence.bio ?? null,
+    gender: presence.gender ?? null,
+    age: presence.age ?? null,
   };
 }
 
@@ -218,6 +241,9 @@ export function pickDatePair(
 
       let score = 0;
       if (a.intent === b.intent) score += 60;
+      // People who answered the intro questions match better with a little
+      // variety: two different genders get a small boost, others stay neutral.
+      if (a.gender && b.gender && a.gender !== b.gender) score += 25;
       score += sharedInterests(a, b).length * 12;
       pairs.push({ pair: [a, b], score, relaxed: recentConflict });
     }
@@ -296,6 +322,44 @@ export function confirmAdult(): void {
     window.localStorage.setItem(DATE_ADULT_KEY, "1");
   } catch {
     /* storage can be blocked — the check still applies for this visit */
+  }
+}
+
+export type DateIntroProfile = {
+  gender: DateGender | null;
+  age: number | null;
+  adultOk: boolean;
+};
+
+/**
+ * The answers from the Date intro (gender + age). Saved on this device only,
+ * so a returning adult skips the questions. An under-18 age never counts as
+ * adult, even if an old adult flag is still lying around.
+ */
+export function loadDateIntroProfile(): DateIntroProfile {
+  if (typeof window === "undefined") return { gender: null, age: null, adultOk: false };
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(DATE_PROFILE_KEY) || "{}") as Record<
+      string,
+      unknown
+    >;
+    const gender = isDateGender(parsed.gender) ? parsed.gender : null;
+    const age = isDateAge(parsed.age) ? parsed.age : null;
+    const adultOk = parsed.adultOk === true && age !== null;
+    return { gender, age, adultOk };
+  } catch {
+    return { gender: null, age: null, adultOk: false };
+  }
+}
+
+export function saveDateIntroProfile(patch: Partial<DateIntroProfile>): void {
+  if (typeof window === "undefined") return;
+  try {
+    const next: DateIntroProfile = { ...loadDateIntroProfile(), ...patch };
+    if (!isDateAge(next.age)) next.adultOk = false;
+    window.localStorage.setItem(DATE_PROFILE_KEY, JSON.stringify(next));
+  } catch {
+    /* storage can be blocked — the questions simply show again next visit */
   }
 }
 

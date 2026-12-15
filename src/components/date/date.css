@@ -90,6 +90,14 @@
   height: 124px;
 }
 
+/* Bold AMOLED everywhere in Date */
+.date-root, .date-root button, .date-root input, .date-root textarea, .date-root select, .date-safety-sheet, .date-safety-sheet button, .date-safety-sheet input {
+  font-weight: 800;
+}
+.date-root h1, .date-root h2, .date-root h3, .date-root strong {
+  font-weight: 900;
+}
+
 /* ---- Shared type and controls ------------------------------------------- */
 
 .date-kicker {
@@ -2786,4 +2794,374 @@
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+
+/* ---- Intro: dancing cat, gender + age questions -------------------------- */
+
+.date-view--intro {
+  position: relative;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px 16px max(28px, env(safe-area-inset-bottom));
+}
+
+.date-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.date-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #f5f3ec;
+  opacity: 0.6;
+  animation: date-star-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes date-star-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+.date-intro {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 460px;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.date-intro__cat .rizz-cat {
+  width: 168px;
+  height: 168px;
+  display: block;
+}
+
+.date-intro__title {
+  margin: 2px 0 6px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.date-intro__title-accent { color: var(--date-pink); }
+
+.date-intro__say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 340px;
+  margin: 0 0 14px;
+  color: var(--date-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.date-intro__say svg { flex: none; color: var(--date-gold); }
+
+.date-intro__progress { display: flex; gap: 6px; margin-bottom: 6px; }
+
+.date-intro__dot {
+  width: 26px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--date-surface-3);
+}
+
+.date-intro__dot.is-on { background: var(--date-pink); }
+
+.date-intro__step-label {
+  margin: 0 0 16px;
+  color: var(--date-faint);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.date-question {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.date-question--in { animation: date-question-in 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+
+@keyframes date-question-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.date-question__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.date-question__title svg { color: var(--date-lime); flex: none; }
+
+.date-question__hint {
+  margin: 0 0 16px;
+  color: var(--date-muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.date-gender-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.date-gender-card {
+  position: relative;
+  display: flex;
+  min-height: 128px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 8px;
+  border: 2px solid var(--date-line-strong);
+  border-radius: 18px;
+  background: var(--date-surface-2);
+  color: var(--date-text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.date-gender-card:hover { transform: translateY(-2px); }
+.date-gender-card:active { transform: scale(0.97); }
+
+.date-gender-card__icon { display: grid; place-items: center; }
+.date-gender-card--pink .date-gender-card__icon { color: var(--date-pink); }
+.date-gender-card--blue .date-gender-card__icon { color: #7cc4ff; }
+.date-gender-card--gold .date-gender-card__icon { color: var(--date-gold); }
+
+.date-gender-card__label { font-size: 1rem; font-weight: 900; line-height: 1.1; }
+.date-gender-card__blurb { color: var(--date-muted); font-size: 0.66rem; font-weight: 800; line-height: 1.3; }
+
+.date-gender-card.is-active { background: var(--date-surface-3); }
+.date-gender-card--pink.is-active { border-color: var(--date-pink); }
+.date-gender-card--blue.is-active { border-color: #7cc4ff; }
+.date-gender-card--gold.is-active { border-color: var(--date-gold); }
+
+.date-gender-card__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--date-lime);
+  color: var(--date-lime-ink);
+}
+
+.date-age-display { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+
+.date-age-display__num {
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.date-age-display__unit { color: var(--date-muted); font-size: 0.9rem; font-weight: 900; }
+
+.date-age-range {
+  width: 100%;
+  max-width: 340px;
+  margin: 14px 0 4px;
+  accent-color: var(--date-pink);
+  cursor: pointer;
+}
+
+.date-age-scale {
+  display: flex;
+  width: 100%;
+  max-width: 340px;
+  justify-content: space-between;
+  color: var(--date-faint);
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+.date-age-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 4px; }
+
+.date-age-chip {
+  min-width: 52px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 2px solid var(--date-line-strong);
+  border-radius: 999px;
+  background: var(--date-surface-2);
+  color: var(--date-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.date-age-chip:hover { border-color: var(--date-pink); }
+.date-age-chip.is-active { border-color: var(--date-pink); background: var(--date-surface-3); color: var(--date-pink); }
+
+.date-age-blocked {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  max-width: 360px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 2px solid #6b2323;
+  border-radius: 14px;
+  background: #160808;
+  color: #ffb3b3;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.date-age-blocked svg { flex: none; margin-top: 1px; color: var(--date-danger); }
+.date-age-blocked strong { color: #ffffff; }
+
+.date-question__actions {
+  display: flex;
+  width: 100%;
+  max-width: 360px;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.date-question__actions .date-btn { flex: 1; }
+
+.date-intro__list { margin-top: 20px; }
+.date-intro__star { color: var(--date-gold); margin-bottom: 8px; }
+
+/* ---- Universe search -------------------------------------------------------- */
+
+.date-search--universe { position: relative; }
+
+.date-search__universe {
+  position: relative;
+  display: grid;
+  width: 240px;
+  height: 240px;
+  margin-bottom: 10px;
+  place-items: center;
+}
+
+.date-search__universe .rizz-cat { width: 142px; height: 142px; }
+
+.date-search__orbit { position: absolute; border-radius: 50%; pointer-events: none; }
+
+.date-search__orbit--outer {
+  inset: 0;
+  border: 1px solid #232326;
+  border-top-color: var(--date-pink);
+  animation: date-spin 3.2s linear infinite;
+}
+
+.date-search__orbit--mid {
+  inset: 26px;
+  border: 1px dashed #2b2b30;
+  animation: date-spin 5.5s linear infinite reverse;
+}
+
+.date-search__orbit--inner {
+  inset: 52px;
+  border: 1px solid #1c1c1f;
+  border-bottom-color: var(--date-lime);
+  animation: date-spin 4.2s linear infinite;
+}
+
+.date-search__planet {
+  position: absolute;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--date-line-strong);
+  border-radius: 50%;
+  background: var(--date-surface-2);
+}
+
+.date-search__planet--a { top: 6px; left: 50%; margin-left: -17px; color: var(--date-gold); }
+.date-search__planet--b { right: 10px; bottom: 34px; color: #7cc4ff; }
+.date-search__planet--c { left: 12px; bottom: 44px; color: var(--date-pink); }
+
+.date-search__phase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  color: var(--date-muted);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.date-search__phase svg { flex: none; color: var(--date-pink); }
+
+.date-search__dots { display: flex; gap: 6px; margin: 0 0 16px; }
+.date-search__dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--date-pink);
+  animation: date-dot 1.2s ease-in-out infinite;
+}
+.date-search__dots span:nth-child(2) { animation-delay: 0.15s; background: var(--date-lime); }
+.date-search__dots span:nth-child(3) { animation-delay: 0.3s; background: var(--date-gold); }
+
+@media (max-width: 640px) {
+  .date-intro__cat .rizz-cat { width: 132px; height: 132px; }
+  .date-gender-card { min-height: 112px; }
+  .date-search__universe { width: 210px; height: 210px; }
+  .date-search__universe .rizz-cat { width: 124px; height: 124px; }
+}
+
+@media (max-width: 420px) {
+  .date-gender-grid { gap: 6px; }
+  .date-gender-card { min-height: 104px; padding: 10px 4px; }
+  .date-gender-card__label { font-size: 0.9rem; }
+  .date-gender-card__blurb { font-size: 0.6rem; }
+}
+.date-root, .date-root button, .date-root input, .date-root textarea, .date-root select, .date-safety-sheet, .date-safety-sheet button, .date-safety-sheet input {
+  font-weight: 800;
+}
+.date-root h1, .date-root h2, .date-root h3, .date-root strong {
+  font-weight: 900;
 }

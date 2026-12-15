@@ -25,12 +25,15 @@ export function RizzPixelCat({
   size = 96,
   className,
   label,
+  dance = false,
 }: {
   mood?: PixelCatMood;
   size?: number;
   className?: string;
   /** Un-hides the cat for screen readers. Decorative by default. */
   label?: string;
+  /** Bouncy dance loop, used on the Date intro screen. */
+  dance?: boolean;
 }) {
   const hidden = !label;
   const openMouth = mood === "hype" || mood === "celebrate";
@@ -54,6 +57,7 @@ export function RizzPixelCat({
       height={size}
       className={cn("rizz-cat", className)}
       data-mood={mood}
+      data-dance={dance || undefined}
       role={hidden ? undefined : "img"}
       aria-label={hidden ? undefined : label}
       aria-hidden={hidden || undefined}
