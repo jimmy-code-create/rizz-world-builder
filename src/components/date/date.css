@@ -468,85 +468,116 @@
 }
 
 .date-view--idle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 48px);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   width: 100%;
-  max-width: 980px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: clamp(20px, 4vw, 40px) 20px max(28px, env(safe-area-inset-bottom));
+  padding: 18px 16px max(26px, env(safe-area-inset-bottom));
 }
 
-.date-intro {
-  min-width: 0;
+.date-setup-choices {
+  display: grid;
+  gap: 12px;
 }
 
-.date-intro__title {
-  margin: 12px 0 20px;
+/* Monkey-style start: one quiet column. Cat, one short line, one big button. */
+.date-monkey {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 4px 4px;
+  text-align: center;
+}
+
+.date-monkey__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--date-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.date-monkey__cat .rizz-cat {
+  width: 150px;
+  height: 150px;
+  display: block;
+}
+
+.date-monkey__title {
+  margin: 0;
   color: var(--date-text);
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-size: 1.65rem;
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-.date-intro__title span {
-  display: block;
+.date-monkey__say {
+  max-width: 330px;
+  margin: 0;
+  color: var(--date-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.date-monkey__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--date-line);
+  border-radius: 999px;
+  background: var(--date-surface-2);
+  color: var(--date-faint);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.date-monkey__meta svg {
   color: var(--date-lime);
 }
 
-.date-intro__cat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.date-cat-frame {
-  position: relative;
-  display: grid;
+.date-monkey .date-btn--start {
   width: 100%;
-  max-width: 300px;
-  aspect-ratio: 1;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid var(--date-line);
-  border-radius: 24px;
-  background: var(--date-surface);
+  max-width: 360px;
+  min-height: 56px;
+  margin-top: 6px;
+  border-radius: 999px;
+  font-size: 1rem;
 }
 
-.date-cat-frame::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 74%;
-  aspect-ratio: 1;
-  border: 1px solid #1b1b1e;
-  border-radius: 50%;
-  background: #0b0b0d;
-  transform: translate(-50%, -50%);
+.date-monkey__tags {
+  justify-content: center;
+  max-width: 360px;
 }
 
-.date-cat-frame .rizz-cat {
-  position: relative;
-  z-index: 1;
-  width: clamp(150px, 22vw, 210px);
-  height: auto;
-}
-
-.date-cat-say {
-  max-width: 320px;
+.date-monkey__fine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--date-line);
-  border-radius: 12px;
-  background: var(--date-surface-2);
-  color: var(--date-muted);
-  font-size: 0.78rem;
+  color: var(--date-faint);
+  font-size: 0.72rem;
   line-height: 1.45;
+}
+
+.date-monkey__fine svg {
+  flex: none;
+}
+
+.date-monkey__fine a {
+  color: var(--date-lime);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .date-panel {
@@ -805,10 +836,7 @@
   max-width: 440px;
   flex-direction: column;
   align-items: center;
-  padding: 24px 20px;
-  border: 1px solid var(--date-line);
-  border-radius: 22px;
-  background: var(--date-surface);
+  padding: 10px 8px;
   text-align: center;
 }
 
@@ -2519,40 +2547,12 @@
 
 @media (max-width: 900px) {
   .date-view--idle {
-    grid-template-columns: 1fr;
     max-width: 520px;
-    gap: 18px;
-    padding-top: 18px;
+    padding-top: 16px;
   }
 
-  .date-intro {
-    text-align: center;
-  }
-
-  .date-intro .date-kicker {
-    justify-content: center;
-  }
-
-  .date-intro__title {
-    margin-bottom: 14px;
-    font-size: clamp(2rem, 8vw, 3rem);
-  }
-
-  .date-intro__cat {
-    align-items: center;
-  }
-
-  .date-cat-frame {
-    max-width: 260px;
-  }
-
-  .date-cat-say {
-    max-width: 340px;
-    text-align: center;
-  }
-
-  .date-panel--setup {
-    max-width: 460px;
+  .date-monkey__title {
+    font-size: 1.45rem;
   }
 }
 
@@ -2714,16 +2714,13 @@
 }
 
 @media (max-width: 420px) {
-  .date-intro__title {
-    font-size: 2rem;
+  .date-monkey__cat .rizz-cat {
+    width: 122px;
+    height: 122px;
   }
 
-  .date-cat-frame {
-    max-width: 220px;
-  }
-
-  .date-cat-frame .rizz-cat {
-    width: 160px;
+  .date-monkey__title {
+    font-size: 1.3rem;
   }
 
   .date-seg__btn {

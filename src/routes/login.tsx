@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/auth";
 import { getPendingInvitePath, getPostAuthPath } from "@/lib/onboarding";
+import { turnstileEnabled } from "@/lib/turnstile";
+import { SocialAuthButtons } from "@/components/SocialAuthButtons";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -23,6 +26,9 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errKind, setErrKind] = useState<AuthErrorKind | null>(null);
   const [errMsg, setErrMsg] = useState<string>("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const botCheckPending = turnstileEnabled && !captchaToken;
 
   useEffect(() => {
     if (!user || authLoading || profileError) return;
@@ -45,11 +51,22 @@ function LoginPage() {
 
   const onEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (botCheckPending) {
+      toast.error("One quick bot check first, then log in.");
+      return;
+    }
     setLoading(true);
     setErrKind(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: turnstileEnabled ? { captchaToken } : undefined,
+    });
     setLoading(false);
     if (error) {
+      // Each bot-check token works once. A failed try needs a fresh one.
+      setCaptchaToken("");
+      setCaptchaAttempt((n) => n + 1);
       const kind = classifyAuthError(error.message);
       setErrKind(kind);
       setErrMsg(error.message);
@@ -77,6 +94,13 @@ function LoginPage() {
           retryLabel="Try logging in again"
         />
       )}
+      <SocialAuthButtons
+        disabled={loading}
+        onError={(message) => {
+          setErrKind("unknown");
+          setErrMsg(message);
+        }}
+      />
       <form onSubmit={onEmail} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -89,8 +113,14 @@ function LoginPage() {
           </div>
           <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 border-divider bg-secondary" />
         </div>
-        <Button type="submit" disabled={loading} className="h-11 w-full rounded-[6px] font-semibold">
-          {loading ? "Logging in…" : "Log in"}
+        <TurnstileWidget
+          key={captchaAttempt}
+          onToken={setCaptchaToken}
+          onExpire={() => setCaptchaToken("")}
+          onError={() => setCaptchaToken("")}
+        />
+        <Button type="submit" disabled={loading || botCheckPending} className="h-11 w-full rounded-[6px] font-semibold">
+          {loading ? "Logging in…" : botCheckPending ? "Bot check first…" : "Log in"}
         </Button>
       </form>
     </AuthCard>

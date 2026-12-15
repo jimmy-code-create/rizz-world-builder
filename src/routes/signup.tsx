@@ -11,6 +11,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/auth";
 import { getPendingInvitePath, getPostAuthPath } from "@/lib/onboarding";
+import { turnstileEnabled } from "@/lib/turnstile";
+import { SocialAuthButtons } from "@/components/SocialAuthButtons";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
@@ -29,6 +32,10 @@ function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [errKind, setErrKind] = useState<AuthErrorKind | null>(null);
   const [errMsg, setErrMsg] = useState<string>("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const botCheckPending = turnstileEnabled && !captchaToken;
+  const captchaOptions = turnstileEnabled ? { captchaToken } : undefined;
 
   useEffect(() => {
     if (!user || authLoading || profileError) return;
@@ -49,6 +56,8 @@ function SignupPage() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "password" && botCheckPending) return toast.error("One quick bot check first, then create your account.");
+    if (mode === "otp" && !otpSent && botCheckPending) return toast.error("One quick bot check first, then send your code.");
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return toast.error("Username: 3–20 chars, letters/numbers/underscore");
     setLoading(true);
     setErrKind(null);
@@ -57,6 +66,7 @@ function SignupPage() {
           email,
           options: {
             shouldCreateUser: true,
+            captchaToken: captchaOptions?.captchaToken,
             data: { username, display_name: username, avatar_url: randomDefaultAvatar(username) },
           },
         })
@@ -64,11 +74,15 @@ function SignupPage() {
         email, password,
         options: {
           emailRedirectTo: window.location.origin + "/tutorial",
+          captchaToken: captchaOptions?.captchaToken,
           data: { username, display_name: username, avatar_url: randomDefaultAvatar(username) },
         },
       });
     setLoading(false);
     if (error) {
+      // Each bot-check token works once. A failed try needs a fresh one.
+      setCaptchaToken("");
+      setCaptchaAttempt((n) => n + 1);
       const kind = classifyAuthError(error.message);
       setErrKind(kind);
       setErrMsg(error.message);
@@ -108,6 +122,13 @@ function SignupPage() {
           retryLabel="Try creating account again"
         />
       )}
+      <SocialAuthButtons
+        disabled={loading}
+        onError={(message) => {
+          setErrKind("unknown");
+          setErrMsg(message);
+        }}
+      />
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="username">Username</Label>
@@ -134,8 +155,14 @@ function SignupPage() {
         ) : otpSent ? (
           <div className="space-y-2"><Label htmlFor="otp">Email code</Label><Input id="otp" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value.slice(0, 8))} className="h-11 border-divider bg-secondary tracking-[0.3em]" placeholder="123456" /></div>
         ) : null}
-        <Button type={mode === "otp" && otpSent ? "button" : "submit"} onClick={mode === "otp" && otpSent ? verifyOtp : undefined} disabled={loading} className="h-11 w-full rounded-[6px] font-semibold">
-          {loading ? "Please wait…" : mode === "otp" ? (otpSent ? "Verify code" : "Send email code") : "Create account"}
+        <TurnstileWidget
+          key={captchaAttempt}
+          onToken={setCaptchaToken}
+          onExpire={() => setCaptchaToken("")}
+          onError={() => setCaptchaToken("")}
+        />
+        <Button type={mode === "otp" && otpSent ? "button" : "submit"} onClick={mode === "otp" && otpSent ? verifyOtp : undefined} disabled={loading || (mode === "otp" && otpSent ? false : botCheckPending)} className="h-11 w-full rounded-[6px] font-semibold">
+          {loading ? "Please wait…" : botCheckPending && !(mode === "otp" && otpSent) ? "Bot check first…" : mode === "otp" ? (otpSent ? "Verify code" : "Send email code") : "Create account"}
         </Button>
       </form>
     </AuthCard>

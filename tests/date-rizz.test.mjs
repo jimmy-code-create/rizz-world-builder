@@ -59,7 +59,10 @@ await check("matching is a fast focused search, not a landing page", () => {
   assert.match(lobby, /Start matching/);
   assert.match(lobby, /I'm ready/);
   assert.match(lobby, /from "lucide-react"/);
-  assert.match(lobby, /date-search__orbit/);
+  assert.match(lobby, /date-setup-choices/);
+  assert.match(lobby, /date-monkey/);
+  assert.match(lobby, /Random date/);
+  assert.doesNotMatch(lobby, /date-intro__title/);
 });
 
 await check("the mascot is a Ghibli night cat, not pixel art", () => {

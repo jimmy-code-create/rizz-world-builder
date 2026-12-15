@@ -20,6 +20,7 @@ import {
   UserCheck,
   Users,
   Video,
+  Zap,
   X,
 } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -119,7 +120,6 @@ export function DateLobby({
   const partnerInterests = partner?.interests ?? [];
   const myInterests = self?.interests ?? [];
   const activeIntent = DATE_INTENT_OPTIONS.find((option) => option.id === intent);
-  const activeMode = DATE_MODE_OPTIONS.find((option) => option.id === mode);
   const ModeIcon = mode === "video" ? Video : MessageCircle;
   const IntentIcon = INTENT_ICONS[intent];
 
@@ -155,6 +155,63 @@ export function DateLobby({
             : role === "guest"
               ? `${partnerFirst} invited you to a ${dateModeLabel(mode).toLowerCase()}. Tap Ready to join.`
               : "Both of you need to tap Ready before the date starts.";
+
+  // Monkey-style start screen: one quiet cat, one line, one big button.
+  // Type and intent stay as small controls at the top. No hero, no cards
+  // marketing the feature to people who are already inside the app.
+  const setupChoices = (
+    <div className="date-setup-choices">
+      <div className="date-field" style={{ marginBottom: 0 }}>
+        <p className="date-kicker">
+          <Video className="h-3.5 w-3.5" aria-hidden="true" />
+          Date type
+        </p>
+        <div className="date-seg" role="group" aria-label="Date mode">
+          {DATE_MODE_OPTIONS.map((option) => {
+            const active = mode === option.id;
+            const Icon = option.id === "video" ? Video : MessageCircle;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={cn("date-seg__btn", active && "is-active")}
+                aria-pressed={active}
+                onClick={() => onModeChange(option.id)}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{option.id === "video" ? "Video" : "Text"}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="date-field" style={{ marginBottom: 0 }}>
+        <p className="date-kicker">
+          <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+          Here for
+        </p>
+        <div className="date-intent-grid" role="group" aria-label="Date intent">
+          {DATE_INTENT_OPTIONS.map((option) => {
+            const active = intent === option.id;
+            const Icon = INTENT_ICONS[option.id];
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={cn("date-intent", active && "is-active")}
+                aria-pressed={active}
+                onClick={() => onIntentChange(option.id)}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="date-lobby">
@@ -239,103 +296,24 @@ export function DateLobby({
 
       {showSetup && (
         <div className="date-view date-view--idle">
-          <section className="date-intro" aria-label="Rizz Date">
-            <p className="date-kicker">
+          {setupChoices}
+
+          <section className="date-monkey" aria-label="Rizz Date">
+            <p className="date-monkey__line">
               <span className="date-live-dot" aria-hidden="true" />
-              Random dates · Real people
+              {connected && online > 0
+                ? `${online} online now — someone is ready.`
+                : "Tap start and I'll find your date."}
             </p>
-            <h1 className="date-intro__title">
-              Meet someone new,
-              <span>right now.</span>
-            </h1>
-            <div className="date-intro__cat">
-              <div className="date-cat-frame" aria-hidden="true">
-                <RizzPixelCat mood={heroMood} size={188} />
-              </div>
-              <p className="date-cat-say">{heroLine}</p>
+            <div className="date-monkey__cat" aria-hidden="true">
+              <RizzPixelCat mood={heroMood} size={150} />
             </div>
-          </section>
-
-          <section className="date-panel date-panel--setup" aria-label="Date setup">
-            <div className="date-field">
-              <p className="date-kicker">
-                <Video className="h-3.5 w-3.5" aria-hidden="true" />
-                Date type
-              </p>
-              <div className="date-seg" role="group" aria-label="Date mode">
-                {DATE_MODE_OPTIONS.map((option) => {
-                  const active = mode === option.id;
-                  const Icon = option.id === "video" ? Video : MessageCircle;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={cn("date-seg__btn", active && "is-active")}
-                      aria-pressed={active}
-                      onClick={() => onModeChange(option.id)}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{option.id === "video" ? "Video" : "Text"}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="date-field__hint">
-                {mode === "video"
-                  ? "Camera and mic turn on after both people tap Ready."
-                  : "No camera or mic. Just chat."}
-              </p>
-            </div>
-
-            <div className="date-field">
-              <p className="date-kicker">
-                <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-                Here for
-              </p>
-              <div className="date-intent-grid" role="group" aria-label="Date intent">
-                {DATE_INTENT_OPTIONS.map((option) => {
-                  const active = intent === option.id;
-                  const Icon = INTENT_ICONS[option.id];
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={cn("date-intent", active && "is-active")}
-                      aria-pressed={active}
-                      onClick={() => onIntentChange(option.id)}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="date-field__hint">{activeIntent?.blurb}</p>
-            </div>
-
-            <div className="date-field">
-              <p className="date-kicker">
-                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-                Your topics
-              </p>
-              {myInterests.length ? (
-                <div className="date-chip-row">
-                  {myInterests.slice(0, 6).map((interest) => (
-                    <span key={interest} className="date-chip-tag">
-                      {interest}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="date-interests__empty">
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add interests in{" "}
-                  <Link to="/settings/profile">Settings → Profile</Link> so shared topics show
-                  up.
-                </p>
-              )}
-            </div>
-
+            <h1 className="date-monkey__title">Random date</h1>
+            <p className="date-monkey__say">{heroLine}</p>
+            <p className="date-monkey__meta">
+              <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+              {mode === "video" ? "Video" : "Text"} · {activeIntent?.label}
+            </p>
             <button
               type="button"
               className="date-btn date-btn--primary date-btn--start"
@@ -345,6 +323,22 @@ export function DateLobby({
               Start matching
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
+            {myInterests.length > 0 && (
+              <div className="date-chip-row date-monkey__tags" aria-label="Your topics">
+                {myInterests.slice(0, 6).map((interest) => (
+                  <span key={interest} className="date-chip-tag">
+                    {interest}
+                  </span>
+                ))}
+              </div>
+            )}
+            {myInterests.length === 0 && (
+              <p className="date-monkey__fine">
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add interests in <Link to="/settings/profile">Settings → Profile</Link> so shared
+                topics show up.
+              </p>
+            )}
             <p className="date-panel__fine">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               18+ only · Be kind · Leave anytime
@@ -505,11 +499,6 @@ export function DateLobby({
         </div>
       )}
 
-      {showSetup && activeMode && (
-        <p className="sr-only" aria-live="polite">
-          {activeMode.label} selected
-        </p>
-      )}
     </div>
   );
 }
