@@ -81,6 +81,7 @@ import { Route as ApiEmojisAvailableRouteImport } from './routes/api.emojis.avai
 import { Route as ApiLinkPreviewImageRouteImport } from './routes/api.link-preview.image'
 import { Route as ApiPurifyCheckoutRouteImport } from './routes/api.purify.checkout'
 import { Route as ApiPurifyWebhookRouteImport } from './routes/api.purify.webhook'
+import { Route as AppAnalyticsContentItemIdRouteImport } from './routes/_app/analytics.content.$itemId'
 import { Route as AppRSlugChannelRouteImport } from './routes/_app/r.$slug.$channel'
 import { Route as AppRSlugBotsRouteImport } from './routes/_app/r.$slug_.bots'
 import { Route as AppRSlugEditRouteImport } from './routes/_app/r.$slug_.edit'
@@ -452,6 +453,12 @@ const ApiPurifyWebhookRoute = ApiPurifyWebhookRouteImport.update({
   path: '/api/purify/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAnalyticsContentItemIdRoute =
+  AppAnalyticsContentItemIdRouteImport.update({
+    id: '/content/$itemId',
+    path: '/content/$itemId',
+    getParentRoute: () => AppAnalyticsRoute,
+  } as any)
 const AppRSlugChannelRoute = AppRSlugChannelRouteImport.update({
   id: '/$channel',
   path: '/$channel',
@@ -576,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/analytics/': typeof AppAnalyticsIndexRoute
   '/bots/': typeof AppBotsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/analytics/content/$itemId': typeof AppAnalyticsContentItemIdRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/r/$slug/bots': typeof AppRSlugBotsRoute
   '/r/$slug/edit': typeof AppRSlugEditRoute
@@ -657,6 +665,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AppAnalyticsIndexRoute
   '/bots': typeof AppBotsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/analytics/content/$itemId': typeof AppAnalyticsContentItemIdRoute
   '/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/r/$slug/bots': typeof AppRSlugBotsRoute
   '/r/$slug/edit': typeof AppRSlugEditRoute
@@ -742,6 +751,7 @@ export interface FileRoutesById {
   '/_app/analytics/': typeof AppAnalyticsIndexRoute
   '/_app/bots/': typeof AppBotsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/analytics/content/$itemId': typeof AppAnalyticsContentItemIdRoute
   '/_app/r/$slug/$channel': typeof AppRSlugChannelRoute
   '/_app/r/$slug_/bots': typeof AppRSlugBotsRoute
   '/_app/r/$slug_/edit': typeof AppRSlugEditRoute
@@ -827,6 +837,7 @@ export interface FileRouteTypes {
     | '/analytics/'
     | '/bots/'
     | '/settings/'
+    | '/analytics/content/$itemId'
     | '/r/$slug/$channel'
     | '/r/$slug/bots'
     | '/r/$slug/edit'
@@ -908,6 +919,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/bots'
     | '/settings'
+    | '/analytics/content/$itemId'
     | '/r/$slug/$channel'
     | '/r/$slug/bots'
     | '/r/$slug/edit'
@@ -992,6 +1004,7 @@ export interface FileRouteTypes {
     | '/_app/analytics/'
     | '/_app/bots/'
     | '/_app/settings/'
+    | '/_app/analytics/content/$itemId'
     | '/_app/r/$slug/$channel'
     | '/_app/r/$slug_/bots'
     | '/_app/r/$slug_/edit'
@@ -1538,6 +1551,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPurifyWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/analytics/content/$itemId': {
+      id: '/_app/analytics/content/$itemId'
+      path: '/content/$itemId'
+      fullPath: '/analytics/content/$itemId'
+      preLoaderRoute: typeof AppAnalyticsContentItemIdRouteImport
+      parentRoute: typeof AppAnalyticsRoute
+    }
     '/_app/r/$slug/$channel': {
       id: '/_app/r/$slug/$channel'
       path: '/$channel'
@@ -1618,6 +1638,7 @@ interface AppAnalyticsRouteChildren {
   AppAnalyticsReelsRoute: typeof AppAnalyticsReelsRoute
   AppAnalyticsStoriesRoute: typeof AppAnalyticsStoriesRoute
   AppAnalyticsIndexRoute: typeof AppAnalyticsIndexRoute
+  AppAnalyticsContentItemIdRoute: typeof AppAnalyticsContentItemIdRoute
 }
 
 const AppAnalyticsRouteChildren: AppAnalyticsRouteChildren = {
@@ -1627,6 +1648,7 @@ const AppAnalyticsRouteChildren: AppAnalyticsRouteChildren = {
   AppAnalyticsReelsRoute: AppAnalyticsReelsRoute,
   AppAnalyticsStoriesRoute: AppAnalyticsStoriesRoute,
   AppAnalyticsIndexRoute: AppAnalyticsIndexRoute,
+  AppAnalyticsContentItemIdRoute: AppAnalyticsContentItemIdRoute,
 }
 
 const AppAnalyticsRouteWithChildren = AppAnalyticsRoute._addFileChildren(

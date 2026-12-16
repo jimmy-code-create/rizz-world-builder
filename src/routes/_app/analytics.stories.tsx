@@ -4,10 +4,10 @@ import { Eye, Heart, Sparkles } from "lucide-react";
 import { SignInGate, useAnalytics } from "@/routes/_app/analytics.index";
 import { AnalyticsSubShell, ErrorBlock, LoadingBlocks } from "@/components/analytics/PageShell";
 import { DailyChart } from "@/components/analytics/MultiChart";
-import { EmptyNote, MediaThumb, Section, StatCard, fmt, fmtDate } from "@/components/analytics/shared";
+import { EmptyNote, Section, StatCard, fmt } from "@/components/analytics/shared";
+import { ContentTable } from "@/components/analytics/ContentTable";
 import { buildDayBuckets, countEmojis } from "@/lib/analytics";
 import type { AnalyticsRange } from "@/lib/analytics-data";
-import type { FeedPost } from "@/lib/posts";
 
 export const Route = createFileRoute("/_app/analytics/stories")({
   head: () => ({ meta: [{ title: "Stories analytics · RIZZ" }] }),
@@ -65,23 +65,7 @@ function StoriesAnalytics() {
 
           <Section title={`Every story (${data.topStories.length})`} icon={<Eye className="h-5 w-5" aria-hidden />}>
             {data.topStories.length === 0 ? <EmptyNote>No stories yet. Post a story and it will show here.</EmptyNote> : (
-              <ul className="mt-2 divide-y divide-divider">
-                {data.topStories.map((s: any, i: number) => (
-                  <li key={s.id} className="flex items-center gap-3 py-3">
-                    <span className="w-6 shrink-0 text-center font-display text-base font-bold text-muted-foreground tabular-nums">{i + 1}</span>
-                    <MediaThumb url={s.mediaUrl} type={s.mediaType === "video" ? "video" : "image"} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-foreground">{s.caption || "Untitled story"}</span>
-                      <span className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
-                        <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden />{fmt(s.views)} views</span>
-                        <span className="inline-flex items-center gap-1"><Heart className="h-3.5 w-3.5" aria-hidden />{fmt(s.likes)}</span>
-                        <span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" aria-hidden />{fmt(s.reactions)}</span>
-                      </span>
-                      <span className="block text-[11px] text-muted-foreground">{fmtDate(s.createdAt)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2"><ContentTable rows={data.topStories.map((s: any) => ({ id: s.id, kind: "story" as const, caption: s.caption, coverUrl: s.mediaUrl, createdAt: s.createdAt, views: s.views, likes: s.likes, comments: 0, reactions: s.reactions, saves: null }))} detailBase="/analytics/content" allLabel="Every story" /></div>
             )}
           </Section>
         </>

@@ -116,6 +116,21 @@ export async function loadAnalytics(uid: string, rangeDays: AnalyticsRange) {
   const reelsB = buildBuckets(allRows, viewMarksRes.marks, { postType: "video" });
   const postsB = buildBuckets(allRows, [], { postType: "image" });
 
+  // Profile views per day, folded into every bucket set so the main graph
+  // can show them like any other metric.
+  const foldProfileViews = (arr: DayBucket[]) => {
+    const byDay = new Map(arr.map((b) => [b.day, b]));
+    const keyOf = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    for (const m of profileViewsR.marks as any[]) {
+      const b = byDay.get(keyOf(m.viewed_at ?? ""));
+      if (b) (b as any).profileViews = (((b as any).profileViews as number) ?? 0) + 1;
+    }
+    return arr;
+  };
+  foldProfileViews(main.cur); foldProfileViews(main.prev);
+  foldProfileViews(reelsB.cur); foldProfileViews(reelsB.prev);
+  foldProfileViews(postsB.cur); foldProfileViews(postsB.prev);
+
   const storyViewTotal = storyViews2.rows.length ? storyViews2.rows.length : sumField(storyRows, "view_count");
   const storyLikeTotal = sumField(storyRows, "like_count");
   const storyReactionTotal = storyReactions2.rows.length;
@@ -138,9 +153,12 @@ export async function loadAnalytics(uid: string, rangeDays: AnalyticsRange) {
     storyRows, storyViewsRows: storyViews2.rows, storyLikesRows: storyLikes2.rows, storyReactionsRows: storyReactions2.rows,
     profileViewMarks: profileViewsR.marks, profileViewTotal: profileViewsR.total, recentViewers,
     reelViewMarks: viewMarksRes.marks,
-    topReels: rankTopReels(posts, viewMarksRes.counts, 20),
-    topPosts: rankTopPosts(posts, 20),
-    topStories: rankTopStories(storyRows, storyViews2.rows, storyLikes2.rows, storyReactions2.rows, 20),
+    topReels: rankTopReels(posts, viewMarksRes.counts, 200),
+    topPosts: rankTopPosts(posts, 200),
+    topStories: rankTopStories(storyRows, storyViews2.rows, storyLikes2.rows, storyReactions2.rows, 200),
+    reelCounts: viewMarksRes.counts,
+    reelMarksByPost: Object.fromEntries(reelIds.map((id) => [id, (viewMarksRes.marks as any[]).filter((m) => m.post_id === id).map((m) => m.viewed_at)])),
+    savesByPost: Object.fromEntries(postIds.map((id) => [id, (savesR.rows as any[]).filter((r) => r.post_id === id).length])),
     tracked: {
       likes: likesR.ok, comments: commentsR.ok, reactions: reactionsR.ok, saves: savesR.ok, follows: followsR.ok,
       stories: storiesR.ok, storyViews: storyViews2.ok || storiesR.ok, storyLikes: storyLikes2.ok, storyReactions: storyReactions2.ok,

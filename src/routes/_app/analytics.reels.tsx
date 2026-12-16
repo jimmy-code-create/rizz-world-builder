@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Bookmark, Eye, Film, Heart, MessageCircle, Play, Sparkles } from "lucide-react";
+import { Bookmark, Eye, Film, Heart } from "lucide-react";
 import { SignInGate, useAnalytics } from "@/routes/_app/analytics.index";
 import { AnalyticsSubShell, ErrorBlock, LoadingBlocks } from "@/components/analytics/PageShell";
 import { DailyChart } from "@/components/analytics/MultiChart";
-import { Delta, EmptyNote, MediaThumb, Section, StatCard, fmt, fmtDate } from "@/components/analytics/shared";
+import { Delta, EmptyNote, Section, StatCard, fmt } from "@/components/analytics/shared";
+import { ContentTable } from "@/components/analytics/ContentTable";
 import type { AnalyticsRange } from "@/lib/analytics-data";
 import { sumBuckets as sumB } from "@/lib/analytics";
 
@@ -49,27 +50,7 @@ function ReelsAnalytics() {
 
           <Section title={`Every reel (${data.topReels.length})`} icon={<Film className="h-5 w-5" aria-hidden />} right={<Link to="/reels" className="font-semibold text-primary">Open Reels</Link>}>
             {data.topReels.length === 0 ? <EmptyNote>No reels yet. Post a reel and it will appear here with its real numbers.</EmptyNote> : (
-              <ul className="mt-2 divide-y divide-divider">
-                {data.topReels.map((r, i) => (
-                  <li key={r.id} className="flex items-center gap-3 py-3">
-                    <span className="w-6 shrink-0 text-center font-display text-base font-bold text-muted-foreground tabular-nums">{i + 1}</span>
-                    <Link to="/p/$postId" params={{ postId: r.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`Open reel ${r.caption || "Untitled reel"}`}>
-                      <MediaThumb url={r.mediaUrl} type="video" tall />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-foreground">{r.caption || "Untitled reel"}</span>
-                        <span className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
-                          {r.views !== null && <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden />{fmt(r.views)}</span>}
-                          <span className="inline-flex items-center gap-1"><Heart className="h-3.5 w-3.5" aria-hidden />{fmt(r.likes)}</span>
-                          <span className="inline-flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" aria-hidden />{fmt(r.comments)}</span>
-                          <span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" aria-hidden />{fmt(r.reactions)}</span>
-                        </span>
-                        <span className="block text-[11px] text-muted-foreground">{fmtDate(r.createdAt)}</span>
-                      </span>
-                      <Play className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2"><ContentTable rows={data.topReels.map((r) => ({ id: r.id, kind: "reel" as const, caption: r.caption, coverUrl: r.mediaUrl, createdAt: r.createdAt, views: r.views, likes: r.likes, comments: r.comments, reactions: r.reactions, saves: data.savesByPost[r.id] ?? null }))} detailBase="/analytics/content" allLabel="Every reel" /></div>
             )}
           </Section>
         </>
