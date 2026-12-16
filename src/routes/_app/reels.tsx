@@ -589,8 +589,10 @@ function ReelsPage() {
   return (
     <div data-immersive="true"
     className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-media-bg text-media-text">
+      {/* Fixed px headroom (not rem): the 58px cat and its leap need 67px above
+          the pill even when text density changes the root font size. */}
       {!clearScreen && (
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[max(1.75rem,env(safe-area-inset-top))]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[max(68px,env(safe-area-inset-top))]">
         <div className="relative mx-auto flex h-10 w-full max-w-[1280px] items-center justify-between gap-2 px-2.5 sm:px-3">
           <button
             onClick={() => setPartyOpen(true)}
@@ -606,12 +608,12 @@ function ReelsPage() {
             )}
           </button>
 
-          {/* The Date chip stays dead-center; its cat dances on top of the pill. */}
+          {/* The Date chip stays dead-center; its cat perches on top of the pill. */}
           <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
             <DateNowChip variant="video" className="pointer-events-auto" />
           </div>
 
-          <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="pointer-events-auto relative z-20 flex shrink-0 items-center gap-1 sm:gap-2">
             {/* A party guest never gets a pause control: the host owns playback. */}
             {!isExternal && !partyControlled && (
               <button

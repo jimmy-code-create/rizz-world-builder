@@ -348,9 +348,15 @@
   animation: date-pulse 2s ease-in-out infinite;
 }
 
-/* Reels: a compact flat pill with a rose hairline rim, while Lil Rizz dances
-   on top of it. The cat is absolutely placed so the pill stays small enough
-   to leave room for the controls on narrow phones. */
+/* Reels: a compact flat pill with a rose hairline rim. The black kitten lives
+   in a sibling layer anchored to the pill's top-center, so it never shifts
+   the pill and can be tapped without opening Date. */
+.date-chip-wrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
+}
+
 .date-chip--video {
   position: relative;
   height: 34px;
@@ -382,36 +388,35 @@
   background: rgba(20, 20, 24, 0.9);
 }
 
-.date-chip--video .date-chip__cat {
-  position: absolute;
-  bottom: calc(100% - 7px);
-  left: 50%;
-  width: 36px;
-  height: 36px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
-}
-
-.date-chip--video .date-chip__cat .rizz-cat {
-  width: 36px;
-  height: 36px;
-}
-
-/* The mascot perches on the pill, so the grass and ground shadow stay off. */
-.date-chip--video .date-chip__cat .gc-grass,
-.date-chip--video .date-chip__cat .gc-shadow {
-  display: none;
-}
-
 .date-chip--video .date-chip__label {
   position: relative;
   top: 0.5px;
 }
 
+/* The red notification dot the cat watches. */
 .date-chip--video .date-chip__spark {
-  background: var(--date-pink);
-  box-shadow: 0 0 6px rgba(255, 143, 163, 0.85);
+  width: 6px;
+  height: 6px;
+  background: #ff3b4f;
+  box-shadow:
+    0 0 0 2px rgba(12, 12, 15, 0.9),
+    0 0 8px rgba(255, 59, 79, 0.85);
+}
+
+/* 64px mascot layer. Its bottom edge sits 7px below the pill top, so the body
+   rests on the edge and the hanging paw dangles over the pill. */
+.date-chip__mascot {
+  position: absolute;
+  bottom: calc(100% - 7px);
+  left: 50%;
+  width: 64px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.date-chip__mascot > .rdc {
+  margin-inline: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
