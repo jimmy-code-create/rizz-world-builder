@@ -24,6 +24,15 @@ import {
   Bookmark,
   MoreVertical,
   Users,
+  AlignLeft,
+  ArrowLeft,
+  Ban,
+  ChevronRight,
+  Flag,
+  Maximize2,
+  Minimize2,
+  Volume1,
+  type LucideIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ProfilePreviewTrigger } from "@/components/ProfilePreview";
@@ -41,7 +50,7 @@ import { SwipeSheet } from "@/components/ui/swipe-sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
-import { fetchReels, createPost, toggleLike, fetchMyLikes } from "@/lib/posts";
+import { fetchReels, createPost, toggleLike, fetchMyLikes, reportPost } from "@/lib/posts";
 import { markReelViewed } from "@/lib/reel-view-marks";
 import { supabase } from "@/integrations/supabase/client";
 import { CommentSection } from "@/components/comments/CommentSection";
@@ -111,6 +120,11 @@ const REEL_LIKE_EFFECTS = [
   "8847-blobcat-bounce.gif",
 ];
 
+const REPORT_REASONS = ["Spam", "Harassment", "Nudity", "Hate speech", "Violence", "Other"];
+const REEL_VOLUME_KEY = "rizz:reels:volume:v1";
+const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+const FILTER_OPTIONS = ["none", "warm", "cool", "noir", "vivid"] as const;
+
 export const Route = createFileRoute("/_app/reels")({
   head: () => ({ meta: [{ title: "Reels · RIZZ" }] }),
   validateSearch: (
@@ -129,10 +143,39 @@ function ReelsPage() {
   const navigate = Route.useNavigate();
   const { party: partyParam } = Route.useSearch();
   const { compose, bulk } = Route.useSearch();
+  // Sound starts muted (so a reel never blasts on open) and comes back at the
+  // volume the person chose last time.
   const [muted, setMuted] = useState(true);
+  const [volume, setVolume] = useState(0.7);
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuView, setMenuView] = useState<"main" | "description" | "speed" | "filter">("main");
+  const [clearScreen, setClearScreen] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState(REPORT_REASONS[0]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
   const [partyOpen, setPartyOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(REEL_VOLUME_KEY);
+      if (raw === null) return;
+      const saved = Number(raw);
+      if (Number.isFinite(saved)) setVolume(Math.min(1, Math.max(0, saved)));
+    } catch {
+      /* private mode: keep the default level */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(REEL_VOLUME_KEY, String(volume));
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [volume]);
   // The bar owns pause now, but the video is still the source of truth.
   const [reelPaused, setReelPaused] = useState(true);
 
@@ -193,18 +236,23 @@ function ReelsPage() {
     };
   }, [reels.data?.length]);
 
-  const activePost = activeIndex >= 0 ? reels.data?.[activeIndex] : undefined;
+  // Reels the person marked "Not interested" stay hidden for this visit.
+  const visibleReels = useMemo(
+    () => (reels.data ?? []).filter((r) => !hiddenIds.includes(r.id)),
+    [reels.data, hiddenIds],
+  );
+  const activePost = activeIndex >= 0 ? visibleReels[activeIndex] : undefined;
 
   // A reel counts as viewed after it stays on screen for a moment, so a fast
   // swipe past it never inflates the author's analytics. Marking is deduped
   // per person per day and never blocks playback.
   useEffect(() => {
-    if (activeIndex < 0 || !reels.data) return;
-    const post = reels.data[activeIndex];
+    if (activeIndex < 0) return;
+    const post = visibleReels[activeIndex];
     if (!post) return;
     const timer = window.setTimeout(() => markReelViewed(post.id), 800);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, reels.data]);
+  }, [activeIndex, visibleReels]);
   const activeExternalLink =
     activePost?.media_type === "video" && activePost.media_url
       ? parseExternalReelLink(activePost.media_url)
@@ -441,7 +489,7 @@ function ReelsPage() {
       .querySelectorAll<HTMLElement>("[data-reel-index]")
       .forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [reels.data]);
+  }, [visibleReels]);
 
   const advanceReel = (index: number) => {
     const next = scrollerRef.current?.querySelector<HTMLElement>(
@@ -505,14 +553,48 @@ function ReelsPage() {
     void navigate({ to: "/reels", search: {}, replace: true });
   }
 
+  const toggleSound = () => {
+    if (muted) {
+      if (volume <= 0) setVolume(0.7);
+      setMuted(false);
+    } else {
+      setMuted(true);
+    }
+  };
+
+  const hideActiveReel = () => {
+    if (!activePost) return;
+    setHiddenIds((ids) => (ids.includes(activePost.id) ? ids : [...ids, activePost.id]));
+    setMenuOpen(false);
+    toast.success("Hidden for now");
+  };
+
+  const reportMut = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to report");
+      if (!activePost) throw new Error("No reel to report");
+      await reportPost({ postId: activePost.id, reporterId: user.id, reason: reportReason });
+    },
+    onSuccess: () => {
+      toast.success("Report submitted — thanks");
+      setReportOpen(false);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const activeAudioLabel = isExternal
+    ? "Linked video"
+    : `Original audio · @${activePost?.author?.username ?? "unknown"}`;
+
   return (
     <div data-immersive="true"
     className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-media-bg text-media-text">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <div className="mx-auto flex h-11 w-full max-w-[1280px] items-center gap-2 px-3">
+      {!clearScreen && (
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 pt-[max(1.75rem,env(safe-area-inset-top))]">
+        <div className="relative mx-auto flex h-10 w-full max-w-[1280px] items-center justify-between gap-2 px-2.5 sm:px-3">
           <button
             onClick={() => setPartyOpen(true)}
-            className="pointer-events-auto relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
+            className="pointer-events-auto relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 sm:h-10 sm:w-10"
             aria-label={party.code ? "Reel party controls" : "Start a reel party"}
             title="Reel party"
           >
@@ -524,146 +606,123 @@ function ReelsPage() {
             )}
           </button>
 
-          <div className="flex min-w-0 flex-1 justify-center">
-            <DateNowChip
-              variant="video"
-              className="pointer-events-auto max-w-full"
-            />
+          {/* The Date chip stays dead-center; its cat dances on top of the pill. */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+            <DateNowChip variant="video" className="pointer-events-auto" />
           </div>
 
-          <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+          <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-2">
             {/* A party guest never gets a pause control: the host owns playback. */}
-            {!isExternal && !partyControlled && <button
-              type="button"
-              onClick={toggleReelPlayback}
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
-              aria-label={reelPaused ? "Play reel" : "Pause reel"}
-              aria-pressed={!reelPaused}
-            >
-              {reelPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-            </button>}
-            <button
-              type="button"
-              onClick={() => setMuted((m) => !m)}
-              disabled={isExternal}
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 disabled:opacity-40"
-              aria-label={muted ? "Unmute reel" : "Mute reel"}
-            >
-              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-            </button>
-            <Popover>
+            {!isExternal && !partyControlled && (
+              <button
+                type="button"
+                onClick={toggleReelPlayback}
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 sm:h-10 sm:w-10"
+                aria-label={reelPaused ? "Play reel" : "Pause reel"}
+                aria-pressed={!reelPaused}
+              >
+                {reelPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+              </button>
+            )}
+            <Popover open={volumeOpen} onOpenChange={setVolumeOpen}>
               <PopoverTrigger asChild>
                 <button
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-black/40 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
-                  aria-label="Reel settings"
+                  type="button"
+                  onClick={() => {
+                    if (muted || volume === 0) {
+                      if (volume <= 0) setVolume(0.7);
+                      setMuted(false);
+                    }
+                  }}
+                  disabled={isExternal}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 disabled:opacity-40 sm:h-10 sm:w-10"
+                  aria-label={muted || volume === 0 ? "Turn sound on" : "Adjust volume"}
+                  aria-haspopup="dialog"
                 >
-                  <MoreVertical className="h-5 w-5" />
+                  {muted || volume === 0 ? (
+                    <VolumeX className="h-5 w-5" />
+                  ) : volume < 0.5 ? (
+                    <Volume1 className="h-5 w-5" />
+                  ) : (
+                    <Volume2 className="h-5 w-5" />
+                  )}
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-60 p-3 glass-strong border-divider">
-                <div className="space-y-3 text-foreground">
-                  <section>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-label="Autoplay uploaded videos"
-                      aria-checked={autoplay}
-                      onClick={() => setAutoplay((current) => !current)}
-                      className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-foreground/10"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Play className="h-4 w-4 text-primary" /> Autoplay
-                      </span>
-                      <span
-                        className={`relative h-5 w-9 rounded-full transition-colors ${autoplay ? "bg-primary" : "bg-foreground/25"}`}
-                      >
-                        <span
-                          className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface transition-transform ${autoplay ? "translate-x-4" : "translate-x-0.5"}`}
-                        />
-                      </span>
-                    </button>
-                  </section>
-                  {isExternal ? (
-                    <section className="border-t border-divider pt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (activeExternalLink?.ok) {
-                            window.open(
-                              activeExternalLink.value.sourceUrl,
-                              "_blank",
-                              "noopener,noreferrer",
-                            );
-                          }
-                        }}
-                        className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium hover:bg-foreground/10"
-                      >
-                        <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                        View original
-                      </button>
-                    </section>
-                  ) : (
-                    <>
-                      <section className="border-t border-divider pt-3">
-                        <h3 className="flex items-center gap-2 text-xs font-semibold mb-2">
-                          <Gauge className="h-3.5 w-3.5 text-primary" /> Playback speed
-                        </h3>
-                        <div className="grid grid-cols-4 gap-1">
-                          {[0.5, 1, 1.5, 2].map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={speed === value}
-                              onClick={() => setSpeed(value)}
-                              className={`rounded-lg px-1.5 py-1.5 text-xs transition-colors ${speed === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-primary-foreground"}`}
-                            >
-                              {value}x
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                      <section className="border-t border-divider pt-3">
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={captions}
-                          onClick={() => setCaptions((current) => !current)}
-                          className="w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-foreground/10"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Captions className="h-4 w-4 text-primary" /> Captions
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {captions ? "On" : "Off"}
-                          </span>
-                        </button>
-                      </section>
-                      <section className="border-t border-divider pt-3">
-                        <h3 className="flex items-center gap-2 text-xs font-semibold mb-2">
-                          <Palette className="h-3.5 w-3.5 text-muted-foreground" /> Visual filter
-                        </h3>
-                        <div className="grid grid-cols-3 gap-1">
-                          {(["none", "warm", "cool", "noir", "vivid"] as const).map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={filter === value}
-                              onClick={() => setFilter(value)}
-                              className={`rounded-lg px-2 py-1.5 text-xs capitalize transition-colors ${filter === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-primary-foreground"}`}
-                            >
-                              {value === "none" ? "None" : value}
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    </>
-                  )}
+              <PopoverContent
+                align="end"
+                sideOffset={10}
+                className="w-64 rounded-2xl border-white/10 bg-[#101012]/95 p-3.5 text-white shadow-2xl backdrop-blur-xl"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/55">
+                    Volume
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleSound}
+                    aria-pressed={!muted}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 text-xs font-bold text-white transition-colors hover:bg-white/10"
+                  >
+                    {muted ? (
+                      <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {muted ? "Muted" : "Sound on"}
+                  </button>
                 </div>
+                <div className="mt-3 flex items-center gap-2.5">
+                  <VolumeX className="h-4 w-4 shrink-0 text-white/45" aria-hidden="true" />
+                  <Slider
+                    value={[Math.round((muted ? 0 : volume) * 100)]}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onValueChange={(values) => {
+                      const next = (values[0] ?? 0) / 100;
+                      setVolume(next);
+                      setMuted(next <= 0);
+                    }}
+                    aria-label="Reel volume"
+                    className="flex-1"
+                  />
+                  <Volume2 className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
+                </div>
+                <p
+                  className="mt-2 text-right text-[11px] font-semibold tabular-nums text-white/55"
+                  aria-live="polite"
+                >
+                  {muted || volume === 0 ? "Sound off" : `${Math.round(volume * 100)}%`}
+                </p>
               </PopoverContent>
             </Popover>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuView("main");
+                setMenuOpen(true);
+              }}
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/45 text-white shadow-lg backdrop-blur-md transition-transform active:scale-95 sm:h-10 sm:w-10"
+              aria-label="Reel options"
+              aria-haspopup="dialog"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </div>
+      )}
+
+      {clearScreen && (
+        <button
+          type="button"
+          onClick={() => setClearScreen(false)}
+          className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3.5 text-xs font-bold text-white shadow-lg backdrop-blur-md transition-transform active:scale-95"
+        >
+          <Minimize2 className="h-4 w-4" aria-hidden="true" />
+          Show controls
+        </button>
+      )}
 
       <BulkReelUploader open={bulkUploadOpen} onOpenChange={setBulkUploadOpen} />
 
@@ -713,7 +772,23 @@ function ReelsPage() {
           </div>
         </div>
       )}
-      {!!reels.data?.length && (
+      {reels.data && reels.data.length > 0 && visibleReels.length === 0 && (
+        <div className="grid min-h-0 flex-1 place-items-center px-8 text-center">
+          <div>
+            <p className="text-muted-foreground mb-4">No more reels right now.</p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setHiddenIds([]);
+                void reels.refetch();
+              }}
+            >
+              Refresh reels
+            </Button>
+          </div>
+        </div>
+      )}
+      {!!visibleReels.length && (
         <div
           ref={scrollerRef}
           aria-label="Reels"
@@ -721,12 +796,14 @@ function ReelsPage() {
             partyControlled ? "overflow-y-hidden" : "overflow-y-auto"
           }`}
         >
-          {reels.data.map((r, index) => (
+          {visibleReels.map((r, index) => (
             <ReelItem
               key={r.id}
               post={r}
               reelIndex={index}
               muted={muted}
+              volume={volume}
+              clearScreen={clearScreen}
               partyControlled={partyControlled}
               speed={speed}
               captions={captions}
@@ -758,7 +835,247 @@ function ReelsPage() {
           ))}
         </div>
       )}
+
+      <SwipeSheet
+        open={menuOpen}
+        onOpenChange={(open) => {
+          setMenuOpen(open);
+          if (!open) setMenuView("main");
+        }}
+        title="Reel options"
+        cardClassName="bg-[#0c0c0f] text-white"
+        bodyClassName="pb-[max(env(safe-area-inset-bottom),1rem)]"
+      >
+        {menuView === "main" ? (
+          <div className="px-1 pb-1">
+            <OptionRow
+              icon={AlignLeft}
+              label="Description"
+              onClick={() => setMenuView("description")}
+            />
+            <OptionRow
+              icon={Maximize2}
+              label="Clear screen"
+              onClick={() => {
+                setMenuOpen(false);
+                setMenuView("main");
+                setClearScreen(true);
+              }}
+            />
+            {!isExternal && (
+              <OptionRow
+                icon={Captions}
+                label="Captions"
+                right={captions ? "On" : "Off"}
+                pressed={captions}
+                onClick={() => setCaptions((current) => !current)}
+              />
+            )}
+            {!isExternal && (
+              <OptionRow
+                icon={Gauge}
+                label="Playback speed"
+                right={`${speed}x`}
+                chevron
+                onClick={() => setMenuView("speed")}
+              />
+            )}
+            {!isExternal && (
+              <OptionRow
+                icon={Palette}
+                label="Visual filter"
+                right={filter === "none" ? "None" : filter[0].toUpperCase() + filter.slice(1)}
+                chevron
+                onClick={() => setMenuView("filter")}
+              />
+            )}
+            <OptionRow
+              icon={Play}
+              label="Autoplay"
+              right={autoplay ? "On" : "Off"}
+              pressed={autoplay}
+              onClick={() => setAutoplay((current) => !current)}
+            />
+            {activeExternalLink?.ok && (
+              <OptionRow
+                icon={ExternalLink}
+                label="Open original"
+                onClick={() => {
+                  if (activeExternalLink.ok) {
+                    window.open(activeExternalLink.value.sourceUrl, "_blank", "noopener,noreferrer");
+                    setMenuOpen(false);
+                  }
+                }}
+              />
+            )}
+            {activePost && !isExternal && (
+              <OptionRow icon={Ban} label="Not interested" onClick={hideActiveReel} />
+            )}
+            {activePost && (
+              <OptionRow
+                icon={Flag}
+                label="Report"
+                destructive
+                onClick={() => {
+                  setMenuOpen(false);
+                  setMenuView("main");
+                  setReportOpen(true);
+                }}
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-1 px-2 pb-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setMenuView("main")}
+                aria-label="Back to options"
+                className="grid h-10 w-10 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 active:scale-95"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <h3 className="font-display text-base font-bold">
+                {menuView === "description"
+                  ? "Description"
+                  : menuView === "speed"
+                    ? "Playback speed"
+                    : "Visual filter"}
+              </h3>
+            </div>
+            {menuView === "description" && (
+              <div className="space-y-3 px-4 pb-3">
+                {activePost?.author?.username && (
+                  <p className="text-sm font-bold text-white">@{activePost.author.username}</p>
+                )}
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/75">
+                  {activePost?.caption?.trim() || "No description for this reel."}
+                </p>
+                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-white/70">
+                  <Music2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">{activeAudioLabel}</span>
+                </div>
+              </div>
+            )}
+            {menuView === "speed" && (
+              <ul className="px-1 pb-2">
+                {SPEED_OPTIONS.map((value) => (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSpeed(value);
+                        setMenuOpen(false);
+                        setMenuView("main");
+                      }}
+                      aria-pressed={speed === value}
+                      className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-4 text-sm font-semibold text-white/85 transition-colors hover:bg-white/[0.06]"
+                    >
+                      <span>
+                        {value}x{value === 1 ? " · Normal" : ""}
+                      </span>
+                      {speed === value && <Check className="h-5 w-5 text-primary" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {menuView === "filter" && (
+              <ul className="px-1 pb-2">
+                {FILTER_OPTIONS.map((value) => (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilter(value);
+                        setMenuOpen(false);
+                        setMenuView("main");
+                      }}
+                      aria-pressed={filter === value}
+                      className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-4 text-sm font-semibold capitalize text-white/85 transition-colors hover:bg-white/[0.06]"
+                    >
+                      <span>{value}</span>
+                      {filter === value && <Check className="h-5 w-5 text-primary" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </SwipeSheet>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent className="glass-strong border-divider max-w-sm">
+          <DialogTitle className="text-base font-black">Report reel</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Pick a reason. Reports are private.
+          </DialogDescription>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {REPORT_REASONS.map((reason) => (
+              <button
+                key={reason}
+                type="button"
+                onClick={() => setReportReason(reason)}
+                aria-pressed={reportReason === reason}
+                className={`min-h-10 rounded-xl border px-3 text-sm transition-colors ${reportReason === reason ? "border-primary bg-primary/15" : "border-divider hover:bg-foreground/5"}`}
+              >
+                {reason}
+              </button>
+            ))}
+          </div>
+          <Button
+            className="mt-2 w-full"
+            disabled={reportMut.isPending}
+            onClick={() => reportMut.mutate()}
+          >
+            {reportMut.isPending ? "Sending…" : "Submit report"}
+          </Button>
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+function OptionRow({
+  icon: Icon,
+  label,
+  right,
+  onClick,
+  chevron = false,
+  pressed,
+  destructive = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  right?: string;
+  onClick: () => void;
+  chevron?: boolean;
+  pressed?: boolean;
+  destructive?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      className={`flex min-h-[52px] w-full items-center gap-3.5 rounded-xl px-3.5 text-left text-[15px] font-semibold transition-colors hover:bg-white/[0.06] active:bg-white/[0.09] ${destructive ? "text-[#ff8f8f]" : "text-white"}`}
+    >
+      <Icon
+        className={`h-[22px] w-[22px] shrink-0 ${destructive ? "text-[#ff8f8f]" : "text-white/85"}`}
+        aria-hidden="true"
+      />
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {right !== undefined && (
+        <span className="shrink-0 text-[13px] font-medium text-white/50">{right}</span>
+      )}
+      {chevron && (
+        <ChevronRight
+          className={`h-[18px] w-[18px] shrink-0 ${destructive ? "text-[#ff8f8f]/70" : "text-white/35"}`}
+          aria-hidden="true"
+        />
+      )}
+    </button>
   );
 }
 
@@ -835,6 +1152,8 @@ function ReelItem({
   post,
   reelIndex,
   muted,
+  volume,
+  clearScreen,
   partyControlled,
   speed,
   captions,
@@ -852,6 +1171,10 @@ function ReelItem({
   post: any;
   reelIndex: number;
   muted: boolean;
+  /** Shared sound level (0 to 1) for every reel. */
+  volume: number;
+  /** Distraction-free mode: hide every overlay on the video. */
+  clearScreen: boolean;
   /** A guest in a live room: the host owns play/pause and the playhead. */
   partyControlled: boolean;
   speed: number;
@@ -1025,6 +1348,14 @@ function ReelItem({
   useEffect(() => {
     if (ref.current) ref.current.playbackRate = speed;
   }, [speed]);
+  // Sound level is one shared value: every reel plays at the same chosen
+  // volume, and muting never resets it.
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.volume = volume;
+    video.muted = muted;
+  }, [muted, volume]);
   useEffect(() => {
     if (!isActive) return;
     return warmStickerEffect();
@@ -1318,7 +1649,7 @@ function ReelItem({
               </span>
             </div>
           )}
-          {!isExternal && (
+          {!isExternal && !clearScreen && (
             <div className="absolute inset-x-0 bottom-0 z-[12] h-[3px] bg-white/15">
               <div
                 className="h-full bg-primary shadow-[0_0_12px_var(--primary)] transition-[width] duration-200 ease-linear"
@@ -1326,6 +1657,7 @@ function ReelItem({
               />
             </div>
           )}
+          {!clearScreen && (
           <div className="absolute left-3 right-[5.5rem] bottom-3 z-10 text-foreground drop-shadow md:left-6 md:bottom-5">
             <div className="mb-2 flex items-center gap-2">
               <ProfilePreviewTrigger
@@ -1364,6 +1696,8 @@ function ReelItem({
               </span>
             </div>
           </div>
+          )}
+          {!clearScreen && (
           <div className="absolute right-2 bottom-4 md:right-4 md:bottom-6 flex flex-col items-center gap-2.5 text-foreground z-10">
             <ReelAction
               icon={
@@ -1401,6 +1735,7 @@ function ReelItem({
               Remix
             </Button>
           </div>
+          )}
           <CommentsSheet
             open={commentsOpen}
             onOpenChange={setCommentsOpen}

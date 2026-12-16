@@ -348,13 +348,76 @@
   animation: date-pulse 2s ease-in-out infinite;
 }
 
+/* Reels: a compact flat pill with a rose hairline rim, while Lil Rizz dances
+   on top of it. The cat is absolutely placed so the pill stays small enough
+   to leave room for the controls on narrow phones. */
 .date-chip--video {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.5);
+  position: relative;
+  height: 34px;
+  gap: 7px;
+  padding: 0 13px 0 12px;
+  border: 1px solid rgba(255, 143, 163, 0.5);
+  background: rgba(12, 12, 15, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  overflow: visible;
+}
+
+/* Keeps a 44px-tall touch target around the 34px pill. */
+.date-chip--video::after {
+  position: absolute;
+  inset: -6px -4px;
+  border-radius: 999px;
+  content: "";
+}
+
+.date-chip--video:hover {
+  border-color: rgba(255, 143, 163, 0.8);
+  background: rgba(20, 20, 24, 0.9);
+}
+
+.date-chip--video .date-chip__cat {
+  position: absolute;
+  bottom: calc(100% - 7px);
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+}
+
+.date-chip--video .date-chip__cat .rizz-cat {
+  width: 36px;
+  height: 36px;
+}
+
+/* The mascot perches on the pill, so the grass and ground shadow stay off. */
+.date-chip--video .date-chip__cat .gc-grass,
+.date-chip--video .date-chip__cat .gc-shadow {
+  display: none;
+}
+
+.date-chip--video .date-chip__label {
+  position: relative;
+  top: 0.5px;
 }
 
 .date-chip--video .date-chip__spark {
   background: var(--date-pink);
+  box-shadow: 0 0 6px rgba(255, 143, 163, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-chip--video .date-chip__spark {
+    animation: none;
+  }
 }
 
 /* ---- Lobby shell --------------------------------------------------------- */
