@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { BarChart3, ChevronRight, Gamepad2, Mic, Pause, Play, Search, Users } from "lucide-react";
+import { Gamepad2, Mic, Pause, Play, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
@@ -142,23 +142,6 @@ function GamesPage() {
           ? "Tap a game to launch your own GAME BOT session. Everyone in the call can join yours without losing their own game."
           : "Games play together in voice. Join a voice channel in a realm, then launch anything here."}
       </p>
-
-      <Link
-        to="/analytics"
-        className="mt-3 flex min-h-[64px] items-center gap-3 rounded-2xl border border-primary/30 bg-primary/[0.07] p-3 transition-colors hover:bg-primary/[0.12] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label="Open Studio — full detailed view of your channel"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary/15 text-primary">
-          <BarChart3 className="h-5 w-5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-sm font-bold text-foreground">Studio</span>
-          <span className="block text-xs text-muted-foreground">
-            Full detailed view: views, reels, posts, stories, and audience.
-          </span>
-        </span>
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-      </Link>
 
       <ArcadeRankStrip />
 

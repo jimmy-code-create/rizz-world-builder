@@ -23,8 +23,10 @@ import { openPurifyPaywall } from "@/lib/purify-paywall";
 import { canonBadges, distinctBadges } from "@/lib/badge-set";
 import {
   Activity,
+  BarChart3,
   Bookmark,
   Calendar,
+  ChevronRight,
   Film,
   Hash,
   Heart,
@@ -724,6 +726,24 @@ function ProfilePage() {
         <TabsContent value="reels">{postGrid}</TabsContent>
         <TabsContent value="activity">
           <section aria-label="Activity" className="px-4 pt-4">
+            {isMe ? (
+              <Link
+                to="/analytics"
+                className="mb-4 flex min-h-[64px] items-center gap-3 rounded-2xl border border-primary/30 bg-primary/[0.07] p-3 transition-colors hover:bg-primary/[0.12] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="Open Studio — full detailed view of your channel"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary/15 text-primary">
+                  <BarChart3 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-bold text-foreground">Studio</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Full detailed view: views, reels, posts, stories, and audience.
+                  </span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            ) : null}
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Lifetime activity
             </h2>
