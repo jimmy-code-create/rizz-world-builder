@@ -79,12 +79,19 @@ export const Route = createFileRoute("/api/link-preview/image")({
         let upstream: Response;
         try {
           upstream = await fetch(url.toString(), {
-            redirect: "error",
+            // Workers rejects redirect: "error" without an extra compatibility
+            // flag. Manual mode keeps redirects off and lets us reject them here.
+            redirect: "manual",
             signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
             headers: { "user-agent": "RIZZBot/1.0 (+link previews)", accept: "image/*" },
           });
         } catch {
           return new Response("Upstream failed", { status: 502 });
+        }
+
+        if (upstream.status >= 300 && upstream.status < 400) {
+          await upstream.body?.cancel().catch(() => {});
+          return new Response("Redirects are not allowed", { status: 502 });
         }
 
         const contentType = (upstream.headers.get("content-type") ?? "").toLowerCase();

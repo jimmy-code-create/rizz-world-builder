@@ -2,5 +2,5 @@
   "appId": "com.rizzapp.app",
   "appName": "Rizz",
   "webDir": "www",
-  "server": { "url": "https://rizzapp.onrender.com" }
+  "server": { "url": "https://rizzapp.sirbdhy46.workers.dev" }
 }

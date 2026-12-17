@@ -29,7 +29,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const security = read("supabase/migrations/20261114000000_bounty_security.sql");
 const escrow = read("supabase/migrations/20261107000000_bounty_escrow.sql");
 const trust = read("supabase/migrations/20261108000000_bounty_trust.sql");
-const server = read("render-server.mjs");
+const server = read("src/server.ts");
 const actions = read("src/components/bounties/BountyActions.tsx");
 const moderation = read("src/routes/_app/moderation.tsx");
 
@@ -90,8 +90,8 @@ await check("taking a bounty is checked server-side", () => {
   assert.match(trust, /take_bounty[\s\S]*min_trust/);
 });
 
-await check("the standalone server sets the safe response headers", () => {
-  assert.ok(server.includes("setSecurityHeaders(req, res)"), "headers are never applied");
+await check("the Worker server sets the safe response headers", () => {
+  assert.ok(server.includes("withSecurityHeaders(request,"), "headers are never applied");
   for (const header of [
     "X-Content-Type-Options",
     "X-Frame-Options",

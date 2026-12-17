@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { sanitizeSpeakerName } from "@/lib/voice-cast";
+import { groqApiUrl, groqHeaders } from "@/lib/groq-api";
 import {
   STORY_LENGTH_PLANS,
   appendStoryChunk,
@@ -563,12 +564,9 @@ const generateStoryServer = createServerFn({ method: "POST" })
     try {
       const response = await withRetries(
         () =>
-          fetch("https://api.groq.com/openai/v1/chat/completions", {
+          fetch(groqApiUrl("/chat/completions"), {
             method: "POST",
-            headers: {
-              "content-type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
+            headers: groqHeaders(apiKey),
             body: JSON.stringify(payload),
             signal: AbortSignal.timeout(45_000),
           }),
@@ -627,9 +625,9 @@ async function callGroqJson(
   if (model.includes("gpt-oss")) payload.reasoning_effort = "low";
   const response = await withRetries(
     () =>
-      fetch("https://api.groq.com/openai/v1/chat/completions", {
+      fetch(groqApiUrl("/chat/completions"), {
         method: "POST",
-        headers: { "content-type": "application/json", Authorization: `Bearer ${apiKey}` },
+        headers: groqHeaders(apiKey),
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(60_000),
       }),

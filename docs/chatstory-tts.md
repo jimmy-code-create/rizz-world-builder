@@ -118,8 +118,9 @@ npm run dev
    exaggeration=0.5, cfg_weight=0.5)` wrapper that returns WAV bytes/JSON.
 2. CPU Basic / ZeroGPU are free (queued); CPU Upgrade or T4 removes the queue
    ($0.03–0.60/hr). Note the free-queue limits in your Space settings.
-3. Set `CHATSTORY_TTS_URL` to its endpoint on Render (Dashboard → Environment,
-   `sync: false`). Add `HF_TOKEN` only for a private Space.
+3. Set `CHATSTORY_TTS_URL` to its endpoint as a Cloudflare Worker variable
+   (`wrangler.jsonc` → `vars`, or the dashboard → Worker → Settings → Variables
+   and Secrets). Add `HF_TOKEN` as a Worker secret only for a private Space.
 
 ### Self-host option B — your own GPU/CPU box
 
@@ -162,6 +163,7 @@ Map `voiceId` → `audio_prompt_path` operator-side for distinct characters.
 ## If you are asked for a key
 
 Only `HF_TOKEN` (server secret for a **private** backend) is ever needed —
-tell the operator to paste it into Render → Environment as `HF_TOKEN`
-(`sync: false`), never into chat, never as `VITE_*`, never localStorage.
+tell the operator to add it as a Cloudflare Worker secret (`npx wrangler secret
+put HF_TOKEN` or the dashboard → Worker → Settings → Variables and Secrets),
+never into chat, never as `VITE_*`, never localStorage.
 Public Spaces / boxes need no key at all.

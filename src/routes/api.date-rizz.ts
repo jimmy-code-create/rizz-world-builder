@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { groqApiUrl, groqHeaders } from "@/lib/groq-api";
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1";
 const DEFAULT_TEXT_MODEL = "openai/gpt-oss-20b";
 const INTENTS = ["serious", "casual", "friends", "practice"] as const;
 type Intent = (typeof INTENTS)[number];
@@ -308,12 +308,9 @@ async function askGroq(
 
   let response: Response;
   try {
-    response = await fetch(`${GROQ_API_URL}/chat/completions`, {
+    response = await fetch(groqApiUrl("/chat/completions"), {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: groqHeaders(apiKey),
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(24_000),
     });
@@ -448,12 +445,9 @@ async function handleLines(request: Request, apiKey: string, raw: unknown): Prom
       },
     };
     if (model.includes("gpt-oss")) payload.reasoning_effort = "low";
-    const response = await fetch(`${GROQ_API_URL}/chat/completions`, {
+    const response = await fetch(groqApiUrl("/chat/completions"), {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: groqHeaders(apiKey),
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20_000),
     });

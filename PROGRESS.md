@@ -5,7 +5,7 @@
 - **Backend**: Supabase (PostgreSQL 15, Row Level Security, Auth, Storage)
 - **Realtime Layer**: Supabase Realtime (Channels, Broadcast, Presence for signaling and presence tracking)
 - **Voice Provider**: WebRTC P2P Mesh with custom TURN relay credentials (`/api/turn-credentials`, Coturn / Xirsys relay support)
-- **Hosting**: Render (Web Service via `render.yaml`, Node.js environment)
+- **Hosting**: Cloudflare Workers (Nitro `cloudflare-module` bundle deployed with Wrangler; config in `wrangler.jsonc`)
 
 ---
 

@@ -827,7 +827,7 @@ const ACTIONS: { action: string; detail: string }[] = [
 
 function ApiDocsCard() {
   const [action, setAction] = useState<string>("respond");
-  const sample = `curl -X POST ${"https://rizzapp.onrender.com"}/api/bot \\
+  const sample = `curl -X POST ${"https://rizzup.space"}/api/bot \\
   -H "Authorization: Bearer $RIZZ_BOT_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '${JSON.stringify({ action, payload: payloadFor(action) }, null, 0)}'`;

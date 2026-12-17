@@ -9,7 +9,7 @@ else's database rows.
 Chat Stories > Generate > **Epic (1000+)**. The app writes ~10 chapters plus
 a finale with per-chapter progress. Takes several minutes; any failed pass
 stops early and the saga still ends with template branches. Needs the
-server-side `GROQ_API_KEY` (Render env, never chat).
+server-side `GROQ_API_KEY` (Cloudflare Worker secret, never chat).
 
 ## 2. Completing an existing story (offline script)
 
@@ -41,10 +41,11 @@ so completed sagas store and read fine.
 If every generation returns the same built-in template ("The Thirteenth
 Floor"), the app now tells you why with a warning toast:
 
-- **AI key isn't on the story server** — `GROQ_API_KEY` must be set in
-  **Render → Environment** (server-side), then redeploy. Keys placed anywhere
-  else (`VITE_` variables, a local `.env`, other dashboards) never reach the
-  story server, so generation silently falls back to templates.
+- **AI key isn't on the story server** — `GROQ_API_KEY` must be set as a
+  **Cloudflare Worker secret** (`npx wrangler secret put GROQ_API_KEY` or the
+  dashboard → Worker → Settings → Variables and Secrets), then redeploy. Keys
+  placed anywhere else (`VITE_` variables, a local `.env`, other dashboards)
+  never reach the story Worker, so generation silently falls back to templates.
 - **AI service didn't answer** — the key or model is wrong, or Groq hiccuped.
   Verify the key, keep `GROQ_MODEL=openai/gpt-oss-120b`, wait, retry.
 

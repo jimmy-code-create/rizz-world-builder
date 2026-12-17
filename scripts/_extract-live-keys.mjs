@@ -3,7 +3,7 @@
 // it to a JSON file. Never prints the values — only yes/no diagnostics.
 import { writeFileSync } from "node:fs";
 
-const SITE = process.argv[2] || "https://rizzapp.onrender.com/";
+const SITE = process.argv[2] || "https://rizzapp.sirbdhy46.workers.dev/";
 const OUT = process.argv[3] || "/tmp/live-keys.json";
 
 async function get(url) {

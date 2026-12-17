@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { groqApiUrl, groqHeaders } from "@/lib/groq-api";
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1";
 const DEFAULT_TEXT_MODEL = "openai/gpt-oss-20b";
 const DEFAULT_SPEECH_MODEL = "canopylabs/orpheus-v1-english";
 const SPEECH_INPUT_LIMIT = 200;
@@ -70,12 +70,9 @@ function speechModel(): string {
 }
 
 async function callGroq(path: string, body: unknown, apiKey: string): Promise<Response> {
-  return fetch(`${GROQ_API_URL}${path}`, {
+  return fetch(groqApiUrl(path), {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers: groqHeaders(apiKey),
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(25_000),
   });

@@ -28,14 +28,14 @@ export type TemplateReason = "ok" | "missing_key" | "request_failed";
 
 /**
  * What the reader sees when a built-in template stands in for the AI.
- * `missing_key` points at the one place the key actually works (Render
- * environment, server-side) because that is the cause in nearly every case:
+ * `missing_key` points at the one place the key actually works (Cloudflare
+ * Worker secrets, server-side) because that is the cause in nearly every case:
  * keys added anywhere else (VITE_ vars, local .env, other dashboards) never
  * reach the story server.
  */
 export const TEMPLATE_NOTICES: Record<Exclude<TemplateReason, "ok">, string> = {
   missing_key:
-    "The AI key isn't on the story server. Add GROQ_API_KEY in Render → Environment and redeploy, then generate again.",
+    "The AI key isn't on the story server. Add GROQ_API_KEY as a Worker secret in Cloudflare and redeploy, then generate again.",
   request_failed:
     "The AI service didn't answer. Check the key and model, wait a moment, then generate again.",
 };

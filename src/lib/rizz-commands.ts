@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { groqApiUrl, groqHeaders } from "@/lib/groq-api";
 
 /**
  * Central voice-command router for Rizz.
@@ -151,9 +152,9 @@ const interpretVoiceCommandServer = createServerFn({ method: "POST" })
     const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";
     const commandIds = VOICE_COMMANDS.map((c) => c.id).join(", ");
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const response = await fetch(groqApiUrl("/chat/completions"), {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        headers: groqHeaders(apiKey),
         body: JSON.stringify({
           model,
           messages: [

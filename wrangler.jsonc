@@ -1,7 +1,29 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "rizzapp",
   "compatibility_date": "2025-09-24",
-  "compatibility_flags": ["nodejs_compat"],
-  "main": "src/server.ts",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "SUPABASE_URL": "https://oyqhpymegaepqkicbahb.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cWhweW1lZ2FlcHFraWNiYWhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTk2MTMsImV4cCI6MjA5NDA3NTYxM30.qA52bBBp2teojkck2Uugv2lq1lqeKRjG-iFd9CHdEhA",
+    "VITE_SUPABASE_URL": "https://oyqhpymegaepqkicbahb.supabase.co",
+    "VITE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95cWhweW1lZ2FlcHFraWNiYWhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTk2MTMsImV4cCI6MjA5NDA3NTYxM30.qA52bBBp2teojkck2Uugv2lq1lqeKRjG-iFd9CHdEhA",
+    "VITE_SUPABASE_PROJECT_ID": "oyqhpymegaepqkicbahb",
+    "VITE_TURNSTILE_SITE_KEY": "0x4AAAAAAGw2ioGdbDpoqQgz",
+    "VITE_GIPHY_API_KEY": "9hfcnjV8yN0paBUcia2A6vLlfXfTr0E4",
+    "VITE_VAPID_PUBLIC_KEY": "BITahLx9g9QNC4lkn9hbfbs7yqoLLxAARo6Fq4EUVn1ssRn00KXhHfphqrLbZXR-EXHTfjAaTPtP-CMfWXBCo7E",
+    "VITE_WORKER_URL": "https://rizz-push-tts.sirbdhy46.workers.dev",
+    "GROQ_API_BASE_URL": "https://gateway.ai.cloudflare.com/v1/5ed7dae65eeecb390b025ea5456fdcbc/rizzapp/groq",
+    "GROQ_MODEL": "openai/gpt-oss-20b",
+    "LIVEKIT_URL": "wss://rizz-18clpvj6.livekit.cloud",
+    "NODE_VERSION": "22",
+    "ONNXRUNTIME_NODE_INSTALL_CUDA": "skip"
+  }
 }

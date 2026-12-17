@@ -60,7 +60,7 @@ export function SocialAuthButtons({
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-                // Always come back to /login on this app (e.g. https://rizzapp.onrender.com/login).
+                // Always come back to /login on this app (e.g. https://rizzup.space/login).
         // The login page picks the session up and sends the person on
         // (tour, claim a @, or feed), whether they clicked Google on
         // /login or /signup.

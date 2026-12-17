@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getAuthorizedSupabase } from "@/lib/server-supabase";
+import { groqHeaders } from "@/lib/groq-api";
 import type { RealmSlashCommand } from "@/lib/bot-commands";
 import { resolveMusicQuery } from "@/lib/music-resolve";
 import { MUSIC_PROVIDERS } from "@/lib/music-sources";
@@ -38,7 +39,11 @@ function llmKey(): string | null {
 }
 
 function llmEndpoint(): string {
-  return process.env.RIZZ_BOT_LLM_URL?.trim() || "https://api.groq.com/openai/v1";
+  return (
+    process.env.RIZZ_BOT_LLM_URL?.trim() ||
+    process.env.GROQ_API_BASE_URL?.trim() ||
+    "https://api.groq.com/openai/v1"
+  );
 }
 
 function llmModel(): string {
@@ -78,9 +83,13 @@ async function llmLine(command: string, args: string, realmName: string | null):
   ].join(" ");
 
   try {
-    const response = await fetch(`${llmEndpoint()}/chat/completions`, {
+    const customEndpoint = process.env.RIZZ_BOT_LLM_URL?.trim();
+    const headers = customEndpoint
+      ? { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }
+      : groqHeaders(apiKey);
+    const response = await fetch(`${llmEndpoint().replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers,
       body: JSON.stringify({
         model: llmModel(),
         messages: [{ role: "user", content: prompt }],

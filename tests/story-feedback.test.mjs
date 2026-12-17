@@ -19,9 +19,9 @@ async function check(name, fn) {
   }
 }
 
-await check("missing-key notice points at Render env", async () => {
+await check("missing-key notice points at Cloudflare Worker secrets", async () => {
   assert.ok(TEMPLATE_NOTICES.missing_key.includes("GROQ_API_KEY"));
-  assert.ok(TEMPLATE_NOTICES.missing_key.includes("Render"));
+  assert.ok(TEMPLATE_NOTICES.missing_key.includes("Cloudflare"));
   assert.ok(TEMPLATE_NOTICES.request_failed.match(/key|model|again/i));
 });
 
