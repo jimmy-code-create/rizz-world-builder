@@ -7,6 +7,13 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { haptic } from "@/lib/haptics";
+import {
+  MOTION_DURATIONS,
+  MOTION_EASE,
+  MOTION_THRESHOLDS,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 /**
  * The chat push transition, shared by DMs, groups and realm channels.
@@ -62,24 +69,16 @@ export function ChatSlideBackButton({
 
 function noop() {}
 
-const OPEN_MS = 380;
-const CLOSE_MS = 340;
-/** iOS-style push easing: fast start, long gentle settle. Shared by the
- *  panel keyframe, the underlay travel and the blur/fade so every layer
- *  moves as one piece of glass. */
-const SLIDE_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+const OPEN_MS = MOTION_DURATIONS.pushIn;
+const CLOSE_MS = MOTION_DURATIONS.pushOut;
+/** Shared push easing: fast start, gentle settle. */
+const SLIDE_EASE = MOTION_EASE.push;
 /** A fast flick closes even if it did not travel far (px per ms). */
-const CLOSE_VELOCITY = 0.4;
+const CLOSE_VELOCITY = MOTION_THRESHOLDS.pushCloseVelocity;
 /** Past this share of the width, letting go closes instead of springing back. */
-const CLOSE_FRACTION = 0.35;
+const CLOSE_FRACTION = MOTION_THRESHOLDS.pushCloseFraction;
 /** How far the list behind travels, as a share of its own width. */
 const UNDERLAY_SHIFT = 22;
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 function isPhoneLayout() {
   return typeof window !== "undefined" && window.innerWidth < 768;
@@ -111,6 +110,7 @@ export function ChatSlideScreen({
    */
   open?: boolean;
 }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const underlayRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
@@ -123,7 +123,8 @@ export function ChatSlideScreen({
    *  While the chat slides, the list behind softens instead of cutting to
    *  black: it shifts, blurs a touch, dims and fades — driven by the same
    *  progress during the finger drag and the animated open/close. */
-  const placeUnderlay = useCallback((t: number, animate: boolean) => {
+  const placeUnderlay = useCallback(
+    (t: number, animate: boolean, duration: number = OPEN_MS) => {
     const list = underlayRef.current;
     if (!list) return;
     // Desktop has no sideways push, and reduced motion keeps the list still.
@@ -131,14 +132,16 @@ export function ChatSlideScreen({
     const travel = active ? -UNDERLAY_SHIFT * t : 0;
     const fx = active ? Math.min(1, Math.max(0, t)) : 0;
     list.style.transition = animate
-      ? `transform ${OPEN_MS}ms ${SLIDE_EASE}, opacity ${OPEN_MS}ms ${SLIDE_EASE}`
+      ? `transform ${duration}ms ${SLIDE_EASE}, opacity ${duration}ms ${SLIDE_EASE}`
       : "none";
     list.style.transform = travel === 0 ? "translate3d(0, 0, 0)" : `translate3d(${travel}%, 0, 0)`;
     // No blur, ever: the list stays sharp and readable while the chat slides
     // over it. A light dim alone marks the pushed layer.
     list.style.filter = "";
     list.style.opacity = String(1 - 0.22 * fx);
-  }, []);
+    },
+    [],
+  );
 
   const close = useCallback(() => {
     if (closingRef.current || !openRef.current) return;
@@ -158,8 +161,8 @@ export function ChatSlideScreen({
         panel.style.opacity = "0";
         panel.style.transform = "";
       }
-      placeUnderlay(0, true);
-      window.setTimeout(done, panel ? 230 : 0);
+      placeUnderlay(0, true, MOTION_DURATIONS.exit);
+      window.setTimeout(done, panel ? MOTION_DURATIONS.exit + 10 : 0);
       return;
     }
 
@@ -167,7 +170,7 @@ export function ChatSlideScreen({
     panel.style.animation = "none";
     panel.style.transition = `transform ${CLOSE_MS}ms ${SLIDE_EASE}`;
     panel.style.transform = "translate3d(100%, 0, 0)";
-    placeUnderlay(0, true);
+    placeUnderlay(0, true, CLOSE_MS);
     window.setTimeout(done, CLOSE_MS + 10);
   }, [placeUnderlay]);
 
@@ -210,8 +213,48 @@ export function ChatSlideScreen({
         ? "chat-slide-fade-in 220ms ease-out both"
         : `chat-slide-in ${OPEN_MS}ms ${SLIDE_EASE} both`;
     }
-    placeUnderlay(1, true);
-  }, [open, placeUnderlay]);
+    placeUnderlay(1, true, OPEN_MS);
+    // Re-run when an underlay arrives after the first paint (the phone layout
+    // mounts it after mount), so it starts pushed back, not at rest.
+  }, [open, placeUnderlay, underlay]);
+
+  // Keyboard: the shell fills the visual viewport, not the layout viewport.
+  // Android resizes the layout viewport itself (`interactive-widget=`),
+  // while iOS keeps it tall and shrinks only the visual viewport — without
+  // this the composer hides behind the keyboard on iOS.
+  useEffect(() => {
+    if (typeof window === "undefined" || !isPhoneLayout()) return;
+    const shell = shellRef.current;
+    const viewport = window.visualViewport;
+    if (!shell || !viewport) return;
+    let frame = 0;
+    const sync = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const keyboardOpen = window.innerHeight - viewport.height > 80;
+        if (keyboardOpen) {
+          shell.style.height = `${Math.round(viewport.height)}px`;
+          shell.style.top = `${Math.round(viewport.offsetTop)}px`;
+          shell.style.bottom = "auto";
+        } else {
+          shell.style.height = "";
+          shell.style.top = "";
+          shell.style.bottom = "";
+        }
+      });
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   // The list under an open chat is a picture, not a target: no taps behind the
   // screen and nothing for a screen reader to wander into.
@@ -241,6 +284,7 @@ export function ChatSlideScreen({
     let decided = false;
     let active = false;
     let tracking = false;
+    let armed = false;
 
     const blockedTarget = (target: EventTarget | null) => {
       const node = target as HTMLElement | null;
@@ -260,6 +304,7 @@ export function ChatSlideScreen({
       tracking = false;
       active = false;
       decided = false;
+      armed = false;
       if (closingRef.current || event.touches.length !== 1) return;
       if (blockedTarget(event.target)) return;
       const touch = event.touches[0];
@@ -304,6 +349,10 @@ export function ChatSlideScreen({
       panel.style.transform = `translate3d(${dx}px, 0, 0)`;
       // The list comes home at the same rate the chat leaves.
       placeUnderlay(Math.max(0, 1 - dx / width), false);
+      if (!armed && dx >= width * CLOSE_FRACTION) {
+        armed = true;
+        haptic("light");
+      }
     };
 
     const onEnd = () => {
@@ -318,13 +367,14 @@ export function ChatSlideScreen({
       const velocity = travelled / elapsed;
 
       if (travelled > width * CLOSE_FRACTION || velocity > CLOSE_VELOCITY) {
+        if (!armed) haptic("light");
         close();
         return;
       }
 
-      panel.style.transition = "transform 240ms cubic-bezier(0.32, 1.35, 0.55, 1)";
+      panel.style.transition = `transform ${MOTION_DURATIONS.pushOut}ms ${SLIDE_EASE}`;
       panel.style.transform = "translate3d(0, 0, 0)";
-      placeUnderlay(1, true);
+      placeUnderlay(1, true, MOTION_DURATIONS.pushOut);
     };
 
     panel.addEventListener("touchstart", onStart, { passive: true });
@@ -342,6 +392,7 @@ export function ChatSlideScreen({
   return (
     <ChatSlideContext.Provider value={close}>
       <div
+        ref={shellRef}
         className="chat-slide-shell h-full"
         data-chat-slide={label}
         data-chat-slide-open={open ? "true" : "false"}

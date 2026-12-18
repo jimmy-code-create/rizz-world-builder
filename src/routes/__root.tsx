@@ -9,6 +9,7 @@ import {
   ScrollRestoration,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
@@ -389,6 +390,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ThemeProvider>
+          <MotionConfig reducedMotion="user">
           {/* Owns the live voice call so it survives navigation between pages. */}
           <VoiceCallProvider>
             {/* One shared reactor peek for every reaction chip in the app. */}
@@ -403,6 +405,7 @@ function RootComponent() {
             <GiftOverlayPlayer />
           </VoiceCallProvider>
           <Toaster />
+          </MotionConfig>
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>

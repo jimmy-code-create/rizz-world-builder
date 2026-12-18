@@ -127,6 +127,7 @@ import { MarkdownText } from "@/components/MarkdownText";
 import { EmojiText } from "@/components/emoji/EmojiText";
 import { useMentionLabels } from "@/lib/mention-tokens";
 import { scrollChatToLatest } from "@/lib/chat-scroll";
+import { DMsPage } from "./dms";
 import { RIZZ_OFFICIAL_ID } from "@/lib/post-quality";
 import { OfficialRizzBadge } from "@/components/OfficialRizzBadge";
 import { BadgeCheck } from "lucide-react";
@@ -887,6 +888,19 @@ function DMPage() {
     }
     previousMessageIdsRef.current = currentIds;
   }, [msgs.data]);
+
+  // Keyboard resize: if the reader was at the newest message, keep it there
+  // while the viewport settles. If they scrolled up to read history, leave
+  // their place alone — the list must not jump under their thumb.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const onResize = () => {
+      if (wasNearBottomRef.current) scrollChatToLatest(scrollRef.current);
+    };
+    viewport.addEventListener("resize", onResize);
+    return () => viewport.removeEventListener("resize", onResize);
+  }, []);
 
   // Show jump button when not at the bottom
   useEffect(() => {
@@ -1786,7 +1800,23 @@ function DMPage() {
   return (
     // Two-pane on desktop: the conversation list sits beside the open chat, the
     // phone layout keeps the single column and uses /dms for the list.
-    <ChatSlideScreen onExit={() => nav({ to: "/dms" })} label="Direct message">
+    <ChatSlideScreen
+      onExit={() => nav({ to: "/dms" })}
+      label="Direct message"
+      underlayLabel="Messages"
+      underlay={
+        // The real Messages list stays mounted under the chat, so a back-swipe
+        // pulls the chat away to show the inbox itself — never a black void.
+        // Desktop keeps its two-pane rail instead.
+        isMobile ? (
+          <div className="h-full overflow-y-auto overscroll-contain">
+            <div className="shell-main--header mx-auto w-full max-w-7xl px-3 py-3">
+              <DMsPage />
+            </div>
+          </div>
+        ) : undefined
+      }
+    >
       <DmEscapeClose
         searchOpen={searchOpen}
         blocked={Boolean(openMsg || replyTo || wallpaperOpen)}

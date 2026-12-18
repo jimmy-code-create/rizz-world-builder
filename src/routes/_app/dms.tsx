@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useVirtualWindow } from "@/hooks/use-virtual-window";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -102,7 +103,7 @@ function fmtTime(iso: string) {
   return d.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-function DMsPage() {
+export function DMsPage() {
   const { user } = useAuth();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -606,6 +607,13 @@ function DMsPage() {
     () => activeThreads.filter((thread) => thread.unread > 0),
     [activeThreads],
   );
+  // The visible thread list, rendered through a window so a long inbox only
+  // mounts the rows near the viewport. Rows are a fixed 80px tall.
+  const listedThreads = tab === "unread" ? unreadThreads : visibleThreads;
+  const threadWindow = useVirtualWindow<HTMLDivElement>({
+    count: listedThreads.length,
+    rowHeight: 80,
+  });
 
   // Status lines for the rows and the "you" row. One query for the whole list;
   // the database has already filtered what this viewer may see.
@@ -1296,7 +1304,11 @@ function DMsPage() {
             </div>
           )}
           <div>
-            {(tab === "unread" ? unreadThreads : visibleThreads).map(({ other, last, unread }) => {
+            <div ref={threadWindow.ref}>
+            {threadWindow.topPad > 0 && (
+              <div aria-hidden="true" style={{ height: threadWindow.topPad }} />
+            )}
+            {listedThreads.slice(threadWindow.start, threadWindow.end).map(({ other, last, unread }) => {
               const isSelected = selectedSet.has(other.id);
               const status = presence.statusOf(other.id);
               const preview = previewText(
@@ -1524,6 +1536,10 @@ function DMsPage() {
                 </Fragment>
               );
             })}
+            {threadWindow.bottomPad > 0 && (
+              <div aria-hidden="true" style={{ height: threadWindow.bottomPad }} />
+            )}
+            </div>
           </div>
         </div>
       )}

@@ -17,6 +17,10 @@
  * follow-the-bottom scrolling).
  */
 
+import { MOTION_DURATIONS, prefersReducedMotion } from "@/lib/motion";
+
+export { prefersReducedMotion };
+
 export type RealmPageDirection = "forward" | "back";
 
 const ENTER_CLASS: Record<RealmPageDirection, string> = {
@@ -27,14 +31,6 @@ const ENTER_CLASS: Record<RealmPageDirection, string> = {
 const DEFAULT_ENTER_CLASS = ENTER_CLASS.forward;
 
 let clearTimer: number | null = null;
-
-/** The user asked the OS to keep motion calm: no slide, just the new screen. */
-export function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 function mark(direction: RealmPageDirection, change: () => unknown): void {
   if (typeof document === "undefined") {
@@ -50,7 +46,7 @@ function mark(direction: RealmPageDirection, change: () => unknown): void {
   clearTimer = window.setTimeout(() => {
     clearTimer = null;
     delete root.dataset.realmNav;
-  }, 450);
+  }, MOTION_DURATIONS.pushIn + 60);
 
   void change();
 }
@@ -109,6 +105,6 @@ export function backThroughHistory(back: () => void): Promise<void> {
     };
     window.addEventListener("popstate", done, { once: true });
     back();
-    window.setTimeout(done, 420);
+    window.setTimeout(done, MOTION_DURATIONS.pushOut + 70);
   });
 }

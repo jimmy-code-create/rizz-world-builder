@@ -1,8 +1,10 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useAnimationControls, useDragControls } from "framer-motion";
 import { X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
+import { MOTION_SPRINGS, MOTION_THRESHOLDS } from "@/lib/motion";
 
 /**
  * A bottom sheet you can throw away.
@@ -58,18 +60,17 @@ export function SwipeSheet({
 }) {
   const controls = useDragControls();
   const sheet = useAnimationControls();
+  const armed = useRef(false);
 
   // A fresh open always starts at rest, even if the last close was a swipe.
   useEffect(() => {
     if (!open) return;
+    armed.current = false;
     void sheet.start({ y: 0, transition: { duration: 0 } });
   }, [open, sheet]);
 
   const settle = () => {
-    void sheet.start({
-      y: 0,
-      transition: { type: "spring", stiffness: 520, damping: 42, mass: 0.7 },
-    });
+    void sheet.start({ y: 0, transition: MOTION_SPRINGS.sheet });
   };
 
   /** Freeze the card where it is before Radix starts carrying it off screen. */
@@ -105,14 +106,28 @@ export function SwipeSheet({
           // dismissals. Zero elastic also means the sheet never drifts upward.
           dragConstraints={{ top: 0, bottom: 1400 }}
           dragElastic={0}
-          onDragStart={() => sheet.stop()}
+          onDragStart={() => {
+            armed.current = false;
+            sheet.stop();
+          }}
+          onDrag={(_, info) => {
+            if (!armed.current && info.offset.y >= MOTION_THRESHOLDS.sheetDismissPx) {
+              armed.current = true;
+              haptic("light");
+            }
+          }}
           onDragEnd={(_, info) => {
             // Framer starts a zero-velocity inertia animation on release; stop
             // it so it cannot fight the close or the spring back. A deliberate
             // pull (64px at 1:1) or a quick flick closes, anything less settles.
             sheet.stop();
-            if (info.offset.y > 64 || info.velocity.y > 480) changeOpen(false);
-            else settle();
+            const shouldClose =
+              info.offset.y > MOTION_THRESHOLDS.sheetDismissPx ||
+              info.velocity.y > MOTION_THRESHOLDS.sheetDismissVelocity;
+            if (shouldClose) {
+              if (!armed.current) haptic("light");
+              changeOpen(false);
+            } else settle();
           }}
           animate={sheet}
           className={cn(

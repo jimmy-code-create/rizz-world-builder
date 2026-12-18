@@ -105,6 +105,9 @@
 .dm-chat .chat-scroll {
   background: transparent;
   scrollbar-width: none;
+  /* The transcript never chains its scroll to the shell or the page. */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .dm-chat .chat-scroll::-webkit-scrollbar {
@@ -114,6 +117,10 @@
 
 .dm-chat .chat-message-slot {
   margin-top: 0 !important;
+  /* Off-screen rows skip layout and paint until they scroll near the viewport.
+     The remembered size keeps the scrollbar steady when they come back. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
 }
 
 .dm-chat .chat-message-slot > * {

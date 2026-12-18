@@ -2450,7 +2450,7 @@
 }
 
 /* ============ LANDING MOTION (all of it optional) ============
-   Three named effects, each under 400ms except the presence pulse. They are
+   Three named effects, each capped at 280ms except the presence pulse. They are
    plain CSS with inline delays, and every one of them is switched off for
    prefers-reduced-motion (and for the app's own reduced-motion setting), where
    the content simply starts in its final state. */
@@ -3389,13 +3389,19 @@ body.focus-mode aside nav a[data-focus-dim="1"] {
   background: var(--background);
 }
 .chat-slide-panel {
-  animation: chat-slide-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: chat-slide-in var(--motion-duration-push, 280ms) var(--motion-ease-push, cubic-bezier(0.32, 0.72, 0, 1)) both;
   touch-action: pan-y;
+  /* An opaque panel on its own paint layer: no shadow, no translucent edge,
+     so nothing of the chat can linger as a ghost at the right edge. */
+  background: var(--background);
+  box-shadow: none;
+  contain: paint;
 }
 /* The list a chat is pushed over. It is a picture while the chat covers it:
    no taps, no scrolling underneath, nothing for a screen reader to reach. */
 .chat-slide-underlay {
   touch-action: pan-y;
+  background: var(--background);
 }
 [data-chat-slide-open="true"] .chat-slide-underlay {
   pointer-events: none;
@@ -5197,7 +5203,7 @@ button:active > .motion-icon {
 .knock-door__leaf {
   transform-box: fill-box;
   transform-origin: left center;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-duration-push, 280ms) var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 .knock-door__rays {
   opacity: 0;
@@ -5259,8 +5265,8 @@ button:active > .motion-icon {
 }
 
 /* ============ SWIPE TO REPLY ============ */
-/* The reply rail is a real surface, not a bare arrow: a tinted circle, a short
-   label, and a mirrored side for a leftward drag. */
+/* Reply is a rightward drag of the message itself. The only chrome is one
+   reply icon in the left gutter; it pops and fills when the drag arms. */
 .swipe-reply-host {
   touch-action: pan-y;
   /* The rail and its badge belong to this row and nothing else: clip them so a
@@ -5270,37 +5276,22 @@ button:active > .motion-icon {
   contain: paint;
 }
 .swipe-reply-rail {
-  /* Custom reply pill (Discord rightward style): a tinted capsule docked to
-     the left edge, icon disc + label inside, vertically centered on the row.
-     It rides in over the row's own background as the drag commits. */
   position: absolute;
-  left: 12px;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 0;
-  display: flex;
-  width: auto;
-  height: 42px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px 0 6px;
-  border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--primary) 24%, transparent),
-    color-mix(in srgb, var(--primary) 6%, transparent)
-  );
-  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--primary) 70%, transparent);
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
   opacity: 0;
   pointer-events: none;
-  color: var(--muted-foreground);
 }
 .swipe-reply-badge {
   display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
@@ -5311,41 +5302,21 @@ button:active > .motion-icon {
   box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--primary) 80%, transparent);
 }
 .swipe-reply-icon {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 .swipe-reply-icon--left {
   display: none;
-}
-.swipe-reply-label {
-  overflow: hidden;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
 }
 .swipe-reply-host[data-swipe-armed="true"] {
   z-index: 2;
 }
 
-.swipe-reply-host[data-swipe-armed="true"] .swipe-reply-rail {
-  border-color: var(--primary);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--primary) 34%, transparent),
-    color-mix(in srgb, var(--primary) 10%, transparent)
-  );
-}
 .swipe-reply-host[data-swipe-armed="true"] .swipe-reply-badge {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
-}
-.swipe-reply-host[data-swipe-armed="true"] .swipe-reply-label {
-  color: var(--primary);
 }
 
 /* ============ CUSTOM MESSAGE ACTIONS ============ */
@@ -5406,8 +5377,7 @@ button:active > .motion-icon {
 @media (prefers-reduced-motion: reduce) {
   .knock-door__leaf,
   .knock-door__rays,
-  .swipe-reply-badge,
-  .swipe-reply-label {
+  .swipe-reply-badge {
     transition: none !important;
   }
   .knock-door[data-state="live"] .knock-door__rays,
@@ -5424,8 +5394,7 @@ button:active > .motion-icon {
 
 [data-reduced-motion="true"] .knock-door__leaf,
 [data-reduced-motion="true"] .knock-door__rays,
-[data-reduced-motion="true"] .swipe-reply-badge,
-[data-reduced-motion="true"] .swipe-reply-label {
+[data-reduced-motion="true"] .swipe-reply-badge {
   transition: none !important;
 }
 [data-reduced-motion="true"] .knock-door[data-state="live"] .knock-door__rays,
@@ -5756,8 +5725,12 @@ body {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--dur-base);
-  animation-timing-function: var(--ease-out);
+  animation-duration: var(--motion-duration-push, 280ms);
+  animation-timing-function: var(--motion-ease-push, cubic-bezier(0.32, 0.72, 0, 1));
+}
+::view-transition-group(*) {
+  animation-duration: var(--motion-duration-push, 280ms);
+  animation-timing-function: var(--motion-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 /* ------------------------------------------------------------ fallbacks */
@@ -5793,9 +5766,15 @@ body {
     transition-duration: 1ms;
   }
   ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-group(*) {
     animation: none;
   }
+}
+html[data-reduced-motion="true"] ::view-transition-old(root),
+html[data-reduced-motion="true"] ::view-transition-new(root),
+html[data-reduced-motion="true"] ::view-transition-group(*) {
+  animation: none;
 }
 
 /* ------------------------------------------------------------ focus rings */
@@ -6189,9 +6168,17 @@ body {
    ========================================================================== */
 
 :root {
-  --dur-fast: 200ms;
-  --dur-base: 260ms;
-  --dur-slow: 340ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 280ms;
+  /* Motion system tokens — keep in sync with src/lib/motion.ts. */
+  --motion-duration-micro: 120ms;
+  --motion-duration-sheet: 240ms;
+  --motion-duration-push: 280ms;
+  --motion-duration-exit: 200ms;
+  --motion-ease-push: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-micro: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* Softer than ease-out for small surfaces: starts moving immediately, then
      settles instead of stopping dead. */
   --ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
@@ -6233,11 +6220,16 @@ body {
   }
 }
 
-/* Screen changes get the slower end of the scale. */
+/* Screen changes get the slower end of the scale, capped by the motion system. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--dur-slow);
-  animation-timing-function: var(--ease-soft);
+  animation-duration: var(--motion-duration-push);
+  animation-timing-function: var(--motion-ease-push);
+}
+/* Shared-element morphs (avatar, post image, reel thumbnail) use one clock. */
+::view-transition-group(*) {
+  animation-duration: var(--motion-duration-push);
+  animation-timing-function: var(--motion-ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6259,7 +6251,8 @@ body {
     transform: none;
   }
   ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-group(*) {
     animation: none;
   }
 }
@@ -7109,11 +7102,11 @@ body {
 /* The incoming route owns the whole animation. Nothing is snapshotted, so the
    destination can paint as soon as React commits it. */
 .realm-page-enter-forward {
-  animation: realm-flow-in-right 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: realm-flow-in-right var(--motion-duration-push, 280ms) var(--motion-ease-push, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 .realm-page-enter-back {
-  animation: realm-flow-in-left 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: realm-flow-in-left var(--motion-duration-push, 280ms) var(--motion-ease-push, cubic-bezier(0.32, 0.72, 0, 1)) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

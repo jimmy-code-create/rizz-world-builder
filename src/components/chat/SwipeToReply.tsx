@@ -1,14 +1,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { CornerUpLeft, CornerUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MOTION_DURATIONS, MOTION_EASE } from "@/lib/motion";
 
 /**
  * One gesture, four surfaces. Realm channels, realm threads, group chats and
  * DMs all wrap their rows in this component, so the threshold, the drag feel,
  * the arrow and the spring back can never drift between them.
  *
- * Reply is RIGHTWARD only, Discord-style: fling a message to the right and
- * the reply pill rides in from the left edge. A leftward drag stands down
+ * Reply is RIGHTWARD only, Discord-style: drag a message to the right and the
+ * message itself follows the finger while one reply icon waits in the left
+ * gutter and fills when the drag arms. A leftward drag stands down
  * untouched. The first 22px of the left edge stays the chat screen's
  * swipe-back gesture (ChatSlideScreen), and the screen stands down the
  * moment a row claims a drag (`data-swipe-active`), so the two gestures
@@ -37,7 +39,7 @@ export const SWIPE_REPLY = {
   axisLean: 1.15,
   /** The browser back gesture owns the first 22px of the left screen edge. */
   edgeGuard: 22,
-  springMs: 240,
+  springMs: MOTION_DURATIONS.reply,
   popScale: 1.16,
   hapticMs: 10,
 } as const;
@@ -106,7 +108,6 @@ export function SwipeableMessage({
   const contentRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
   const gesture = useRef<Gesture>({ ...IDLE_GESTURE });
   const resetTimer = useRef<number | null>(null);
   const suppressClick = useRef(false);
@@ -122,7 +123,6 @@ export function SwipeableMessage({
     const content = contentRef.current;
     const rail = railRef.current;
     const badge = badgeRef.current;
-    const label = labelRef.current;
     const distance = Math.abs(offset);
     const progress = Math.min(distance / SWIPE_REPLY.threshold, 1);
     const direction = offset >= 0 ? "right" : "left";
@@ -137,10 +137,6 @@ export function SwipeableMessage({
       badge.style.opacity = String(Math.min(1, progress * 1.5));
       badge.style.transform = `scale(${armed ? SWIPE_REPLY.popScale : 0.68 + 0.32 * progress})`;
     }
-    if (label) {
-      label.style.opacity = String(Math.max(0, (progress - 0.34) / 0.66));
-      label.textContent = armed ? "Release to reply" : "Reply";
-    }
   };
 
   const settle = () => {
@@ -148,12 +144,11 @@ export function SwipeableMessage({
     const content = contentRef.current;
     const rail = railRef.current;
     const badge = badgeRef.current;
-    const label = labelRef.current;
     const reduce = reducedMotion();
     if (content) {
       content.style.transition = reduce
         ? "none"
-        : `transform ${SWIPE_REPLY.springMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        : `transform ${SWIPE_REPLY.springMs}ms ${MOTION_EASE.out}`;
       content.style.transform = "translate3d(0, 0, 0)";
     }
     if (rail) {
@@ -163,13 +158,9 @@ export function SwipeableMessage({
     if (badge) {
       badge.style.transition = reduce
         ? "none"
-        : `opacity ${SWIPE_REPLY.springMs}ms ease-out, transform ${SWIPE_REPLY.springMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        : `opacity ${SWIPE_REPLY.springMs}ms ease-out, transform ${SWIPE_REPLY.springMs}ms ${MOTION_EASE.out}`;
       badge.style.opacity = "0";
       badge.style.transform = "scale(0.6)";
-    }
-    if (label) {
-      label.style.transition = reduce ? "none" : `opacity ${SWIPE_REPLY.springMs}ms ease-out`;
-      label.style.opacity = "0";
     }
     if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
     resetTimer.current = window.setTimeout(
@@ -182,7 +173,6 @@ export function SwipeableMessage({
         }
         if (rail) rail.style.transition = "";
         if (badge) badge.style.transition = "";
-        if (label) label.style.transition = "";
         if (host) {
           delete host.dataset.swipeDirection;
           host.dataset.swipeArmed = "false";
@@ -493,9 +483,6 @@ export function SwipeableMessage({
         <span ref={badgeRef} className="swipe-reply-badge">
           <CornerUpLeft className="swipe-reply-icon swipe-reply-icon--right" strokeWidth={2.4} />
           <CornerUpRight className="swipe-reply-icon swipe-reply-icon--left" strokeWidth={2.4} />
-        </span>
-        <span ref={labelRef} className="swipe-reply-label">
-          Reply
         </span>
       </div>
       <div ref={contentRef} className="relative z-[1]">
